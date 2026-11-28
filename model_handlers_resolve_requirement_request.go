@@ -20,7 +20,7 @@ var _ MappedNullable = &HandlersResolveRequirementRequest{}
 
 // HandlersResolveRequirementRequest struct for HandlersResolveRequirementRequest
 type HandlersResolveRequirementRequest struct {
-	Payload map[string]map[string]interface{} `json:"payload,omitempty"`
+	Payload map[string]interface{} `json:"payload,omitempty"`
 }
 
 // NewHandlersResolveRequirementRequest instantiates a new HandlersResolveRequirementRequest object
@@ -41,9 +41,9 @@ func NewHandlersResolveRequirementRequestWithDefaults() *HandlersResolveRequirem
 }
 
 // GetPayload returns the Payload field value if set, zero value otherwise.
-func (o *HandlersResolveRequirementRequest) GetPayload() map[string]map[string]interface{} {
+func (o *HandlersResolveRequirementRequest) GetPayload() map[string]interface{} {
 	if o == nil || IsNil(o.Payload) {
-		var ret map[string]map[string]interface{}
+		var ret map[string]interface{}
 		return ret
 	}
 	return o.Payload
@@ -51,9 +51,9 @@ func (o *HandlersResolveRequirementRequest) GetPayload() map[string]map[string]i
 
 // GetPayloadOk returns a tuple with the Payload field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *HandlersResolveRequirementRequest) GetPayloadOk() (map[string]map[string]interface{}, bool) {
+func (o *HandlersResolveRequirementRequest) GetPayloadOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Payload) {
-		return map[string]map[string]interface{}{}, false
+		return map[string]interface{}{}, false
 	}
 	return o.Payload, true
 }
@@ -67,8 +67,8 @@ func (o *HandlersResolveRequirementRequest) HasPayload() bool {
 	return false
 }
 
-// SetPayload gets a reference to the given map[string]map[string]interface{} and assigns it to the Payload field.
-func (o *HandlersResolveRequirementRequest) SetPayload(v map[string]map[string]interface{}) {
+// SetPayload gets a reference to the given map[string]interface{} and assigns it to the Payload field.
+func (o *HandlersResolveRequirementRequest) SetPayload(v map[string]interface{}) {
 	o.Payload = v
 }
 

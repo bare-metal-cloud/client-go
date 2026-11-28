@@ -21,7 +21,7 @@ var _ MappedNullable = &ServicesConsequence{}
 // ServicesConsequence struct for ServicesConsequence
 type ServicesConsequence struct {
 	Detail *string `json:"detail,omitempty"`
-	Evidence map[string]map[string]interface{} `json:"evidence,omitempty"`
+	Evidence map[string]interface{} `json:"evidence,omitempty"`
 	Id *string `json:"id,omitempty"`
 	RequiresAck *bool `json:"requires_ack,omitempty"`
 	Severity *string `json:"severity,omitempty"`
@@ -78,9 +78,9 @@ func (o *ServicesConsequence) SetDetail(v string) {
 }
 
 // GetEvidence returns the Evidence field value if set, zero value otherwise.
-func (o *ServicesConsequence) GetEvidence() map[string]map[string]interface{} {
+func (o *ServicesConsequence) GetEvidence() map[string]interface{} {
 	if o == nil || IsNil(o.Evidence) {
-		var ret map[string]map[string]interface{}
+		var ret map[string]interface{}
 		return ret
 	}
 	return o.Evidence
@@ -88,9 +88,9 @@ func (o *ServicesConsequence) GetEvidence() map[string]map[string]interface{} {
 
 // GetEvidenceOk returns a tuple with the Evidence field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ServicesConsequence) GetEvidenceOk() (map[string]map[string]interface{}, bool) {
+func (o *ServicesConsequence) GetEvidenceOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Evidence) {
-		return map[string]map[string]interface{}{}, false
+		return map[string]interface{}{}, false
 	}
 	return o.Evidence, true
 }
@@ -104,8 +104,8 @@ func (o *ServicesConsequence) HasEvidence() bool {
 	return false
 }
 
-// SetEvidence gets a reference to the given map[string]map[string]interface{} and assigns it to the Evidence field.
-func (o *ServicesConsequence) SetEvidence(v map[string]map[string]interface{}) {
+// SetEvidence gets a reference to the given map[string]interface{} and assigns it to the Evidence field.
+func (o *ServicesConsequence) SetEvidence(v map[string]interface{}) {
 	o.Evidence = v
 }
 

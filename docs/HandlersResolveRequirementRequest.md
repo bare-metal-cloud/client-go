@@ -4,7 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**Payload** | Pointer to **map[string]map[string]interface{}** |  | [optional] 
+**Payload** | Pointer to **map[string]interface{}** |  | [optional] 
 
 ## Methods
 
@@ -27,20 +27,20 @@ but it doesn't guarantee that properties required by API are set
 
 ### GetPayload
 
-`func (o *HandlersResolveRequirementRequest) GetPayload() map[string]map[string]interface{}`
+`func (o *HandlersResolveRequirementRequest) GetPayload() map[string]interface{}`
 
 GetPayload returns the Payload field if non-nil, zero value otherwise.
 
 ### GetPayloadOk
 
-`func (o *HandlersResolveRequirementRequest) GetPayloadOk() (*map[string]map[string]interface{}, bool)`
+`func (o *HandlersResolveRequirementRequest) GetPayloadOk() (*map[string]interface{}, bool)`
 
 GetPayloadOk returns a tuple with the Payload field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetPayload
 
-`func (o *HandlersResolveRequirementRequest) SetPayload(v map[string]map[string]interface{})`
+`func (o *HandlersResolveRequirementRequest) SetPayload(v map[string]interface{})`
 
 SetPayload sets Payload field to given value.
 

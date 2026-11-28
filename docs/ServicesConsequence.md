@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Detail** | Pointer to **string** |  | [optional] 
-**Evidence** | Pointer to **map[string]map[string]interface{}** |  | [optional] 
+**Evidence** | Pointer to **map[string]interface{}** |  | [optional] 
 **Id** | Pointer to **string** |  | [optional] 
 **RequiresAck** | Pointer to **bool** |  | [optional] 
 **Severity** | Pointer to **string** |  | [optional] 
@@ -57,20 +57,20 @@ HasDetail returns a boolean if a field has been set.
 
 ### GetEvidence
 
-`func (o *ServicesConsequence) GetEvidence() map[string]map[string]interface{}`
+`func (o *ServicesConsequence) GetEvidence() map[string]interface{}`
 
 GetEvidence returns the Evidence field if non-nil, zero value otherwise.
 
 ### GetEvidenceOk
 
-`func (o *ServicesConsequence) GetEvidenceOk() (*map[string]map[string]interface{}, bool)`
+`func (o *ServicesConsequence) GetEvidenceOk() (*map[string]interface{}, bool)`
 
 GetEvidenceOk returns a tuple with the Evidence field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetEvidence
 
-`func (o *ServicesConsequence) SetEvidence(v map[string]map[string]interface{})`
+`func (o *ServicesConsequence) SetEvidence(v map[string]interface{})`
 
 SetEvidence sets Evidence field to given value.
 

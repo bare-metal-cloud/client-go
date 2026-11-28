@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Normalize the backend's swag output so openapi-generator accepts it.
 
-swag (the backend's annotation->spec generator) emits three defects this
+swag (the backend's annotation->spec generator) emits four defects this
 pipeline tolerates until the backend annotations are fixed:
 
 1. Some operations have no `responses` section (8 known cases). The
@@ -15,6 +15,15 @@ pipeline tolerates until the backend annotations are fixed:
    operation a deterministic operationId (method + route, e.g.
    postOrgsOrg_idVaultRotatePassword) and trim multi-tag operations to the
    first tag.
+4. A Go `map[string]any` field is written as `"additionalProperties": {}`. An
+   empty schema already means "any value", but openapi-generator reads the
+   empty object as a nested free-form map and emits
+   `map[string]map[string]interface{}` (3 known cases:
+   handlers.deploykitResolveRequest.input, handlers.ResolveRequirementRequest.payload,
+   services.Consequence.evidence), so `{"input":{"domain":"x"}}` cannot be sent.
+   The schema-equivalent boolean form `true` generates `map[string]interface{}`.
+   We rewrite every empty-schema `additionalProperties: {}` to `true`, wherever
+   it sits in the document.
 
 Usage: normalize-spec.py spec/swagger.json   (rewrites in place)
 """
@@ -34,6 +43,28 @@ def operation_id(method: str, route: str) -> str:
         else:
             parts.append(seg[:1].upper() + seg[1:])
     return method.capitalize() + "".join(parts)
+
+
+def free_empty_additional_properties(node, where: str = "") -> list:
+    """Defect 4: rewrite empty-schema ``additionalProperties: {}`` to ``true``.
+
+    Walks the whole document (definitions, paths, nested schemas). Only an
+    empty object is rewritten: ``additionalProperties: {"$ref": ...}`` or any
+    other real schema is left as it is.
+    """
+    fixes = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            child = f"{where}.{key}" if where else key
+            if key == "additionalProperties" and isinstance(value, dict) and not value:
+                node[key] = True
+                fixes.append(f"{where} (additionalProperties {{}} -> true)")
+            else:
+                fixes.extend(free_empty_additional_properties(value, child))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            fixes.extend(free_empty_additional_properties(value, f"{where}[{index}]"))
+    return fixes
 
 
 def main() -> None:
@@ -85,6 +116,8 @@ def main() -> None:
             if tags and len(tags) > 1:
                 op["tags"] = tags[:1]
                 fixes.append(f"{method.upper()} {route} (tags {tags} -> {tags[:1]})")
+
+    fixes.extend(free_empty_additional_properties(spec))
 
     with open(path, "w") as f:
         json.dump(spec, f, indent=2)
