@@ -17,6 +17,9 @@ jobs:
       - name: Normalize-spec script tests
         run: python3 scripts/test_normalize_spec.py
 
+      - name: Regen-guard script tests
+        run: python3 scripts/test_check_regen.py
+
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
