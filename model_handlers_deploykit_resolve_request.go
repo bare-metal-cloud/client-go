@@ -27,7 +27,7 @@ type HandlersDeploykitResolveRequest struct {
 	Blueprint *HandlersInstallBlueprintSelection `json:"blueprint,omitempty"`
 	Bundle *BundleRef `json:"bundle,omitempty"`
 	Facts *EngineContextFacts `json:"facts,omitempty"`
-	Input map[string]map[string]interface{} `json:"input,omitempty"`
+	Input map[string]interface{} `json:"input,omitempty"`
 	Target *string `json:"target,omitempty"`
 	ZoneId *int32 `json:"zone_id,omitempty"`
 }
@@ -210,9 +210,9 @@ func (o *HandlersDeploykitResolveRequest) SetFacts(v EngineContextFacts) {
 }
 
 // GetInput returns the Input field value if set, zero value otherwise.
-func (o *HandlersDeploykitResolveRequest) GetInput() map[string]map[string]interface{} {
+func (o *HandlersDeploykitResolveRequest) GetInput() map[string]interface{} {
 	if o == nil || IsNil(o.Input) {
-		var ret map[string]map[string]interface{}
+		var ret map[string]interface{}
 		return ret
 	}
 	return o.Input
@@ -220,9 +220,9 @@ func (o *HandlersDeploykitResolveRequest) GetInput() map[string]map[string]inter
 
 // GetInputOk returns a tuple with the Input field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *HandlersDeploykitResolveRequest) GetInputOk() (map[string]map[string]interface{}, bool) {
+func (o *HandlersDeploykitResolveRequest) GetInputOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Input) {
-		return map[string]map[string]interface{}{}, false
+		return map[string]interface{}{}, false
 	}
 	return o.Input, true
 }
@@ -236,8 +236,8 @@ func (o *HandlersDeploykitResolveRequest) HasInput() bool {
 	return false
 }
 
-// SetInput gets a reference to the given map[string]map[string]interface{} and assigns it to the Input field.
-func (o *HandlersDeploykitResolveRequest) SetInput(v map[string]map[string]interface{}) {
+// SetInput gets a reference to the given map[string]interface{} and assigns it to the Input field.
+func (o *HandlersDeploykitResolveRequest) SetInput(v map[string]interface{}) {
 	o.Input = v
 }
 

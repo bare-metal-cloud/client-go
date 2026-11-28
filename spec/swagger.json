@@ -44251,7 +44251,7 @@
       "properties": {
         "payload": {
           "type": "object",
-          "additionalProperties": {}
+          "additionalProperties": true
         }
       }
     },
@@ -48481,7 +48481,7 @@
         },
         "input": {
           "type": "object",
-          "additionalProperties": {}
+          "additionalProperties": true
         },
         "target": {
           "type": "string"
@@ -53122,7 +53122,7 @@
         },
         "evidence": {
           "type": "object",
-          "additionalProperties": {}
+          "additionalProperties": true
         },
         "id": {
           "type": "string"

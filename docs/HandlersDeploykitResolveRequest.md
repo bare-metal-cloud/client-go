@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **Blueprint** | Pointer to [**HandlersInstallBlueprintSelection**](HandlersInstallBlueprintSelection.md) | Blueprint is the deploy wizard&#39;s ORIGINALLY SELECTED source (epic 165 story 165.5 — additive and omitempty): the repo + ref + file the card resolved, persisted at install time so the update flow re-derives from the SAME selection (the never-silently-switch- files law). Absent on every pre-165.5 request. | [optional] 
 **Bundle** | Pointer to [**BundleRef**](BundleRef.md) |  | [optional] 
 **Facts** | Pointer to [**EngineContextFacts**](EngineContextFacts.md) |  | [optional] 
-**Input** | Pointer to **map[string]map[string]interface{}** |  | [optional] 
+**Input** | Pointer to **map[string]interface{}** |  | [optional] 
 **Target** | Pointer to **string** |  | [optional] 
 **ZoneId** | Pointer to **int32** |  | [optional] 
 
@@ -159,20 +159,20 @@ HasFacts returns a boolean if a field has been set.
 
 ### GetInput
 
-`func (o *HandlersDeploykitResolveRequest) GetInput() map[string]map[string]interface{}`
+`func (o *HandlersDeploykitResolveRequest) GetInput() map[string]interface{}`
 
 GetInput returns the Input field if non-nil, zero value otherwise.
 
 ### GetInputOk
 
-`func (o *HandlersDeploykitResolveRequest) GetInputOk() (*map[string]map[string]interface{}, bool)`
+`func (o *HandlersDeploykitResolveRequest) GetInputOk() (*map[string]interface{}, bool)`
 
 GetInputOk returns a tuple with the Input field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetInput
 
-`func (o *HandlersDeploykitResolveRequest) SetInput(v map[string]map[string]interface{})`
+`func (o *HandlersDeploykitResolveRequest) SetInput(v map[string]interface{})`
 
 SetInput sets Input field to given value.
 
