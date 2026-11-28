@@ -2581,6 +2581,8 @@ Name | Type | Description  | Notes
 
 Scale database storage (increase only)
 
+
+
 ### Example
 
 ```go

@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Ref** | Pointer to **string** |  | [optional] 
 **RepoFull** | Pointer to **string** |  | [optional] 
+**Strategy** | Pointer to [**BuilderDeployStrategy**](BuilderDeployStrategy.md) | Strategy is the optional declared deployment strategy (BAR-5963, FR-K-9 / FR-R-3): rolling (the default) or canary with its four parameters (weights whole percents 1–99, dwell minutes ≥ 1, promote auto|manual). An off-grammar declaration is the typed 422 strategy_invalid BEFORE any binding or provider work — a doomed deploy never starts. | [optional] 
 **TriggerId** | Pointer to **int32** |  | [optional] 
 
 ## Methods
@@ -76,6 +77,31 @@ SetRepoFull sets RepoFull field to given value.
 `func (o *HandlersBuildDeployRequest) HasRepoFull() bool`
 
 HasRepoFull returns a boolean if a field has been set.
+
+### GetStrategy
+
+`func (o *HandlersBuildDeployRequest) GetStrategy() BuilderDeployStrategy`
+
+GetStrategy returns the Strategy field if non-nil, zero value otherwise.
+
+### GetStrategyOk
+
+`func (o *HandlersBuildDeployRequest) GetStrategyOk() (*BuilderDeployStrategy, bool)`
+
+GetStrategyOk returns a tuple with the Strategy field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStrategy
+
+`func (o *HandlersBuildDeployRequest) SetStrategy(v BuilderDeployStrategy)`
+
+SetStrategy sets Strategy field to given value.
+
+### HasStrategy
+
+`func (o *HandlersBuildDeployRequest) HasStrategy() bool`
+
+HasStrategy returns a boolean if a field has been set.
 
 ### GetTriggerId
 

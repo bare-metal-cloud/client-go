@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **Bundle** | Pointer to [**BundleRef**](BundleRef.md) |  | [optional] 
 **Facts** | Pointer to [**EngineContextFacts**](EngineContextFacts.md) |  | [optional] 
 **Input** | Pointer to **map[string]interface{}** |  | [optional] 
+**Strategy** | Pointer to [**BuilderDeployStrategy**](BuilderDeployStrategy.md) | Strategy is the wizard&#39;s rollout declaration (BAR-5963, FR-K-9 / FR-R-3 — additive and omitempty): the same rolling/canary body the CLI deploy route accepts. Resolve validates it and writes nothing (resolve stays pure); install normalizes it at the closed grammar gate and carries it into the build leg&#39;s dispatch, so the attempt ledger row records what the picker declared. Absent on every pre-BAR-5963 request — the rolling default, unchanged. | [optional] 
 **Target** | Pointer to **string** |  | [optional] 
 **ZoneId** | Pointer to **int32** |  | [optional] 
 
@@ -181,6 +182,31 @@ SetInput sets Input field to given value.
 `func (o *HandlersDeploykitResolveRequest) HasInput() bool`
 
 HasInput returns a boolean if a field has been set.
+
+### GetStrategy
+
+`func (o *HandlersDeploykitResolveRequest) GetStrategy() BuilderDeployStrategy`
+
+GetStrategy returns the Strategy field if non-nil, zero value otherwise.
+
+### GetStrategyOk
+
+`func (o *HandlersDeploykitResolveRequest) GetStrategyOk() (*BuilderDeployStrategy, bool)`
+
+GetStrategyOk returns a tuple with the Strategy field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStrategy
+
+`func (o *HandlersDeploykitResolveRequest) SetStrategy(v BuilderDeployStrategy)`
+
+SetStrategy sets Strategy field to given value.
+
+### HasStrategy
+
+`func (o *HandlersDeploykitResolveRequest) HasStrategy() bool`
+
+HasStrategy returns a boolean if a field has been set.
 
 ### GetTarget
 

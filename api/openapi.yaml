@@ -22083,7 +22083,10 @@ paths:
         ruled gate. The body names the binding by trigger_id or by repo_full (exactly one), and may
         carry an optional ref: empty = the bound branch's current tip; a branch, tag, or commit SHA
         resolves to a full SHA the dispatch pins (an unknown ref answers 404 ref_not_found). The deploy
-        identity stays the bound branch's install. Every
+        identity stays the bound branch's install. The body may also declare the deployment strategy
+        (BAR-5963 FR-R-3): rolling (the default, no parameters) or canary with its four parameters —
+        initial_weight and step_weight whole percents 1–99, dwell_minutes ≥ 1, promote auto|manual;
+        an off-grammar declaration answers the typed 422 strategy_invalid. Every
         outcome state answers 200: dispatched (the attempt is out), queued (every capable machine was
         busy — the ledger row is durable and the reconciler drives it), or held (no assigned/reachable
         machines — the honest gate state). The answer carries the run reference and, for a dispatched or
@@ -22179,7 +22182,8 @@ paths:
         Renders the 10.5 Deploys ledger: every registered revision for the stack, grouped per service and
         ascending by revision number, scoped to the session's active org AND project. Each row carries the
         revision number, the outcome, the source commit, the image digest, the registry reference, the
-        builder image digest, the trigger source, the created time, and the build plan's presence (the plan
+        builder image digest, the trigger source, the declared deployment strategy (strategy_kind, and
+        its canary parameters when canary — BAR-5963), the created time, and the build plan's presence (the plan
         JSON itself is not returned). A scope with zero revisions answers an empty grouping with 200. A Bearer API key lacking the builds:read scope answers the typed 403 insufficient_scope (ADR-096).
       operationId: GetOrgsOrg_idStacksRevisions
       parameters:
@@ -27731,7 +27735,13 @@ paths:
       - databases
   /services/databases/{id}/connection/reset-password:
     post:
-      description: Generates a new password for the database and updates the K8s Secret
+      description: "Generates a new password for the database. Engine-managed databases\
+        \ rotate through the engine escrow: the fresh password is recorded before\
+        \ the route answers, and the keep-data re-apply (async) rolls the database\
+        \ onto it — the new password connects once the database has restarted on it,\
+        \ the old one is refused afterwards. A family with no proven rotation mechanism\
+        \ answers 422 naming the reason; a deployed shape with no rotatable password\
+        \ answers 409; both change nothing."
       operationId: PostServicesDatabasesIdConnectionReset-password
       parameters:
       - description: Database ID
@@ -27755,6 +27765,21 @@ paths:
                 additionalProperties: true
                 type: object
           description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: the deployed shape carries no rotatable password; nothing was
+            changed
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: this engine family cannot rotate yet; nothing was changed
         "500":
           content:
             application/json:
@@ -28440,6 +28465,14 @@ paths:
       x-codegen-request-body-name: request
   /services/databases/{id}/scale-storage:
     post:
+      description: |-
+        Grow the database's volume. Grow-only: equal/smaller sizes
+        are refused 400; a storage class without volume expansion is
+        refused 400 naming the class; a mid-flight expansion is
+        refused 409. The 200 response reports the honest pending
+        state: volume_status "expanding" (patch accepted, capacity
+        catches up asynchronously) or "unverified" (the cluster's
+        PVC read was not permitted — the cluster owns the truth).
       operationId: PostServicesDatabasesIdScale-storage
       parameters:
       - description: Database ID
@@ -28462,7 +28495,7 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: OK
+          description: "{message, new_size, volume_status}"
         "400":
           content:
             '*/*':
@@ -28470,6 +28503,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
       security:
       - CookieAuth: []
       summary: Scale database storage (increase only)
@@ -32305,6 +32345,21 @@ components:
         to_try:
           type: string
       type: object
+    builder.CanaryParams:
+      properties:
+        dwell_minutes:
+          description: "each step's dwell before the gates decide, minutes ≥ 1"
+          type: integer
+        initial_weight:
+          description: "the first traffic slice, whole percent 1–99"
+          type: integer
+        promote:
+          description: auto | manual
+          type: string
+        step_weight:
+          description: "the percent added per step, whole percent 1–99"
+          type: integer
+      type: object
     builder.ConsoleLogLine:
       example:
         at: at
@@ -32429,6 +32484,13 @@ components:
           items:
             $ref: '#/components/schemas/builder.ConsoleStep'
           type: array
+      type: object
+    builder.DeployStrategy:
+      properties:
+        canary:
+          $ref: '#/components/schemas/builder.CanaryParams'
+        kind:
+          type: string
       type: object
     builder.MachineCancelItem:
       example:
@@ -35546,7 +35608,9 @@ components:
       example:
         builder_image_digest: builder_image_digest
         image_digest: image_digest
+        strategy_params: "{}"
         commit: commit
+        strategy_kind: strategy_kind
         created_at: created_at
         trigger_source: trigger_source
         id: 0
@@ -35573,6 +35637,13 @@ components:
           type: string
         revision:
           type: integer
+        strategy_kind:
+          type: string
+        strategy_params:
+          description: "the canary parameters object; the wire is an object, never\
+            \ the RawMessage's array-of-integers projection"
+          properties: {}
+          type: object
         trigger_source:
           type: string
       type: object
@@ -35582,7 +35653,9 @@ components:
         revisions:
         - builder_image_digest: builder_image_digest
           image_digest: image_digest
+          strategy_params: "{}"
           commit: commit
+          strategy_kind: strategy_kind
           created_at: created_at
           trigger_source: trigger_source
           id: 0
@@ -35592,7 +35665,9 @@ components:
           revision: 6
         - builder_image_digest: builder_image_digest
           image_digest: image_digest
+          strategy_params: "{}"
           commit: commit
+          strategy_kind: strategy_kind
           created_at: created_at
           trigger_source: trigger_source
           id: 0
@@ -35615,7 +35690,9 @@ components:
           revisions:
           - builder_image_digest: builder_image_digest
             image_digest: image_digest
+            strategy_params: "{}"
             commit: commit
+            strategy_kind: strategy_kind
             created_at: created_at
             trigger_source: trigger_source
             id: 0
@@ -35625,7 +35702,9 @@ components:
             revision: 6
           - builder_image_digest: builder_image_digest
             image_digest: image_digest
+            strategy_params: "{}"
             commit: commit
+            strategy_kind: strategy_kind
             created_at: created_at
             trigger_source: trigger_source
             id: 0
@@ -35637,7 +35716,9 @@ components:
           revisions:
           - builder_image_digest: builder_image_digest
             image_digest: image_digest
+            strategy_params: "{}"
             commit: commit
+            strategy_kind: strategy_kind
             created_at: created_at
             trigger_source: trigger_source
             id: 0
@@ -35647,7 +35728,9 @@ components:
             revision: 6
           - builder_image_digest: builder_image_digest
             image_digest: image_digest
+            strategy_params: "{}"
             commit: commit
+            strategy_kind: strategy_kind
             created_at: created_at
             trigger_source: trigger_source
             id: 0
@@ -42236,6 +42319,17 @@ components:
           type: string
         repo_full:
           type: string
+        strategy:
+          allOf:
+          - $ref: '#/components/schemas/builder.DeployStrategy'
+          description: |-
+            Strategy is the optional declared deployment strategy (BAR-5963,
+            FR-K-9 / FR-R-3): rolling (the default) or canary with its four
+            parameters (weights whole percents 1–99, dwell minutes ≥ 1,
+            promote auto|manual). An off-grammar declaration is the typed 422
+            strategy_invalid BEFORE any binding or provider work — a doomed
+            deploy never starts.
+          type: object
         trigger_id:
           type: integer
       type: object
@@ -42631,6 +42725,8 @@ components:
         storage_class: storage_class
         created_by_user_id: 6
         version: version
+        volume:
+          key: ""
         backup_enabled: true
         org_id: 5
         name: name
@@ -42705,6 +42801,9 @@ components:
           type: string
         version:
           type: string
+        volume:
+          additionalProperties: true
+          type: object
       type: object
     handlers.deploykitBuildBinding:
       properties:
@@ -43117,6 +43216,18 @@ components:
           $ref: '#/components/schemas/engine.ContextFacts'
         input:
           additionalProperties: true
+          type: object
+        strategy:
+          allOf:
+          - $ref: '#/components/schemas/builder.DeployStrategy'
+          description: |-
+            Strategy is the wizard's rollout declaration (BAR-5963, FR-K-9 /
+            FR-R-3 — additive and omitempty): the same rolling/canary body the
+            CLI deploy route accepts. Resolve validates it and writes nothing
+            (resolve stays pure); install normalizes it at the closed grammar
+            gate and carries it into the build leg's dispatch, so the attempt
+            ledger row records what the picker declared. Absent on every
+            pre-BAR-5963 request — the rolling default, unchanged.
           type: object
         target:
           type: string
@@ -45339,6 +45450,25 @@ components:
           type: string
         stack:
           type: string
+        strategy_kind:
+          description: |-
+            StrategyKind is the revision's declared deployment strategy
+            (BAR-5963, FR-K-9 / FR-R-3): rolling (the default — every
+            pre-strategy revision deploys as rolling) or canary. Copied from
+            the attempt ledger row at registration — the control plane's
+            declaration, never the machine completion's claim — written
+            once, never updated; the append-only law covers it like every
+            other column. Migration 20261128060000.
+          type: string
+        strategy_params:
+          description: |-
+            StrategyParams is the canary declaration's parameter JSON
+            (initial_weight, step_weight, dwell_minutes, promote); NULL for
+            rolling — present exactly when the kind is canary (the same
+            shape law the Configure step's wire holds). Migration
+            20261128060000.
+          properties: {}
+          type: object
         trigger_source:
           description: |-
             TriggerSource is what asked for the deploy (the trigger_source

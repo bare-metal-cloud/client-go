@@ -61,7 +61,8 @@ type BuildsAPI interface {
 	Renders the 10.5 Deploys ledger: every registered revision for the stack, grouped per service and
 ascending by revision number, scoped to the session's active org AND project. Each row carries the
 revision number, the outcome, the source commit, the image digest, the registry reference, the
-builder image digest, the trigger source, the created time, and the build plan's presence (the plan
+builder image digest, the trigger source, the declared deployment strategy (strategy_kind, and
+its canary parameters when canary — BAR-5963), the created time, and the build plan's presence (the plan
 JSON itself is not returned). A scope with zero revisions answers an empty grouping with 200. A Bearer API key lacking the builds:read scope answers the typed 403 insufficient_scope (ADR-096).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -122,7 +123,10 @@ builds:write scope answers the typed 403 insufficient_scope (ADR-096).
 ruled gate. The body names the binding by trigger_id or by repo_full (exactly one), and may
 carry an optional ref: empty = the bound branch's current tip; a branch, tag, or commit SHA
 resolves to a full SHA the dispatch pins (an unknown ref answers 404 ref_not_found). The deploy
-identity stays the bound branch's install. Every
+identity stays the bound branch's install. The body may also declare the deployment strategy
+(BAR-5963 FR-R-3): rolling (the default, no parameters) or canary with its four parameters —
+initial_weight and step_weight whole percents 1–99, dwell_minutes ≥ 1, promote auto|manual;
+an off-grammar declaration answers the typed 422 strategy_invalid. Every
 outcome state answers 200: dispatched (the attempt is out), queued (every capable machine was
 busy — the ledger row is durable and the reconciler drives it), or held (no assigned/reachable
 machines — the honest gate state). The answer carries the run reference and, for a dispatched or
@@ -543,7 +547,8 @@ GetOrgsOrgIdStacksRevisions Read a stack's deploy revision ledger (per-service p
 Renders the 10.5 Deploys ledger: every registered revision for the stack, grouped per service and
 ascending by revision number, scoped to the session's active org AND project. Each row carries the
 revision number, the outcome, the source commit, the image digest, the registry reference, the
-builder image digest, the trigger source, the created time, and the build plan's presence (the plan
+builder image digest, the trigger source, the declared deployment strategy (strategy_kind, and
+its canary parameters when canary — BAR-5963), the created time, and the build plan's presence (the plan
 JSON itself is not returned). A scope with zero revisions answers an empty grouping with 200. A Bearer API key lacking the builds:read scope answers the typed 403 insufficient_scope (ADR-096).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -1100,7 +1105,10 @@ Deploys a bound trigger's watched branch at the provider's current tip through t
 ruled gate. The body names the binding by trigger_id or by repo_full (exactly one), and may
 carry an optional ref: empty = the bound branch's current tip; a branch, tag, or commit SHA
 resolves to a full SHA the dispatch pins (an unknown ref answers 404 ref_not_found). The deploy
-identity stays the bound branch's install. Every
+identity stays the bound branch's install. The body may also declare the deployment strategy
+(BAR-5963 FR-R-3): rolling (the default, no parameters) or canary with its four parameters —
+initial_weight and step_weight whole percents 1–99, dwell_minutes ≥ 1, promote auto|manual;
+an off-grammar declaration answers the typed 422 strategy_invalid. Every
 outcome state answers 200: dispatched (the attempt is out), queued (every capable machine was
 busy — the ledger row is durable and the reconciler drives it), or held (no assigned/reachable
 machines — the honest gate state). The answer carries the run reference and, for a dispatched or

@@ -28,6 +28,8 @@ type HandlersDeploykitResolveRequest struct {
 	Bundle *BundleRef `json:"bundle,omitempty"`
 	Facts *EngineContextFacts `json:"facts,omitempty"`
 	Input map[string]interface{} `json:"input,omitempty"`
+	// Strategy is the wizard's rollout declaration (BAR-5963, FR-K-9 / FR-R-3 — additive and omitempty): the same rolling/canary body the CLI deploy route accepts. Resolve validates it and writes nothing (resolve stays pure); install normalizes it at the closed grammar gate and carries it into the build leg's dispatch, so the attempt ledger row records what the picker declared. Absent on every pre-BAR-5963 request — the rolling default, unchanged.
+	Strategy *BuilderDeployStrategy `json:"strategy,omitempty"`
 	Target *string `json:"target,omitempty"`
 	ZoneId *int32 `json:"zone_id,omitempty"`
 }
@@ -241,6 +243,38 @@ func (o *HandlersDeploykitResolveRequest) SetInput(v map[string]interface{}) {
 	o.Input = v
 }
 
+// GetStrategy returns the Strategy field value if set, zero value otherwise.
+func (o *HandlersDeploykitResolveRequest) GetStrategy() BuilderDeployStrategy {
+	if o == nil || IsNil(o.Strategy) {
+		var ret BuilderDeployStrategy
+		return ret
+	}
+	return *o.Strategy
+}
+
+// GetStrategyOk returns a tuple with the Strategy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDeploykitResolveRequest) GetStrategyOk() (*BuilderDeployStrategy, bool) {
+	if o == nil || IsNil(o.Strategy) {
+		return nil, false
+	}
+	return o.Strategy, true
+}
+
+// HasStrategy returns a boolean if a field has been set.
+func (o *HandlersDeploykitResolveRequest) HasStrategy() bool {
+	if o != nil && !IsNil(o.Strategy) {
+		return true
+	}
+
+	return false
+}
+
+// SetStrategy gets a reference to the given BuilderDeployStrategy and assigns it to the Strategy field.
+func (o *HandlersDeploykitResolveRequest) SetStrategy(v BuilderDeployStrategy) {
+	o.Strategy = &v
+}
+
 // GetTarget returns the Target field value if set, zero value otherwise.
 func (o *HandlersDeploykitResolveRequest) GetTarget() string {
 	if o == nil || IsNil(o.Target) {
@@ -332,6 +366,9 @@ func (o HandlersDeploykitResolveRequest) ToMap() (map[string]interface{}, error)
 	}
 	if !IsNil(o.Input) {
 		toSerialize["input"] = o.Input
+	}
+	if !IsNil(o.Strategy) {
+		toSerialize["strategy"] = o.Strategy
 	}
 	if !IsNil(o.Target) {
 		toSerialize["target"] = o.Target
