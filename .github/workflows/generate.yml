@@ -101,6 +101,35 @@ jobs:
         if: steps.watch.outputs.changed == 'true'
         run: scripts/generate.sh
 
+      # BAR-7444: refuse a regeneration that would move the API backward.
+      # If the fetched spec is older than what main already carries (a source
+      # branch lagging pre-dev-release), the regenerated client silently
+      # strips operations, parameters, responses and auth — client-go#15 lost
+      # token auth on 40 operations that way. The guard compares the new
+      # (normalized) spec with the one main carries and exits non-zero, which
+      # fails the job before "Open regeneration PR" pushes anything: the old
+      # chore/regenerate branch stays as it is.
+      - name: Backward-regen guard
+        if: steps.watch.outputs.changed == 'true'
+        run: |
+          git show HEAD:spec/swagger.json > /tmp/spec-main.json
+          python3 scripts/check-regen.py spec/swagger.json /tmp/spec-main.json
+
+      # The PR is this checkout (main's tip) plus the regenerated files, so
+      # the working tree IS the merge content. Refuse when main has moved
+      # since checkout (the next hourly run picks it up on the new tip), and
+      # trial-merge as a belt-and-braces conflict check; the job's
+      # build/vet/test below then runs exactly what the PR would carry.
+      - name: Trial merge with main
+        if: steps.watch.outputs.changed == 'true'
+        run: |
+          git fetch origin main
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "::error::main moved since checkout; refusing, next run uses the new tip"
+            exit 1
+          fi
+          git merge-tree --write-tree HEAD origin/main >/dev/null
+
       - name: Build, vet and test
         if: steps.watch.outputs.changed == 'true'
         run: |
