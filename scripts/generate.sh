@@ -24,8 +24,17 @@ python3 scripts/normalize-spec.py spec/swagger.json
 rm -f ./*.go go.mod go.sum
 rm -rf api docs test
 
+# -u "$(id -u):$(id -g)" matches the bind mount owner on a rootful Docker, but
+# under rootless Docker it maps to a subuid that cannot write the mount (the
+# generator dies on its first file). There, omit -u: container root maps to our
+# own user, so the generated files still belong to us.
+DOCKER_USER_FLAGS=(-u "$(id -u):$(id -g)")
+if docker info --format '{{.SecurityOptions}}' | grep -q rootless; then
+  DOCKER_USER_FLAGS=()
+fi
+
 docker run --rm \
-  -u "$(id -u):$(id -g)" \
+  ${DOCKER_USER_FLAGS[@]+"${DOCKER_USER_FLAGS[@]}"} \
   -v "$PWD:/work" \
   -w /work \
   "$IMAGE" \
