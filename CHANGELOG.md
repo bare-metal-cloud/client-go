@@ -4,6 +4,8 @@ Written for the product owner and customers.
 
 ## Unreleased
 
+## v0.2.8 (2026-11-29)
+
 - The Go SDK's free-form fields accept plain values: the input of an app-resolve request, the payload of a resolve-requirement request and the evidence of a consequence are `map[string]interface{}` (they wrongly demanded a map of maps), so a body such as `{"input":{"domain":"apps.example.com"}}` is sent as written. Try it: build an app-resolve request with `SetInput(map[string]interface{}{"domain": "apps.example.com"})`, marshal it, and read back `{"input":{"domain":"apps.example.com"}}`.
 
 ## v0.2.5 (2026-11-26)
