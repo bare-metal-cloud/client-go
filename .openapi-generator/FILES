@@ -127,9 +127,11 @@ docs/BlueprintsourceUpdateImageRow.md
 docs/BlueprintsourceUpdateResourceRow.md
 docs/BuilderAttemptSummary.md
 docs/BuilderBuildFailureView.md
+docs/BuilderCanaryParams.md
 docs/BuilderConsoleLogLine.md
 docs/BuilderConsoleStep.md
 docs/BuilderConsoleView.md
+docs/BuilderDeployStrategy.md
 docs/BuilderMachineCancelItem.md
 docs/BuilderMachineCancelResponse.md
 docs/BuilderPullCredentialsAsk.md
@@ -835,9 +837,11 @@ model_blueprintsource_update_image_row.go
 model_blueprintsource_update_resource_row.go
 model_builder_attempt_summary.go
 model_builder_build_failure_view.go
+model_builder_canary_params.go
 model_builder_console_log_line.go
 model_builder_console_step.go
 model_builder_console_view.go
+model_builder_deploy_strategy.go
 model_builder_machine_cancel_item.go
 model_builder_machine_cancel_response.go
 model_builder_pull_credentials_ask.go

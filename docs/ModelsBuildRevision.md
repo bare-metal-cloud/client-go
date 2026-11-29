@@ -20,6 +20,8 @@ Name | Type | Description | Notes
 **Revision** | Pointer to **int32** | Revision is the monotonic per-identity number (1, 2, 3, ... — assigned by the repository layer, never a caller&#39;s claim). | [optional] 
 **Service** | Pointer to **string** |  | [optional] 
 **Stack** | Pointer to **string** |  | [optional] 
+**StrategyKind** | Pointer to **string** | StrategyKind is the revision&#39;s declared deployment strategy (BAR-5963, FR-K-9 / FR-R-3): rolling (the default — every pre-strategy revision deploys as rolling) or canary. Copied from the attempt ledger row at registration — the control plane&#39;s declaration, never the machine completion&#39;s claim — written once, never updated; the append-only law covers it like every other column. Migration 20261128060000. | [optional] 
+**StrategyParams** | Pointer to **map[string]interface{}** | StrategyParams is the canary declaration&#39;s parameter JSON (initial_weight, step_weight, dwell_minutes, promote); NULL for rolling — present exactly when the kind is canary (the same shape law the Configure step&#39;s wire holds). Migration 20261128060000. | [optional] 
 **TriggerSource** | Pointer to **string** | TriggerSource is what asked for the deploy (the trigger_source grammar above): written once at registration, never updated — the append-only law covers it like every other column. | [optional] 
 **UpdatedAt** | Pointer to **string** |  | [optional] 
 
@@ -441,6 +443,56 @@ SetStack sets Stack field to given value.
 `func (o *ModelsBuildRevision) HasStack() bool`
 
 HasStack returns a boolean if a field has been set.
+
+### GetStrategyKind
+
+`func (o *ModelsBuildRevision) GetStrategyKind() string`
+
+GetStrategyKind returns the StrategyKind field if non-nil, zero value otherwise.
+
+### GetStrategyKindOk
+
+`func (o *ModelsBuildRevision) GetStrategyKindOk() (*string, bool)`
+
+GetStrategyKindOk returns a tuple with the StrategyKind field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStrategyKind
+
+`func (o *ModelsBuildRevision) SetStrategyKind(v string)`
+
+SetStrategyKind sets StrategyKind field to given value.
+
+### HasStrategyKind
+
+`func (o *ModelsBuildRevision) HasStrategyKind() bool`
+
+HasStrategyKind returns a boolean if a field has been set.
+
+### GetStrategyParams
+
+`func (o *ModelsBuildRevision) GetStrategyParams() map[string]interface{}`
+
+GetStrategyParams returns the StrategyParams field if non-nil, zero value otherwise.
+
+### GetStrategyParamsOk
+
+`func (o *ModelsBuildRevision) GetStrategyParamsOk() (*map[string]interface{}, bool)`
+
+GetStrategyParamsOk returns a tuple with the StrategyParams field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStrategyParams
+
+`func (o *ModelsBuildRevision) SetStrategyParams(v map[string]interface{})`
+
+SetStrategyParams sets StrategyParams field to given value.
+
+### HasStrategyParams
+
+`func (o *ModelsBuildRevision) HasStrategyParams() bool`
+
+HasStrategyParams returns a boolean if a field has been set.
 
 ### GetTriggerSource
 

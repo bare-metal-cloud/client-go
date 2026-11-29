@@ -458,7 +458,7 @@ name again re-grants it with a fresh password.
 	/*
 	PostServicesDatabasesIdConnectionResetPassword Reset database password
 
-	Generates a new password for the database and updates the K8s Secret
+	Generates a new password for the database. Engine-managed databases rotate through the engine escrow: the fresh password is recorded before the route answers, and the keep-data re-apply (async) rolls the database onto it — the new password connects once the database has restarted on it, the old one is refused afterwards. A family with no proven rotation mechanism answers 422 naming the reason; a deployed shape with no rotatable password answers 409; both change nothing.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -638,6 +638,14 @@ verdict. Maintainer tier; legacy rows refuse.
 
 	/*
 	PostServicesDatabasesIdScaleStorage Scale database storage (increase only)
+
+	Grow the database's volume. Grow-only: equal/smaller sizes
+are refused 400; a storage class without volume expansion is
+refused 400 naming the class; a mid-flight expansion is
+refused 409. The 200 response reports the honest pending
+state: volume_status "expanding" (patch accepted, capacity
+catches up asynchronously) or "unverified" (the cluster's
+PVC read was not permitted — the cluster owns the truth).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -4955,7 +4963,7 @@ func (r ApiPostServicesDatabasesIdConnectionResetPasswordRequest) Execute() (map
 /*
 PostServicesDatabasesIdConnectionResetPassword Reset database password
 
-Generates a new password for the database and updates the K8s Secret
+Generates a new password for the database. Engine-managed databases rotate through the engine escrow: the fresh password is recorded before the route answers, and the keep-data re-apply (async) rolls the database onto it — the new password connects once the database has restarted on it, the old one is refused afterwards. A family with no proven rotation mechanism answers 422 naming the reason; a deployed shape with no rotatable password answers 409; both change nothing.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
@@ -5045,6 +5053,28 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdConnectionResetPasswordExec
 			error: localVarHTTPResponse.Status,
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -6609,6 +6639,14 @@ func (r ApiPostServicesDatabasesIdScaleStorageRequest) Execute() (map[string]int
 /*
 PostServicesDatabasesIdScaleStorage Scale database storage (increase only)
 
+Grow the database's volume. Grow-only: equal/smaller sizes
+are refused 400; a storage class without volume expansion is
+refused 400 naming the class; a mid-flight expansion is
+refused 409. The 200 response reports the honest pending
+state: volume_status "expanding" (patch accepted, capacity
+catches up asynchronously) or "unverified" (the cluster's
+PVC read was not permitted — the cluster owns the truth).
+
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
  @return ApiPostServicesDatabasesIdScaleStorageRequest
@@ -6702,6 +6740,17 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdScaleStorageExecute(r ApiPo
 			error: localVarHTTPResponse.Status,
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

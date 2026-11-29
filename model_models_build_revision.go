@@ -46,6 +46,10 @@ type ModelsBuildRevision struct {
 	Revision *int32 `json:"revision,omitempty"`
 	Service *string `json:"service,omitempty"`
 	Stack *string `json:"stack,omitempty"`
+	// StrategyKind is the revision's declared deployment strategy (BAR-5963, FR-K-9 / FR-R-3): rolling (the default — every pre-strategy revision deploys as rolling) or canary. Copied from the attempt ledger row at registration — the control plane's declaration, never the machine completion's claim — written once, never updated; the append-only law covers it like every other column. Migration 20261128060000.
+	StrategyKind *string `json:"strategy_kind,omitempty"`
+	// StrategyParams is the canary declaration's parameter JSON (initial_weight, step_weight, dwell_minutes, promote); NULL for rolling — present exactly when the kind is canary (the same shape law the Configure step's wire holds). Migration 20261128060000.
+	StrategyParams map[string]interface{} `json:"strategy_params,omitempty"`
 	// TriggerSource is what asked for the deploy (the trigger_source grammar above): written once at registration, never updated — the append-only law covers it like every other column.
 	TriggerSource *string `json:"trigger_source,omitempty"`
 	UpdatedAt *string `json:"updated_at,omitempty"`
@@ -580,6 +584,70 @@ func (o *ModelsBuildRevision) SetStack(v string) {
 	o.Stack = &v
 }
 
+// GetStrategyKind returns the StrategyKind field value if set, zero value otherwise.
+func (o *ModelsBuildRevision) GetStrategyKind() string {
+	if o == nil || IsNil(o.StrategyKind) {
+		var ret string
+		return ret
+	}
+	return *o.StrategyKind
+}
+
+// GetStrategyKindOk returns a tuple with the StrategyKind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModelsBuildRevision) GetStrategyKindOk() (*string, bool) {
+	if o == nil || IsNil(o.StrategyKind) {
+		return nil, false
+	}
+	return o.StrategyKind, true
+}
+
+// HasStrategyKind returns a boolean if a field has been set.
+func (o *ModelsBuildRevision) HasStrategyKind() bool {
+	if o != nil && !IsNil(o.StrategyKind) {
+		return true
+	}
+
+	return false
+}
+
+// SetStrategyKind gets a reference to the given string and assigns it to the StrategyKind field.
+func (o *ModelsBuildRevision) SetStrategyKind(v string) {
+	o.StrategyKind = &v
+}
+
+// GetStrategyParams returns the StrategyParams field value if set, zero value otherwise.
+func (o *ModelsBuildRevision) GetStrategyParams() map[string]interface{} {
+	if o == nil || IsNil(o.StrategyParams) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return o.StrategyParams
+}
+
+// GetStrategyParamsOk returns a tuple with the StrategyParams field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModelsBuildRevision) GetStrategyParamsOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.StrategyParams) {
+		return map[string]interface{}{}, false
+	}
+	return o.StrategyParams, true
+}
+
+// HasStrategyParams returns a boolean if a field has been set.
+func (o *ModelsBuildRevision) HasStrategyParams() bool {
+	if o != nil && !IsNil(o.StrategyParams) {
+		return true
+	}
+
+	return false
+}
+
+// SetStrategyParams gets a reference to the given map[string]interface{} and assigns it to the StrategyParams field.
+func (o *ModelsBuildRevision) SetStrategyParams(v map[string]interface{}) {
+	o.StrategyParams = v
+}
+
 // GetTriggerSource returns the TriggerSource field value if set, zero value otherwise.
 func (o *ModelsBuildRevision) GetTriggerSource() string {
 	if o == nil || IsNil(o.TriggerSource) {
@@ -701,6 +769,12 @@ func (o ModelsBuildRevision) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Stack) {
 		toSerialize["stack"] = o.Stack
+	}
+	if !IsNil(o.StrategyKind) {
+		toSerialize["strategy_kind"] = o.StrategyKind
+	}
+	if !IsNil(o.StrategyParams) {
+		toSerialize["strategy_params"] = o.StrategyParams
 	}
 	if !IsNil(o.TriggerSource) {
 		toSerialize["trigger_source"] = o.TriggerSource

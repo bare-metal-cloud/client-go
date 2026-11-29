@@ -26810,7 +26810,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Deploys a bound trigger's watched branch at the provider's current tip through the builder's\nruled gate. The body names the binding by trigger_id or by repo_full (exactly one), and may\ncarry an optional ref: empty = the bound branch's current tip; a branch, tag, or commit SHA\nresolves to a full SHA the dispatch pins (an unknown ref answers 404 ref_not_found). The deploy\nidentity stays the bound branch's install. Every\noutcome state answers 200: dispatched (the attempt is out), queued (every capable machine was\nbusy \u2014 the ledger row is durable and the reconciler drives it), or held (no assigned/reachable\nmachines \u2014 the honest gate state). The answer carries the run reference and, for a dispatched or\nqueued attempt, the attempt_id the console and logs reads key on. An unbound repo is the typed two-doors 404 (bind a trigger, or connect the repo). A Bearer API key lacking the builds:write scope answers the typed 403 insufficient_scope (ADR-096).",
+        "description": "Deploys a bound trigger's watched branch at the provider's current tip through the builder's\nruled gate. The body names the binding by trigger_id or by repo_full (exactly one), and may\ncarry an optional ref: empty = the bound branch's current tip; a branch, tag, or commit SHA\nresolves to a full SHA the dispatch pins (an unknown ref answers 404 ref_not_found). The deploy\nidentity stays the bound branch's install. The body may also declare the deployment strategy\n(BAR-5963 FR-R-3): rolling (the default, no parameters) or canary with its four parameters \u2014\ninitial_weight and step_weight whole percents 1\u201399, dwell_minutes \u2265 1, promote auto|manual;\nan off-grammar declaration answers the typed 422 strategy_invalid. Every\noutcome state answers 200: dispatched (the attempt is out), queued (every capable machine was\nbusy \u2014 the ledger row is durable and the reconciler drives it), or held (no assigned/reachable\nmachines \u2014 the honest gate state). The answer carries the run reference and, for a dispatched or\nqueued attempt, the attempt_id the console and logs reads key on. An unbound repo is the typed two-doors 404 (bind a trigger, or connect the repo). A Bearer API key lacking the builds:write scope answers the typed 403 insufficient_scope (ADR-096).",
         "consumes": [
           "application/json"
         ],
@@ -26923,7 +26923,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Renders the 10.5 Deploys ledger: every registered revision for the stack, grouped per service and\nascending by revision number, scoped to the session's active org AND project. Each row carries the\nrevision number, the outcome, the source commit, the image digest, the registry reference, the\nbuilder image digest, the trigger source, the created time, and the build plan's presence (the plan\nJSON itself is not returned). A scope with zero revisions answers an empty grouping with 200. A Bearer API key lacking the builds:read scope answers the typed 403 insufficient_scope (ADR-096).",
+        "description": "Renders the 10.5 Deploys ledger: every registered revision for the stack, grouped per service and\nascending by revision number, scoped to the session's active org AND project. Each row carries the\nrevision number, the outcome, the source commit, the image digest, the registry reference, the\nbuilder image digest, the trigger source, the declared deployment strategy (strategy_kind, and\nits canary parameters when canary \u2014 BAR-5963), the created time, and the build plan's presence (the plan\nJSON itself is not returned). A scope with zero revisions answers an empty grouping with 200. A Bearer API key lacking the builds:read scope answers the typed 403 insufficient_scope (ADR-096).",
         "produces": [
           "application/json"
         ],
@@ -33616,7 +33616,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Generates a new password for the database and updates the K8s Secret",
+        "description": "Generates a new password for the database. Engine-managed databases rotate through the engine escrow: the fresh password is recorded before the route answers, and the keep-data re-apply (async) rolls the database onto it \u2014 the new password connects once the database has restarted on it, the old one is refused afterwards. A family with no proven rotation mechanism answers 422 naming the reason; a deployed shape with no rotatable password answers 409; both change nothing.",
         "produces": [
           "application/json"
         ],
@@ -33643,6 +33643,20 @@
           },
           "404": {
             "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "the deployed shape carries no rotatable password; nothing was changed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "this engine family cannot rotate yet; nothing was changed",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34408,6 +34422,7 @@
             "CookieAuth": []
           }
         ],
+        "description": "Grow the database's volume. Grow-only: equal/smaller sizes\nare refused 400; a storage class without volume expansion is\nrefused 400 naming the class; a mid-flight expansion is\nrefused 409. The 200 response reports the honest pending\nstate: volume_status \"expanding\" (patch accepted, capacity\ncatches up asynchronously) or \"unverified\" (the cluster's\nPVC read was not permitted \u2014 the cluster owns the truth).",
         "tags": [
           "databases"
         ],
@@ -34432,7 +34447,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "{message, new_size, volume_status}",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34440,6 +34455,13 @@
           },
           "400": {
             "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -38902,6 +38924,27 @@
         }
       }
     },
+    "builder.CanaryParams": {
+      "type": "object",
+      "properties": {
+        "dwell_minutes": {
+          "description": "each step's dwell before the gates decide, minutes \u2265 1",
+          "type": "integer"
+        },
+        "initial_weight": {
+          "description": "the first traffic slice, whole percent 1\u201399",
+          "type": "integer"
+        },
+        "promote": {
+          "description": "auto | manual",
+          "type": "string"
+        },
+        "step_weight": {
+          "description": "the percent added per step, whole percent 1\u201399",
+          "type": "integer"
+        }
+      }
+    },
     "builder.ConsoleLogLine": {
       "type": "object",
       "properties": {
@@ -38985,6 +39028,17 @@
           "items": {
             "$ref": "#/definitions/builder.ConsoleStep"
           }
+        }
+      }
+    },
+    "builder.DeployStrategy": {
+      "type": "object",
+      "properties": {
+        "canary": {
+          "$ref": "#/definitions/builder.CanaryParams"
+        },
+        "kind": {
+          "type": "string"
         }
       }
     },
@@ -41678,6 +41732,13 @@
         },
         "revision": {
           "type": "integer"
+        },
+        "strategy_kind": {
+          "type": "string"
+        },
+        "strategy_params": {
+          "description": "the canary parameters object; the wire is an object, never the RawMessage's array-of-integers projection",
+          "type": "object"
         },
         "trigger_source": {
           "type": "string"
@@ -47902,6 +47963,14 @@
         "repo_full": {
           "type": "string"
         },
+        "strategy": {
+          "description": "Strategy is the optional declared deployment strategy (BAR-5963,\nFR-K-9 / FR-R-3): rolling (the default) or canary with its four\nparameters (weights whole percents 1\u201399, dwell minutes \u2265 1,\npromote auto|manual). An off-grammar declaration is the typed 422\nstrategy_invalid BEFORE any binding or provider work \u2014 a doomed\ndeploy never starts.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/builder.DeployStrategy"
+            }
+          ]
+        },
         "trigger_id": {
           "type": "integer"
         }
@@ -48202,6 +48271,9 @@
         },
         "version": {
           "type": "string"
+        },
+        "volume": {
+          "$ref": "#/definitions/fiber.Map"
         }
       }
     },
@@ -48482,6 +48554,14 @@
         "input": {
           "type": "object",
           "additionalProperties": true
+        },
+        "strategy": {
+          "description": "Strategy is the wizard's rollout declaration (BAR-5963, FR-K-9 /\nFR-R-3 \u2014 additive and omitempty): the same rolling/canary body the\nCLI deploy route accepts. Resolve validates it and writes nothing\n(resolve stays pure); install normalizes it at the closed grammar\ngate and carries it into the build leg's dispatch, so the attempt\nledger row records what the picker declared. Absent on every\npre-BAR-5963 request \u2014 the rolling default, unchanged.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/builder.DeployStrategy"
+            }
+          ]
         },
         "target": {
           "type": "string"
@@ -50576,6 +50656,14 @@
         },
         "stack": {
           "type": "string"
+        },
+        "strategy_kind": {
+          "description": "StrategyKind is the revision's declared deployment strategy\n(BAR-5963, FR-K-9 / FR-R-3): rolling (the default \u2014 every\npre-strategy revision deploys as rolling) or canary. Copied from\nthe attempt ledger row at registration \u2014 the control plane's\ndeclaration, never the machine completion's claim \u2014 written\nonce, never updated; the append-only law covers it like every\nother column. Migration 20261128060000.",
+          "type": "string"
+        },
+        "strategy_params": {
+          "description": "StrategyParams is the canary declaration's parameter JSON\n(initial_weight, step_weight, dwell_minutes, promote); NULL for\nrolling \u2014 present exactly when the kind is canary (the same\nshape law the Configure step's wire holds). Migration\n20261128060000.",
+          "type": "object"
         },
         "trigger_source": {
           "description": "TriggerSource is what asked for the deploy (the trigger_source\ngrammar above): written once at registration, never updated \u2014\nthe append-only law covers it like every other column.",

@@ -32,6 +32,7 @@ Name | Type | Description | Notes
 **Type** | Pointer to [**ModelsDatabaseType**](ModelsDatabaseType.md) |  | [optional] 
 **UpdatedAt** | Pointer to **string** |  | [optional] 
 **Version** | Pointer to **string** |  | [optional] 
+**Volume** | Pointer to **map[string]interface{}** |  | [optional] 
 
 ## Methods
 
@@ -751,6 +752,31 @@ SetVersion sets Version field to given value.
 `func (o *HandlersDatabaseStatusResponse) HasVersion() bool`
 
 HasVersion returns a boolean if a field has been set.
+
+### GetVolume
+
+`func (o *HandlersDatabaseStatusResponse) GetVolume() map[string]interface{}`
+
+GetVolume returns the Volume field if non-nil, zero value otherwise.
+
+### GetVolumeOk
+
+`func (o *HandlersDatabaseStatusResponse) GetVolumeOk() (*map[string]interface{}, bool)`
+
+GetVolumeOk returns a tuple with the Volume field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetVolume
+
+`func (o *HandlersDatabaseStatusResponse) SetVolume(v map[string]interface{})`
+
+SetVolume sets Volume field to given value.
+
+### HasVolume
+
+`func (o *HandlersDatabaseStatusResponse) HasVolume() bool`
+
+HasVolume returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

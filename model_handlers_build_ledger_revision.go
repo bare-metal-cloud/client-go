@@ -29,6 +29,9 @@ type HandlersBuildLedgerRevision struct {
 	Outcome *string `json:"outcome,omitempty"`
 	RegistryRef *string `json:"registry_ref,omitempty"`
 	Revision *int32 `json:"revision,omitempty"`
+	StrategyKind *string `json:"strategy_kind,omitempty"`
+	// the canary parameters object; the wire is an object, never the RawMessage's array-of-integers projection
+	StrategyParams map[string]interface{} `json:"strategy_params,omitempty"`
 	TriggerSource *string `json:"trigger_source,omitempty"`
 }
 
@@ -337,6 +340,70 @@ func (o *HandlersBuildLedgerRevision) SetRevision(v int32) {
 	o.Revision = &v
 }
 
+// GetStrategyKind returns the StrategyKind field value if set, zero value otherwise.
+func (o *HandlersBuildLedgerRevision) GetStrategyKind() string {
+	if o == nil || IsNil(o.StrategyKind) {
+		var ret string
+		return ret
+	}
+	return *o.StrategyKind
+}
+
+// GetStrategyKindOk returns a tuple with the StrategyKind field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersBuildLedgerRevision) GetStrategyKindOk() (*string, bool) {
+	if o == nil || IsNil(o.StrategyKind) {
+		return nil, false
+	}
+	return o.StrategyKind, true
+}
+
+// HasStrategyKind returns a boolean if a field has been set.
+func (o *HandlersBuildLedgerRevision) HasStrategyKind() bool {
+	if o != nil && !IsNil(o.StrategyKind) {
+		return true
+	}
+
+	return false
+}
+
+// SetStrategyKind gets a reference to the given string and assigns it to the StrategyKind field.
+func (o *HandlersBuildLedgerRevision) SetStrategyKind(v string) {
+	o.StrategyKind = &v
+}
+
+// GetStrategyParams returns the StrategyParams field value if set, zero value otherwise.
+func (o *HandlersBuildLedgerRevision) GetStrategyParams() map[string]interface{} {
+	if o == nil || IsNil(o.StrategyParams) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return o.StrategyParams
+}
+
+// GetStrategyParamsOk returns a tuple with the StrategyParams field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersBuildLedgerRevision) GetStrategyParamsOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.StrategyParams) {
+		return map[string]interface{}{}, false
+	}
+	return o.StrategyParams, true
+}
+
+// HasStrategyParams returns a boolean if a field has been set.
+func (o *HandlersBuildLedgerRevision) HasStrategyParams() bool {
+	if o != nil && !IsNil(o.StrategyParams) {
+		return true
+	}
+
+	return false
+}
+
+// SetStrategyParams gets a reference to the given map[string]interface{} and assigns it to the StrategyParams field.
+func (o *HandlersBuildLedgerRevision) SetStrategyParams(v map[string]interface{}) {
+	o.StrategyParams = v
+}
+
 // GetTriggerSource returns the TriggerSource field value if set, zero value otherwise.
 func (o *HandlersBuildLedgerRevision) GetTriggerSource() string {
 	if o == nil || IsNil(o.TriggerSource) {
@@ -405,6 +472,12 @@ func (o HandlersBuildLedgerRevision) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Revision) {
 		toSerialize["revision"] = o.Revision
+	}
+	if !IsNil(o.StrategyKind) {
+		toSerialize["strategy_kind"] = o.StrategyKind
+	}
+	if !IsNil(o.StrategyParams) {
+		toSerialize["strategy_params"] = o.StrategyParams
 	}
 	if !IsNil(o.TriggerSource) {
 		toSerialize["trigger_source"] = o.TriggerSource

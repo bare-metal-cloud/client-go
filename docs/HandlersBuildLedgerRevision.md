@@ -13,6 +13,8 @@ Name | Type | Description | Notes
 **Outcome** | Pointer to **string** |  | [optional] 
 **RegistryRef** | Pointer to **string** |  | [optional] 
 **Revision** | Pointer to **int32** |  | [optional] 
+**StrategyKind** | Pointer to **string** |  | [optional] 
+**StrategyParams** | Pointer to **map[string]interface{}** | the canary parameters object; the wire is an object, never the RawMessage&#39;s array-of-integers projection | [optional] 
 **TriggerSource** | Pointer to **string** |  | [optional] 
 
 ## Methods
@@ -258,6 +260,56 @@ SetRevision sets Revision field to given value.
 `func (o *HandlersBuildLedgerRevision) HasRevision() bool`
 
 HasRevision returns a boolean if a field has been set.
+
+### GetStrategyKind
+
+`func (o *HandlersBuildLedgerRevision) GetStrategyKind() string`
+
+GetStrategyKind returns the StrategyKind field if non-nil, zero value otherwise.
+
+### GetStrategyKindOk
+
+`func (o *HandlersBuildLedgerRevision) GetStrategyKindOk() (*string, bool)`
+
+GetStrategyKindOk returns a tuple with the StrategyKind field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStrategyKind
+
+`func (o *HandlersBuildLedgerRevision) SetStrategyKind(v string)`
+
+SetStrategyKind sets StrategyKind field to given value.
+
+### HasStrategyKind
+
+`func (o *HandlersBuildLedgerRevision) HasStrategyKind() bool`
+
+HasStrategyKind returns a boolean if a field has been set.
+
+### GetStrategyParams
+
+`func (o *HandlersBuildLedgerRevision) GetStrategyParams() map[string]interface{}`
+
+GetStrategyParams returns the StrategyParams field if non-nil, zero value otherwise.
+
+### GetStrategyParamsOk
+
+`func (o *HandlersBuildLedgerRevision) GetStrategyParamsOk() (*map[string]interface{}, bool)`
+
+GetStrategyParamsOk returns a tuple with the StrategyParams field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetStrategyParams
+
+`func (o *HandlersBuildLedgerRevision) SetStrategyParams(v map[string]interface{})`
+
+SetStrategyParams sets StrategyParams field to given value.
+
+### HasStrategyParams
+
+`func (o *HandlersBuildLedgerRevision) HasStrategyParams() bool`
+
+HasStrategyParams returns a boolean if a field has been set.
 
 ### GetTriggerSource
 

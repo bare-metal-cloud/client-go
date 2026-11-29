@@ -22,6 +22,8 @@ var _ MappedNullable = &HandlersBuildDeployRequest{}
 type HandlersBuildDeployRequest struct {
 	Ref *string `json:"ref,omitempty"`
 	RepoFull *string `json:"repo_full,omitempty"`
+	// Strategy is the optional declared deployment strategy (BAR-5963, FR-K-9 / FR-R-3): rolling (the default) or canary with its four parameters (weights whole percents 1–99, dwell minutes ≥ 1, promote auto|manual). An off-grammar declaration is the typed 422 strategy_invalid BEFORE any binding or provider work — a doomed deploy never starts.
+	Strategy *BuilderDeployStrategy `json:"strategy,omitempty"`
 	TriggerId *int32 `json:"trigger_id,omitempty"`
 }
 
@@ -106,6 +108,38 @@ func (o *HandlersBuildDeployRequest) SetRepoFull(v string) {
 	o.RepoFull = &v
 }
 
+// GetStrategy returns the Strategy field value if set, zero value otherwise.
+func (o *HandlersBuildDeployRequest) GetStrategy() BuilderDeployStrategy {
+	if o == nil || IsNil(o.Strategy) {
+		var ret BuilderDeployStrategy
+		return ret
+	}
+	return *o.Strategy
+}
+
+// GetStrategyOk returns a tuple with the Strategy field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersBuildDeployRequest) GetStrategyOk() (*BuilderDeployStrategy, bool) {
+	if o == nil || IsNil(o.Strategy) {
+		return nil, false
+	}
+	return o.Strategy, true
+}
+
+// HasStrategy returns a boolean if a field has been set.
+func (o *HandlersBuildDeployRequest) HasStrategy() bool {
+	if o != nil && !IsNil(o.Strategy) {
+		return true
+	}
+
+	return false
+}
+
+// SetStrategy gets a reference to the given BuilderDeployStrategy and assigns it to the Strategy field.
+func (o *HandlersBuildDeployRequest) SetStrategy(v BuilderDeployStrategy) {
+	o.Strategy = &v
+}
+
 // GetTriggerId returns the TriggerId field value if set, zero value otherwise.
 func (o *HandlersBuildDeployRequest) GetTriggerId() int32 {
 	if o == nil || IsNil(o.TriggerId) {
@@ -153,6 +187,9 @@ func (o HandlersBuildDeployRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.RepoFull) {
 		toSerialize["repo_full"] = o.RepoFull
+	}
+	if !IsNil(o.Strategy) {
+		toSerialize["strategy"] = o.Strategy
 	}
 	if !IsNil(o.TriggerId) {
 		toSerialize["trigger_id"] = o.TriggerId

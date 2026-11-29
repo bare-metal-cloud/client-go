@@ -57,6 +57,7 @@ type HandlersDatabaseStatusResponse struct {
 	Type *ModelsDatabaseType `json:"type,omitempty"`
 	UpdatedAt *string `json:"updated_at,omitempty"`
 	Version *string `json:"version,omitempty"`
+	Volume map[string]interface{} `json:"volume,omitempty"`
 }
 
 // NewHandlersDatabaseStatusResponse instantiates a new HandlersDatabaseStatusResponse object
@@ -972,6 +973,38 @@ func (o *HandlersDatabaseStatusResponse) SetVersion(v string) {
 	o.Version = &v
 }
 
+// GetVolume returns the Volume field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetVolume() map[string]interface{} {
+	if o == nil || IsNil(o.Volume) {
+		var ret map[string]interface{}
+		return ret
+	}
+	return o.Volume
+}
+
+// GetVolumeOk returns a tuple with the Volume field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetVolumeOk() (map[string]interface{}, bool) {
+	if o == nil || IsNil(o.Volume) {
+		return map[string]interface{}{}, false
+	}
+	return o.Volume, true
+}
+
+// HasVolume returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasVolume() bool {
+	if o != nil && !IsNil(o.Volume) {
+		return true
+	}
+
+	return false
+}
+
+// SetVolume gets a reference to the given map[string]interface{} and assigns it to the Volume field.
+func (o *HandlersDatabaseStatusResponse) SetVolume(v map[string]interface{}) {
+	o.Volume = v
+}
+
 func (o HandlersDatabaseStatusResponse) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -1065,6 +1098,9 @@ func (o HandlersDatabaseStatusResponse) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.Version) {
 		toSerialize["version"] = o.Version
+	}
+	if !IsNil(o.Volume) {
+		toSerialize["volume"] = o.Volume
 	}
 	return toSerialize, nil
 }
