@@ -8,11 +8,11 @@ Name | Type | Description | Notes
 **Container** | Pointer to **string** |  | [optional] 
 **CreatedAt** | Pointer to **string** |  | [optional] 
 **Credentials** | Pointer to **map[string]string** | Credentials is ALWAYS a masked view — never decrypted on this path. | [optional] 
-**DefaultBucket** | Pointer to **map[string]interface{}** |  | [optional] 
+**DefaultBucket** | Pointer to **string** |  | [optional] 
 **Endpoint** | Pointer to **string** |  | [optional] 
 **HasVaultCredentials** | Pointer to **bool** | HasVaultCredentials tells the FE whether a \&quot;rotate\&quot; affordance applies. | [optional] 
 **Id** | Pointer to **int32** |  | [optional] 
-**LastUsedAt** | Pointer to **map[string]interface{}** |  | [optional] 
+**LastUsedAt** | Pointer to **string** |  | [optional] 
 **LastVerifiedAt** | Pointer to **string** | LastVerifiedAt is RFC3339 (UTC) or \&quot;\&quot; when the connection has never passed a check (BAR-5678). Populated by the LIST path only — the single-row mutations answer \&quot;\&quot;, the same law as the org responses. | [optional] 
 **LinkedCredentialId** | Pointer to **int32** | LinkedCredentialID is set on link-mode rows of every provider. | [optional] 
 **Name** | Pointer to **string** |  | [optional] 
@@ -142,20 +142,20 @@ HasCredentials returns a boolean if a field has been set.
 
 ### GetDefaultBucket
 
-`func (o *HandlersProjectS3ConnectionResponse) GetDefaultBucket() map[string]interface{}`
+`func (o *HandlersProjectS3ConnectionResponse) GetDefaultBucket() string`
 
 GetDefaultBucket returns the DefaultBucket field if non-nil, zero value otherwise.
 
 ### GetDefaultBucketOk
 
-`func (o *HandlersProjectS3ConnectionResponse) GetDefaultBucketOk() (*map[string]interface{}, bool)`
+`func (o *HandlersProjectS3ConnectionResponse) GetDefaultBucketOk() (*string, bool)`
 
 GetDefaultBucketOk returns a tuple with the DefaultBucket field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetDefaultBucket
 
-`func (o *HandlersProjectS3ConnectionResponse) SetDefaultBucket(v map[string]interface{})`
+`func (o *HandlersProjectS3ConnectionResponse) SetDefaultBucket(v string)`
 
 SetDefaultBucket sets DefaultBucket field to given value.
 
@@ -242,20 +242,20 @@ HasId returns a boolean if a field has been set.
 
 ### GetLastUsedAt
 
-`func (o *HandlersProjectS3ConnectionResponse) GetLastUsedAt() map[string]interface{}`
+`func (o *HandlersProjectS3ConnectionResponse) GetLastUsedAt() string`
 
 GetLastUsedAt returns the LastUsedAt field if non-nil, zero value otherwise.
 
 ### GetLastUsedAtOk
 
-`func (o *HandlersProjectS3ConnectionResponse) GetLastUsedAtOk() (*map[string]interface{}, bool)`
+`func (o *HandlersProjectS3ConnectionResponse) GetLastUsedAtOk() (*string, bool)`
 
 GetLastUsedAtOk returns a tuple with the LastUsedAt field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetLastUsedAt
 
-`func (o *HandlersProjectS3ConnectionResponse) SetLastUsedAt(v map[string]interface{})`
+`func (o *HandlersProjectS3ConnectionResponse) SetLastUsedAt(v string)`
 
 SetLastUsedAt sets LastUsedAt field to given value.
 

@@ -4,6 +4,7 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**DeleteSecretsTypeId**](SecretsAPI.md#DeleteSecretsTypeId) | **Delete** /secrets/{type}/{id} | Delete a keyring secret by type and id
 [**GetOrgsOrgIdS3ConnectionsIdVersions**](SecretsAPI.md#GetOrgsOrgIdS3ConnectionsIdVersions) | **Get** /orgs/{org_id}/s3-connections/{id}/versions | List an org-scoped S3 connection&#39;s credential versions
 [**GetSecrets**](SecretsAPI.md#GetSecrets) | **Get** /secrets | List all secrets in the unified secrets hub
 [**GetSecretsTypeId**](SecretsAPI.md#GetSecretsTypeId) | **Get** /secrets/{type}/{id} | Get one keyring secret&#39;s detail bundle
@@ -13,6 +14,79 @@ Method | HTTP request | Description
 [**PostSecretsTypeIdTestConnection**](SecretsAPI.md#PostSecretsTypeIdTestConnection) | **Post** /secrets/{type}/{id}/test-connection | Test a secret&#39;s connection
 [**PostSecretsTypeIdVersionsVersionNumberRollback**](SecretsAPI.md#PostSecretsTypeIdVersionsVersionNumberRollback) | **Post** /secrets/{type}/{id}/versions/{version_number}/rollback | Roll back secret to a prior version (copy-forward)
 
+
+
+## DeleteSecretsTypeId
+
+> DeleteSecretsTypeId(ctx, type_, id).Force(force).Execute()
+
+Delete a keyring secret by type and id
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	type_ := "type__example" // string | Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)
+	id := "id_example" // string | Secret ID
+	force := true // bool | Force the delete past the reference guard (admin/owner only) (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.SecretsAPI.DeleteSecretsTypeId(context.Background(), type_, id).Force(force).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `SecretsAPI.DeleteSecretsTypeId``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**type_** | **string** | Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection) | 
+**id** | **string** | Secret ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteSecretsTypeIdRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **force** | **bool** | Force the delete past the reference guard (admin/owner only) | 
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## GetOrgsOrgIdS3ConnectionsIdVersions

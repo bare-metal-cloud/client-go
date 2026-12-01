@@ -22,7 +22,7 @@ var _ MappedNullable = &StorageusageVolumeUsage{}
 type StorageusageVolumeUsage struct {
 	ActiveAlerts *int32 `json:"active_alerts,omitempty"`
 	AlertSeverity *string `json:"alert_severity,omitempty"`
-	CapacityBytes *int32 `json:"capacity_bytes,omitempty"`
+	CapacityBytes *int64 `json:"capacity_bytes,omitempty"`
 	ClusterId *int32 `json:"cluster_id,omitempty"`
 	InstallName *string `json:"install_name,omitempty"`
 	Namespace *string `json:"namespace,omitempty"`
@@ -31,7 +31,7 @@ type StorageusageVolumeUsage struct {
 	PvcName *string `json:"pvc_name,omitempty"`
 	SampledAt *string `json:"sampled_at,omitempty"`
 	StorageClass *string `json:"storage_class,omitempty"`
-	UsedBytes *int32 `json:"used_bytes,omitempty"`
+	UsedBytes *int64 `json:"used_bytes,omitempty"`
 	WorkloadClass *string `json:"workload_class,omitempty"`
 	WorkloadKind *string `json:"workload_kind,omitempty"`
 	WorkloadName *string `json:"workload_name,omitempty"`
@@ -119,9 +119,9 @@ func (o *StorageusageVolumeUsage) SetAlertSeverity(v string) {
 }
 
 // GetCapacityBytes returns the CapacityBytes field value if set, zero value otherwise.
-func (o *StorageusageVolumeUsage) GetCapacityBytes() int32 {
+func (o *StorageusageVolumeUsage) GetCapacityBytes() int64 {
 	if o == nil || IsNil(o.CapacityBytes) {
-		var ret int32
+		var ret int64
 		return ret
 	}
 	return *o.CapacityBytes
@@ -129,7 +129,7 @@ func (o *StorageusageVolumeUsage) GetCapacityBytes() int32 {
 
 // GetCapacityBytesOk returns a tuple with the CapacityBytes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *StorageusageVolumeUsage) GetCapacityBytesOk() (*int32, bool) {
+func (o *StorageusageVolumeUsage) GetCapacityBytesOk() (*int64, bool) {
 	if o == nil || IsNil(o.CapacityBytes) {
 		return nil, false
 	}
@@ -145,8 +145,8 @@ func (o *StorageusageVolumeUsage) HasCapacityBytes() bool {
 	return false
 }
 
-// SetCapacityBytes gets a reference to the given int32 and assigns it to the CapacityBytes field.
-func (o *StorageusageVolumeUsage) SetCapacityBytes(v int32) {
+// SetCapacityBytes gets a reference to the given int64 and assigns it to the CapacityBytes field.
+func (o *StorageusageVolumeUsage) SetCapacityBytes(v int64) {
 	o.CapacityBytes = &v
 }
 
@@ -407,9 +407,9 @@ func (o *StorageusageVolumeUsage) SetStorageClass(v string) {
 }
 
 // GetUsedBytes returns the UsedBytes field value if set, zero value otherwise.
-func (o *StorageusageVolumeUsage) GetUsedBytes() int32 {
+func (o *StorageusageVolumeUsage) GetUsedBytes() int64 {
 	if o == nil || IsNil(o.UsedBytes) {
-		var ret int32
+		var ret int64
 		return ret
 	}
 	return *o.UsedBytes
@@ -417,7 +417,7 @@ func (o *StorageusageVolumeUsage) GetUsedBytes() int32 {
 
 // GetUsedBytesOk returns a tuple with the UsedBytes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *StorageusageVolumeUsage) GetUsedBytesOk() (*int32, bool) {
+func (o *StorageusageVolumeUsage) GetUsedBytesOk() (*int64, bool) {
 	if o == nil || IsNil(o.UsedBytes) {
 		return nil, false
 	}
@@ -433,8 +433,8 @@ func (o *StorageusageVolumeUsage) HasUsedBytes() bool {
 	return false
 }
 
-// SetUsedBytes gets a reference to the given int32 and assigns it to the UsedBytes field.
-func (o *StorageusageVolumeUsage) SetUsedBytes(v int32) {
+// SetUsedBytes gets a reference to the given int64 and assigns it to the UsedBytes field.
+func (o *StorageusageVolumeUsage) SetUsedBytes(v int64) {
 	o.UsedBytes = &v
 }
 

@@ -23,11 +23,11 @@ type HandlersStorageOverviewResponse struct {
 	// ActiveStorageAlerts counts the org's unresolved storage_volume and storage_bucket alert events — the same active predicate both per-resource status reads use.
 	ActiveStorageAlerts *int32 `json:"active_storage_alerts,omitempty"`
 	// BucketBytes sums every bucket's latest snapshot across the org's S3 connections. Null until a bucket snapshot carries bytes (LB-1 not landed), and never counting a partial snapshot (a lower bound).
-	BucketBytes *int32 `json:"bucket_bytes,omitempty"`
+	BucketBytes *int64 `json:"bucket_bytes,omitempty"`
 	BucketsMeasured *int32 `json:"buckets_measured,omitempty"`
-	VolumeProvisionedBytes *int32 `json:"volume_provisioned_bytes,omitempty"`
+	VolumeProvisionedBytes *int64 `json:"volume_provisioned_bytes,omitempty"`
 	// VolumeUsedBytes and VolumeProvisionedBytes sum the org's latest volume readings over one reading set: the volumes that reported BOTH figures. Null when no volume did. VolumesMeasured counts exactly that set, so the count and the two sums always name the same volumes.
-	VolumeUsedBytes *int32 `json:"volume_used_bytes,omitempty"`
+	VolumeUsedBytes *int64 `json:"volume_used_bytes,omitempty"`
 	// VolumesFullWithin14d counts volumes whose fill projection lands within 14 days. A volume with no real projection (not enough history, no growth, no capacity) is never counted.
 	VolumesFullWithin14d *int32 `json:"volumes_full_within_14d,omitempty"`
 	VolumesMeasured *int32 `json:"volumes_measured,omitempty"`
@@ -83,9 +83,9 @@ func (o *HandlersStorageOverviewResponse) SetActiveStorageAlerts(v int32) {
 }
 
 // GetBucketBytes returns the BucketBytes field value if set, zero value otherwise.
-func (o *HandlersStorageOverviewResponse) GetBucketBytes() int32 {
+func (o *HandlersStorageOverviewResponse) GetBucketBytes() int64 {
 	if o == nil || IsNil(o.BucketBytes) {
-		var ret int32
+		var ret int64
 		return ret
 	}
 	return *o.BucketBytes
@@ -93,7 +93,7 @@ func (o *HandlersStorageOverviewResponse) GetBucketBytes() int32 {
 
 // GetBucketBytesOk returns a tuple with the BucketBytes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *HandlersStorageOverviewResponse) GetBucketBytesOk() (*int32, bool) {
+func (o *HandlersStorageOverviewResponse) GetBucketBytesOk() (*int64, bool) {
 	if o == nil || IsNil(o.BucketBytes) {
 		return nil, false
 	}
@@ -109,8 +109,8 @@ func (o *HandlersStorageOverviewResponse) HasBucketBytes() bool {
 	return false
 }
 
-// SetBucketBytes gets a reference to the given int32 and assigns it to the BucketBytes field.
-func (o *HandlersStorageOverviewResponse) SetBucketBytes(v int32) {
+// SetBucketBytes gets a reference to the given int64 and assigns it to the BucketBytes field.
+func (o *HandlersStorageOverviewResponse) SetBucketBytes(v int64) {
 	o.BucketBytes = &v
 }
 
@@ -147,9 +147,9 @@ func (o *HandlersStorageOverviewResponse) SetBucketsMeasured(v int32) {
 }
 
 // GetVolumeProvisionedBytes returns the VolumeProvisionedBytes field value if set, zero value otherwise.
-func (o *HandlersStorageOverviewResponse) GetVolumeProvisionedBytes() int32 {
+func (o *HandlersStorageOverviewResponse) GetVolumeProvisionedBytes() int64 {
 	if o == nil || IsNil(o.VolumeProvisionedBytes) {
-		var ret int32
+		var ret int64
 		return ret
 	}
 	return *o.VolumeProvisionedBytes
@@ -157,7 +157,7 @@ func (o *HandlersStorageOverviewResponse) GetVolumeProvisionedBytes() int32 {
 
 // GetVolumeProvisionedBytesOk returns a tuple with the VolumeProvisionedBytes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *HandlersStorageOverviewResponse) GetVolumeProvisionedBytesOk() (*int32, bool) {
+func (o *HandlersStorageOverviewResponse) GetVolumeProvisionedBytesOk() (*int64, bool) {
 	if o == nil || IsNil(o.VolumeProvisionedBytes) {
 		return nil, false
 	}
@@ -173,15 +173,15 @@ func (o *HandlersStorageOverviewResponse) HasVolumeProvisionedBytes() bool {
 	return false
 }
 
-// SetVolumeProvisionedBytes gets a reference to the given int32 and assigns it to the VolumeProvisionedBytes field.
-func (o *HandlersStorageOverviewResponse) SetVolumeProvisionedBytes(v int32) {
+// SetVolumeProvisionedBytes gets a reference to the given int64 and assigns it to the VolumeProvisionedBytes field.
+func (o *HandlersStorageOverviewResponse) SetVolumeProvisionedBytes(v int64) {
 	o.VolumeProvisionedBytes = &v
 }
 
 // GetVolumeUsedBytes returns the VolumeUsedBytes field value if set, zero value otherwise.
-func (o *HandlersStorageOverviewResponse) GetVolumeUsedBytes() int32 {
+func (o *HandlersStorageOverviewResponse) GetVolumeUsedBytes() int64 {
 	if o == nil || IsNil(o.VolumeUsedBytes) {
-		var ret int32
+		var ret int64
 		return ret
 	}
 	return *o.VolumeUsedBytes
@@ -189,7 +189,7 @@ func (o *HandlersStorageOverviewResponse) GetVolumeUsedBytes() int32 {
 
 // GetVolumeUsedBytesOk returns a tuple with the VolumeUsedBytes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *HandlersStorageOverviewResponse) GetVolumeUsedBytesOk() (*int32, bool) {
+func (o *HandlersStorageOverviewResponse) GetVolumeUsedBytesOk() (*int64, bool) {
 	if o == nil || IsNil(o.VolumeUsedBytes) {
 		return nil, false
 	}
@@ -205,8 +205,8 @@ func (o *HandlersStorageOverviewResponse) HasVolumeUsedBytes() bool {
 	return false
 }
 
-// SetVolumeUsedBytes gets a reference to the given int32 and assigns it to the VolumeUsedBytes field.
-func (o *HandlersStorageOverviewResponse) SetVolumeUsedBytes(v int32) {
+// SetVolumeUsedBytes gets a reference to the given int64 and assigns it to the VolumeUsedBytes field.
+func (o *HandlersStorageOverviewResponse) SetVolumeUsedBytes(v int64) {
 	o.VolumeUsedBytes = &v
 }
 

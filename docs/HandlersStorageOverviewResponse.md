@@ -5,10 +5,10 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ActiveStorageAlerts** | Pointer to **int32** | ActiveStorageAlerts counts the org&#39;s unresolved storage_volume and storage_bucket alert events — the same active predicate both per-resource status reads use. | [optional] 
-**BucketBytes** | Pointer to **int32** | BucketBytes sums every bucket&#39;s latest snapshot across the org&#39;s S3 connections. Null until a bucket snapshot carries bytes (LB-1 not landed), and never counting a partial snapshot (a lower bound). | [optional] 
+**BucketBytes** | Pointer to **int64** | BucketBytes sums every bucket&#39;s latest snapshot across the org&#39;s S3 connections. Null until a bucket snapshot carries bytes (LB-1 not landed), and never counting a partial snapshot (a lower bound). | [optional] 
 **BucketsMeasured** | Pointer to **int32** |  | [optional] 
-**VolumeProvisionedBytes** | Pointer to **int32** |  | [optional] 
-**VolumeUsedBytes** | Pointer to **int32** | VolumeUsedBytes and VolumeProvisionedBytes sum the org&#39;s latest volume readings over one reading set: the volumes that reported BOTH figures. Null when no volume did. VolumesMeasured counts exactly that set, so the count and the two sums always name the same volumes. | [optional] 
+**VolumeProvisionedBytes** | Pointer to **int64** |  | [optional] 
+**VolumeUsedBytes** | Pointer to **int64** | VolumeUsedBytes and VolumeProvisionedBytes sum the org&#39;s latest volume readings over one reading set: the volumes that reported BOTH figures. Null when no volume did. VolumesMeasured counts exactly that set, so the count and the two sums always name the same volumes. | [optional] 
 **VolumesFullWithin14d** | Pointer to **int32** | VolumesFullWithin14d counts volumes whose fill projection lands within 14 days. A volume with no real projection (not enough history, no growth, no capacity) is never counted. | [optional] 
 **VolumesMeasured** | Pointer to **int32** |  | [optional] 
 
@@ -58,20 +58,20 @@ HasActiveStorageAlerts returns a boolean if a field has been set.
 
 ### GetBucketBytes
 
-`func (o *HandlersStorageOverviewResponse) GetBucketBytes() int32`
+`func (o *HandlersStorageOverviewResponse) GetBucketBytes() int64`
 
 GetBucketBytes returns the BucketBytes field if non-nil, zero value otherwise.
 
 ### GetBucketBytesOk
 
-`func (o *HandlersStorageOverviewResponse) GetBucketBytesOk() (*int32, bool)`
+`func (o *HandlersStorageOverviewResponse) GetBucketBytesOk() (*int64, bool)`
 
 GetBucketBytesOk returns a tuple with the BucketBytes field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetBucketBytes
 
-`func (o *HandlersStorageOverviewResponse) SetBucketBytes(v int32)`
+`func (o *HandlersStorageOverviewResponse) SetBucketBytes(v int64)`
 
 SetBucketBytes sets BucketBytes field to given value.
 
@@ -108,20 +108,20 @@ HasBucketsMeasured returns a boolean if a field has been set.
 
 ### GetVolumeProvisionedBytes
 
-`func (o *HandlersStorageOverviewResponse) GetVolumeProvisionedBytes() int32`
+`func (o *HandlersStorageOverviewResponse) GetVolumeProvisionedBytes() int64`
 
 GetVolumeProvisionedBytes returns the VolumeProvisionedBytes field if non-nil, zero value otherwise.
 
 ### GetVolumeProvisionedBytesOk
 
-`func (o *HandlersStorageOverviewResponse) GetVolumeProvisionedBytesOk() (*int32, bool)`
+`func (o *HandlersStorageOverviewResponse) GetVolumeProvisionedBytesOk() (*int64, bool)`
 
 GetVolumeProvisionedBytesOk returns a tuple with the VolumeProvisionedBytes field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetVolumeProvisionedBytes
 
-`func (o *HandlersStorageOverviewResponse) SetVolumeProvisionedBytes(v int32)`
+`func (o *HandlersStorageOverviewResponse) SetVolumeProvisionedBytes(v int64)`
 
 SetVolumeProvisionedBytes sets VolumeProvisionedBytes field to given value.
 
@@ -133,20 +133,20 @@ HasVolumeProvisionedBytes returns a boolean if a field has been set.
 
 ### GetVolumeUsedBytes
 
-`func (o *HandlersStorageOverviewResponse) GetVolumeUsedBytes() int32`
+`func (o *HandlersStorageOverviewResponse) GetVolumeUsedBytes() int64`
 
 GetVolumeUsedBytes returns the VolumeUsedBytes field if non-nil, zero value otherwise.
 
 ### GetVolumeUsedBytesOk
 
-`func (o *HandlersStorageOverviewResponse) GetVolumeUsedBytesOk() (*int32, bool)`
+`func (o *HandlersStorageOverviewResponse) GetVolumeUsedBytesOk() (*int64, bool)`
 
 GetVolumeUsedBytesOk returns a tuple with the VolumeUsedBytes field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetVolumeUsedBytes
 
-`func (o *HandlersStorageOverviewResponse) SetVolumeUsedBytes(v int32)`
+`func (o *HandlersStorageOverviewResponse) SetVolumeUsedBytes(v int64)`
 
 SetVolumeUsedBytes sets VolumeUsedBytes field to given value.
 
