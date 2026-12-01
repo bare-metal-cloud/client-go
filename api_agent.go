@@ -223,6 +223,8 @@ type ApiGetAgentManifestsRequest struct {
 	name *string
 	namespace *string
 	imageTag *string
+	guardPubkey *string
+	guardRoster *string
 }
 
 // Agent registration token (short token)
@@ -246,6 +248,18 @@ func (r ApiGetAgentManifestsRequest) Namespace(namespace string) ApiGetAgentMani
 // Agent image tag (default: the platform&#39;s configured released tag, AGENT_K8S_IMAGE_TAG; &#39;latest&#39; stays available as an explicit override)
 func (r ApiGetAgentManifestsRequest) ImageTag(imageTag string) ApiGetAgentManifestsRequest {
 	r.imageTag = &imageTag
+	return r
+}
+
+// Guard enrollment (BAR-8190): base64-std 32-byte Ed25519 PUBLIC key, browser-derived; substituted into the bootstrap Secret. Absent/empty boots the agent honestly unenrolled; malformed material refuses the render with 400
+func (r ApiGetAgentManifestsRequest) GuardPubkey(guardPubkey string) ApiGetAgentManifestsRequest {
+	r.guardPubkey = &guardPubkey
+	return r
+}
+
+// Guard enrollment (BAR-8190): comma-separated base64-std 32-byte Ed25519 public keys (the per-user mint roster); one malformed member refuses the whole roster with 400
+func (r ApiGetAgentManifestsRequest) GuardRoster(guardRoster string) ApiGetAgentManifestsRequest {
+	r.guardRoster = &guardRoster
 	return r
 }
 
@@ -302,6 +316,12 @@ func (a *AgentAPIService) GetAgentManifestsExecute(r ApiGetAgentManifestsRequest
 	if r.imageTag != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "imageTag", r.imageTag, "", "")
 	}
+	if r.guardPubkey != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "guardPubkey", r.guardPubkey, "", "")
+	}
+	if r.guardRoster != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "guardRoster", r.guardRoster, "", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -340,6 +360,17 @@ func (a *AgentAPIService) GetAgentManifestsExecute(r ApiGetAgentManifestsRequest
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]string

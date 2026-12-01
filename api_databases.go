@@ -266,11 +266,13 @@ admins only. PostgreSQL, running databases only.
 	GetServicesDatabasesIdSchemaExecute(r ApiGetServicesDatabasesIdSchemaRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
-	GetServicesDatabasesIdSchemaSchemaTablesTableColumns List one relation's columns
+	GetServicesDatabasesIdSchemaSchemaTablesTableColumns Describe one relation: columns, indexes and constraints
 
-	The schema browser's column list for one relation (position order,
-the engine's own type names). Owner and org admins only.
-PostgreSQL, running databases only.
+	The schema browser's relation detail for one relation, in one fixed
+catalog read: its columns (position order, the engine's own type
+names), its indexes (the engine's own CREATE INDEX statements) and
+its constraints (kind-labelled, the engine's own definitions). Owner
+and org admins only. PostgreSQL, running databases only.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -3030,11 +3032,13 @@ func (r ApiGetServicesDatabasesIdSchemaSchemaTablesTableColumnsRequest) Execute(
 }
 
 /*
-GetServicesDatabasesIdSchemaSchemaTablesTableColumns List one relation's columns
+GetServicesDatabasesIdSchemaSchemaTablesTableColumns Describe one relation: columns, indexes and constraints
 
-The schema browser's column list for one relation (position order,
-the engine's own type names). Owner and org admins only.
-PostgreSQL, running databases only.
+The schema browser's relation detail for one relation, in one fixed
+catalog read: its columns (position order, the engine's own type
+names), its indexes (the engine's own CREATE INDEX statements) and
+its constraints (kind-labelled, the engine's own definitions). Owner
+and org admins only. PostgreSQL, running databases only.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID

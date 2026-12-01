@@ -794,6 +794,21 @@ paths:
         name: imageTag
         schema:
           type: string
+      - description: "Guard enrollment (BAR-8190): base64-std 32-byte Ed25519 PUBLIC\
+          \ key, browser-derived; substituted into the bootstrap Secret. Absent/empty\
+          \ boots the agent honestly unenrolled; malformed material refuses the render\
+          \ with 400"
+        in: query
+        name: guardPubkey
+        schema:
+          type: string
+      - description: "Guard enrollment (BAR-8190): comma-separated base64-std 32-byte\
+          \ Ed25519 public keys (the per-user mint roster); one malformed member refuses\
+          \ the whole roster with 400"
+        in: query
+        name: guardRoster
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -801,6 +816,14 @@ paths:
               schema:
                 type: string
           description: YAML manifest
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -28740,9 +28763,11 @@ paths:
   /services/databases/{id}/schema/{schema}/tables/{table}/columns:
     get:
       description: |-
-        The schema browser's column list for one relation (position order,
-        the engine's own type names). Owner and org admins only.
-        PostgreSQL, running databases only.
+        The schema browser's relation detail for one relation, in one fixed
+        catalog read: its columns (position order, the engine's own type
+        names), its indexes (the engine's own CREATE INDEX statements) and
+        its constraints (kind-labelled, the engine's own definitions). Owner
+        and org admins only. PostgreSQL, running databases only.
       operationId: GetServicesDatabasesIdSchemaSchemaTablesTableColumns
       parameters:
       - description: Database ID
@@ -28822,7 +28847,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
-      summary: List one relation's columns
+      summary: "Describe one relation: columns, indexes and constraints"
       tags:
       - databases
   /services/databases/{id}/start:
