@@ -658,7 +658,7 @@ PVC read was not permitted — the cluster owns the truth).
 	PostServicesDatabasesIdScaleStorageExecute(r ApiPostServicesDatabasesIdScaleStorageRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
-	PostServicesDatabasesIdStart Start a stopped database (restore replicas)
+	PostServicesDatabasesIdStart Start a stopped database (unhibernate the cluster)
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -671,7 +671,7 @@ PVC read was not permitted — the cluster owns the truth).
 	PostServicesDatabasesIdStartExecute(r ApiPostServicesDatabasesIdStartRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
-	PostServicesDatabasesIdStop Stop a database (scale to 0 replicas)
+	PostServicesDatabasesIdStop Stop a database (hibernate the cluster, data kept)
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -5094,6 +5094,17 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdConnectionResetPasswordExec
 			}
 					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
 					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -6209,6 +6220,20 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdRestoreExecute(r ApiPostSer
 			}
 		}
 	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -6398,6 +6423,20 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdRestoreDumpExecute(r ApiPos
 					key = apiKey.Key
 				}
 				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
 			}
 		}
 	}
@@ -6786,7 +6825,7 @@ func (r ApiPostServicesDatabasesIdStartRequest) Execute() (map[string]interface{
 }
 
 /*
-PostServicesDatabasesIdStart Start a stopped database (restore replicas)
+PostServicesDatabasesIdStart Start a stopped database (unhibernate the cluster)
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
@@ -6908,7 +6947,7 @@ func (r ApiPostServicesDatabasesIdStopRequest) Execute() (map[string]interface{}
 }
 
 /*
-PostServicesDatabasesIdStop Stop a database (scale to 0 replicas)
+PostServicesDatabasesIdStop Stop a database (hibernate the cluster, data kept)
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID

@@ -4,8 +4,75 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**PostOrganizations**](OrganizationsAPI.md#PostOrganizations) | **Post** /organizations | Create an organisation (slug, default project and vault provisioned atomically)
 [**PutApiV1OrganizationsOrgIdUsageMeasurement**](OrganizationsAPI.md#PutApiV1OrganizationsOrgIdUsageMeasurement) | **Put** /api/v1/organizations/{org_id}/usage-measurement | Set the organization&#39;s usage-measurement toggle
 
+
+
+## PostOrganizations
+
+> HandlersCreateOrganizationResponse PostOrganizations(ctx).Body(body).Execute()
+
+Create an organisation (slug, default project and vault provisioned atomically)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	body := *openapiclient.NewHandlersCreateOrganizationRequest() // HandlersCreateOrganizationRequest | Organisation name, optional slug, vault password; optional browser-provisioned vault material
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.OrganizationsAPI.PostOrganizations(context.Background()).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.PostOrganizations``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostOrganizations`: HandlersCreateOrganizationResponse
+	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.PostOrganizations`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostOrganizationsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**HandlersCreateOrganizationRequest**](HandlersCreateOrganizationRequest.md) | Organisation name, optional slug, vault password; optional browser-provisioned vault material | 
+
+### Return type
+
+[**HandlersCreateOrganizationResponse**](HandlersCreateOrganizationResponse.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## PutApiV1OrganizationsOrgIdUsageMeasurement

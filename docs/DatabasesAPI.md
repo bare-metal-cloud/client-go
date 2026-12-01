@@ -41,8 +41,8 @@ Method | HTTP request | Description
 [**PostServicesDatabasesIdRestoreDump**](DatabasesAPI.md#PostServicesDatabasesIdRestoreDump) | **Post** /services/databases/{id}/restore-dump | Restore ONE managed database from a raw dump file
 [**PostServicesDatabasesIdScaleResources**](DatabasesAPI.md#PostServicesDatabasesIdScaleResources) | **Post** /services/databases/{id}/scale-resources | Scale database CPU/memory resources
 [**PostServicesDatabasesIdScaleStorage**](DatabasesAPI.md#PostServicesDatabasesIdScaleStorage) | **Post** /services/databases/{id}/scale-storage | Scale database storage (increase only)
-[**PostServicesDatabasesIdStart**](DatabasesAPI.md#PostServicesDatabasesIdStart) | **Post** /services/databases/{id}/start | Start a stopped database (restore replicas)
-[**PostServicesDatabasesIdStop**](DatabasesAPI.md#PostServicesDatabasesIdStop) | **Post** /services/databases/{id}/stop | Stop a database (scale to 0 replicas)
+[**PostServicesDatabasesIdStart**](DatabasesAPI.md#PostServicesDatabasesIdStart) | **Post** /services/databases/{id}/start | Start a stopped database (unhibernate the cluster)
+[**PostServicesDatabasesIdStop**](DatabasesAPI.md#PostServicesDatabasesIdStop) | **Post** /services/databases/{id}/stop | Stop a database (hibernate the cluster, data kept)
 [**PostServicesDatabasesIdUpgrade**](DatabasesAPI.md#PostServicesDatabasesIdUpgrade) | **Post** /services/databases/{id}/upgrade | Upgrade a database (deploykit engine)
 [**PutServicesDatabasesIdAdminParametersName**](DatabasesAPI.md#PutServicesDatabasesIdAdminParametersName) | **Put** /services/databases/{id}/admin/parameters/{name} | Edit one engine parameter on a database service
 
@@ -2421,7 +2421,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[CookieAuth](../README.md#CookieAuth)
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -2493,7 +2493,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-[CookieAuth](../README.md#CookieAuth)
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -2651,7 +2651,7 @@ Name | Type | Description  | Notes
 
 > map[string]interface{} PostServicesDatabasesIdStart(ctx, id).Execute()
 
-Start a stopped database (restore replicas)
+Start a stopped database (unhibernate the cluster)
 
 ### Example
 
@@ -2719,7 +2719,7 @@ Name | Type | Description  | Notes
 
 > map[string]interface{} PostServicesDatabasesIdStop(ctx, id).Request(request).Execute()
 
-Stop a database (scale to 0 replicas)
+Stop a database (hibernate the cluster, data kept)
 
 ### Example
 

@@ -26,12 +26,12 @@ type HandlersOrgS3ConnectionResponse struct {
 	CreatedAt *string `json:"created_at,omitempty"`
 	// Credentials is ALWAYS a masked view. The list path does not even decrypt (AC5); the create/edit paths return this same minimal placeholder.
 	Credentials *map[string]string `json:"credentials,omitempty"`
-	DefaultBucket map[string]interface{} `json:"default_bucket,omitempty"`
+	DefaultBucket *string `json:"default_bucket,omitempty"`
 	Endpoint *string `json:"endpoint,omitempty"`
 	// HasVaultCredentials tells the FE whether a \"rotate\" affordance applies (104.4). It does NOT leak the secret.
 	HasVaultCredentials *bool `json:"has_vault_credentials,omitempty"`
 	Id *int32 `json:"id,omitempty"`
-	LastUsedAt map[string]interface{} `json:"last_used_at,omitempty"`
+	LastUsedAt *string `json:"last_used_at,omitempty"`
 	// LastVerifiedAt is RFC3339 (UTC) or \"\" when the connection has never passed a check (BAR-5678). Populated by the LIST path from one bulk read of the verification ledger; the create/update/rotate responses carry \"\" (the zero value) — the same law as the project scope.
 	LastVerifiedAt *string `json:"last_verified_at,omitempty"`
 	// LinkedCredentialID is set on link-mode rows of every provider (issue #3874; azblob since #3576): the connection authenticates through that org cloud credential and stores no vault credentials of its own, so a key rotation does not apply to it.
@@ -189,19 +189,19 @@ func (o *HandlersOrgS3ConnectionResponse) SetCredentials(v map[string]string) {
 }
 
 // GetDefaultBucket returns the DefaultBucket field value if set, zero value otherwise.
-func (o *HandlersOrgS3ConnectionResponse) GetDefaultBucket() map[string]interface{} {
+func (o *HandlersOrgS3ConnectionResponse) GetDefaultBucket() string {
 	if o == nil || IsNil(o.DefaultBucket) {
-		var ret map[string]interface{}
+		var ret string
 		return ret
 	}
-	return o.DefaultBucket
+	return *o.DefaultBucket
 }
 
 // GetDefaultBucketOk returns a tuple with the DefaultBucket field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *HandlersOrgS3ConnectionResponse) GetDefaultBucketOk() (map[string]interface{}, bool) {
+func (o *HandlersOrgS3ConnectionResponse) GetDefaultBucketOk() (*string, bool) {
 	if o == nil || IsNil(o.DefaultBucket) {
-		return map[string]interface{}{}, false
+		return nil, false
 	}
 	return o.DefaultBucket, true
 }
@@ -215,9 +215,9 @@ func (o *HandlersOrgS3ConnectionResponse) HasDefaultBucket() bool {
 	return false
 }
 
-// SetDefaultBucket gets a reference to the given map[string]interface{} and assigns it to the DefaultBucket field.
-func (o *HandlersOrgS3ConnectionResponse) SetDefaultBucket(v map[string]interface{}) {
-	o.DefaultBucket = v
+// SetDefaultBucket gets a reference to the given string and assigns it to the DefaultBucket field.
+func (o *HandlersOrgS3ConnectionResponse) SetDefaultBucket(v string) {
+	o.DefaultBucket = &v
 }
 
 // GetEndpoint returns the Endpoint field value if set, zero value otherwise.
@@ -317,19 +317,19 @@ func (o *HandlersOrgS3ConnectionResponse) SetId(v int32) {
 }
 
 // GetLastUsedAt returns the LastUsedAt field value if set, zero value otherwise.
-func (o *HandlersOrgS3ConnectionResponse) GetLastUsedAt() map[string]interface{} {
+func (o *HandlersOrgS3ConnectionResponse) GetLastUsedAt() string {
 	if o == nil || IsNil(o.LastUsedAt) {
-		var ret map[string]interface{}
+		var ret string
 		return ret
 	}
-	return o.LastUsedAt
+	return *o.LastUsedAt
 }
 
 // GetLastUsedAtOk returns a tuple with the LastUsedAt field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *HandlersOrgS3ConnectionResponse) GetLastUsedAtOk() (map[string]interface{}, bool) {
+func (o *HandlersOrgS3ConnectionResponse) GetLastUsedAtOk() (*string, bool) {
 	if o == nil || IsNil(o.LastUsedAt) {
-		return map[string]interface{}{}, false
+		return nil, false
 	}
 	return o.LastUsedAt, true
 }
@@ -343,9 +343,9 @@ func (o *HandlersOrgS3ConnectionResponse) HasLastUsedAt() bool {
 	return false
 }
 
-// SetLastUsedAt gets a reference to the given map[string]interface{} and assigns it to the LastUsedAt field.
-func (o *HandlersOrgS3ConnectionResponse) SetLastUsedAt(v map[string]interface{}) {
-	o.LastUsedAt = v
+// SetLastUsedAt gets a reference to the given string and assigns it to the LastUsedAt field.
+func (o *HandlersOrgS3ConnectionResponse) SetLastUsedAt(v string) {
+	o.LastUsedAt = &v
 }
 
 // GetLastVerifiedAt returns the LastVerifiedAt field value if set, zero value otherwise.

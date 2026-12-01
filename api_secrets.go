@@ -24,6 +24,26 @@ import (
 type SecretsAPI interface {
 
 	/*
+	DeleteSecretsTypeId Delete a keyring secret by type and id
+
+	Unified keyring delete: dispatches to the per-type delete path
+(ssh_key, cloud_credential, s3_connection, image_registry,
+ssh_connection). A secret with active references refuses with
+409 naming the count; admin/owner can force with ?force=true,
+which clears the references and stored versions in one
+transaction. Another org's id answers 404.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param type_ Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)
+	@param id Secret ID
+	@return ApiDeleteSecretsTypeIdRequest
+	*/
+	DeleteSecretsTypeId(ctx context.Context, type_ string, id string) ApiDeleteSecretsTypeIdRequest
+
+	// DeleteSecretsTypeIdExecute executes the request
+	DeleteSecretsTypeIdExecute(r ApiDeleteSecretsTypeIdRequest) (*http.Response, error)
+
+	/*
 	GetOrgsOrgIdS3ConnectionsIdVersions List an org-scoped S3 connection's credential versions
 
 	Paginated metadata (no plaintext) for one ORG-scoped S3 connection's saved credential versions (project_id IS NULL row), scoped to the org in the PATH. Admin/owner of THAT org only — membership is checked directly against the path org, NOT the active org, so the route keeps working while a different org is active in the console (the active-org /secrets/s3_connection/:id/versions endpoint 403s under the console's default X-Project-Id header when ?org_id= disagrees with it — BAR-5949 round 3). Same {items, next_cursor} shape.
@@ -153,6 +173,160 @@ type SecretsAPI interface {
 
 // SecretsAPIService SecretsAPI service
 type SecretsAPIService service
+
+type ApiDeleteSecretsTypeIdRequest struct {
+	ctx context.Context
+	ApiService SecretsAPI
+	type_ string
+	id string
+	force *bool
+}
+
+// Force the delete past the reference guard (admin/owner only)
+func (r ApiDeleteSecretsTypeIdRequest) Force(force bool) ApiDeleteSecretsTypeIdRequest {
+	r.force = &force
+	return r
+}
+
+func (r ApiDeleteSecretsTypeIdRequest) Execute() (*http.Response, error) {
+	return r.ApiService.DeleteSecretsTypeIdExecute(r)
+}
+
+/*
+DeleteSecretsTypeId Delete a keyring secret by type and id
+
+Unified keyring delete: dispatches to the per-type delete path
+(ssh_key, cloud_credential, s3_connection, image_registry,
+ssh_connection). A secret with active references refuses with
+409 naming the count; admin/owner can force with ?force=true,
+which clears the references and stored versions in one
+transaction. Another org's id answers 404.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param type_ Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)
+ @param id Secret ID
+ @return ApiDeleteSecretsTypeIdRequest
+*/
+func (a *SecretsAPIService) DeleteSecretsTypeId(ctx context.Context, type_ string, id string) ApiDeleteSecretsTypeIdRequest {
+	return ApiDeleteSecretsTypeIdRequest{
+		ApiService: a,
+		ctx: ctx,
+		type_: type_,
+		id: id,
+	}
+}
+
+// Execute executes the request
+func (a *SecretsAPIService) DeleteSecretsTypeIdExecute(r ApiDeleteSecretsTypeIdRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodDelete
+		localVarPostBody     interface{}
+		formFiles            []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecretsAPIService.DeleteSecretsTypeId")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/secrets/{type}/{id}"
+	localVarPath = strings.Replace(localVarPath, "{"+"type"+"}", url.PathEscape(parameterValueToString(r.type_, "type_")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.force != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "force", r.force, "", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"*/*"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
 
 type ApiGetOrgsOrgIdS3ConnectionsIdVersionsRequest struct {
 	ctx context.Context

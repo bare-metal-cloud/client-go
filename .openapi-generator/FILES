@@ -312,6 +312,8 @@ docs/HandlersCreateImageRegistryRequest.md
 docs/HandlersCreateMultipassHostRequest.md
 docs/HandlersCreateNetworkRequest.md
 docs/HandlersCreateOrgS3ConnectionRequest.md
+docs/HandlersCreateOrganizationRequest.md
+docs/HandlersCreateOrganizationResponse.md
 docs/HandlersCreatePersonGrantRequest.md
 docs/HandlersCreateRegistrationRequest.md
 docs/HandlersCreateS3ConnectionRequest.md
@@ -673,6 +675,7 @@ docs/ModelsMachineConsentDecision.md
 docs/ModelsMachineOnUnreliability.md
 docs/ModelsMachineVersionPinPosture.md
 docs/ModelsManagedSSHConnection.md
+docs/ModelsMembership.md
 docs/ModelsMeshNetworkConfig.md
 docs/ModelsMultipassHost.md
 docs/ModelsMultipassVM.md
@@ -684,7 +687,10 @@ docs/ModelsNetworkType.md
 docs/ModelsNotificationChannel.md
 docs/ModelsOAuthAccount.md
 docs/ModelsOrgDigestSetting.md
+docs/ModelsOrganization.md
 docs/ModelsPersonGrant.md
+docs/ModelsProject.md
+docs/ModelsProjectMember.md
 docs/ModelsResourceOrigin.md
 docs/ModelsResourceTier.md
 docs/ModelsRunnerMachineKind.md
@@ -1000,6 +1006,8 @@ model_handlers_create_image_registry_request.go
 model_handlers_create_multipass_host_request.go
 model_handlers_create_network_request.go
 model_handlers_create_org_s3_connection_request.go
+model_handlers_create_organization_request.go
+model_handlers_create_organization_response.go
 model_handlers_create_person_grant_request.go
 model_handlers_create_registration_request.go
 model_handlers_create_s3_connection_request.go
@@ -1354,6 +1362,7 @@ model_models_machine_consent_decision.go
 model_models_machine_on_unreliability.go
 model_models_machine_version_pin_posture.go
 model_models_managed_ssh_connection.go
+model_models_membership.go
 model_models_mesh_network_config.go
 model_models_multipass_host.go
 model_models_multipass_vm.go
@@ -1365,7 +1374,10 @@ model_models_network_type.go
 model_models_notification_channel.go
 model_models_o_auth_account.go
 model_models_org_digest_setting.go
+model_models_organization.go
 model_models_person_grant.go
+model_models_project.go
+model_models_project_member.go
 model_models_resource_origin.go
 model_models_resource_tier.go
 model_models_runner_machine_kind.go

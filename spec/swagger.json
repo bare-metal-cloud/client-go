@@ -9848,6 +9848,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Drives the engine's restore verb (story 150.1): the point's\narchive handle is pinned against the verified-backup ledger\n(the digest comes from the ledger row, never the request),\na busy install refuses with the named 409, and the first\nPOST answers the confirm dialog (409) with the point's age\nand verification facts plus the environment's backup policy.\nThe dispatch happens only on the confirmed re-post. Target\nis in_place (default), parallel (a named sibling install\nwhose record already exists), or clone (BAR-4912: the\nrestore CREATES a new install \u2014 new_install names it,\ndata is the explicit \"with\"|\"without\" choice, and with\nnames a verified backup_point; the with-data arm refuses\nwhile the data seeder is not active). A stack component\nrefuses \u2014 the stack lane governs the component order.",
@@ -9938,6 +9941,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The per-database data affordance on the cluster surface\n(BAR-4907): ANY engine install, INCLUDING stack members \u2014\nthe managed-slot fence is deliberately not applied (the\ndump verbs are the database's own data affordance, not a\nlane verb). The stack gate keys ONLY on the binding: a\nstack-bundle member carries the stack_consistency block\n(DUMP_RESTORE_STACK_POLICY warn default, block switchable \u2014\nunder block the confirm POST refuses named); a\nDatabase-row install never carries the block. Same\ntwo-phase dialog + completeness verdict as the standalone\ndoor. Maintainer tier.",
@@ -11411,6 +11417,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The newest migration job's authored view: the state\n(started \u2192 copying \u2192 catching_up \u2192 cutover \u2192 cleaning_up \u2192\ndone, or failed with the reason and the stage a resume\npicks up), the progress counters (real copied objects and\nbytes, size-skips), the cleanup consent with its sized\nnumbers, and \u2014 once cleanup ran \u2014 exactly what the\nconsented delete removed from the old destination. Returns\n404 when the cluster never started a migration.",
@@ -11468,6 +11477,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Returns a FAILED migration to the state its failure stage\nnames (a copy failure resumes into copying, a cleanup\nfailure into cleaning_up) and re-delivers the drive task.\nThe next pass size-skips every already-copied object. The\nrecorded cleanup consent is NEVER changed here, and a done\nor still-running migration refuses (409).",
@@ -11691,6 +11703,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The engine lane's restore verb: the run id in the path IS\nthe restore point, and the ledger row pins the destination,\nthe object key, the digest and the snapshot id (never a\ncaller claim). Only a succeeded engine-lane run with a\nrecorded digest is a provable point. The landing install's\nlifecycle gates the verb (the \u00a78.1 matrix's restore cells),\nand the first POST answers the confirm dialog (409) \u2014 the\nrestore overwrites live data and stops the install for the\nplacement. The dispatch happens only on the confirmed\nre-post; progress rides the install's own status surface.",
@@ -16794,7 +16809,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP.",
+        "description": "Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry, absent = 90 days) \u2014 expires_at is response-only.",
         "consumes": [
           "application/json"
         ],
@@ -18205,6 +18220,85 @@
           }
         },
         "operationId": "PostNetworksIdVmsVm_idRetry"
+      }
+    },
+    "/organizations": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Creates a new organisation and makes the caller its first Owner. Any authenticated caller may create one \u2014 a console session or a Personal Access Token. The URL-safe slug and the Default project are created automatically from the name (send slug to override), and the org vault is provisioned in the same transaction: there is no separate vault-init step. vault_password is required (8\u20131024 bytes); it unlocks the vault locally and the server never receives the vault key. Console and SDK callers may instead send the browser-provisioned vault material fields (all-or-nothing) so the recovery key stays client-side; plain API callers omit them \u2014 the server provisions the slots and discards the recovery key it mints (fingerprint metadata only, never displayed). A request carrying vault_key is refused (400): that transit is retired. The caller's first org also creates their account; a second or later org attaches to the existing account and is NOT made the default.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Create an organisation (slug, default project and vault provisioned atomically)",
+        "parameters": [
+          {
+            "description": "Organisation name, optional slug, vault password; optional browser-provisioned vault material",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.createOrganizationRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Organisation, default project, caller role, account id",
+            "schema": {
+              "$ref": "#/definitions/handlers.createOrganizationResponse"
+            }
+          },
+          "400": {
+            "description": "Missing name; vault_password under 8 or over 1024 bytes; slug malformed or reserved; stale client (vault_key); incomplete vault material",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "409": {
+            "description": "Organization slug already taken",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Failed to create organization",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostOrganizations"
       }
     },
     "/organizations/{org_id}/github-app/install": {
@@ -31603,6 +31697,69 @@
           }
         },
         "operationId": "GetSecretsTypeId"
+      },
+      "delete": {
+        "description": "Unified keyring delete: dispatches to the per-type delete path\n(ssh_key, cloud_credential, s3_connection, image_registry,\nssh_connection). A secret with active references refuses with\n409 naming the count; admin/owner can force with ?force=true,\nwhich clears the references and stored versions in one\ntransaction. Another org's id answers 404.",
+        "tags": [
+          "secrets"
+        ],
+        "summary": "Delete a keyring secret by type and id",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)",
+            "name": "type",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Secret ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "boolean",
+            "description": "Force the delete past the reference guard (admin/owner only)",
+            "name": "force",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "DeleteSecretsTypeId"
       }
     },
     "/secrets/{type}/{id}/test-connection": {
@@ -33668,6 +33825,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "503": {
+            "description": "Cluster lane did not answer within its bound (error_code: cluster_unreachable)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostServicesDatabasesIdConnectionReset-password"
@@ -34219,6 +34383,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Enqueues the restore verb with the archive handle to restore. The confirm field is the caller's explicit fresh consent (the API never mints one), destination_ref must equal the install's configured durability destination, and legacy databases are refused (409).",
@@ -34296,6 +34463,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The per-database data affordance (BAR-4907): the first\nPOST (no confirm) answers the 409 confirm dialog with the\nengine + installed major, the dump's server-side size, the\nreset/overwrite warnings (the scope law: only THIS database\nresets; sibling databases on the instance are untouched),\nthe dump-scope disclosure, and \u2014 only for stack-bundle\nmembers \u2014 the stack_consistency warning. The confirmed\nre-post enqueues the database:dump-restore leg (202 + job\nid); the job's outcome carries the per-table completeness\nverdict. Maintainer tier; legacy rows refuse.",
@@ -34658,7 +34828,7 @@
         "tags": [
           "databases"
         ],
-        "summary": "Start a stopped database (restore replicas)",
+        "summary": "Start a stopped database (unhibernate the cluster)",
         "parameters": [
           {
             "type": "string",
@@ -34753,7 +34923,7 @@
         "tags": [
           "databases"
         ],
-        "summary": "Stop a database (scale to 0 replicas)",
+        "summary": "Stop a database (hibernate the cluster, data kept)",
         "parameters": [
           {
             "type": "string",
@@ -43710,7 +43880,9 @@
             "type": "string"
           }
         },
-        "default_bucket": {},
+        "default_bucket": {
+          "type": "string"
+        },
         "endpoint": {
           "type": "string"
         },
@@ -43721,7 +43893,9 @@
         "id": {
           "type": "integer"
         },
-        "last_used_at": {},
+        "last_used_at": {
+          "type": "string"
+        },
         "last_verified_at": {
           "description": "LastVerifiedAt is RFC3339 (UTC) or \"\" when the connection has never\npassed a check (BAR-5678). Populated by the LIST path from one bulk\nread of the verification ledger; the create/update/rotate responses\ncarry \"\" (the zero value) \u2014 the same law as the project scope.",
           "type": "string"
@@ -44077,7 +44251,9 @@
             "type": "string"
           }
         },
-        "default_bucket": {},
+        "default_bucket": {
+          "type": "string"
+        },
         "endpoint": {
           "type": "string"
         },
@@ -44088,7 +44264,9 @@
         "id": {
           "type": "integer"
         },
-        "last_used_at": {},
+        "last_used_at": {
+          "type": "string"
+        },
         "last_verified_at": {
           "description": "LastVerifiedAt is RFC3339 (UTC) or \"\" when the connection has never\npassed a check (BAR-5678). Populated by the LIST path only \u2014 the\nsingle-row mutations answer \"\", the same law as the org responses.",
           "type": "string"
@@ -46837,17 +47015,20 @@
         },
         "bucket_bytes": {
           "description": "BucketBytes sums every bucket's latest snapshot across the org's S3\nconnections. Null until a bucket snapshot carries bytes (LB-1 not\nlanded), and never counting a partial snapshot (a lower bound).",
-          "type": "integer"
+          "type": "integer",
+          "format": "int64"
         },
         "buckets_measured": {
           "type": "integer"
         },
         "volume_provisioned_bytes": {
-          "type": "integer"
+          "type": "integer",
+          "format": "int64"
         },
         "volume_used_bytes": {
           "description": "VolumeUsedBytes and VolumeProvisionedBytes sum the org's latest volume\nreadings over one reading set: the volumes that reported BOTH figures.\nNull when no volume did. VolumesMeasured counts exactly that set, so\nthe count and the two sums always name the same volumes.",
-          "type": "integer"
+          "type": "integer",
+          "format": "int64"
         },
         "volumes_full_within_14d": {
           "description": "VolumesFullWithin14d counts volumes whose fill projection lands within\n14 days. A volume with no real projection (not enough history, no\ngrowth, no capacity) is never counted.",
@@ -48077,6 +48258,62 @@
           "type": "string"
         },
         "token": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.createOrganizationRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "password_slot": {
+          "type": "string"
+        },
+        "recovery_acknowledged": {
+          "type": "boolean"
+        },
+        "recovery_key_fingerprint": {
+          "type": "string"
+        },
+        "recovery_salt": {
+          "type": "string"
+        },
+        "recovery_slot": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "vault_key": {
+          "description": "vault_key was the TRANSITIONAL raw-key transit #4026 documented;\n#4027 retires it (D2): the server never receives the vault key.\nA request carrying it is refused (400) so a stale client cannot\nsilently downgrade the trust position.",
+          "type": "string"
+        },
+        "vault_password": {
+          "type": "string"
+        },
+        "vault_salt": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.createOrganizationResponse": {
+      "type": "object",
+      "properties": {
+        "account_created": {
+          "type": "boolean"
+        },
+        "account_id": {
+          "type": "integer"
+        },
+        "default_project": {
+          "$ref": "#/definitions/models.Project"
+        },
+        "organization": {
+          "$ref": "#/definitions/models.Organization"
+        },
+        "role": {
           "type": "string"
         }
       }
@@ -51732,6 +51969,33 @@
         }
       }
     },
+    "models.Membership": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "is_default": {
+          "description": "IsDefault marks this membership as the user's default org pointer\n(ADR-067 Decision 2). Exactly one is_default=TRUE owner Membership may\nexist per user, enforced by the partial unique index\nidx_memberships_one_default_per_user. The default org is sticky: it\ncannot be deleted (Story 74.8) or transferred away (Story 74.10).",
+          "type": "boolean"
+        },
+        "org_id": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "integer"
+        }
+      }
+    },
     "models.MeshNetworkConfig": {
       "type": "object",
       "properties": {
@@ -52109,6 +52373,50 @@
         }
       }
     },
+    "models.Organization": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "integer"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "memberships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.Membership"
+          }
+        },
+        "name": {
+          "description": "Name carries an index for Story 147.4 (GH #2584): the cross-org\nCustomers explorer searches org name, and the AC pins every search\npath as indexed (org name, organizations.slug, user email).",
+          "type": "string"
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.Project"
+          }
+        },
+        "slug": {
+          "type": "string"
+        },
+        "sudo_window_seconds": {
+          "description": "SudoWindowSeconds is the org's sudo-mode re-verification window in\nseconds (Story 123-1, Epic 123 / ADR-081 D4). NOT NULL DEFAULT 300\n(migration 000044); BeforeSave rejects values outside\n[MinSudoWindowSeconds, MaxSudoWindowSeconds] and the schema CHECK\nchk_organizations_sudo_window_range backstops it. Serialized in the\nbase org JSON (the org GET surface) so the FE can show the setting.",
+          "type": "integer"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "usage_measurement": {
+          "description": "UsageMeasurement is the org's S3 usage-measurement toggle (ADR-107 D3,\nBAR-5685). NOT NULL DEFAULT true: measurement is on unless the org\nturns it off. With the field zero-valued on insert, the GORM default\ntag defers to the column DEFAULT \u2014 matching the goose mirror migration\nbyte for byte.",
+          "type": "boolean"
+        }
+      }
+    },
     "models.PersonGrant": {
       "type": "object",
       "properties": {
@@ -52152,6 +52460,58 @@
         },
         "suspended_at": {
           "description": "membership-loss stamp",
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "integer"
+        }
+      }
+    },
+    "models.Project": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.ProjectMember"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "org_id": {
+          "type": "integer"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      }
+    },
+    "models.ProjectMember": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "project_id": {
+          "type": "integer"
+        },
+        "role": {
           "type": "string"
         },
         "updated_at": {
@@ -54121,7 +54481,8 @@
           "type": "string"
         },
         "capacity_bytes": {
-          "type": "integer"
+          "type": "integer",
+          "format": "int64"
         },
         "cluster_id": {
           "type": "integer"
@@ -54148,7 +54509,8 @@
           "type": "string"
         },
         "used_bytes": {
-          "type": "integer"
+          "type": "integer",
+          "format": "int64"
         },
         "workload_class": {
           "type": "string"

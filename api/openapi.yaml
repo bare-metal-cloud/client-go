@@ -8058,6 +8058,7 @@ paths:
           description: Unprocessable Entity
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Restore an install from a recorded backup point
       tags:
       - deploykit-apps
@@ -8144,6 +8145,7 @@ paths:
           description: Unprocessable Entity
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Restore ONE stack-member or engine-install database from a raw dump
       tags:
       - deploykit-apps
@@ -9401,6 +9403,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Get the cluster's backup destination migration status
       tags:
       - clusters
@@ -9459,6 +9462,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Resume a failed backup destination migration
       tags:
       - clusters
@@ -9694,6 +9698,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Restore an install's data from a recorded backup run
       tags:
       - clusters
@@ -13737,7 +13742,9 @@ paths:
     post:
       description: "Mints a personal access token for the caller. The plaintext token\
         \ is returned once, in this response, and never again. Sudo-gated: the caller\
-        \ needs an active sudo window or an X-BMC-Sudo TOTP."
+        \ needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are\
+        \ rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry,\
+        \ absent = 90 days) — expires_at is response-only."
       operationId: PostMeTokens
       requestBody:
         content:
@@ -14820,6 +14827,78 @@ paths:
       summary: Retry failed VM-to-network join
       tags:
       - networks
+  /organizations:
+    post:
+      description: "Creates a new organisation and makes the caller its first Owner.\
+        \ Any authenticated caller may create one — a console session or a Personal\
+        \ Access Token. The URL-safe slug and the Default project are created automatically\
+        \ from the name (send slug to override), and the org vault is provisioned\
+        \ in the same transaction: there is no separate vault-init step. vault_password\
+        \ is required (8–1024 bytes); it unlocks the vault locally and the server\
+        \ never receives the vault key. Console and SDK callers may instead send the\
+        \ browser-provisioned vault material fields (all-or-nothing) so the recovery\
+        \ key stays client-side; plain API callers omit them — the server provisions\
+        \ the slots and discards the recovery key it mints (fingerprint metadata only,\
+        \ never displayed). A request carrying vault_key is refused (400): that transit\
+        \ is retired. The caller's first org also creates their account; a second\
+        \ or later org attaches to the existing account and is NOT made the default."
+      operationId: PostOrganizations
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.createOrganizationRequest'
+        description: "Organisation name, optional slug, vault password; optional browser-provisioned\
+          \ vault material"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.createOrganizationResponse'
+          description: "Organisation, default project, caller role, account id"
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Missing name; vault_password under 8 or over 1024 bytes; slug
+            malformed or reserved; stale client (vault_key); incomplete vault material
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Authentication required
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Organization slug already taken
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Failed to create organization
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: "Create an organisation (slug, default project and vault provisioned\
+        \ atomically)"
+      tags:
+      - Organizations
+      x-codegen-request-body-name: body
   /organizations/{org_id}/github-app/install:
     get:
       description: Returns the GitHub install URL and the signed state token the install
@@ -25948,6 +26027,68 @@ paths:
       tags:
       - secrets
   /secrets/{type}/{id}:
+    delete:
+      description: |-
+        Unified keyring delete: dispatches to the per-type delete path
+        (ssh_key, cloud_credential, s3_connection, image_registry,
+        ssh_connection). A secret with active references refuses with
+        409 naming the count; admin/owner can force with ?force=true,
+        which clears the references and stored versions in one
+        transaction. Another org's id answers 404.
+      operationId: DeleteSecretsTypeId
+      parameters:
+      - description: Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)
+        in: path
+        name: type
+        required: true
+        schema:
+          type: string
+      - description: Secret ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - description: Force the delete past the reference guard (admin/owner only)
+        in: query
+        name: force
+        schema:
+          type: boolean
+      responses:
+        "204":
+          content: {}
+          description: No Content
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "404":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Delete a keyring secret by type and id
+      tags:
+      - secrets
     get:
       description: "Returns everything the Secrets detail page renders in one fetch:\
         \ the secret section (labels, linked_via, affordances, definition rows, the\
@@ -27787,6 +27928,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Cluster lane did not answer within its bound (error_code:\
+            \ cluster_unreachable)"
       security:
       - CookieAuth: []
       summary: Reset database password
@@ -28349,6 +28498,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Restore a database from a backup archive (deploykit engine)
       tags:
       - databases
@@ -28428,6 +28578,7 @@ paths:
             \ refusal"
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Restore ONE managed database from a raw dump file
       tags:
       - databases
@@ -28694,7 +28845,7 @@ paths:
           description: OK
       security:
       - CookieAuth: []
-      summary: Start a stopped database (restore replicas)
+      summary: Start a stopped database (unhibernate the cluster)
       tags:
       - databases
   /services/databases/{id}/status:
@@ -28793,7 +28944,7 @@ paths:
             \ cluster_unreachable)"
       security:
       - CookieAuth: []
-      summary: Stop a database (scale to 0 replicas)
+      summary: "Stop a database (hibernate the cluster, data kept)"
       tags:
       - databases
       x-codegen-request-body-name: request
@@ -37484,8 +37635,8 @@ components:
         credentials:
           key: credentials
         created_at: created_at
-        default_bucket: "{}"
-        last_used_at: "{}"
+        default_bucket: default_bucket
+        last_used_at: last_used_at
         endpoint: endpoint
         updated_at: updated_at
         provider: provider
@@ -37512,7 +37663,7 @@ components:
             (AC5); the create/edit paths return this same minimal placeholder.
           type: object
         default_bucket:
-          type: object
+          type: string
         endpoint:
           type: string
         has_vault_credentials:
@@ -37523,7 +37674,7 @@ components:
         id:
           type: integer
         last_used_at:
-          type: object
+          type: string
         last_verified_at:
           description: |-
             LastVerifiedAt is RFC3339 (UTC) or "" when the connection has never
@@ -37945,8 +38096,8 @@ components:
         credentials:
           key: credentials
         created_at: created_at
-        default_bucket: "{}"
-        last_used_at: "{}"
+        default_bucket: default_bucket
+        last_used_at: last_used_at
         endpoint: endpoint
         updated_at: updated_at
         project_id: 1
@@ -37973,7 +38124,7 @@ components:
             path.
           type: object
         default_bucket:
-          type: object
+          type: string
         endpoint:
           type: string
         has_vault_credentials:
@@ -37983,7 +38134,7 @@ components:
         id:
           type: integer
         last_used_at:
-          type: object
+          type: string
         last_verified_at:
           description: |-
             LastVerifiedAt is RFC3339 (UTC) or "" when the connection has never
@@ -41168,10 +41319,12 @@ components:
             BucketBytes sums every bucket's latest snapshot across the org's S3
             connections. Null until a bucket snapshot carries bytes (LB-1 not
             landed), and never counting a partial snapshot (a lower bound).
+          format: int64
           type: integer
         buckets_measured:
           type: integer
         volume_provisioned_bytes:
+          format: int64
           type: integer
         volume_used_bytes:
           description: |-
@@ -41179,6 +41332,7 @@ components:
             readings over one reading set: the volumes that reported BOTH figures.
             Null when no volume did. VolumesMeasured counts exactly that set, so
             the count and the two sums always name the same volumes.
+          format: int64
           type: integer
         volumes_full_within_14d:
           description: |-
@@ -42625,6 +42779,134 @@ components:
         provider:
           type: string
         token:
+          type: string
+      type: object
+    handlers.createOrganizationRequest:
+      properties:
+        name:
+          type: string
+        password_slot:
+          type: string
+        recovery_acknowledged:
+          type: boolean
+        recovery_key_fingerprint:
+          type: string
+        recovery_salt:
+          type: string
+        recovery_slot:
+          type: string
+        slug:
+          type: string
+        vault_key:
+          description: |-
+            vault_key was the TRANSITIONAL raw-key transit #4026 documented;
+            #4027 retires it (D2): the server never receives the vault key.
+            A request carrying it is refused (400) so a stale client cannot
+            silently downgrade the trust position.
+          type: string
+        vault_password:
+          type: string
+        vault_salt:
+          type: string
+      type: object
+    handlers.createOrganizationResponse:
+      example:
+        account_id: 0
+        role: role
+        default_project:
+          updated_at: updated_at
+          org_id: 2
+          members:
+          - role: role
+            updated_at: updated_at
+            project_id: 5
+            user_id: 5
+            created_at: created_at
+            id: 1
+          - role: role
+            updated_at: updated_at
+            project_id: 5
+            user_id: 5
+            created_at: created_at
+            id: 1
+          name: name
+          created_at: created_at
+          id: 6
+          slug: slug
+        organization:
+          sudo_window_seconds: 7
+          account_id: 7
+          projects:
+          - updated_at: updated_at
+            org_id: 2
+            members:
+            - role: role
+              updated_at: updated_at
+              project_id: 5
+              user_id: 5
+              created_at: created_at
+              id: 1
+            - role: role
+              updated_at: updated_at
+              project_id: 5
+              user_id: 5
+              created_at: created_at
+              id: 1
+            name: name
+            created_at: created_at
+            id: 6
+            slug: slug
+          - updated_at: updated_at
+            org_id: 2
+            members:
+            - role: role
+              updated_at: updated_at
+              project_id: 5
+              user_id: 5
+              created_at: created_at
+              id: 1
+            - role: role
+              updated_at: updated_at
+              project_id: 5
+              user_id: 5
+              created_at: created_at
+              id: 1
+            name: name
+            created_at: created_at
+            id: 6
+            slug: slug
+          updated_at: updated_at
+          usage_measurement: true
+          name: name
+          created_at: created_at
+          id: 9
+          memberships:
+          - role: role
+            updated_at: updated_at
+            user_id: 4
+            org_id: 2
+            created_at: created_at
+            id: 3
+            is_default: true
+          - role: role
+            updated_at: updated_at
+            user_id: 4
+            org_id: 2
+            created_at: created_at
+            id: 3
+            is_default: true
+          slug: slug
+        account_created: true
+      properties:
+        account_created:
+          type: boolean
+        account_id:
+          type: integer
+        default_project:
+          $ref: '#/components/schemas/models.Project'
+        organization:
+          $ref: '#/components/schemas/models.Organization'
+        role:
           type: string
       type: object
     handlers.createRegistrationRequest:
@@ -46883,6 +47165,37 @@ components:
         username:
           type: string
       type: object
+    models.Membership:
+      example:
+        role: role
+        updated_at: updated_at
+        user_id: 4
+        org_id: 2
+        created_at: created_at
+        id: 3
+        is_default: true
+      properties:
+        created_at:
+          type: string
+        id:
+          type: integer
+        is_default:
+          description: |-
+            IsDefault marks this membership as the user's default org pointer
+            (ADR-067 Decision 2). Exactly one is_default=TRUE owner Membership may
+            exist per user, enforced by the partial unique index
+            idx_memberships_one_default_per_user. The default org is sticky: it
+            cannot be deleted (Story 74.8) or transferred away (Story 74.10).
+          type: boolean
+        org_id:
+          type: integer
+        role:
+          type: string
+        updated_at:
+          type: string
+        user_id:
+          type: integer
+      type: object
     models.MeshNetworkConfig:
       example:
         ip_range: ip_range
@@ -47635,6 +47948,113 @@ components:
         updated_at:
           type: string
       type: object
+    models.Organization:
+      example:
+        sudo_window_seconds: 7
+        account_id: 7
+        projects:
+        - updated_at: updated_at
+          org_id: 2
+          members:
+          - role: role
+            updated_at: updated_at
+            project_id: 5
+            user_id: 5
+            created_at: created_at
+            id: 1
+          - role: role
+            updated_at: updated_at
+            project_id: 5
+            user_id: 5
+            created_at: created_at
+            id: 1
+          name: name
+          created_at: created_at
+          id: 6
+          slug: slug
+        - updated_at: updated_at
+          org_id: 2
+          members:
+          - role: role
+            updated_at: updated_at
+            project_id: 5
+            user_id: 5
+            created_at: created_at
+            id: 1
+          - role: role
+            updated_at: updated_at
+            project_id: 5
+            user_id: 5
+            created_at: created_at
+            id: 1
+          name: name
+          created_at: created_at
+          id: 6
+          slug: slug
+        updated_at: updated_at
+        usage_measurement: true
+        name: name
+        created_at: created_at
+        id: 9
+        memberships:
+        - role: role
+          updated_at: updated_at
+          user_id: 4
+          org_id: 2
+          created_at: created_at
+          id: 3
+          is_default: true
+        - role: role
+          updated_at: updated_at
+          user_id: 4
+          org_id: 2
+          created_at: created_at
+          id: 3
+          is_default: true
+        slug: slug
+      properties:
+        account_id:
+          type: integer
+        created_at:
+          type: string
+        id:
+          type: integer
+        memberships:
+          items:
+            $ref: '#/components/schemas/models.Membership'
+          type: array
+        name:
+          description: |-
+            Name carries an index for Story 147.4 (GH #2584): the cross-org
+            Customers explorer searches org name, and the AC pins every search
+            path as indexed (org name, organizations.slug, user email).
+          type: string
+        projects:
+          items:
+            $ref: '#/components/schemas/models.Project'
+          type: array
+        slug:
+          type: string
+        sudo_window_seconds:
+          description: |-
+            SudoWindowSeconds is the org's sudo-mode re-verification window in
+            seconds (Story 123-1, Epic 123 / ADR-081 D4). NOT NULL DEFAULT 300
+            (migration 000044); BeforeSave rejects values outside
+            [MinSudoWindowSeconds, MaxSudoWindowSeconds] and the schema CHECK
+            chk_organizations_sudo_window_range backstops it. Serialized in the
+            base org JSON (the org GET surface) so the FE can show the setting.
+          type: integer
+        updated_at:
+          type: string
+        usage_measurement:
+          description: |-
+            UsageMeasurement is the org's S3 usage-measurement toggle (ADR-107 D3,
+            BAR-5685). NOT NULL DEFAULT true: measurement is on unless the org
+            turns it off. With the field zero-valued on insert, the GORM default
+            tag defers to the column DEFAULT — matching the goose mirror migration
+            byte for byte.
+          type: boolean
+      type: object
     models.PersonGrant:
       example:
         reason: reason
@@ -47691,6 +48111,67 @@ components:
           type: string
         suspended_at:
           description: membership-loss stamp
+          type: string
+        updated_at:
+          type: string
+        user_id:
+          type: integer
+      type: object
+    models.Project:
+      example:
+        updated_at: updated_at
+        org_id: 2
+        members:
+        - role: role
+          updated_at: updated_at
+          project_id: 5
+          user_id: 5
+          created_at: created_at
+          id: 1
+        - role: role
+          updated_at: updated_at
+          project_id: 5
+          user_id: 5
+          created_at: created_at
+          id: 1
+        name: name
+        created_at: created_at
+        id: 6
+        slug: slug
+      properties:
+        created_at:
+          type: string
+        id:
+          type: integer
+        members:
+          items:
+            $ref: '#/components/schemas/models.ProjectMember'
+          type: array
+        name:
+          type: string
+        org_id:
+          type: integer
+        slug:
+          type: string
+        updated_at:
+          type: string
+      type: object
+    models.ProjectMember:
+      example:
+        role: role
+        updated_at: updated_at
+        project_id: 5
+        user_id: 5
+        created_at: created_at
+        id: 1
+      properties:
+        created_at:
+          type: string
+        id:
+          type: integer
+        project_id:
+          type: integer
+        role:
           type: string
         updated_at:
           type: string
@@ -50496,6 +50977,7 @@ components:
         alert_severity:
           type: string
         capacity_bytes:
+          format: int64
           type: integer
         cluster_id:
           type: integer
@@ -50514,6 +50996,7 @@ components:
         storage_class:
           type: string
         used_bytes:
+          format: int64
           type: integer
         workload_class:
           type: string

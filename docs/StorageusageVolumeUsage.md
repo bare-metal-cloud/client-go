@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ActiveAlerts** | Pointer to **int32** |  | [optional] 
 **AlertSeverity** | Pointer to **string** |  | [optional] 
-**CapacityBytes** | Pointer to **int32** |  | [optional] 
+**CapacityBytes** | Pointer to **int64** |  | [optional] 
 **ClusterId** | Pointer to **int32** |  | [optional] 
 **InstallName** | Pointer to **string** |  | [optional] 
 **Namespace** | Pointer to **string** |  | [optional] 
@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 **PvcName** | Pointer to **string** |  | [optional] 
 **SampledAt** | Pointer to **string** |  | [optional] 
 **StorageClass** | Pointer to **string** |  | [optional] 
-**UsedBytes** | Pointer to **int32** |  | [optional] 
+**UsedBytes** | Pointer to **int64** |  | [optional] 
 **WorkloadClass** | Pointer to **string** |  | [optional] 
 **WorkloadKind** | Pointer to **string** |  | [optional] 
 **WorkloadName** | Pointer to **string** |  | [optional] 
@@ -91,20 +91,20 @@ HasAlertSeverity returns a boolean if a field has been set.
 
 ### GetCapacityBytes
 
-`func (o *StorageusageVolumeUsage) GetCapacityBytes() int32`
+`func (o *StorageusageVolumeUsage) GetCapacityBytes() int64`
 
 GetCapacityBytes returns the CapacityBytes field if non-nil, zero value otherwise.
 
 ### GetCapacityBytesOk
 
-`func (o *StorageusageVolumeUsage) GetCapacityBytesOk() (*int32, bool)`
+`func (o *StorageusageVolumeUsage) GetCapacityBytesOk() (*int64, bool)`
 
 GetCapacityBytesOk returns a tuple with the CapacityBytes field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetCapacityBytes
 
-`func (o *StorageusageVolumeUsage) SetCapacityBytes(v int32)`
+`func (o *StorageusageVolumeUsage) SetCapacityBytes(v int64)`
 
 SetCapacityBytes sets CapacityBytes field to given value.
 
@@ -316,20 +316,20 @@ HasStorageClass returns a boolean if a field has been set.
 
 ### GetUsedBytes
 
-`func (o *StorageusageVolumeUsage) GetUsedBytes() int32`
+`func (o *StorageusageVolumeUsage) GetUsedBytes() int64`
 
 GetUsedBytes returns the UsedBytes field if non-nil, zero value otherwise.
 
 ### GetUsedBytesOk
 
-`func (o *StorageusageVolumeUsage) GetUsedBytesOk() (*int32, bool)`
+`func (o *StorageusageVolumeUsage) GetUsedBytesOk() (*int64, bool)`
 
 GetUsedBytesOk returns a tuple with the UsedBytes field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetUsedBytes
 
-`func (o *StorageusageVolumeUsage) SetUsedBytes(v int32)`
+`func (o *StorageusageVolumeUsage) SetUsedBytes(v int64)`
 
 SetUsedBytes sets UsedBytes field to given value.
 
