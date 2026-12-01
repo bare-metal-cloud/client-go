@@ -1,7 +1,7 @@
 {
   "source_repo": "bare-metal-cloud/backend",
-  "source_ref": "dev-release",
-  "source_sha": "f3d0cace6d7fad8a9fa55c22cc28903b6ad1a508",
+  "source_ref": "bar-8380-platform-arrival-api",
+  "source_sha": "54ed1114e47116f9c710897ef7a4cbbd8e36c2a5",
   "spec_path": "web/backend/docs/swagger.json",
-  "raw_spec_sha256": "a5786d3bb635fd7957d02924ab47234b10518f8c805996201894250257d25f3c"
+  "raw_spec_sha256": "b7cec931b88df0d95d47223613c7326d9c73cfb28f8a29079810ed125226b86d"
 }

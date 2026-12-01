@@ -23,12 +23,14 @@ type BundleArrivalKind string
 const (
 	BUNDLEARRIVALKIND_ArrivalKindPublic BundleArrivalKind = "public"
 	BUNDLEARRIVALKIND_ArrivalKindTunnel BundleArrivalKind = "tunnel"
+	BUNDLEARRIVALKIND_ArrivalKindPlatform BundleArrivalKind = "platform"
 )
 
 // All allowed values of BundleArrivalKind enum
 var AllowedBundleArrivalKindEnumValues = []BundleArrivalKind{
 	"public",
 	"tunnel",
+	"platform",
 }
 
 func (v *BundleArrivalKind) UnmarshalJSON(src []byte) error {

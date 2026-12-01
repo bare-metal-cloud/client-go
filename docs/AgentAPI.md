@@ -79,7 +79,7 @@ No authorization required
 
 ## GetAgentManifests
 
-> string GetAgentManifests(ctx).Token(token).Name(name).Namespace(namespace).ImageTag(imageTag).Execute()
+> string GetAgentManifests(ctx).Token(token).Name(name).Namespace(namespace).ImageTag(imageTag).GuardPubkey(guardPubkey).GuardRoster(guardRoster).Execute()
 
 Get agent installation manifest
 
@@ -102,10 +102,12 @@ func main() {
 	name := "name_example" // string | Cluster name (optional)
 	namespace := "namespace_example" // string | Namespace (default: bare-metal-agent) (optional)
 	imageTag := "imageTag_example" // string | Agent image tag (default: the platform's configured released tag, AGENT_K8S_IMAGE_TAG; 'latest' stays available as an explicit override) (optional)
+	guardPubkey := "guardPubkey_example" // string | Guard enrollment (BAR-8190): base64-std 32-byte Ed25519 PUBLIC key, browser-derived; substituted into the bootstrap Secret. Absent/empty boots the agent honestly unenrolled; malformed material refuses the render with 400 (optional)
+	guardRoster := "guardRoster_example" // string | Guard enrollment (BAR-8190): comma-separated base64-std 32-byte Ed25519 public keys (the per-user mint roster); one malformed member refuses the whole roster with 400 (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AgentAPI.GetAgentManifests(context.Background()).Token(token).Name(name).Namespace(namespace).ImageTag(imageTag).Execute()
+	resp, r, err := apiClient.AgentAPI.GetAgentManifests(context.Background()).Token(token).Name(name).Namespace(namespace).ImageTag(imageTag).GuardPubkey(guardPubkey).GuardRoster(guardRoster).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `AgentAPI.GetAgentManifests``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -130,6 +132,8 @@ Name | Type | Description  | Notes
  **name** | **string** | Cluster name | 
  **namespace** | **string** | Namespace (default: bare-metal-agent) | 
  **imageTag** | **string** | Agent image tag (default: the platform&#39;s configured released tag, AGENT_K8S_IMAGE_TAG; &#39;latest&#39; stays available as an explicit override) | 
+ **guardPubkey** | **string** | Guard enrollment (BAR-8190): base64-std 32-byte Ed25519 PUBLIC key, browser-derived; substituted into the bootstrap Secret. Absent/empty boots the agent honestly unenrolled; malformed material refuses the render with 400 | 
+ **guardRoster** | **string** | Guard enrollment (BAR-8190): comma-separated base64-std 32-byte Ed25519 public keys (the per-user mint roster); one malformed member refuses the whole roster with 400 | 
 
 ### Return type
 

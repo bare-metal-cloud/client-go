@@ -51,6 +51,30 @@ name in none of them is the plain 404.
 	DeleteApiV1AdminClustersIdInstallsInstallExecute(r ApiDeleteApiV1AdminClustersIdInstallsInstallRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
+	GetAdminCloudflareCapacity The Cloudflare account's capacity
+
+	BAR-8351: the staff read of the ONE Cloudflare account's
+capacity — the tunnels half and the DNS-records half (the
+platform zone's account-side count; BAR-8349's app
+addresses count in the same number), each with its used
+count and, when configured, its limit, plus read_at (the
+time of the last reading). The reading comes from the
+account, never from local row counts. An omitted half
+renders nothing (never a zero meaning "nothing used");
+the warnings name every degraded half. An account read
+that fails answers 502 — retryable, never an empty
+capacity.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetAdminCloudflareCapacityRequest
+	*/
+	GetAdminCloudflareCapacity(ctx context.Context) ApiGetAdminCloudflareCapacityRequest
+
+	// GetAdminCloudflareCapacityExecute executes the request
+	//  @return CloudflareaccountCapacity
+	GetAdminCloudflareCapacityExecute(r ApiGetAdminCloudflareCapacityRequest) (*CloudflareaccountCapacity, *http.Response, error)
+
+	/*
 	GetAdminExplorerRequests List explorer access requests (BMC-admin queue)
 
 	The explorer grants ledger's queue snapshot for the
@@ -760,6 +784,150 @@ func (a *AdminAPIService) DeleteApiV1AdminClustersIdInstallsInstallExecute(r Api
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetAdminCloudflareCapacityRequest struct {
+	ctx context.Context
+	ApiService AdminAPI
+}
+
+func (r ApiGetAdminCloudflareCapacityRequest) Execute() (*CloudflareaccountCapacity, *http.Response, error) {
+	return r.ApiService.GetAdminCloudflareCapacityExecute(r)
+}
+
+/*
+GetAdminCloudflareCapacity The Cloudflare account's capacity
+
+BAR-8351: the staff read of the ONE Cloudflare account's
+capacity — the tunnels half and the DNS-records half (the
+platform zone's account-side count; BAR-8349's app
+addresses count in the same number), each with its used
+count and, when configured, its limit, plus read_at (the
+time of the last reading). The reading comes from the
+account, never from local row counts. An omitted half
+renders nothing (never a zero meaning "nothing used");
+the warnings name every degraded half. An account read
+that fails answers 502 — retryable, never an empty
+capacity.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiGetAdminCloudflareCapacityRequest
+*/
+func (a *AdminAPIService) GetAdminCloudflareCapacity(ctx context.Context) ApiGetAdminCloudflareCapacityRequest {
+	return ApiGetAdminCloudflareCapacityRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return CloudflareaccountCapacity
+func (a *AdminAPIService) GetAdminCloudflareCapacityExecute(r ApiGetAdminCloudflareCapacityRequest) (*CloudflareaccountCapacity, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *CloudflareaccountCapacity
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminAPIService.GetAdminCloudflareCapacity")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/cloudflare/capacity"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 502 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

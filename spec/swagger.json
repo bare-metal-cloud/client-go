@@ -116,6 +116,46 @@
         "operationId": "DeleteAccess-grantsGrant_id"
       }
     },
+    "/admin/cloudflare/capacity": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "BAR-8351: the staff read of the ONE Cloudflare account's\ncapacity \u2014 the tunnels half and the DNS-records half (the\nplatform zone's account-side count; BAR-8349's app\naddresses count in the same number), each with its used\ncount and, when configured, its limit, plus read_at (the\ntime of the last reading). The reading comes from the\naccount, never from local row counts. An omitted half\nrenders nothing (never a zero meaning \"nothing used\");\nthe warnings name every degraded half. An account read\nthat fails answers 502 \u2014 retryable, never an empty\ncapacity.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "The Cloudflare account's capacity",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/cloudflareaccount.Capacity"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetAdminCloudflareCapacity"
+      }
+    },
     "/admin/customers/explore": {
       "post": {
         "security": [
@@ -1015,6 +1055,18 @@
             "description": "Agent image tag (default: the platform's configured released tag, AGENT_K8S_IMAGE_TAG; 'latest' stays available as an explicit override)",
             "name": "imageTag",
             "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Guard enrollment (BAR-8190): base64-std 32-byte Ed25519 PUBLIC key, browser-derived; substituted into the bootstrap Secret. Absent/empty boots the agent honestly unenrolled; malformed material refuses the render with 400",
+            "name": "guardPubkey",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Guard enrollment (BAR-8190): comma-separated base64-std 32-byte Ed25519 public keys (the per-user mint roster); one malformed member refuses the whole roster with 400",
+            "name": "guardRoster",
+            "in": "query"
           }
         ],
         "responses": {
@@ -1022,6 +1074,15 @@
             "description": "YAML manifest",
             "schema": {
               "type": "string"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           },
           "401": {
@@ -11344,6 +11405,62 @@
           }
         },
         "operationId": "GetClustersIdAppsInstallVerify-db"
+      }
+    },
+    "/clusters/{id}/arrival": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "BAR-8351: the cluster's read of its BMC-run platform\narrival \u2014 the BMC tunnel (the tunnel-id lineage ledger's\nactive row for the singular platform entry, instance \"\"),\nthe app addresses (BAR-8378) and the tunnel connector's\nstate (BAR-8377). Absent is honest: an ensure that has not\nminted renders nothing, never an error. Read-only: the\ntunnel ensure's leg owns every write.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "The cluster's platform arrival",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterArrivalView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetClustersIdArrival"
       }
     },
     "/clusters/{id}/available-vms": {
@@ -39441,11 +39558,13 @@
       "type": "string",
       "enum": [
         "public",
-        "tunnel"
+        "tunnel",
+        "platform"
       ],
       "x-enum-varnames": [
         "ArrivalKindPublic",
-        "ArrivalKindTunnel"
+        "ArrivalKindTunnel",
+        "ArrivalKindPlatform"
       ]
     },
     "bundle.Ref": {
@@ -40090,6 +40209,40 @@
         "stack": {
           "description": "Stack names the owning stack (kind stack only).",
           "type": "string"
+        }
+      }
+    },
+    "cloudflareaccount.Capacity": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "string"
+        },
+        "dns_records": {
+          "$ref": "#/definitions/cloudflareaccount.CapacityCount"
+        },
+        "read_at": {
+          "type": "string"
+        },
+        "tunnels": {
+          "$ref": "#/definitions/cloudflareaccount.CapacityCount"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "cloudflareaccount.CapacityCount": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "used": {
+          "type": "integer"
         }
       }
     },
@@ -42005,6 +42158,51 @@
         "image_tag": {
           "type": "string",
           "example": "v1.2.3"
+        }
+      }
+    },
+    "handlers.ClusterArrivalConnectorView": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterArrivalTunnelView": {
+      "type": "object",
+      "properties": {
+        "first_seen_at": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "tunnel_id": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterArrivalView": {
+      "type": "object",
+      "properties": {
+        "app_addresses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cluster_id": {
+          "type": "integer"
+        },
+        "connector": {
+          "$ref": "#/definitions/handlers.ClusterArrivalConnectorView"
+        },
+        "tunnel": {
+          "$ref": "#/definitions/handlers.ClusterArrivalTunnelView"
         }
       }
     },

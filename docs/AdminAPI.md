@@ -5,6 +5,7 @@ All URIs are relative to *http://localhost:3001/api/v1*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**DeleteApiV1AdminClustersIdInstallsInstall**](AdminAPI.md#DeleteApiV1AdminClustersIdInstallsInstall) | **Delete** /api/v1/admin/clusters/{id}/installs/{install} | Delete one install on a cluster (platform admin)
+[**GetAdminCloudflareCapacity**](AdminAPI.md#GetAdminCloudflareCapacity) | **Get** /admin/cloudflare/capacity | The Cloudflare account&#39;s capacity
 [**GetAdminExplorerRequests**](AdminAPI.md#GetAdminExplorerRequests) | **Get** /admin/explorer/requests | List explorer access requests (BMC-admin queue)
 [**GetAdminExplorerViewas**](AdminAPI.md#GetAdminExplorerViewas) | **Get** /admin/explorer/viewas | View-as session status (BMC-admin)
 [**GetApiV1AdminAgents**](AdminAPI.md#GetApiV1AdminAgents) | **Get** /api/v1/admin/agents | List the agent fleet (platform admin)
@@ -99,6 +100,67 @@ Name | Type | Description  | Notes
 ### Return type
 
 **map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetAdminCloudflareCapacity
+
+> CloudflareaccountCapacity GetAdminCloudflareCapacity(ctx).Execute()
+
+The Cloudflare account's capacity
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AdminAPI.GetAdminCloudflareCapacity(context.Background()).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminAPI.GetAdminCloudflareCapacity``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetAdminCloudflareCapacity`: CloudflareaccountCapacity
+	fmt.Fprintf(os.Stdout, "Response from `AdminAPI.GetAdminCloudflareCapacity`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+This endpoint does not need any parameter.
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetAdminCloudflareCapacityRequest struct via the builder pattern
+
+
+### Return type
+
+[**CloudflareaccountCapacity**](CloudflareaccountCapacity.md)
 
 ### Authorization
 

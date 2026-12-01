@@ -171,6 +171,8 @@ docs/ClonereplayReportGate.md
 docs/ClonereplayReportUnit.md
 docs/CloudProviderCredentialsAPI.md
 docs/CloudProvidersAPI.md
+docs/CloudflareaccountCapacity.md
+docs/CloudflareaccountCapacityCount.md
 docs/ClustersAPI.md
 docs/ConsoleAPI.md
 docs/ContractsMetricSample.md
@@ -299,6 +301,9 @@ docs/HandlersClonePlanResponse.md
 docs/HandlersCloneReviewRequest.md
 docs/HandlersCloneStatusResponse.md
 docs/HandlersClusterAgentUpdateRequest.md
+docs/HandlersClusterArrivalConnectorView.md
+docs/HandlersClusterArrivalTunnelView.md
+docs/HandlersClusterArrivalView.md
 docs/HandlersClusterEdgeHostnameView.md
 docs/HandlersCreateAdminDatabaseRequest.md
 docs/HandlersCreateAdminGrantRequest.md
@@ -881,6 +886,8 @@ model_cloneplan_wiring_ref.go
 model_clonereplay_report.go
 model_clonereplay_report_gate.go
 model_clonereplay_report_unit.go
+model_cloudflareaccount_capacity.go
+model_cloudflareaccount_capacity_count.go
 model_contracts_metric_sample.go
 model_contracts_metrics_window.go
 model_contracts_runner_metrics.go
@@ -993,6 +1000,9 @@ model_handlers_clone_plan_response.go
 model_handlers_clone_review_request.go
 model_handlers_clone_status_response.go
 model_handlers_cluster_agent_update_request.go
+model_handlers_cluster_arrival_connector_view.go
+model_handlers_cluster_arrival_tunnel_view.go
+model_handlers_cluster_arrival_view.go
 model_handlers_cluster_edge_hostname_view.go
 model_handlers_create_admin_database_request.go
 model_handlers_create_admin_grant_request.go

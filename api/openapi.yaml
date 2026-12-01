@@ -85,6 +85,47 @@ paths:
       summary: Revoke a service-account access grant now
       tags:
       - vault
+  /admin/cloudflare/capacity:
+    get:
+      description: |-
+        BAR-8351: the staff read of the ONE Cloudflare account's
+        capacity — the tunnels half and the DNS-records half (the
+        platform zone's account-side count; BAR-8349's app
+        addresses count in the same number), each with its used
+        count and, when configured, its limit, plus read_at (the
+        time of the last reading). The reading comes from the
+        account, never from local row counts. An omitted half
+        renders nothing (never a zero meaning "nothing used");
+        the warnings name every degraded half. An account read
+        that fails answers 502 — retryable, never an empty
+        capacity.
+      operationId: GetAdminCloudflareCapacity
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/cloudflareaccount.Capacity'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+        "502":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Gateway
+      security:
+      - CookieAuth: []
+      summary: The Cloudflare account's capacity
+      tags:
+      - admin
   /admin/customers/explore:
     post:
       description: "Mint an explore record (actor, subject, org, Observe default)\
@@ -794,6 +835,21 @@ paths:
         name: imageTag
         schema:
           type: string
+      - description: "Guard enrollment (BAR-8190): base64-std 32-byte Ed25519 PUBLIC\
+          \ key, browser-derived; substituted into the bootstrap Secret. Absent/empty\
+          \ boots the agent honestly unenrolled; malformed material refuses the render\
+          \ with 400"
+        in: query
+        name: guardPubkey
+        schema:
+          type: string
+      - description: "Guard enrollment (BAR-8190): comma-separated base64-std 32-byte\
+          \ Ed25519 public keys (the per-user mint roster); one malformed member refuses\
+          \ the whole roster with 400"
+        in: query
+        name: guardRoster
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -801,6 +857,14 @@ paths:
               schema:
                 type: string
           description: YAML manifest
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -9300,6 +9364,57 @@ paths:
       summary: Verify an install component's database answers
       tags:
       - deploykit-apps
+  /clusters/{id}/arrival:
+    get:
+      description: |-
+        BAR-8351: the cluster's read of its BMC-run platform
+        arrival — the BMC tunnel (the tunnel-id lineage ledger's
+        active row for the singular platform entry, instance ""),
+        the app addresses (BAR-8378) and the tunnel connector's
+        state (BAR-8377). Absent is honest: an ensure that has not
+        minted renders nothing, never an error. Read-only: the
+        tunnel ensure's leg owns every write.
+      operationId: GetClustersIdArrival
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterArrivalView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      summary: The cluster's platform arrival
+      tags:
+      - clusters
   /clusters/{id}/available-vms:
     get:
       description: "List VMs that can be added to a cluster (running, unassigned)"
@@ -32943,10 +33058,12 @@ components:
       enum:
       - public
       - tunnel
+      - platform
       type: string
       x-enum-varnames:
       - ArrivalKindPublic
       - ArrivalKindTunnel
+      - ArrivalKindPlatform
     bundle.Ref:
       properties:
         digest:
@@ -33757,6 +33874,43 @@ components:
         stack:
           description: Stack names the owning stack (kind stack only).
           type: string
+      type: object
+    cloudflareaccount.Capacity:
+      example:
+        tunnels:
+          limit: 0
+          used: 6
+        account_id: account_id
+        dns_records:
+          limit: 0
+          used: 6
+        warnings:
+        - warnings
+        - warnings
+        read_at: read_at
+      properties:
+        account_id:
+          type: string
+        dns_records:
+          $ref: '#/components/schemas/cloudflareaccount.CapacityCount'
+        read_at:
+          type: string
+        tunnels:
+          $ref: '#/components/schemas/cloudflareaccount.CapacityCount'
+        warnings:
+          items:
+            type: string
+          type: array
+      type: object
+    cloudflareaccount.CapacityCount:
+      example:
+        limit: 0
+        used: 6
+      properties:
+        limit:
+          type: integer
+        used:
+          type: integer
       type: object
     contracts.MetricSample:
       properties:
@@ -36002,6 +36156,54 @@ components:
         image_tag:
           example: v1.2.3
           type: string
+      type: object
+    handlers.ClusterArrivalConnectorView:
+      example:
+        state: state
+      properties:
+        state:
+          type: string
+      type: object
+    handlers.ClusterArrivalTunnelView:
+      example:
+        tunnel_id: tunnel_id
+        first_seen_at: first_seen_at
+        last_seen_at: last_seen_at
+        target: target
+      properties:
+        first_seen_at:
+          type: string
+        last_seen_at:
+          type: string
+        target:
+          type: string
+        tunnel_id:
+          type: string
+      type: object
+    handlers.ClusterArrivalView:
+      example:
+        cluster_id: 0
+        connector:
+          state: state
+        app_addresses:
+        - app_addresses
+        - app_addresses
+        tunnel:
+          tunnel_id: tunnel_id
+          first_seen_at: first_seen_at
+          last_seen_at: last_seen_at
+          target: target
+      properties:
+        app_addresses:
+          items:
+            type: string
+          type: array
+        cluster_id:
+          type: integer
+        connector:
+          $ref: '#/components/schemas/handlers.ClusterArrivalConnectorView'
+        tunnel:
+          $ref: '#/components/schemas/handlers.ClusterArrivalTunnelView'
       type: object
     handlers.ClusterEdgeHostnameView:
       example:
