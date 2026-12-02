@@ -51,6 +51,14 @@ grep -rl "GIT_USER_ID/GIT_REPO_ID" --include="*.go" --include="go.mod" . 2>/dev/
     rm -f "$f.bak"
   done
 
+# BAR-8878: the generator's formatErrorMessage reads only RFC7807 Title/Detail,
+# so a refusal body {"error": "..."} (declared as a map in the spec) surfaces
+# through Error() as the bare status. Patch the generated client.go after every
+# regeneration so CI's hourly regen cannot drop the fix; the script fails loudly
+# if the generator's template drifts (image bump), so the patch never goes stale
+# silently.
+python3 scripts/patch_error_message.py client.go
+
 # Generated tests import testify; keep the module graph honest.
 go mod tidy
 
