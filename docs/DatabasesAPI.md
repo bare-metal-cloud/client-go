@@ -19,7 +19,7 @@ Method | HTTP request | Description
 [**GetServicesDatabasesIdExportDumpJobDownload**](DatabasesAPI.md#GetServicesDatabasesIdExportDumpJobDownload) | **Get** /services/databases/{id}/export-dump/{job}/download | Download one completed database dump export
 [**GetServicesDatabasesIdExtensions**](DatabasesAPI.md#GetServicesDatabasesIdExtensions) | **Get** /services/databases/{id}/extensions | List the Postgres extensions installed on a database
 [**GetServicesDatabasesIdSchema**](DatabasesAPI.md#GetServicesDatabasesIdSchema) | **Get** /services/databases/{id}/schema | Browse a database&#39;s schema
-[**GetServicesDatabasesIdSchemaSchemaTablesTableColumns**](DatabasesAPI.md#GetServicesDatabasesIdSchemaSchemaTablesTableColumns) | **Get** /services/databases/{id}/schema/{schema}/tables/{table}/columns | List one relation&#39;s columns
+[**GetServicesDatabasesIdSchemaSchemaTablesTableColumns**](DatabasesAPI.md#GetServicesDatabasesIdSchemaSchemaTablesTableColumns) | **Get** /services/databases/{id}/schema/{schema}/tables/{table}/columns | Describe one relation: columns, indexes and constraints
 [**GetServicesDatabasesIdStatus**](DatabasesAPI.md#GetServicesDatabasesIdStatus) | **Get** /services/databases/{id}/status | Get database deployment status
 [**PatchServicesDatabasesIdAdminGrantsGrantId**](DatabasesAPI.md#PatchServicesDatabasesIdAdminGrantsGrantId) | **Patch** /services/databases/{id}/admin/grants/{grantId} | Edit a member&#39;s grant
 [**PatchServicesDatabasesIdAdminUsersName**](DatabasesAPI.md#PatchServicesDatabasesIdAdminUsersName) | **Patch** /services/databases/{id}/admin/users/{name} | Edit a user&#39;s role
@@ -1088,7 +1088,7 @@ Name | Type | Description  | Notes
 
 > map[string]interface{} GetServicesDatabasesIdSchemaSchemaTablesTableColumns(ctx, id, schema, table).Execute()
 
-List one relation's columns
+Describe one relation: columns, indexes and constraints
 
 
 

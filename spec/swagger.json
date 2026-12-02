@@ -1015,6 +1015,18 @@
             "description": "Agent image tag (default: the platform's configured released tag, AGENT_K8S_IMAGE_TAG; 'latest' stays available as an explicit override)",
             "name": "imageTag",
             "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Guard enrollment (BAR-8190): base64-std 32-byte Ed25519 PUBLIC key, browser-derived; substituted into the bootstrap Secret. Absent/empty boots the agent honestly unenrolled; malformed material refuses the render with 400",
+            "name": "guardPubkey",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Guard enrollment (BAR-8190): comma-separated base64-std 32-byte Ed25519 public keys (the per-user mint roster); one malformed member refuses the whole roster with 400",
+            "name": "guardRoster",
+            "in": "query"
           }
         ],
         "responses": {
@@ -1022,6 +1034,15 @@
             "description": "YAML manifest",
             "schema": {
               "type": "string"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           },
           "401": {
@@ -34726,14 +34747,14 @@
             "CookieAuth": []
           }
         ],
-        "description": "The schema browser's column list for one relation (position order,\nthe engine's own type names). Owner and org admins only.\nPostgreSQL, running databases only.",
+        "description": "The schema browser's relation detail for one relation, in one fixed\ncatalog read: its columns (position order, the engine's own type\nnames), its indexes (the engine's own CREATE INDEX statements) and\nits constraints (kind-labelled, the engine's own definitions). Owner\nand org admins only. PostgreSQL, running databases only.",
         "produces": [
           "application/json"
         ],
         "tags": [
           "databases"
         ],
-        "summary": "List one relation's columns",
+        "summary": "Describe one relation: columns, indexes and constraints",
         "parameters": [
           {
             "type": "string",
