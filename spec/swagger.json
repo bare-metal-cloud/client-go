@@ -40836,8 +40836,15 @@
           "type": "string"
         },
         "publish_address": {
-          "description": "PublishAddress is the address the gateway's edge publishes: an IP\n(A-record form) or a hostname (CNAME form \u2014 tunnel topologies). The\nrecord type the dns steps use FOLLOWS this form.",
+          "description": "PublishAddress is the address the gateway's edge publishes: an IP\n(A-record form) or a hostname (CNAME form \u2014 tunnel topologies). The\nrecord type the dns steps use FOLLOWS this form.\n\nThe PRIMARY publish address: the first globally routable IPv4 of the\ngateway's nodes, else the first globally routable IPv6. The full\nsurface \u2014 every routable address, either family \u2014 is\nPublishAddresses. (Before the BAR-8361 contract widening this was\nthe first node's first internal IP; a node with only private\naddresses now reports an empty primary instead of a private one.)",
           "type": "string"
+        },
+        "publish_addresses": {
+          "description": "PublishAddresses is every globally routable address of the gateway's\nnodes \u2014 deduplicated, IPv4 before IPv6, node-list order within a\nfamily \u2014 each with its family and the node reporting it. This is the\nfull publish surface the internet can reach the gateway on (the\nBAR-8346 family: an IPv6-only or dual-stack machine's addresses were\ninvisible behind the single A-form primary). The same\ngatewayIPGlobalUnicast law decides \"routable\": RFC 1918/4193\nprivate space, loopback, link-local, and the RFC 6598 CGNAT range\nnever enter the list. Additive omitempty (the frozen-130.2-payload\nlaw, same ruling as ArrivalKind): facts collected before this field\nmarshal and parse byte-identically, and nothing reading only\nPublishAddress changes behavior.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/engine.PublishAddressEntry"
+          }
         }
       }
     },
@@ -40986,6 +40993,38 @@
           "type": "string"
         }
       }
+    },
+    "engine.PublishAddressEntry": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "description": "Address is the routable IP as reported on the node.",
+          "type": "string"
+        },
+        "family": {
+          "description": "Family is the address family (the PublishAddressFamily vocabulary).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/engine.PublishAddressFamily"
+            }
+          ]
+        },
+        "node": {
+          "description": "Node is the node reporting the address \u2014 the first reporter when\nseveral nodes share one address (the list is deduplicated).",
+          "type": "string"
+        }
+      }
+    },
+    "engine.PublishAddressFamily": {
+      "type": "string",
+      "enum": [
+        "ipv4",
+        "ipv6"
+      ],
+      "x-enum-varnames": [
+        "FamilyIPv4",
+        "FamilyIPv6"
+      ]
     },
     "engine.StorageClassDefaults": {
       "type": "object",

@@ -22,8 +22,10 @@ var _ MappedNullable = &EngineGatewayFact{}
 type EngineGatewayFact struct {
 	// Flavor is the gateway flavor the cluster chose ONCE (v1 vocabulary: caddy). The choice is sticky per cluster (EDGE.md §4 rule 3) — v1 renders caddy only; a migration is a documented re-deploy.
 	Flavor *string `json:"flavor,omitempty"`
-	// PublishAddress is the address the gateway's edge publishes: an IP (A-record form) or a hostname (CNAME form — tunnel topologies). The record type the dns steps use FOLLOWS this form.
+	// PublishAddress is the address the gateway's edge publishes: an IP (A-record form) or a hostname (CNAME form — tunnel topologies). The record type the dns steps use FOLLOWS this form.  The PRIMARY publish address: the first globally routable IPv4 of the gateway's nodes, else the first globally routable IPv6. The full surface — every routable address, either family — is PublishAddresses. (Before the BAR-8361 contract widening this was the first node's first internal IP; a node with only private addresses now reports an empty primary instead of a private one.)
 	PublishAddress *string `json:"publish_address,omitempty"`
+	// PublishAddresses is every globally routable address of the gateway's nodes — deduplicated, IPv4 before IPv6, node-list order within a family — each with its family and the node reporting it. This is the full publish surface the internet can reach the gateway on (the BAR-8346 family: an IPv6-only or dual-stack machine's addresses were invisible behind the single A-form primary). The same gatewayIPGlobalUnicast law decides \"routable\": RFC 1918/4193 private space, loopback, link-local, and the RFC 6598 CGNAT range never enter the list. Additive omitempty (the frozen-130.2-payload law, same ruling as ArrivalKind): facts collected before this field marshal and parse byte-identically, and nothing reading only PublishAddress changes behavior.
+	PublishAddresses []EnginePublishAddressEntry `json:"publish_addresses,omitempty"`
 }
 
 // NewEngineGatewayFact instantiates a new EngineGatewayFact object
@@ -107,6 +109,38 @@ func (o *EngineGatewayFact) SetPublishAddress(v string) {
 	o.PublishAddress = &v
 }
 
+// GetPublishAddresses returns the PublishAddresses field value if set, zero value otherwise.
+func (o *EngineGatewayFact) GetPublishAddresses() []EnginePublishAddressEntry {
+	if o == nil || IsNil(o.PublishAddresses) {
+		var ret []EnginePublishAddressEntry
+		return ret
+	}
+	return o.PublishAddresses
+}
+
+// GetPublishAddressesOk returns a tuple with the PublishAddresses field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EngineGatewayFact) GetPublishAddressesOk() ([]EnginePublishAddressEntry, bool) {
+	if o == nil || IsNil(o.PublishAddresses) {
+		return nil, false
+	}
+	return o.PublishAddresses, true
+}
+
+// HasPublishAddresses returns a boolean if a field has been set.
+func (o *EngineGatewayFact) HasPublishAddresses() bool {
+	if o != nil && !IsNil(o.PublishAddresses) {
+		return true
+	}
+
+	return false
+}
+
+// SetPublishAddresses gets a reference to the given []EnginePublishAddressEntry and assigns it to the PublishAddresses field.
+func (o *EngineGatewayFact) SetPublishAddresses(v []EnginePublishAddressEntry) {
+	o.PublishAddresses = v
+}
+
 func (o EngineGatewayFact) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -122,6 +156,9 @@ func (o EngineGatewayFact) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.PublishAddress) {
 		toSerialize["publish_address"] = o.PublishAddress
+	}
+	if !IsNil(o.PublishAddresses) {
+		toSerialize["publish_addresses"] = o.PublishAddresses
 	}
 	return toSerialize, nil
 }
