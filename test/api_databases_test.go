@@ -171,6 +171,20 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test DatabasesAPIService GetServicesDatabasesIdBindingEnv", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.DatabasesAPI.GetServicesDatabasesIdBindingEnv(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test DatabasesAPIService GetServicesDatabasesIdConnection", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -281,6 +295,20 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 		var name string
 
 		resp, httpRes, err := apiClient.DatabasesAPI.PatchServicesDatabasesIdAdminUsersName(context.Background(), id, name).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test DatabasesAPIService PatchServicesDatabasesIdBindingEnv", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.DatabasesAPI.PatchServicesDatabasesIdBindingEnv(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

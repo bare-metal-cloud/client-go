@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **BackupBucketName** | Pointer to **string** |  | [optional] 
 **BackupEnabled** | Pointer to **bool** | Backups | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
+**BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES an application bound to this database reads its connection facts through. Platform defaults per engine at create; customer-editable before the app deploys. The password coordinate resolves to the row&#39;s named secret at bind time — the contract carries no value. | [optional] 
 **ClusterId** | Pointer to **int32** |  | [optional] 
 **CpuLimit** | Pointer to **string** | e.g. 1000m | [optional] 
 **CpuRequest** | Pointer to **string** | Resource configuration | [optional] 
@@ -127,6 +128,31 @@ SetBackupSchedule sets BackupSchedule field to given value.
 `func (o *HandlersDatabaseStatusResponse) HasBackupSchedule() bool`
 
 HasBackupSchedule returns a boolean if a field has been set.
+
+### GetBindingEnv
+
+`func (o *HandlersDatabaseStatusResponse) GetBindingEnv() []ModelsDatabaseBindingVar`
+
+GetBindingEnv returns the BindingEnv field if non-nil, zero value otherwise.
+
+### GetBindingEnvOk
+
+`func (o *HandlersDatabaseStatusResponse) GetBindingEnvOk() (*[]ModelsDatabaseBindingVar, bool)`
+
+GetBindingEnvOk returns a tuple with the BindingEnv field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBindingEnv
+
+`func (o *HandlersDatabaseStatusResponse) SetBindingEnv(v []ModelsDatabaseBindingVar)`
+
+SetBindingEnv sets BindingEnv field to given value.
+
+### HasBindingEnv
+
+`func (o *HandlersDatabaseStatusResponse) HasBindingEnv() bool`
+
+HasBindingEnv returns a boolean if a field has been set.
 
 ### GetClusterId
 

@@ -201,6 +201,7 @@ docs/EdgeinsightsInsightPanelBundle.md
 docs/ElevationsAPI.md
 docs/EngineAPI.md
 docs/EngineActivityBudgetFact.md
+docs/EngineAppsFact.md
 docs/EngineArrivalFact.md
 docs/EngineArrivalHealth.md
 docs/EngineBuildInfo.md
@@ -220,6 +221,8 @@ docs/EngineMetricGate.md
 docs/EngineNodeCapacity.md
 docs/EngineNodeTier.md
 docs/EngineProvideFact.md
+docs/EnginePublishAddressEntry.md
+docs/EnginePublishAddressFamily.md
 docs/EngineStorageClassDefaults.md
 docs/EngineStorageClassFact.md
 docs/EngineThresholdRange.md
@@ -300,6 +303,8 @@ docs/HandlersCloneReviewRequest.md
 docs/HandlersCloneStatusResponse.md
 docs/HandlersClusterAgentUpdateRequest.md
 docs/HandlersClusterEdgeHostnameView.md
+docs/HandlersClusterTunnelLeverView.md
+docs/HandlersClusterTunnelView.md
 docs/HandlersCreateAdminDatabaseRequest.md
 docs/HandlersCreateAdminGrantRequest.md
 docs/HandlersCreateAdminUserRequest.md
@@ -459,6 +464,7 @@ docs/HandlersRecoverLaneRequest.md
 docs/HandlersRefreshTokenRequest.md
 docs/HandlersResolveRequirementRequest.md
 docs/HandlersResolveResponse.md
+docs/HandlersRestartDatabaseRequest.md
 docs/HandlersRestoreDatabaseRequest.md
 docs/HandlersRevokeDelegationMandateRequest.md
 docs/HandlersRoleRecommendationPayload.md
@@ -608,6 +614,7 @@ docs/HandlersUnifiedInstallCommandResponse.md
 docs/HandlersUpdateAgentUpdatePreferenceRequest.md
 docs/HandlersUpdateBackupPlanBody.md
 docs/HandlersUpdateCloudProviderCredentialRequest.md
+docs/HandlersUpdateDatabaseBindingEnvRequest.md
 docs/HandlersUpdateOrgS3ConnectionRequest.md
 docs/HandlersUpdatePasswordRequest.md
 docs/HandlersUpdatePasswordResponse.md
@@ -659,6 +666,7 @@ docs/ModelsClusterStatus.md
 docs/ModelsCredentialBucketFact.md
 docs/ModelsCredentialRegistryFact.md
 docs/ModelsDatabase.md
+docs/ModelsDatabaseBindingVar.md
 docs/ModelsDatabaseStatus.md
 docs/ModelsDatabaseType.md
 docs/ModelsDnsMigrationConsent.md
@@ -900,6 +908,7 @@ model_edgeinsights_insight_floor_panel.go
 model_edgeinsights_insight_panel.go
 model_edgeinsights_insight_panel_bundle.go
 model_engine_activity_budget_fact.go
+model_engine_apps_fact.go
 model_engine_arrival_fact.go
 model_engine_arrival_health.go
 model_engine_build_info.go
@@ -919,6 +928,8 @@ model_engine_metric_gate.go
 model_engine_node_capacity.go
 model_engine_node_tier.go
 model_engine_provide_fact.go
+model_engine_publish_address_entry.go
+model_engine_publish_address_family.go
 model_engine_storage_class_defaults.go
 model_engine_storage_class_fact.go
 model_engine_threshold_range.go
@@ -994,6 +1005,8 @@ model_handlers_clone_review_request.go
 model_handlers_clone_status_response.go
 model_handlers_cluster_agent_update_request.go
 model_handlers_cluster_edge_hostname_view.go
+model_handlers_cluster_tunnel_lever_view.go
+model_handlers_cluster_tunnel_view.go
 model_handlers_create_admin_database_request.go
 model_handlers_create_admin_grant_request.go
 model_handlers_create_admin_user_request.go
@@ -1153,6 +1166,7 @@ model_handlers_recover_lane_request.go
 model_handlers_refresh_token_request.go
 model_handlers_resolve_requirement_request.go
 model_handlers_resolve_response.go
+model_handlers_restart_database_request.go
 model_handlers_restore_database_request.go
 model_handlers_revoke_delegation_mandate_request.go
 model_handlers_role_recommendation_payload.go
@@ -1302,6 +1316,7 @@ model_handlers_unified_install_command_response.go
 model_handlers_update_agent_update_preference_request.go
 model_handlers_update_backup_plan_body.go
 model_handlers_update_cloud_provider_credential_request.go
+model_handlers_update_database_binding_env_request.go
 model_handlers_update_org_s3_connection_request.go
 model_handlers_update_password_request.go
 model_handlers_update_password_response.go
@@ -1346,6 +1361,7 @@ model_models_cluster_status.go
 model_models_credential_bucket_fact.go
 model_models_credential_registry_fact.go
 model_models_database.go
+model_models_database_binding_var.go
 model_models_database_status.go
 model_models_database_type.go
 model_models_dns_migration_consent.go

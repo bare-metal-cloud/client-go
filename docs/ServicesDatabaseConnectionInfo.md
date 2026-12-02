@@ -4,6 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | BindingEnv is the row&#39;s app-binding env-var contract (BAR-8269, FR-L-4): the NAMES an application bound to this database reads the facts above through. Names only — the password coordinate resolves to the row&#39;s named secret at bind time; no credential value rides this field. | [optional] 
 **ConnectionStrings** | Pointer to **map[string]string** | Connection strings | [optional] 
 **DatabaseName** | Pointer to **string** | Basic connection info | [optional] 
 **HaEnabled** | Pointer to **bool** | HA info (if enabled) | [optional] 
@@ -35,6 +36,31 @@ will change when the set of required properties is changed
 NewServicesDatabaseConnectionInfoWithDefaults instantiates a new ServicesDatabaseConnectionInfo object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetBindingEnv
+
+`func (o *ServicesDatabaseConnectionInfo) GetBindingEnv() []ModelsDatabaseBindingVar`
+
+GetBindingEnv returns the BindingEnv field if non-nil, zero value otherwise.
+
+### GetBindingEnvOk
+
+`func (o *ServicesDatabaseConnectionInfo) GetBindingEnvOk() (*[]ModelsDatabaseBindingVar, bool)`
+
+GetBindingEnvOk returns a tuple with the BindingEnv field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBindingEnv
+
+`func (o *ServicesDatabaseConnectionInfo) SetBindingEnv(v []ModelsDatabaseBindingVar)`
+
+SetBindingEnv sets BindingEnv field to given value.
+
+### HasBindingEnv
+
+`func (o *ServicesDatabaseConnectionInfo) HasBindingEnv() bool`
+
+HasBindingEnv returns a boolean if a field has been set.
 
 ### GetConnectionStrings
 

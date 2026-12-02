@@ -23,6 +23,8 @@ type HandlersValidateDatabaseConfigRequest struct {
 	BackupBucketName *string `json:"backup_bucket_name,omitempty"`
 	BackupEnabled *bool `json:"backup_enabled,omitempty"`
 	BackupSchedule *string `json:"backup_schedule,omitempty"`
+	// BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract. Nil = the platform's per-engine defaults (toModel applies them); a non-nil value is the customer's COMPLETE contract for the engine's class, validated against it before any row is written.
+	BindingEnv []ModelsDatabaseBindingVar `json:"binding_env,omitempty"`
 	ClusterId *int32 `json:"cluster_id,omitempty"`
 	CpuLimit *string `json:"cpu_limit,omitempty"`
 	CpuRequest *string `json:"cpu_request,omitempty"`
@@ -150,6 +152,38 @@ func (o *HandlersValidateDatabaseConfigRequest) HasBackupSchedule() bool {
 // SetBackupSchedule gets a reference to the given string and assigns it to the BackupSchedule field.
 func (o *HandlersValidateDatabaseConfigRequest) SetBackupSchedule(v string) {
 	o.BackupSchedule = &v
+}
+
+// GetBindingEnv returns the BindingEnv field value if set, zero value otherwise.
+func (o *HandlersValidateDatabaseConfigRequest) GetBindingEnv() []ModelsDatabaseBindingVar {
+	if o == nil || IsNil(o.BindingEnv) {
+		var ret []ModelsDatabaseBindingVar
+		return ret
+	}
+	return o.BindingEnv
+}
+
+// GetBindingEnvOk returns a tuple with the BindingEnv field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersValidateDatabaseConfigRequest) GetBindingEnvOk() ([]ModelsDatabaseBindingVar, bool) {
+	if o == nil || IsNil(o.BindingEnv) {
+		return nil, false
+	}
+	return o.BindingEnv, true
+}
+
+// HasBindingEnv returns a boolean if a field has been set.
+func (o *HandlersValidateDatabaseConfigRequest) HasBindingEnv() bool {
+	if o != nil && !IsNil(o.BindingEnv) {
+		return true
+	}
+
+	return false
+}
+
+// SetBindingEnv gets a reference to the given []ModelsDatabaseBindingVar and assigns it to the BindingEnv field.
+func (o *HandlersValidateDatabaseConfigRequest) SetBindingEnv(v []ModelsDatabaseBindingVar) {
+	o.BindingEnv = v
 }
 
 // GetClusterId returns the ClusterId field value if set, zero value otherwise.
@@ -618,6 +652,9 @@ func (o HandlersValidateDatabaseConfigRequest) ToMap() (map[string]interface{}, 
 	}
 	if !IsNil(o.BackupSchedule) {
 		toSerialize["backup_schedule"] = o.BackupSchedule
+	}
+	if !IsNil(o.BindingEnv) {
+		toSerialize["binding_env"] = o.BindingEnv
 	}
 	if !IsNil(o.ClusterId) {
 		toSerialize["cluster_id"] = o.ClusterId

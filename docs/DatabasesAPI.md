@@ -15,6 +15,7 @@ Method | HTTP request | Description
 [**GetServicesDatabasesIdAdminGrants**](DatabasesAPI.md#GetServicesDatabasesIdAdminGrants) | **Get** /services/databases/{id}/admin/grants | See who can do what on a database service
 [**GetServicesDatabasesIdAdminParameters**](DatabasesAPI.md#GetServicesDatabasesIdAdminParameters) | **Get** /services/databases/{id}/admin/parameters | List the engine parameters on a database service
 [**GetServicesDatabasesIdAdminUsers**](DatabasesAPI.md#GetServicesDatabasesIdAdminUsers) | **Get** /services/databases/{id}/admin/users | List the users on a database service
+[**GetServicesDatabasesIdBindingEnv**](DatabasesAPI.md#GetServicesDatabasesIdBindingEnv) | **Get** /services/databases/{id}/binding-env | Get a database&#39;s app-binding env-var contract
 [**GetServicesDatabasesIdConnection**](DatabasesAPI.md#GetServicesDatabasesIdConnection) | **Get** /services/databases/{id}/connection | Get database connection info
 [**GetServicesDatabasesIdExportDumpJobDownload**](DatabasesAPI.md#GetServicesDatabasesIdExportDumpJobDownload) | **Get** /services/databases/{id}/export-dump/{job}/download | Download one completed database dump export
 [**GetServicesDatabasesIdExtensions**](DatabasesAPI.md#GetServicesDatabasesIdExtensions) | **Get** /services/databases/{id}/extensions | List the Postgres extensions installed on a database
@@ -23,6 +24,7 @@ Method | HTTP request | Description
 [**GetServicesDatabasesIdStatus**](DatabasesAPI.md#GetServicesDatabasesIdStatus) | **Get** /services/databases/{id}/status | Get database deployment status
 [**PatchServicesDatabasesIdAdminGrantsGrantId**](DatabasesAPI.md#PatchServicesDatabasesIdAdminGrantsGrantId) | **Patch** /services/databases/{id}/admin/grants/{grantId} | Edit a member&#39;s grant
 [**PatchServicesDatabasesIdAdminUsersName**](DatabasesAPI.md#PatchServicesDatabasesIdAdminUsersName) | **Patch** /services/databases/{id}/admin/users/{name} | Edit a user&#39;s role
+[**PatchServicesDatabasesIdBindingEnv**](DatabasesAPI.md#PatchServicesDatabasesIdBindingEnv) | **Patch** /services/databases/{id}/binding-env | Replace a database&#39;s app-binding env-var contract
 [**PostServicesDatabases**](DatabasesAPI.md#PostServicesDatabases) | **Post** /services/databases | Create database configuration
 [**PostServicesDatabasesConfigValidate**](DatabasesAPI.md#PostServicesDatabasesConfigValidate) | **Post** /services/databases/config/validate | Validate database configuration
 [**PostServicesDatabasesIdAdminDatabases**](DatabasesAPI.md#PostServicesDatabasesIdAdminDatabases) | **Post** /services/databases/{id}/admin/databases | Create a database on a database service
@@ -801,6 +803,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## GetServicesDatabasesIdBindingEnv
+
+> map[string]interface{} GetServicesDatabasesIdBindingEnv(ctx, id).Execute()
+
+Get a database's app-binding env-var contract
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Database ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.GetServicesDatabasesIdBindingEnv(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.GetServicesDatabasesIdBindingEnv``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetServicesDatabasesIdBindingEnv`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.GetServicesDatabasesIdBindingEnv`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetServicesDatabasesIdBindingEnvRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetServicesDatabasesIdConnection
 
 > ServicesDatabaseConnectionInfo GetServicesDatabasesIdConnection(ctx, id).Execute()
@@ -1374,6 +1446,78 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PatchServicesDatabasesIdBindingEnv
+
+> ModelsDatabase PatchServicesDatabasesIdBindingEnv(ctx, id).Body(body).Execute()
+
+Replace a database's app-binding env-var contract
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Database ID
+	body := *openapiclient.NewHandlersUpdateDatabaseBindingEnvRequest() // HandlersUpdateDatabaseBindingEnvRequest | The complete binding contract for the engine's class
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.PatchServicesDatabasesIdBindingEnv(context.Background(), id).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.PatchServicesDatabasesIdBindingEnv``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PatchServicesDatabasesIdBindingEnv`: ModelsDatabase
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.PatchServicesDatabasesIdBindingEnv`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPatchServicesDatabasesIdBindingEnvRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | [**HandlersUpdateDatabaseBindingEnvRequest**](HandlersUpdateDatabaseBindingEnvRequest.md) | The complete binding contract for the engine&#39;s class | 
+
+### Return type
+
+[**ModelsDatabase**](ModelsDatabase.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
@@ -2295,7 +2439,7 @@ Name | Type | Description  | Notes
 
 ## PostServicesDatabasesIdRestart
 
-> map[string]interface{} PostServicesDatabasesIdRestart(ctx, id).Execute()
+> map[string]interface{} PostServicesDatabasesIdRestart(ctx, id).Request(request).Execute()
 
 Restart a database (graceful rolling restart)
 
@@ -2313,10 +2457,11 @@ import (
 
 func main() {
 	id := "id_example" // string | Database ID
+	request := *openapiclient.NewHandlersRestartDatabaseRequest("ConfirmName_example") // HandlersRestartDatabaseRequest | Confirmation with database name
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DatabasesAPI.PostServicesDatabasesIdRestart(context.Background(), id).Execute()
+	resp, r, err := apiClient.DatabasesAPI.PostServicesDatabasesIdRestart(context.Background(), id).Request(request).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.PostServicesDatabasesIdRestart``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -2342,6 +2487,7 @@ Other parameters are passed through a pointer to a apiPostServicesDatabasesIdRes
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
+ **request** | [**HandlersRestartDatabaseRequest**](HandlersRestartDatabaseRequest.md) | Confirmation with database name | 
 
 ### Return type
 

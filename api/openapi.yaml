@@ -1591,7 +1591,10 @@ paths:
     get:
       description: |-
         Newest-first fired alerts for the tenant list scope (single
-        project or all), used by the Monitoring overview page. The
+        project or all), used by the Monitoring overview page.
+        Org-level events (project_id null — a bucket on an
+        org-scoped S3 connection) surface to every member of the
+        org in both modes. The
         payload carries the firing list's delivery gap: per channel,
         the picks whose health reached FAILING and the distinct
         undelivered-rule count (story 163.7). The gap uses the SAME
@@ -2577,6 +2580,43 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: body
+  /api/v1/admin/databases:
+    get:
+      description: |-
+        The Staff panel's Databases register: one row per
+        databases row across organizations — id, name, engine,
+        status, the row's error message when it has one, owner
+        organization (id, name, slug), cluster id, created
+        (UTC). Ordered by id. Filters: ?status=, ?org_id=.
+        Read-only; sensitive read (platform audit rows).
+      operationId: GetApiV1AdminDatabases
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: List every organization's databases (platform admin)
+      tags:
+      - admin
   /api/v1/admin/deploy-triage:
     get:
       description: |-
@@ -11788,6 +11828,184 @@ paths:
       security:
       - CookieAuth: []
       summary: Get cluster resource timeline
+      tags:
+      - clusters
+  /clusters/{id}/tunnel:
+    get:
+      description: |-
+        BAR-8376: when the platform answered "My machines don't
+        have a public IP address", BMC created ONE named Cloudflare
+        tunnel on BMC's own account for this application platform.
+        The read carries the stored lineage (tunnel id, minted
+        name, publish target, first/last seen). Absent is honest
+        (no row: no tunnel was ever created for the platform).
+        Read-only: the ensure's converge leg owns every write.
+      operationId: GetClustersIdTunnel
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterTunnelView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      summary: The platform's own tunnel for the cluster
+      tags:
+      - clusters
+  /clusters/{id}/tunnel/suspend:
+    delete:
+      description: |-
+        BAR-8376: switch ONE suspended application platform's
+        tunnel back on — the stored snapshot restores the prior
+        serving document verbatim. Platform-admin only. Refuses
+        when nothing is suspended (409) — the resume never
+        guesses a document back.
+      operationId: DeleteClustersIdTunnelSuspend
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterTunnelLeverView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Service Unavailable
+      security:
+      - CookieAuth: []
+      summary: Resume the platform's own tunnel (staff)
+      tags:
+      - clusters
+    post:
+      description: |-
+        BAR-8376: switch ONE application platform's tunnel off
+        without deleting the platform — the tunnel's serving
+        document becomes exactly one catch-all 451, so nothing on
+        the platform serves until it is resumed (the BAR-8352
+        abuse lever's hook). Platform-admin only. Refuses a
+        second suspension (409) and the config-shaped 503s name
+        the missing seat/custody.
+      operationId: PostClustersIdTunnelSuspend
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterTunnelLeverView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Service Unavailable
+      security:
+      - CookieAuth: []
+      summary: Suspend the platform's own tunnel (staff)
       tags:
       - clusters
   /clusters/{id}/virtual-machines:
@@ -27859,6 +28077,111 @@ paths:
       summary: Revoke a user's login
       tags:
       - databases
+  /services/databases/{id}/binding-env:
+    get:
+      description: "FR-L-4: the env-var NAMES an application bound to this database\
+        \ reads its connection facts through — the coordinate vocabulary (deploykit's\
+        \ closed per-class set) and the platform-injected or customer-edited variable\
+        \ names. The password coordinate resolves to the row's named secret at bind\
+        \ time: no credential value ever appears here."
+      operationId: GetServicesDatabasesIdBinding-env
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      summary: Get a database's app-binding env-var contract
+      tags:
+      - databases
+    patch:
+      description: "FR-L-4: the env-var NAMES an application bound to this database\
+        \ reads its connection facts through. The platform injects defaults per engine\
+        \ at create; this endpoint replaces the whole contract with a customer edit.\
+        \ The body is the complete list for the engine's class — database (postgresql,\
+        \ mariadb, mysql): exactly 6 coordinates (url, host, port, database, user,\
+        \ password); cache (redis): exactly 4 (url, host, port, password). Each coordinate\
+        \ binds exactly once, each env name is lawful (letters, digits, '_', starting\
+        \ with a letter or '_') and unique — one provider per env. The password coordinate\
+        \ resolves to the row's named secret at bind time: the contract carries no\
+        \ credential value. Viewers and maintainers read the contract on the row and\
+        \ on the connection surface; this write is maintainer tier (the Casbin policy\
+        \ row is the enforcement)."
+      operationId: PatchServicesDatabasesIdBinding-env
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.UpdateDatabaseBindingEnvRequest'
+        description: The complete binding contract for the engine's class
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.Database'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "a named refusal: the contract is not lawful for this engine\
+            \ — nothing was changed"
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: Replace a database's app-binding env-var contract
+      tags:
+      - databases
+      x-codegen-request-body-name: body
   /services/databases/{id}/connection:
     get:
       description: Returns connection credentials and connection strings for a deployed
@@ -28441,6 +28764,13 @@ paths:
         required: true
         schema:
           type: string
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              $ref: '#/components/schemas/handlers.RestartDatabaseRequest'
+        description: Confirmation with database name
+        required: true
       responses:
         "200":
           content:
@@ -28449,11 +28779,33 @@ paths:
                 additionalProperties: true
                 type: object
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The row is not running (error_code: database_not_running)"
+        "503":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Cluster lane did not answer (error_code: cluster_unreachable)"
       security:
       - CookieAuth: []
       summary: Restart a database (graceful rolling restart)
       tags:
       - databases
+      x-codegen-request-body-name: request
   /services/databases/{id}/restore:
     post:
       description: "Enqueues the restore verb with the archive handle to restore.\
@@ -34256,6 +34608,12 @@ components:
           description: Budget is the workflow activity budget ("45m").
           type: string
       type: object
+    engine.AppsFact:
+      properties:
+        base_domain:
+          description: BaseDomain is the seat's apps base domain (e.g. dev.lcapps.link).
+          type: string
+      type: object
     engine.ArrivalFact:
       properties:
         health:
@@ -34387,6 +34745,19 @@ components:
             negative allowance under-counts the gate's budget sum). Nil on facts
             collected before dk64 Story A; omitempty keeps pre-dk64 facts
             byte-identical.
+          type: object
+        apps:
+          allOf:
+          - $ref: '#/components/schemas/engine.AppsFact'
+          description: |-
+            Apps are the platform's apps-domain facts (BAR-8519): the base
+            domain every platform-assigned customer app URL lives under, in
+            the BMC_APPS_BASE_DOMAIN seat form (prod lcapps.link, dev
+            dev.lcapps.link). The SERVER stamps it from deployment
+            configuration at the compile entries — never client input: the
+            cookie-guard zone derives from it, and a client-chosen zone would
+            let a tenant pick whose cookies drop and whose survive. omitempty
+            keeps pre-BAR-8519 facts byte-identical (the Arrivals pattern).
           type: object
         arch:
           description: "Arch is the node architecture: amd64 | arm64."
@@ -34649,7 +35020,31 @@ components:
             PublishAddress is the address the gateway's edge publishes: an IP
             (A-record form) or a hostname (CNAME form — tunnel topologies). The
             record type the dns steps use FOLLOWS this form.
+
+            The PRIMARY publish address: the first globally routable IPv4 of the
+            gateway's nodes, else the first globally routable IPv6. The full
+            surface — every routable address, either family — is
+            PublishAddresses. (Before the BAR-8361 contract widening this was
+            the first node's first internal IP; a node with only private
+            addresses now reports an empty primary instead of a private one.)
           type: string
+        publish_addresses:
+          description: |-
+            PublishAddresses is every globally routable address of the gateway's
+            nodes — deduplicated, IPv4 before IPv6, node-list order within a
+            family — each with its family and the node reporting it. This is the
+            full publish surface the internet can reach the gateway on (the
+            BAR-8346 family: an IPv6-only or dual-stack machine's addresses were
+            invisible behind the single A-form primary). The same
+            gatewayIPGlobalUnicast law decides "routable": RFC 1918/4193
+            private space, loopback, link-local, and the RFC 6598 CGNAT range
+            never enter the list. Additive omitempty (the frozen-130.2-payload
+            law, same ruling as ArrivalKind): facts collected before this field
+            marshal and parse byte-identically, and nothing reading only
+            PublishAddress changes behavior.
+          items:
+            $ref: '#/components/schemas/engine.PublishAddressEntry'
+          type: array
       type: object
     engine.HostClaim:
       properties:
@@ -34816,6 +35211,30 @@ components:
             this offer, and a linked binding refuses at resolve naming the gap.
           type: string
       type: object
+    engine.PublishAddressEntry:
+      properties:
+        address:
+          description: Address is the routable IP as reported on the node.
+          type: string
+        family:
+          allOf:
+          - $ref: '#/components/schemas/engine.PublishAddressFamily'
+          description: Family is the address family (the PublishAddressFamily vocabulary).
+          type: object
+        node:
+          description: |-
+            Node is the node reporting the address — the first reporter when
+            several nodes share one address (the list is deduplicated).
+          type: string
+      type: object
+    engine.PublishAddressFamily:
+      enum:
+      - ipv4
+      - ipv6
+      type: string
+      x-enum-varnames:
+      - FamilyIPv4
+      - FamilyIPv6
     engine.StorageClassDefaults:
       properties:
         declared:
@@ -36045,6 +36464,47 @@ components:
         publish_address:
           type: string
         warning:
+          type: string
+      type: object
+    handlers.ClusterTunnelLeverView:
+      example:
+        cluster_id: 0
+        tunnel_id: tunnel_id
+        tunnel_name: tunnel_name
+        message: message
+        suspended_at: suspended_at
+      properties:
+        cluster_id:
+          type: integer
+        message:
+          type: string
+        suspended_at:
+          type: string
+        tunnel_id:
+          type: string
+        tunnel_name:
+          type: string
+      type: object
+    handlers.ClusterTunnelView:
+      example:
+        cluster_id: 0
+        tunnel_id: tunnel_id
+        first_seen_at: first_seen_at
+        tunnel_name: tunnel_name
+        last_seen_at: last_seen_at
+        target: target
+      properties:
+        cluster_id:
+          type: integer
+        first_seen_at:
+          type: string
+        last_seen_at:
+          type: string
+        target:
+          type: string
+        tunnel_id:
+          type: string
+        tunnel_name:
           type: string
       type: object
     handlers.CreateAdminDatabaseRequest:
@@ -38330,6 +38790,13 @@ components:
           type: string
         status:
           type: string
+      type: object
+    handlers.RestartDatabaseRequest:
+      properties:
+        confirm_name:
+          type: string
+      required:
+      - confirm_name
       type: object
     handlers.RestoreDatabaseRequest:
       properties:
@@ -41667,6 +42134,13 @@ components:
       - credentials
       - label
       type: object
+    handlers.UpdateDatabaseBindingEnvRequest:
+      properties:
+        binding_env:
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
+      type: object
     handlers.UpdateOrgS3ConnectionRequest:
       properties:
         default_bucket:
@@ -41844,6 +42318,15 @@ components:
           type: boolean
         backup_schedule:
           type: string
+        binding_env:
+          description: |-
+            BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract.
+            Nil = the platform's per-engine defaults (toModel applies them); a
+            non-nil value is the customer's COMPLETE contract for the engine's
+            class, validated against it before any row is written.
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
         cluster_id:
           type: integer
         cpu_limit:
@@ -43036,6 +43519,11 @@ components:
           key: ""
         backup_enabled: true
         org_id: 5
+        binding_env:
+        - coordinate: coordinate
+          env: env
+        - coordinate: coordinate
+          env: env
         name: name
         namespace: namespace
         storage_size: storage_size
@@ -43048,6 +43536,16 @@ components:
           type: boolean
         backup_schedule:
           type: string
+        binding_env:
+          description: |-
+            App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES
+            an application bound to this database reads its connection facts
+            through. Platform defaults per engine at create; customer-editable
+            before the app deploys. The password coordinate resolves to the
+            row's named secret at bind time — the contract carries no value.
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
         cluster_id:
           type: integer
         cpu_limit:
@@ -45339,6 +45837,10 @@ components:
         org_id:
           type: integer
         project_id:
+          description: |-
+            ProjectID is NULL for org-level events: a bucket on an org-scoped S3
+            connection (BAR-7837) has no project to inherit. VM and volume events
+            keep their project.
           type: integer
         resolved_at:
           type: string
@@ -46403,6 +46905,11 @@ components:
         version: version
         backup_enabled: true
         org_id: 5
+        binding_env:
+        - coordinate: coordinate
+          env: env
+        - coordinate: coordinate
+          env: env
         name: name
         namespace: namespace
         storage_size: storage_size
@@ -46415,6 +46922,16 @@ components:
           type: boolean
         backup_schedule:
           type: string
+        binding_env:
+          description: |-
+            App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES
+            an application bound to this database reads its connection facts
+            through. Platform defaults per engine at create; customer-editable
+            before the app deploys. The password coordinate resolves to the
+            row's named secret at bind time — the contract carries no value.
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
         cluster_id:
           type: integer
         cpu_limit:
@@ -46472,6 +46989,16 @@ components:
         updated_at:
           type: string
         version:
+          type: string
+      type: object
+    models.DatabaseBindingVar:
+      example:
+        coordinate: coordinate
+        env: env
+      properties:
+        coordinate:
+          type: string
+        env:
           type: string
       type: object
     models.DatabaseStatus:
@@ -50010,19 +50537,34 @@ components:
         replica_hosts:
         - replica_hosts
         - replica_hosts
-        password: password
-        secret_name: secret_name
         connection_strings:
           key: connection_strings
         database_name: database_name
+        service_endpoint: service_endpoint
+        password: password
+        secret_name: secret_name
         primary_host: primary_host
         port: 0
+        binding_env:
+        - coordinate: coordinate
+          env: env
+        - coordinate: coordinate
+          env: env
         ha_enabled: true
         host: host
         namespace: namespace
-        service_endpoint: service_endpoint
         username: username
       properties:
+        binding_env:
+          description: |-
+            BindingEnv is the row's app-binding env-var contract (BAR-8269,
+            FR-L-4): the NAMES an application bound to this database reads the
+            facts above through. Names only — the password coordinate resolves
+            to the row's named secret at bind time; no credential value rides
+            this field.
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
         connection_strings:
           additionalProperties:
             type: string

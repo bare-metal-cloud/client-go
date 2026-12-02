@@ -13,6 +13,7 @@ Method | HTTP request | Description
 [**GetApiV1AdminBackupOrgsOrgIdEntitlement**](AdminAPI.md#GetApiV1AdminBackupOrgsOrgIdEntitlement) | **Get** /api/v1/admin/backup/orgs/{org_id}/entitlement | Get an org&#39;s backup entitlement (admin)
 [**GetApiV1AdminClusters**](AdminAPI.md#GetApiV1AdminClusters) | **Get** /api/v1/admin/clusters | List clusters across orgs (platform admin)
 [**GetApiV1AdminClustersIdInstalls**](AdminAPI.md#GetApiV1AdminClustersIdInstalls) | **Get** /api/v1/admin/clusters/{id}/installs | List one cluster&#39;s installs across orgs (platform admin)
+[**GetApiV1AdminDatabases**](AdminAPI.md#GetApiV1AdminDatabases) | **Get** /api/v1/admin/databases | List every organization&#39;s databases (platform admin)
 [**GetApiV1AdminDeployTriage**](AdminAPI.md#GetApiV1AdminDeployTriage) | **Get** /api/v1/admin/deploy-triage | Cross-org failed-deploy triage list (platform admin)
 [**GetApiV1AdminDeployTriageJobsJobId**](AdminAPI.md#GetApiV1AdminDeployTriageJobsJobId) | **Get** /api/v1/admin/deploy-triage/jobs/{job_id} | Job debugger by id across orgs (platform admin)
 [**GetApiV1AdminMonitoringOrgsOrgIdEntitlement**](AdminAPI.md#GetApiV1AdminMonitoringOrgsOrgIdEntitlement) | **Get** /api/v1/admin/monitoring/orgs/{org_id}/entitlement | Get an org&#39;s effective monitoring entitlement (admin)
@@ -652,6 +653,67 @@ Other parameters are passed through a pointer to a apiGetApiV1AdminClustersIdIns
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetApiV1AdminDatabases
+
+> map[string]interface{} GetApiV1AdminDatabases(ctx).Execute()
+
+List every organization's databases (platform admin)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AdminAPI.GetApiV1AdminDatabases(context.Background()).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminAPI.GetApiV1AdminDatabases``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetApiV1AdminDatabases`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `AdminAPI.GetApiV1AdminDatabases`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+This endpoint does not need any parameter.
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetApiV1AdminDatabasesRequest struct via the builder pattern
 
 
 ### Return type

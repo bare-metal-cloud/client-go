@@ -1978,7 +1978,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Newest-first fired alerts for the tenant list scope (single\nproject or all), used by the Monitoring overview page. The\npayload carries the firing list's delivery gap: per channel,\nthe picks whose health reached FAILING and the distinct\nundelivered-rule count (story 163.7). The gap uses the SAME\nproject filter as the events, so it names exactly the rules\nthe list shows. Empty channels = no gaps = an empty array.",
+        "description": "Newest-first fired alerts for the tenant list scope (single\nproject or all), used by the Monitoring overview page.\nOrg-level events (project_id null \u2014 a bucket on an\norg-scoped S3 connection) surface to every member of the\norg in both modes. The\npayload carries the firing list's delivery gap: per channel,\nthe picks whose health reached FAILING and the distinct\nundelivered-rule count (story 163.7). The gap uses the SAME\nproject filter as the events, so it names exactly the rules\nthe list shows. Empty channels = no gaps = an empty array.",
         "produces": [
           "application/json"
         ],
@@ -3121,6 +3121,47 @@
           }
         },
         "operationId": "DeleteApiV1AdminClustersIdInstallsInstall"
+      }
+    },
+    "/api/v1/admin/databases": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The Staff panel's Databases register: one row per\ndatabases row across organizations \u2014 id, name, engine,\nstatus, the row's error message when it has one, owner\norganization (id, name, slug), cluster id, created\n(UTC). Ordered by id. Filters: ?status=, ?org_id=.\nRead-only; sensitive read (platform audit rows).",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List every organization's databases (platform admin)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminDatabases"
       }
     },
     "/api/v1/admin/deploy-triage": {
@@ -14357,6 +14398,200 @@
           }
         },
         "operationId": "GetClustersIdTimeline"
+      }
+    },
+    "/clusters/{id}/tunnel": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "BAR-8376: when the platform answered \"My machines don't\nhave a public IP address\", BMC created ONE named Cloudflare\ntunnel on BMC's own account for this application platform.\nThe read carries the stored lineage (tunnel id, minted\nname, publish target, first/last seen). Absent is honest\n(no row: no tunnel was ever created for the platform).\nRead-only: the ensure's converge leg owns every write.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "The platform's own tunnel for the cluster",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterTunnelView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetClustersIdTunnel"
+      }
+    },
+    "/clusters/{id}/tunnel/suspend": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "BAR-8376: switch ONE application platform's tunnel off\nwithout deleting the platform \u2014 the tunnel's serving\ndocument becomes exactly one catch-all 451, so nothing on\nthe platform serves until it is resumed (the BAR-8352\nabuse lever's hook). Platform-admin only. Refuses a\nsecond suspension (409) and the config-shaped 503s name\nthe missing seat/custody.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Suspend the platform's own tunnel (staff)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterTunnelLeverView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostClustersIdTunnelSuspend"
+      },
+      "delete": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "BAR-8376: switch ONE suspended application platform's\ntunnel back on \u2014 the stored snapshot restores the prior\nserving document verbatim. Platform-admin only. Refuses\nwhen nothing is suspended (409) \u2014 the resume never\nguesses a document back.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Resume the platform's own tunnel (staff)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterTunnelLeverView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "DeleteClustersIdTunnelSuspend"
       }
     },
     "/clusters/{id}/virtual-machines": {
@@ -33738,6 +33973,122 @@
         "operationId": "PostServicesDatabasesIdAdminUsersNameRevoke"
       }
     },
+    "/services/databases/{id}/binding-env": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "FR-L-4: the env-var NAMES an application bound to this database reads its connection facts through \u2014 the coordinate vocabulary (deploykit's closed per-class set) and the platform-injected or customer-edited variable names. The password coordinate resolves to the row's named secret at bind time: no credential value ever appears here.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Get a database's app-binding env-var contract",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetServicesDatabasesIdBinding-env"
+      },
+      "patch": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "FR-L-4: the env-var NAMES an application bound to this database reads its connection facts through. The platform injects defaults per engine at create; this endpoint replaces the whole contract with a customer edit. The body is the complete list for the engine's class \u2014 database (postgresql, mariadb, mysql): exactly 6 coordinates (url, host, port, database, user, password); cache (redis): exactly 4 (url, host, port, password). Each coordinate binds exactly once, each env name is lawful (letters, digits, '_', starting with a letter or '_') and unique \u2014 one provider per env. The password coordinate resolves to the row's named secret at bind time: the contract carries no credential value. Viewers and maintainers read the contract on the row and on the connection surface; this write is maintainer tier (the Casbin policy row is the enforcement).",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Replace a database's app-binding env-var contract",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The complete binding contract for the engine's class",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.UpdateDatabaseBindingEnvRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/models.Database"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "a named refusal: the contract is not lawful for this engine \u2014 nothing was changed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PatchServicesDatabasesIdBinding-env"
+      }
+    },
     "/services/databases/{id}/connection": {
       "get": {
         "security": [
@@ -34385,11 +34736,41 @@
             "name": "id",
             "in": "path",
             "required": true
+          },
+          {
+            "description": "Confirmation with database name",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.RestartDatabaseRequest"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "The row is not running (error_code: database_not_running)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Cluster lane did not answer (error_code: cluster_unreachable)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -40507,6 +40888,15 @@
         }
       }
     },
+    "engine.AppsFact": {
+      "type": "object",
+      "properties": {
+        "base_domain": {
+          "description": "BaseDomain is the seat's apps base domain (e.g. dev.lcapps.link).",
+          "type": "string"
+        }
+      }
+    },
     "engine.ArrivalFact": {
       "type": "object",
       "properties": {
@@ -40623,6 +41013,14 @@
           "allOf": [
             {
               "$ref": "#/definitions/engine.ActivityBudgetFact"
+            }
+          ]
+        },
+        "apps": {
+          "description": "Apps are the platform's apps-domain facts (BAR-8519): the base\ndomain every platform-assigned customer app URL lives under, in\nthe BMC_APPS_BASE_DOMAIN seat form (prod lcapps.link, dev\ndev.lcapps.link). The SERVER stamps it from deployment\nconfiguration at the compile entries \u2014 never client input: the\ncookie-guard zone derives from it, and a client-chosen zone would\nlet a tenant pick whose cookies drop and whose survive. omitempty\nkeeps pre-BAR-8519 facts byte-identical (the Arrivals pattern).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/engine.AppsFact"
             }
           ]
         },
@@ -40836,8 +41234,15 @@
           "type": "string"
         },
         "publish_address": {
-          "description": "PublishAddress is the address the gateway's edge publishes: an IP\n(A-record form) or a hostname (CNAME form \u2014 tunnel topologies). The\nrecord type the dns steps use FOLLOWS this form.",
+          "description": "PublishAddress is the address the gateway's edge publishes: an IP\n(A-record form) or a hostname (CNAME form \u2014 tunnel topologies). The\nrecord type the dns steps use FOLLOWS this form.\n\nThe PRIMARY publish address: the first globally routable IPv4 of the\ngateway's nodes, else the first globally routable IPv6. The full\nsurface \u2014 every routable address, either family \u2014 is\nPublishAddresses. (Before the BAR-8361 contract widening this was\nthe first node's first internal IP; a node with only private\naddresses now reports an empty primary instead of a private one.)",
           "type": "string"
+        },
+        "publish_addresses": {
+          "description": "PublishAddresses is every globally routable address of the gateway's\nnodes \u2014 deduplicated, IPv4 before IPv6, node-list order within a\nfamily \u2014 each with its family and the node reporting it. This is the\nfull publish surface the internet can reach the gateway on (the\nBAR-8346 family: an IPv6-only or dual-stack machine's addresses were\ninvisible behind the single A-form primary). The same\ngatewayIPGlobalUnicast law decides \"routable\": RFC 1918/4193\nprivate space, loopback, link-local, and the RFC 6598 CGNAT range\nnever enter the list. Additive omitempty (the frozen-130.2-payload\nlaw, same ruling as ArrivalKind): facts collected before this field\nmarshal and parse byte-identically, and nothing reading only\nPublishAddress changes behavior.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/engine.PublishAddressEntry"
+          }
         }
       }
     },
@@ -40986,6 +41391,38 @@
           "type": "string"
         }
       }
+    },
+    "engine.PublishAddressEntry": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "description": "Address is the routable IP as reported on the node.",
+          "type": "string"
+        },
+        "family": {
+          "description": "Family is the address family (the PublishAddressFamily vocabulary).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/engine.PublishAddressFamily"
+            }
+          ]
+        },
+        "node": {
+          "description": "Node is the node reporting the address \u2014 the first reporter when\nseveral nodes share one address (the list is deduplicated).",
+          "type": "string"
+        }
+      }
+    },
+    "engine.PublishAddressFamily": {
+      "type": "string",
+      "enum": [
+        "ipv4",
+        "ipv6"
+      ],
+      "x-enum-varnames": [
+        "FamilyIPv4",
+        "FamilyIPv6"
+      ]
     },
     "engine.StorageClassDefaults": {
       "type": "object",
@@ -42045,6 +42482,49 @@
           "type": "string"
         },
         "warning": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterTunnelLeverView": {
+      "type": "object",
+      "properties": {
+        "cluster_id": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "suspended_at": {
+          "type": "string"
+        },
+        "tunnel_id": {
+          "type": "string"
+        },
+        "tunnel_name": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterTunnelView": {
+      "type": "object",
+      "properties": {
+        "cluster_id": {
+          "type": "integer"
+        },
+        "first_seen_at": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "tunnel_id": {
+          "type": "string"
+        },
+        "tunnel_name": {
           "type": "string"
         }
       }
@@ -44522,6 +45002,17 @@
           "type": "string"
         },
         "status": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.RestartDatabaseRequest": {
+      "type": "object",
+      "required": [
+        "confirm_name"
+      ],
+      "properties": {
+        "confirm_name": {
           "type": "string"
         }
       }
@@ -47361,6 +47852,17 @@
         }
       }
     },
+    "handlers.UpdateDatabaseBindingEnvRequest": {
+      "type": "object",
+      "properties": {
+        "binding_env": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
+        }
+      }
+    },
     "handlers.UpdateOrgS3ConnectionRequest": {
       "type": "object",
       "properties": {
@@ -47566,6 +48068,13 @@
         },
         "backup_schedule": {
           "type": "string"
+        },
+        "binding_env": {
+          "description": "BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract.\nNil = the platform's per-engine defaults (toModel applies them); a\nnon-nil value is the customer's COMPLETE contract for the engine's\nclass, validated against it before any row is written.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
         },
         "cluster_id": {
           "type": "integer"
@@ -48442,6 +48951,13 @@
         },
         "backup_schedule": {
           "type": "string"
+        },
+        "binding_env": {
+          "description": "App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES\nan application bound to this database reads its connection facts\nthrough. Platform defaults per engine at create; customer-editable\nbefore the app deploys. The password coordinate resolves to the\nrow's named secret at bind time \u2014 the contract carries no value.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
         },
         "cluster_id": {
           "type": "integer"
@@ -50562,6 +51078,7 @@
           "type": "integer"
         },
         "project_id": {
+          "description": "ProjectID is NULL for org-level events: a bucket on an org-scoped S3\nconnection (BAR-7837) has no project to inherit. VM and volume events\nkeep their project.",
           "type": "integer"
         },
         "resolved_at": {
@@ -51274,6 +51791,13 @@
         "backup_schedule": {
           "type": "string"
         },
+        "binding_env": {
+          "description": "App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES\nan application bound to this database reads its connection facts\nthrough. Platform defaults per engine at create; customer-editable\nbefore the app deploys. The password coordinate resolves to the\nrow's named secret at bind time \u2014 the contract carries no value.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
+        },
         "cluster_id": {
           "type": "integer"
         },
@@ -51356,6 +51880,17 @@
           "type": "string"
         },
         "version": {
+          "type": "string"
+        }
+      }
+    },
+    "models.DatabaseBindingVar": {
+      "type": "object",
+      "properties": {
+        "coordinate": {
+          "type": "string"
+        },
+        "env": {
           "type": "string"
         }
       }
@@ -53610,6 +54145,13 @@
     "services.DatabaseConnectionInfo": {
       "type": "object",
       "properties": {
+        "binding_env": {
+          "description": "BindingEnv is the row's app-binding env-var contract (BAR-8269,\nFR-L-4): the NAMES an application bound to this database reads the\nfacts above through. Names only \u2014 the password coordinate resolves\nto the row's named secret at bind time; no credential value rides\nthis field.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
+        },
         "connection_strings": {
           "description": "Connection strings",
           "type": "object",

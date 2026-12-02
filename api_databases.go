@@ -194,6 +194,21 @@ ones leave the list. Engine-neutral (FR-T-3); no grant syntax, no credentials.
 	GetServicesDatabasesIdAdminUsersExecute(r ApiGetServicesDatabasesIdAdminUsersRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
+	GetServicesDatabasesIdBindingEnv Get a database's app-binding env-var contract
+
+	FR-L-4: the env-var NAMES an application bound to this database reads its connection facts through — the coordinate vocabulary (deploykit's closed per-class set) and the platform-injected or customer-edited variable names. The password coordinate resolves to the row's named secret at bind time: no credential value ever appears here.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Database ID
+	@return ApiGetServicesDatabasesIdBindingEnvRequest
+	*/
+	GetServicesDatabasesIdBindingEnv(ctx context.Context, id int32) ApiGetServicesDatabasesIdBindingEnvRequest
+
+	// GetServicesDatabasesIdBindingEnvExecute executes the request
+	//  @return map[string]interface{}
+	GetServicesDatabasesIdBindingEnvExecute(r ApiGetServicesDatabasesIdBindingEnvRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
 	GetServicesDatabasesIdConnection Get database connection info
 
 	Returns connection credentials and connection strings for a deployed database
@@ -338,6 +353,21 @@ apply lane ships, the verdict is honestly pending.
 	// PatchServicesDatabasesIdAdminUsersNameExecute executes the request
 	//  @return map[string]interface{}
 	PatchServicesDatabasesIdAdminUsersNameExecute(r ApiPatchServicesDatabasesIdAdminUsersNameRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	PatchServicesDatabasesIdBindingEnv Replace a database's app-binding env-var contract
+
+	FR-L-4: the env-var NAMES an application bound to this database reads its connection facts through. The platform injects defaults per engine at create; this endpoint replaces the whole contract with a customer edit. The body is the complete list for the engine's class — database (postgresql, mariadb, mysql): exactly 6 coordinates (url, host, port, database, user, password); cache (redis): exactly 4 (url, host, port, password). Each coordinate binds exactly once, each env name is lawful (letters, digits, '_', starting with a letter or '_') and unique — one provider per env. The password coordinate resolves to the row's named secret at bind time: the contract carries no credential value. Viewers and maintainers read the contract on the row and on the connection surface; this write is maintainer tier (the Casbin policy row is the enforcement).
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Database ID
+	@return ApiPatchServicesDatabasesIdBindingEnvRequest
+	*/
+	PatchServicesDatabasesIdBindingEnv(ctx context.Context, id int32) ApiPatchServicesDatabasesIdBindingEnvRequest
+
+	// PatchServicesDatabasesIdBindingEnvExecute executes the request
+	//  @return ModelsDatabase
+	PatchServicesDatabasesIdBindingEnvExecute(r ApiPatchServicesDatabasesIdBindingEnvRequest) (*ModelsDatabase, *http.Response, error)
 
 	/*
 	PostServicesDatabases Create database configuration
@@ -2353,6 +2383,133 @@ func (a *DatabasesAPIService) GetServicesDatabasesIdAdminUsersExecute(r ApiGetSe
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetServicesDatabasesIdBindingEnvRequest struct {
+	ctx context.Context
+	ApiService DatabasesAPI
+	id int32
+}
+
+func (r ApiGetServicesDatabasesIdBindingEnvRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.GetServicesDatabasesIdBindingEnvExecute(r)
+}
+
+/*
+GetServicesDatabasesIdBindingEnv Get a database's app-binding env-var contract
+
+FR-L-4: the env-var NAMES an application bound to this database reads its connection facts through — the coordinate vocabulary (deploykit's closed per-class set) and the platform-injected or customer-edited variable names. The password coordinate resolves to the row's named secret at bind time: no credential value ever appears here.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Database ID
+ @return ApiGetServicesDatabasesIdBindingEnvRequest
+*/
+func (a *DatabasesAPIService) GetServicesDatabasesIdBindingEnv(ctx context.Context, id int32) ApiGetServicesDatabasesIdBindingEnvRequest {
+	return ApiGetServicesDatabasesIdBindingEnvRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *DatabasesAPIService) GetServicesDatabasesIdBindingEnvExecute(r ApiGetServicesDatabasesIdBindingEnvRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatabasesAPIService.GetServicesDatabasesIdBindingEnv")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/services/databases/{id}/binding-env"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiGetServicesDatabasesIdConnectionRequest struct {
 	ctx context.Context
 	ApiService DatabasesAPI
@@ -3718,6 +3875,178 @@ func (a *DatabasesAPIService) PatchServicesDatabasesIdAdminUsersNameExecute(r Ap
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPatchServicesDatabasesIdBindingEnvRequest struct {
+	ctx context.Context
+	ApiService DatabasesAPI
+	id int32
+	body *HandlersUpdateDatabaseBindingEnvRequest
+}
+
+// The complete binding contract for the engine&#39;s class
+func (r ApiPatchServicesDatabasesIdBindingEnvRequest) Body(body HandlersUpdateDatabaseBindingEnvRequest) ApiPatchServicesDatabasesIdBindingEnvRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiPatchServicesDatabasesIdBindingEnvRequest) Execute() (*ModelsDatabase, *http.Response, error) {
+	return r.ApiService.PatchServicesDatabasesIdBindingEnvExecute(r)
+}
+
+/*
+PatchServicesDatabasesIdBindingEnv Replace a database's app-binding env-var contract
+
+FR-L-4: the env-var NAMES an application bound to this database reads its connection facts through. The platform injects defaults per engine at create; this endpoint replaces the whole contract with a customer edit. The body is the complete list for the engine's class — database (postgresql, mariadb, mysql): exactly 6 coordinates (url, host, port, database, user, password); cache (redis): exactly 4 (url, host, port, password). Each coordinate binds exactly once, each env name is lawful (letters, digits, '_', starting with a letter or '_') and unique — one provider per env. The password coordinate resolves to the row's named secret at bind time: the contract carries no credential value. Viewers and maintainers read the contract on the row and on the connection surface; this write is maintainer tier (the Casbin policy row is the enforcement).
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Database ID
+ @return ApiPatchServicesDatabasesIdBindingEnvRequest
+*/
+func (a *DatabasesAPIService) PatchServicesDatabasesIdBindingEnv(ctx context.Context, id int32) ApiPatchServicesDatabasesIdBindingEnvRequest {
+	return ApiPatchServicesDatabasesIdBindingEnvRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return ModelsDatabase
+func (a *DatabasesAPIService) PatchServicesDatabasesIdBindingEnvExecute(r ApiPatchServicesDatabasesIdBindingEnvRequest) (*ModelsDatabase, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPatch
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *ModelsDatabase
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatabasesAPIService.PatchServicesDatabasesIdBindingEnv")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/services/databases/{id}/binding-env"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -6021,6 +6350,13 @@ type ApiPostServicesDatabasesIdRestartRequest struct {
 	ctx context.Context
 	ApiService DatabasesAPI
 	id string
+	request *HandlersRestartDatabaseRequest
+}
+
+// Confirmation with database name
+func (r ApiPostServicesDatabasesIdRestartRequest) Request(request HandlersRestartDatabaseRequest) ApiPostServicesDatabasesIdRestartRequest {
+	r.request = &request
+	return r
 }
 
 func (r ApiPostServicesDatabasesIdRestartRequest) Execute() (map[string]interface{}, *http.Response, error) {
@@ -6063,6 +6399,9 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdRestartExecute(r ApiPostSer
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if r.request == nil {
+		return localVarReturnValue, nil, reportError("request is required and must be specified")
+	}
 
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
@@ -6081,6 +6420,8 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdRestartExecute(r ApiPostSer
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
+	// body params
+	localVarPostBody = r.request
 	if r.ctx != nil {
 		// API Key Authentication
 		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
@@ -6116,6 +6457,38 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdRestartExecute(r ApiPostSer
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}

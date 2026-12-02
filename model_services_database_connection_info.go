@@ -20,6 +20,8 @@ var _ MappedNullable = &ServicesDatabaseConnectionInfo{}
 
 // ServicesDatabaseConnectionInfo struct for ServicesDatabaseConnectionInfo
 type ServicesDatabaseConnectionInfo struct {
+	// BindingEnv is the row's app-binding env-var contract (BAR-8269, FR-L-4): the NAMES an application bound to this database reads the facts above through. Names only — the password coordinate resolves to the row's named secret at bind time; no credential value rides this field.
+	BindingEnv []ModelsDatabaseBindingVar `json:"binding_env,omitempty"`
 	// Connection strings
 	ConnectionStrings *map[string]string `json:"connection_strings,omitempty"`
 	// Basic connection info
@@ -56,6 +58,38 @@ func NewServicesDatabaseConnectionInfo() *ServicesDatabaseConnectionInfo {
 func NewServicesDatabaseConnectionInfoWithDefaults() *ServicesDatabaseConnectionInfo {
 	this := ServicesDatabaseConnectionInfo{}
 	return &this
+}
+
+// GetBindingEnv returns the BindingEnv field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetBindingEnv() []ModelsDatabaseBindingVar {
+	if o == nil || IsNil(o.BindingEnv) {
+		var ret []ModelsDatabaseBindingVar
+		return ret
+	}
+	return o.BindingEnv
+}
+
+// GetBindingEnvOk returns a tuple with the BindingEnv field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetBindingEnvOk() ([]ModelsDatabaseBindingVar, bool) {
+	if o == nil || IsNil(o.BindingEnv) {
+		return nil, false
+	}
+	return o.BindingEnv, true
+}
+
+// HasBindingEnv returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasBindingEnv() bool {
+	if o != nil && !IsNil(o.BindingEnv) {
+		return true
+	}
+
+	return false
+}
+
+// SetBindingEnv gets a reference to the given []ModelsDatabaseBindingVar and assigns it to the BindingEnv field.
+func (o *ServicesDatabaseConnectionInfo) SetBindingEnv(v []ModelsDatabaseBindingVar) {
+	o.BindingEnv = v
 }
 
 // GetConnectionStrings returns the ConnectionStrings field value if set, zero value otherwise.
@@ -452,6 +486,9 @@ func (o ServicesDatabaseConnectionInfo) MarshalJSON() ([]byte, error) {
 
 func (o ServicesDatabaseConnectionInfo) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.BindingEnv) {
+		toSerialize["binding_env"] = o.BindingEnv
+	}
 	if !IsNil(o.ConnectionStrings) {
 		toSerialize["connection_strings"] = o.ConnectionStrings
 	}
