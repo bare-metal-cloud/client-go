@@ -22,6 +22,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
 
+	t.Run("Test ClustersAPIService DeleteApiV1ClustersIdLoadBalancer", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.DeleteApiV1ClustersIdLoadBalancer(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ClustersAPIService DeleteClustersId", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -36,6 +50,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ClustersAPIService DeleteClustersIdTunnelSuspend", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.DeleteClustersIdTunnelSuspend(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ClustersAPIService GetApiClustersValidateNameName", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -43,6 +71,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 		var name string
 
 		resp, httpRes, err := apiClient.ClustersAPI.GetApiClustersValidateNameName(context.Background(), name).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService GetApiV1ClustersIdLoadBalancer", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.GetApiV1ClustersIdLoadBalancer(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -99,6 +141,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 		httpRes, err := apiClient.ClustersAPI.GetClustersIdAgentDeploymentWs(context.Background(), id).Execute()
 
 		require.Nil(t, err)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService GetClustersIdArrival", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.GetClustersIdArrival(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
 		assert.Equal(t, 200, httpRes.StatusCode)
 
 	})
@@ -285,6 +341,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ClustersAPIService GetClustersIdTunnel", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.GetClustersIdTunnel(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ClustersAPIService GetClustersIdVirtualMachinesNew", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -314,6 +384,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ClustersAPIService GetClustersIdWebsiteAccess", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.GetClustersIdWebsiteAccess(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ClustersAPIService GetClustersNew", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -333,6 +417,34 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 		var id string
 
 		resp, httpRes, err := apiClient.ClustersAPI.PatchClustersIdBackupPlan(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService PostApiV1ClustersIdLoadBalancer", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.PostApiV1ClustersIdLoadBalancer(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService PostApiV1ClustersIdLoadBalancerVerify", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.PostApiV1ClustersIdLoadBalancerVerify(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -422,6 +534,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ClustersAPIService PostClustersIdTunnelSuspend", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.PostClustersIdTunnelSuspend(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ClustersAPIService PostClustersIdVirtualMachines", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -465,6 +591,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 		t.Skip("skip test")  // remove to run test
 
 		resp, httpRes, err := apiClient.ClustersAPI.PostClustersRoleRecommendations(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService PutClustersIdWebsiteAccess", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.PutClustersIdWebsiteAccess(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

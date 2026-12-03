@@ -24,6 +24,8 @@ type HandlersClusterEdgeHostnameView struct {
 	ConvergedAt *string `json:"converged_at,omitempty"`
 	Hostname *string `json:"hostname,omitempty"`
 	PublishAddress *string `json:"publish_address,omitempty"`
+	// PublishAddresses is BOTH stored families beside the primary (BAR-8346 story S3): the primary first, the second family's address second — ALWAYS a list (no omitempty): a row without a publish address renders [], never a missing or null field.
+	PublishAddresses []string `json:"publish_addresses,omitempty"`
 	Warning *string `json:"warning,omitempty"`
 }
 
@@ -172,6 +174,38 @@ func (o *HandlersClusterEdgeHostnameView) SetPublishAddress(v string) {
 	o.PublishAddress = &v
 }
 
+// GetPublishAddresses returns the PublishAddresses field value if set, zero value otherwise.
+func (o *HandlersClusterEdgeHostnameView) GetPublishAddresses() []string {
+	if o == nil || IsNil(o.PublishAddresses) {
+		var ret []string
+		return ret
+	}
+	return o.PublishAddresses
+}
+
+// GetPublishAddressesOk returns a tuple with the PublishAddresses field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersClusterEdgeHostnameView) GetPublishAddressesOk() ([]string, bool) {
+	if o == nil || IsNil(o.PublishAddresses) {
+		return nil, false
+	}
+	return o.PublishAddresses, true
+}
+
+// HasPublishAddresses returns a boolean if a field has been set.
+func (o *HandlersClusterEdgeHostnameView) HasPublishAddresses() bool {
+	if o != nil && !IsNil(o.PublishAddresses) {
+		return true
+	}
+
+	return false
+}
+
+// SetPublishAddresses gets a reference to the given []string and assigns it to the PublishAddresses field.
+func (o *HandlersClusterEdgeHostnameView) SetPublishAddresses(v []string) {
+	o.PublishAddresses = v
+}
+
 // GetWarning returns the Warning field value if set, zero value otherwise.
 func (o *HandlersClusterEdgeHostnameView) GetWarning() string {
 	if o == nil || IsNil(o.Warning) {
@@ -225,6 +259,9 @@ func (o HandlersClusterEdgeHostnameView) ToMap() (map[string]interface{}, error)
 	}
 	if !IsNil(o.PublishAddress) {
 		toSerialize["publish_address"] = o.PublishAddress
+	}
+	if !IsNil(o.PublishAddresses) {
+		toSerialize["publish_addresses"] = o.PublishAddresses
 	}
 	if !IsNil(o.Warning) {
 		toSerialize["warning"] = o.Warning

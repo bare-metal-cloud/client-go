@@ -30,12 +30,15 @@ type ModelsJobMetadata struct {
 	JobType *string `json:"job_type,omitempty"`
 	MaxRetries *int32 `json:"max_retries,omitempty"`
 	Metadata []int32 `json:"metadata,omitempty"`
+	// BAR-8364: customer-facing notice in plain words, shown with the job, plus the stable machine-readable reason code for it. Nil when nothing applies (a v4 or dual-stack intake carries neither).
+	Notice *string `json:"notice,omitempty"`
 	OrgId *int32 `json:"org_id,omitempty"`
 	// 1=highest, 5=lowest
 	Priority *int32 `json:"priority,omitempty"`
 	// Fine-grained progress roll-up (0–100) and current step label. Updated by the step writer in the same tx that writes job_steps. List queries read these columns directly — no N+1 on job_steps.
 	Progress *int32 `json:"progress,omitempty"`
 	ProjectId *int32 `json:"project_id,omitempty"`
+	ReasonCode *string `json:"reason_code,omitempty"`
 	ResourceId *int32 `json:"resource_id,omitempty"`
 	// Generic resource link (ADR-060 V6 — replaces cluster_id/vm_id). \"cluster\" | \"vm\" | \"database\" | \"network\" | \"multipass\" | …
 	ResourceType *string `json:"resource_type,omitempty"`
@@ -355,6 +358,38 @@ func (o *ModelsJobMetadata) SetMetadata(v []int32) {
 	o.Metadata = v
 }
 
+// GetNotice returns the Notice field value if set, zero value otherwise.
+func (o *ModelsJobMetadata) GetNotice() string {
+	if o == nil || IsNil(o.Notice) {
+		var ret string
+		return ret
+	}
+	return *o.Notice
+}
+
+// GetNoticeOk returns a tuple with the Notice field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModelsJobMetadata) GetNoticeOk() (*string, bool) {
+	if o == nil || IsNil(o.Notice) {
+		return nil, false
+	}
+	return o.Notice, true
+}
+
+// HasNotice returns a boolean if a field has been set.
+func (o *ModelsJobMetadata) HasNotice() bool {
+	if o != nil && !IsNil(o.Notice) {
+		return true
+	}
+
+	return false
+}
+
+// SetNotice gets a reference to the given string and assigns it to the Notice field.
+func (o *ModelsJobMetadata) SetNotice(v string) {
+	o.Notice = &v
+}
+
 // GetOrgId returns the OrgId field value if set, zero value otherwise.
 func (o *ModelsJobMetadata) GetOrgId() int32 {
 	if o == nil || IsNil(o.OrgId) {
@@ -481,6 +516,38 @@ func (o *ModelsJobMetadata) HasProjectId() bool {
 // SetProjectId gets a reference to the given int32 and assigns it to the ProjectId field.
 func (o *ModelsJobMetadata) SetProjectId(v int32) {
 	o.ProjectId = &v
+}
+
+// GetReasonCode returns the ReasonCode field value if set, zero value otherwise.
+func (o *ModelsJobMetadata) GetReasonCode() string {
+	if o == nil || IsNil(o.ReasonCode) {
+		var ret string
+		return ret
+	}
+	return *o.ReasonCode
+}
+
+// GetReasonCodeOk returns a tuple with the ReasonCode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModelsJobMetadata) GetReasonCodeOk() (*string, bool) {
+	if o == nil || IsNil(o.ReasonCode) {
+		return nil, false
+	}
+	return o.ReasonCode, true
+}
+
+// HasReasonCode returns a boolean if a field has been set.
+func (o *ModelsJobMetadata) HasReasonCode() bool {
+	if o != nil && !IsNil(o.ReasonCode) {
+		return true
+	}
+
+	return false
+}
+
+// SetReasonCode gets a reference to the given string and assigns it to the ReasonCode field.
+func (o *ModelsJobMetadata) SetReasonCode(v string) {
+	o.ReasonCode = &v
 }
 
 // GetResourceId returns the ResourceId field value if set, zero value otherwise.
@@ -808,6 +875,9 @@ func (o ModelsJobMetadata) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Metadata) {
 		toSerialize["metadata"] = o.Metadata
 	}
+	if !IsNil(o.Notice) {
+		toSerialize["notice"] = o.Notice
+	}
 	if !IsNil(o.OrgId) {
 		toSerialize["org_id"] = o.OrgId
 	}
@@ -819,6 +889,9 @@ func (o ModelsJobMetadata) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ProjectId) {
 		toSerialize["project_id"] = o.ProjectId
+	}
+	if !IsNil(o.ReasonCode) {
+		toSerialize["reason_code"] = o.ReasonCode
 	}
 	if !IsNil(o.ResourceId) {
 		toSerialize["resource_id"] = o.ResourceId

@@ -1,6 +1,7 @@
 .gitignore
 .travis.yml
 api/openapi.yaml
+api_abuse.go
 api_admin.go
 api_admin_vault.go
 api_agent.go
@@ -86,6 +87,7 @@ api_virtual_machines.go
 api_vms.go
 client.go
 configuration.go
+docs/AbuseAPI.md
 docs/AddresschangeExecuteResult.md
 docs/AddresschangeFact.md
 docs/AddresschangeImpact.md
@@ -201,6 +203,7 @@ docs/EdgeinsightsInsightPanelBundle.md
 docs/ElevationsAPI.md
 docs/EngineAPI.md
 docs/EngineActivityBudgetFact.md
+docs/EngineAppsFact.md
 docs/EngineArrivalFact.md
 docs/EngineArrivalHealth.md
 docs/EngineBuildInfo.md
@@ -228,7 +231,9 @@ docs/EngineThresholdRange.md
 docs/EngineportsArrivalStrandRefusalDetail.md
 docs/EngineportsInstallProgressEvent.md
 docs/EngineportsPGExtension.md
+docs/EngineportsPlatformCapacityCount.md
 docs/EngineportsRecordCleanupOutcome.md
+docs/EngineportsRedisDashboard.md
 docs/EngineportsStrandDeadTarget.md
 docs/EngineportsStrandRecordDiff.md
 docs/EngineportsStrandRetargetPreview.md
@@ -257,11 +262,15 @@ docs/GormDeletedAt.md
 docs/GuardAPI.md
 docs/HandlersAWSVMWorkerRequest.md
 docs/HandlersAWSVMWorkerResponse.md
+docs/HandlersAbuseReportBody.md
+docs/HandlersAbuseReportListResponse.md
+docs/HandlersAbuseReportSummary.md
 docs/HandlersAccountAlertEventsResponse.md
 docs/HandlersActiveGrantItem.md
 docs/HandlersAddVMToNetworkRequest.md
 docs/HandlersAddVirtualMachinesToClusterRequest.md
 docs/HandlersAddressChangeExecuteRequest.md
+docs/HandlersAdminCloudflareCapacityResponse.md
 docs/HandlersAdminInstallDeleteBody.md
 docs/HandlersAgentReenrollCommandResponse.md
 docs/HandlersAgentToolCatalogResponse.md
@@ -301,7 +310,14 @@ docs/HandlersClonePlanResponse.md
 docs/HandlersCloneReviewRequest.md
 docs/HandlersCloneStatusResponse.md
 docs/HandlersClusterAgentUpdateRequest.md
+docs/HandlersClusterArrivalConnectorView.md
+docs/HandlersClusterArrivalTunnelView.md
+docs/HandlersClusterArrivalView.md
 docs/HandlersClusterEdgeHostnameView.md
+docs/HandlersClusterLoadBalancerView.md
+docs/HandlersClusterTunnelLeverView.md
+docs/HandlersClusterTunnelView.md
+docs/HandlersClusterWebsiteAccessView.md
 docs/HandlersCreateAdminDatabaseRequest.md
 docs/HandlersCreateAdminGrantRequest.md
 docs/HandlersCreateAdminUserRequest.md
@@ -327,6 +343,8 @@ docs/HandlersCredentialBucketCatalogResponse.md
 docs/HandlersCredentialRegistryCatalogResponse.md
 docs/HandlersCurrentKeyState.md
 docs/HandlersCustomPortRule.md
+docs/HandlersDatabaseDashboardResponse.md
+docs/HandlersDatabaseExposureCheckResponse.md
 docs/HandlersDatabaseExtensionsResponse.md
 docs/HandlersDatabaseStatusResponse.md
 docs/HandlersDelegatedActionRequest.md
@@ -461,6 +479,7 @@ docs/HandlersRecoverLaneRequest.md
 docs/HandlersRefreshTokenRequest.md
 docs/HandlersResolveRequirementRequest.md
 docs/HandlersResolveResponse.md
+docs/HandlersRestartDatabaseRequest.md
 docs/HandlersRestoreDatabaseRequest.md
 docs/HandlersRevokeDelegationMandateRequest.md
 docs/HandlersRoleRecommendationPayload.md
@@ -568,6 +587,7 @@ docs/HandlersSecretValueEnvelope.md
 docs/HandlersSetAdminParameterRequest.md
 docs/HandlersSetBackupEntitlementRequest.md
 docs/HandlersSetClusterNetworkRequest.md
+docs/HandlersSetClusterWebsiteAccessBody.md
 docs/HandlersSetExemptionRequest.md
 docs/HandlersSetMonitoringLimitsRequest.md
 docs/HandlersShareReleaseBody.md
@@ -608,8 +628,10 @@ docs/HandlersTrustCurrentDeviceRequest.md
 docs/HandlersUIModeRequest.md
 docs/HandlersUnifiedInstallCommandResponse.md
 docs/HandlersUpdateAgentUpdatePreferenceRequest.md
+docs/HandlersUpdateAllowedAddressesRequest.md
 docs/HandlersUpdateBackupPlanBody.md
 docs/HandlersUpdateCloudProviderCredentialRequest.md
+docs/HandlersUpdateDatabaseBindingEnvRequest.md
 docs/HandlersUpdateOrgS3ConnectionRequest.md
 docs/HandlersUpdatePasswordRequest.md
 docs/HandlersUpdatePasswordResponse.md
@@ -637,6 +659,7 @@ docs/HandlersVerifySSHRequest.md
 docs/HandlersVerifySSHResponse.md
 docs/HandlersVerifyVerdictRequest.md
 docs/HandlersVerifyingMachineRow.md
+docs/HandlersWebsiteAccessCheckView.md
 docs/HealthAPI.md
 docs/HelmOperationsAPI.md
 docs/ImageRegistriesAPI.md
@@ -649,6 +672,7 @@ docs/MiddlewaresRateLimitErrorResponse.md
 docs/ModelsAgentUpdatePreference.md
 docs/ModelsAlertEvent.md
 docs/ModelsAlertRule.md
+docs/ModelsAppAbuseReport.md
 docs/ModelsArrivalProviderCredential.md
 docs/ModelsAuthorizedAccess.md
 docs/ModelsBuildHealthGate.md
@@ -661,6 +685,8 @@ docs/ModelsClusterStatus.md
 docs/ModelsCredentialBucketFact.md
 docs/ModelsCredentialRegistryFact.md
 docs/ModelsDatabase.md
+docs/ModelsDatabaseBindingVar.md
+docs/ModelsDatabaseExposure.md
 docs/ModelsDatabaseStatus.md
 docs/ModelsDatabaseType.md
 docs/ModelsDnsMigrationConsent.md
@@ -902,6 +928,7 @@ model_edgeinsights_insight_floor_panel.go
 model_edgeinsights_insight_panel.go
 model_edgeinsights_insight_panel_bundle.go
 model_engine_activity_budget_fact.go
+model_engine_apps_fact.go
 model_engine_arrival_fact.go
 model_engine_arrival_health.go
 model_engine_build_info.go
@@ -929,7 +956,9 @@ model_engine_threshold_range.go
 model_engineports_arrival_strand_refusal_detail.go
 model_engineports_install_progress_event.go
 model_engineports_pg_extension.go
+model_engineports_platform_capacity_count.go
 model_engineports_record_cleanup_outcome.go
+model_engineports_redis_dashboard.go
 model_engineports_strand_dead_target.go
 model_engineports_strand_record_diff.go
 model_engineports_strand_retarget_preview.go
@@ -951,11 +980,15 @@ model_gitops_vault_sealed_envelope.go
 model_gitops_verdict_component.go
 model_gitops_volume_delta.go
 model_gorm_deleted_at.go
+model_handlers_abuse_report_body.go
+model_handlers_abuse_report_list_response.go
+model_handlers_abuse_report_summary.go
 model_handlers_account_alert_events_response.go
 model_handlers_active_grant_item.go
 model_handlers_add_virtual_machines_to_cluster_request.go
 model_handlers_add_vmto_network_request.go
 model_handlers_address_change_execute_request.go
+model_handlers_admin_cloudflare_capacity_response.go
 model_handlers_admin_install_delete_body.go
 model_handlers_agent_reenroll_command_response.go
 model_handlers_agent_tool_catalog_response.go
@@ -997,7 +1030,14 @@ model_handlers_clone_plan_response.go
 model_handlers_clone_review_request.go
 model_handlers_clone_status_response.go
 model_handlers_cluster_agent_update_request.go
+model_handlers_cluster_arrival_connector_view.go
+model_handlers_cluster_arrival_tunnel_view.go
+model_handlers_cluster_arrival_view.go
 model_handlers_cluster_edge_hostname_view.go
+model_handlers_cluster_load_balancer_view.go
+model_handlers_cluster_tunnel_lever_view.go
+model_handlers_cluster_tunnel_view.go
+model_handlers_cluster_website_access_view.go
 model_handlers_create_admin_database_request.go
 model_handlers_create_admin_grant_request.go
 model_handlers_create_admin_user_request.go
@@ -1023,6 +1063,8 @@ model_handlers_credential_bucket_catalog_response.go
 model_handlers_credential_registry_catalog_response.go
 model_handlers_current_key_state.go
 model_handlers_custom_port_rule.go
+model_handlers_database_dashboard_response.go
+model_handlers_database_exposure_check_response.go
 model_handlers_database_extensions_response.go
 model_handlers_database_status_response.go
 model_handlers_delegated_action_request.go
@@ -1157,6 +1199,7 @@ model_handlers_recover_lane_request.go
 model_handlers_refresh_token_request.go
 model_handlers_resolve_requirement_request.go
 model_handlers_resolve_response.go
+model_handlers_restart_database_request.go
 model_handlers_restore_database_request.go
 model_handlers_revoke_delegation_mandate_request.go
 model_handlers_role_recommendation_payload.go
@@ -1262,6 +1305,7 @@ model_handlers_secret_value_envelope.go
 model_handlers_set_admin_parameter_request.go
 model_handlers_set_backup_entitlement_request.go
 model_handlers_set_cluster_network_request.go
+model_handlers_set_cluster_website_access_body.go
 model_handlers_set_exemption_request.go
 model_handlers_set_monitoring_limits_request.go
 model_handlers_share_release_body.go
@@ -1304,8 +1348,10 @@ model_handlers_trust_current_device_request.go
 model_handlers_ui_mode_request.go
 model_handlers_unified_install_command_response.go
 model_handlers_update_agent_update_preference_request.go
+model_handlers_update_allowed_addresses_request.go
 model_handlers_update_backup_plan_body.go
 model_handlers_update_cloud_provider_credential_request.go
+model_handlers_update_database_binding_env_request.go
 model_handlers_update_org_s3_connection_request.go
 model_handlers_update_password_request.go
 model_handlers_update_password_response.go
@@ -1333,11 +1379,13 @@ model_handlers_vm_check_k3s_response.go
 model_handlers_vm_console_dev_mode_request.go
 model_handlers_vm_metrics_response.go
 model_handlers_vm_role.go
+model_handlers_website_access_check_view.go
 model_middlewares_error_response.go
 model_middlewares_rate_limit_error_response.go
 model_models_agent_update_preference.go
 model_models_alert_event.go
 model_models_alert_rule.go
+model_models_app_abuse_report.go
 model_models_arrival_provider_credential.go
 model_models_authorized_access.go
 model_models_build_health_gate.go
@@ -1350,6 +1398,8 @@ model_models_cluster_status.go
 model_models_credential_bucket_fact.go
 model_models_credential_registry_fact.go
 model_models_database.go
+model_models_database_binding_var.go
+model_models_database_exposure.go
 model_models_database_status.go
 model_models_database_type.go
 model_models_dns_migration_consent.go
@@ -1461,6 +1511,7 @@ model_storageusage_volume_usage.go
 model_verifyrelay_request.go
 model_vmpreflight_rejection.go
 response.go
+test/api_abuse_test.go
 test/api_admin_test.go
 test/api_admin_vault_test.go
 test/api_agent_installation_test.go

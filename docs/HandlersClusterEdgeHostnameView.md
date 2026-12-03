@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **ConvergedAt** | Pointer to **string** |  | [optional] 
 **Hostname** | Pointer to **string** |  | [optional] 
 **PublishAddress** | Pointer to **string** |  | [optional] 
+**PublishAddresses** | Pointer to **[]string** | PublishAddresses is BOTH stored families beside the primary (BAR-8346 story S3): the primary first, the second family&#39;s address second — ALWAYS a list (no omitempty): a row without a publish address renders [], never a missing or null field. | [optional] 
 **Warning** | Pointer to **string** |  | [optional] 
 
 ## Methods
@@ -128,6 +129,31 @@ SetPublishAddress sets PublishAddress field to given value.
 `func (o *HandlersClusterEdgeHostnameView) HasPublishAddress() bool`
 
 HasPublishAddress returns a boolean if a field has been set.
+
+### GetPublishAddresses
+
+`func (o *HandlersClusterEdgeHostnameView) GetPublishAddresses() []string`
+
+GetPublishAddresses returns the PublishAddresses field if non-nil, zero value otherwise.
+
+### GetPublishAddressesOk
+
+`func (o *HandlersClusterEdgeHostnameView) GetPublishAddressesOk() (*[]string, bool)`
+
+GetPublishAddressesOk returns a tuple with the PublishAddresses field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPublishAddresses
+
+`func (o *HandlersClusterEdgeHostnameView) SetPublishAddresses(v []string)`
+
+SetPublishAddresses sets PublishAddresses field to given value.
+
+### HasPublishAddresses
+
+`func (o *HandlersClusterEdgeHostnameView) HasPublishAddresses() bool`
+
+HasPublishAddresses returns a boolean if a field has been set.
 
 ### GetWarning
 

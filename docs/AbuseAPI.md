@@ -1,0 +1,221 @@
+# \AbuseAPI
+
+All URIs are relative to *http://localhost:3001/api/v1*
+
+Method | HTTP request | Description
+------------- | ------------- | -------------
+[**GetAdminAbuseReports**](AbuseAPI.md#GetAdminAbuseReports) | **Get** /admin/abuse/reports | List abuse-report queue items
+[**GetAdminAbuseReportsId**](AbuseAPI.md#GetAdminAbuseReportsId) | **Get** /admin/abuse/reports/{id} | Get one abuse-report queue item
+[**PostAbuseReports**](AbuseAPI.md#PostAbuseReports) | **Post** /abuse/reports | Report an abusive application address
+
+
+
+## GetAdminAbuseReports
+
+> HandlersAbuseReportListResponse GetAdminAbuseReports(ctx).Status(status).Source(source).OrgId(orgId).Page(page).PageSize(pageSize).Execute()
+
+List abuse-report queue items
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	status := "status_example" // string | Filter by status (open, reviewing, actioned, dismissed) (optional)
+	source := "source_example" // string | Filter by source (web, mail, safe_browsing, feed, staff) (optional)
+	orgId := int32(56) // int32 | Filter by owning org (optional)
+	page := int32(56) // int32 | Page number (default 1) (optional)
+	pageSize := int32(56) // int32 | Page size (default 50, max 200) (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.GetAdminAbuseReports(context.Background()).Status(status).Source(source).OrgId(orgId).Page(page).PageSize(pageSize).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.GetAdminAbuseReports``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetAdminAbuseReports`: HandlersAbuseReportListResponse
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.GetAdminAbuseReports`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetAdminAbuseReportsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **status** | **string** | Filter by status (open, reviewing, actioned, dismissed) | 
+ **source** | **string** | Filter by source (web, mail, safe_browsing, feed, staff) | 
+ **orgId** | **int32** | Filter by owning org | 
+ **page** | **int32** | Page number (default 1) | 
+ **pageSize** | **int32** | Page size (default 50, max 200) | 
+
+### Return type
+
+[**HandlersAbuseReportListResponse**](HandlersAbuseReportListResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetAdminAbuseReportsId
+
+> ModelsAppAbuseReport GetAdminAbuseReportsId(ctx, id).Execute()
+
+Get one abuse-report queue item
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Report id
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.GetAdminAbuseReportsId(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.GetAdminAbuseReportsId``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetAdminAbuseReportsId`: ModelsAppAbuseReport
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.GetAdminAbuseReportsId`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Report id | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetAdminAbuseReportsIdRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**ModelsAppAbuseReport**](ModelsAppAbuseReport.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostAbuseReports
+
+> map[string]interface{} PostAbuseReports(ctx).Body(body).Execute()
+
+Report an abusive application address
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	body := *openapiclient.NewHandlersAbuseReportBody() // HandlersAbuseReportBody | The report
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.PostAbuseReports(context.Background()).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.PostAbuseReports``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostAbuseReports`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.PostAbuseReports`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostAbuseReportsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**HandlersAbuseReportBody**](HandlersAbuseReportBody.md) | The report | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+

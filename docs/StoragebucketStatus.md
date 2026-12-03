@@ -9,6 +9,8 @@
 
 * `StatusNoGrowth` (value: `"no_growth"`)
 
+* `StatusBeyondHorizon` (value: `"beyond_horizon"`)
+
 * `StatusNoCapacity` (value: `"no_capacity"`)
 
 

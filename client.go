@@ -50,6 +50,8 @@ type APIClient struct {
 
 	// API Services
 
+	AbuseAPI AbuseAPI
+
 	AdminAPI AdminAPI
 
 	AdminVaultAPI AdminVaultAPI
@@ -233,6 +235,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.common.client = c
 
 	// API Services
+	c.AbuseAPI = (*AbuseAPIService)(&c.common)
 	c.AdminAPI = (*AdminAPIService)(&c.common)
 	c.AdminVaultAPI = (*AdminVaultAPIService)(&c.common)
 	c.AgentAPI = (*AgentAPIService)(&c.common)

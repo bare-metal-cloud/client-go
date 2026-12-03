@@ -41,7 +41,10 @@ type AlertsAPI interface {
 	GetAlerts List the account's fired alert events
 
 	Newest-first fired alerts for the tenant list scope (single
-project or all), used by the Monitoring overview page. The
+project or all), used by the Monitoring overview page.
+Org-level events (project_id null — a bucket on an
+org-scoped S3 connection) surface to every member of the
+org in both modes. The
 payload carries the firing list's delivery gap: per channel,
 the picks whose health reached FAILING and the distinct
 undelivered-rule count (story 163.7). The gap uses the SAME
@@ -406,7 +409,10 @@ func (r ApiGetAlertsRequest) Execute() (*HandlersAccountAlertEventsResponse, *ht
 GetAlerts List the account's fired alert events
 
 Newest-first fired alerts for the tenant list scope (single
-project or all), used by the Monitoring overview page. The
+project or all), used by the Monitoring overview page.
+Org-level events (project_id null — a bucket on an
+org-scoped S3 connection) surface to every member of the
+org in both modes. The
 payload carries the firing list's delivery gap: per channel,
 the picks whose health reached FAILING and the distinct
 undelivered-rule count (story 163.7). The gap uses the SAME
