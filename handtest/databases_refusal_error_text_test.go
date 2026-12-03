@@ -6,6 +6,8 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -22,14 +24,17 @@ import (
 // never carries. The regen patch (scripts/patch_error_message.py, run by
 // generate.sh) adds the error-text fallback; these tests pin it.
 //
-// Branch topology note: the backend's 422 declaration (BAR-8878) rides the
-// backend branch; client-go regenerates from dev-release, so this client
-// declares map branches for 400 and 409 only. The 400 branch is the same
-// template shape the 422 branch will take once the spec lands and the next
-// regen emits it — TestDatabasesCreate400ErrorCarriesWords pins the patch
-// on that branch TODAY. The 422 test pins what a caller holds at every
-// stage: Body() always carries the words; Error() gains them when the 422
-// branch is generated.
+// Branch topology note: the backend's 422 declaration (BAR-8878) reached
+// dev-release at 86cea806 (3 Dec 2026), but this client is generated from
+// backend 392cb0b3 (2 Dec), where POST /services/databases declares map
+// branches for 400 and 409 only. The 400 branch is the same template shape
+// the 422 branch will take once the next regen (generate.yml) emits it —
+// TestDatabasesCreate400ErrorCarriesWords pins the patch on that branch
+// TODAY. The 422 test pins what a caller holds at every stage: Body()
+// always carries the words; Error() keeps the status until the 422 branch
+// is generated, then must carry the words — the test arms itself against
+// spec/swagger.json, so the day the regen lands, it demands them without
+// anyone editing it.
 //
 // This file lives in handtest/ because scripts/generate.sh wipes the
 // generated layout (root *.go, api/, docs/, test/) but never this
@@ -118,11 +123,43 @@ func TestDatabasesCreate400ErrorWithoutErrorKeyStaysStatusOnly(t *testing.T) {
 	}
 }
 
-// TestDatabasesCreate422RefusalBodyCarriesWords — the refusal status as the
-// wire carries it. Body() must carry the refusal words at every stage
-// (before and after the 422 branch is generated); Error() reports the 422
-// status class so the caller can tell refusal from transport failure.
-func TestDatabasesCreate422RefusalBodyCarriesWords(t *testing.T) {
+// specDeclares422MapBranch reports whether the vendored spec already
+// declares the 422 response on POST /services/databases — the mapped-error
+// branch whose generation makes Error() carry the refusal words. The file
+// is checked in, so an unreadable or malformed spec is a hard failure.
+func specDeclares422MapBranch(t *testing.T) bool {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("..", "spec", "swagger.json"))
+	if err != nil {
+		t.Fatalf("read spec/swagger.json: %v", err)
+	}
+	var spec struct {
+		Paths map[string]struct {
+			Post struct {
+				Responses map[string]json.RawMessage `json:"responses"`
+			} `json:"post"`
+		} `json:"paths"`
+	}
+	if err := json.Unmarshal(raw, &spec); err != nil {
+		t.Fatalf("parse spec/swagger.json: %v", err)
+	}
+	path, ok := spec.Paths["/services/databases"]
+	if !ok {
+		t.Fatalf("spec/swagger.json declares no /services/databases path")
+	}
+	_, declared := path.Post.Responses["422"]
+	return declared
+}
+
+// TestDatabasesCreate422BodyCarriesWordsAndErrorKeepsStatus — the refusal
+// status as the wire carries it. Body() must carry the refusal words at
+// every stage (before and after the 422 branch is generated); Error()
+// reports the 422 status class so the caller can tell refusal from
+// transport failure. Self-arming (BAR-9352 r1): this client predates the
+// 422 declaration, so Error() is status-only today; the moment
+// spec/swagger.json declares the 422 branch and the regen emits it, the
+// same test requires the refusal words in Error() as well.
+func TestDatabasesCreate422BodyCarriesWordsAndErrorKeepsStatus(t *testing.T) {
 	server := newDatabasesCreateStub(t, http.StatusUnprocessableEntity, refusalBody(t))
 	defer server.Close()
 
@@ -151,5 +188,8 @@ func TestDatabasesCreate422RefusalBodyCarriesWords(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "422") {
 		t.Errorf("Error() = %q, want the 422 status kept", err.Error())
+	}
+	if specDeclares422MapBranch(t) && !strings.Contains(err.Error(), refusalWords) {
+		t.Errorf("Error() = %q; the spec declares the 422 map branch, so Error() must carry the refusal words %q", err.Error(), refusalWords)
 	}
 }
