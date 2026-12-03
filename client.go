@@ -882,7 +882,12 @@ func (e GenericOpenAPIError) Model() interface{} {
 	return e.model
 }
 
-// format error message using title and detail when model implements rfc7807
+// format error message using title and detail when model implements rfc7807.
+// BAR-8878 patch (scripts/patch_error_message.py — run by generate.sh after
+// every regeneration): when the decoded model carries no RFC7807 Title/Detail
+// — refusal bodies like {"error": "..."} decode into a plain map — Error()
+// falls back to the body's own error text, so the words the API answered
+// with reach the caller instead of the bare status.
 func formatErrorMessage(status string, v interface{}) string {
 	str := ""
 	metaValue := reflect.ValueOf(v).Elem()
@@ -899,5 +904,31 @@ func formatErrorMessage(status string, v interface{}) string {
 		}
 	}
 
+	if str == "" {
+		if msg := errorTextFromBody(v); msg != "" {
+			return strings.TrimSpace(fmt.Sprintf("%s: %s", status, msg))
+		}
+	}
+
 	return strings.TrimSpace(fmt.Sprintf("%s %s", status, str))
+}
+
+// errorTextFromBody extracts the error words from a decoded plain-map
+// response body ({"error": "..."}). The backend's errmap tier owns the
+// client-safe wording (BAR-8878); typed RFC7807 models keep the
+// Title/Detail path above.
+func errorTextFromBody(v interface{}) string {
+	switch body := v.(type) {
+	case map[string]interface{}:
+		if msg, _ := body["error"].(string); msg != "" {
+			return msg
+		}
+	case *map[string]interface{}:
+		if body != nil {
+			if msg, _ := (*body)["error"].(string); msg != "" {
+				return msg
+			}
+		}
+	}
+	return ""
 }
