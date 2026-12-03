@@ -166,6 +166,20 @@ entitlement is enabled.
 	GetApiV1AdminBackupOrgsOrgIdEntitlementExecute(r ApiGetApiV1AdminBackupOrgsOrgIdEntitlementRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
+	GetApiV1AdminCloudflareCapacity Platform Cloudflare account capacity (staff)
+
+	One honest read of the ONE platform Cloudflare account's capacity: DNS records used vs the apps zone's plan limit, live tunnels vs the account's tunnel limit (BAR-8395). A half the account does not answer is omitted with a warning; both halves failing is a 502 whose body is the named unavailable refusal. Platform-admin only.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetApiV1AdminCloudflareCapacityRequest
+	*/
+	GetApiV1AdminCloudflareCapacity(ctx context.Context) ApiGetApiV1AdminCloudflareCapacityRequest
+
+	// GetApiV1AdminCloudflareCapacityExecute executes the request
+	//  @return HandlersAdminCloudflareCapacityResponse
+	GetApiV1AdminCloudflareCapacityExecute(r ApiGetApiV1AdminCloudflareCapacityRequest) (*HandlersAdminCloudflareCapacityResponse, *http.Response, error)
+
+	/*
 	GetApiV1AdminClusters List clusters across orgs (platform admin)
 
 	The Staff panel's cluster picker: id, name and owner
@@ -203,6 +217,25 @@ a trace_only row whose source names the owning tables.
 	// GetApiV1AdminClustersIdInstallsExecute executes the request
 	//  @return map[string]interface{}
 	GetApiV1AdminClustersIdInstallsExecute(r ApiGetApiV1AdminClustersIdInstallsRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	GetApiV1AdminDatabases List every organization's databases (platform admin)
+
+	The Staff panel's Databases register: one row per
+databases row across organizations — id, name, engine,
+status, the row's error message when it has one, owner
+organization (id, name, slug), cluster id, created
+(UTC). Ordered by id. Filters: ?status=, ?org_id=.
+Read-only; sensitive read (platform audit rows).
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetApiV1AdminDatabasesRequest
+	*/
+	GetApiV1AdminDatabases(ctx context.Context) ApiGetApiV1AdminDatabasesRequest
+
+	// GetApiV1AdminDatabasesExecute executes the request
+	//  @return map[string]interface{}
+	GetApiV1AdminDatabasesExecute(r ApiGetApiV1AdminDatabasesRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
 	GetApiV1AdminDeployTriage Cross-org failed-deploy triage list (platform admin)
@@ -1762,6 +1795,140 @@ func (a *AdminAPIService) GetApiV1AdminBackupOrgsOrgIdEntitlementExecute(r ApiGe
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetApiV1AdminCloudflareCapacityRequest struct {
+	ctx context.Context
+	ApiService AdminAPI
+}
+
+func (r ApiGetApiV1AdminCloudflareCapacityRequest) Execute() (*HandlersAdminCloudflareCapacityResponse, *http.Response, error) {
+	return r.ApiService.GetApiV1AdminCloudflareCapacityExecute(r)
+}
+
+/*
+GetApiV1AdminCloudflareCapacity Platform Cloudflare account capacity (staff)
+
+One honest read of the ONE platform Cloudflare account's capacity: DNS records used vs the apps zone's plan limit, live tunnels vs the account's tunnel limit (BAR-8395). A half the account does not answer is omitted with a warning; both halves failing is a 502 whose body is the named unavailable refusal. Platform-admin only.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiGetApiV1AdminCloudflareCapacityRequest
+*/
+func (a *AdminAPIService) GetApiV1AdminCloudflareCapacity(ctx context.Context) ApiGetApiV1AdminCloudflareCapacityRequest {
+	return ApiGetApiV1AdminCloudflareCapacityRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersAdminCloudflareCapacityResponse
+func (a *AdminAPIService) GetApiV1AdminCloudflareCapacityExecute(r ApiGetApiV1AdminCloudflareCapacityRequest) (*HandlersAdminCloudflareCapacityResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersAdminCloudflareCapacityResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminAPIService.GetApiV1AdminCloudflareCapacity")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/admin/cloudflare/capacity"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 502 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiGetApiV1AdminClustersRequest struct {
 	ctx context.Context
 	ApiService AdminAPI
@@ -2009,6 +2176,145 @@ func (a *AdminAPIService) GetApiV1AdminClustersIdInstallsExecute(r ApiGetApiV1Ad
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetApiV1AdminDatabasesRequest struct {
+	ctx context.Context
+	ApiService AdminAPI
+}
+
+func (r ApiGetApiV1AdminDatabasesRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.GetApiV1AdminDatabasesExecute(r)
+}
+
+/*
+GetApiV1AdminDatabases List every organization's databases (platform admin)
+
+The Staff panel's Databases register: one row per
+databases row across organizations — id, name, engine,
+status, the row's error message when it has one, owner
+organization (id, name, slug), cluster id, created
+(UTC). Ordered by id. Filters: ?status=, ?org_id=.
+Read-only; sensitive read (platform audit rows).
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiGetApiV1AdminDatabasesRequest
+*/
+func (a *AdminAPIService) GetApiV1AdminDatabases(ctx context.Context) ApiGetApiV1AdminDatabasesRequest {
+	return ApiGetApiV1AdminDatabasesRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *AdminAPIService) GetApiV1AdminDatabasesExecute(r ApiGetApiV1AdminDatabasesRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminAPIService.GetApiV1AdminDatabases")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/api/v1/admin/databases"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

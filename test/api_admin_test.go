@@ -113,6 +113,18 @@ func Test_bmc_AdminAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test AdminAPIService GetApiV1AdminCloudflareCapacity", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.AdminAPI.GetApiV1AdminCloudflareCapacity(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test AdminAPIService GetApiV1AdminClusters", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -132,6 +144,18 @@ func Test_bmc_AdminAPIService(t *testing.T) {
 		var id string
 
 		resp, httpRes, err := apiClient.AdminAPI.GetApiV1AdminClustersIdInstalls(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test AdminAPIService GetApiV1AdminDatabases", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.AdminAPI.GetApiV1AdminDatabases(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

@@ -24,6 +24,7 @@ const (
 	STORAGEBUCKETSTATUS_StatusProjected StoragebucketStatus = "projected"
 	STORAGEBUCKETSTATUS_StatusNotEnoughHistory StoragebucketStatus = "not_enough_history"
 	STORAGEBUCKETSTATUS_StatusNoGrowth StoragebucketStatus = "no_growth"
+	STORAGEBUCKETSTATUS_StatusBeyondHorizon StoragebucketStatus = "beyond_horizon"
 	STORAGEBUCKETSTATUS_StatusNoCapacity StoragebucketStatus = "no_capacity"
 )
 
@@ -32,6 +33,7 @@ var AllowedStoragebucketStatusEnumValues = []StoragebucketStatus{
 	"projected",
 	"not_enough_history",
 	"no_growth",
+	"beyond_horizon",
 	"no_capacity",
 }
 

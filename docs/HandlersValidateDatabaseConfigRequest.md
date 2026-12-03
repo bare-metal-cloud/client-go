@@ -4,12 +4,15 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**AllowedAddresses** | Pointer to **[]string** | AllowedAddresses is the customer&#39;s allow-list (FR-L-3, BAR-8372): absent or null means \&quot;no list\&quot; — a public row is reachable from the whole internet (BAR-8268). An explicit empty list is the third answer and is refused typed (\&quot;add at least one address, or choose The internet\&quot;), never read as the whole internet. Entries are canonicalized by the model law in ValidateConfiguration (the same door every other database rule answers through): bare IPv4 stored as /32, host bits refused with the entry named, 0.0.0.0/0 refused, at most 50. | [optional] 
 **BackupBucketName** | Pointer to **string** |  | [optional] 
 **BackupEnabled** | Pointer to **bool** |  | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
+**BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract. Nil &#x3D; the platform&#39;s per-engine defaults (toModel applies them); a non-nil value is the customer&#39;s COMPLETE contract for the engine&#39;s class, validated against it before any row is written. | [optional] 
 **ClusterId** | Pointer to **int32** |  | [optional] 
 **CpuLimit** | Pointer to **string** |  | [optional] 
 **CpuRequest** | Pointer to **string** |  | [optional] 
+**Exposure** | Pointer to **string** | Exposure is the address choice (FR-L-3): \&quot;private\&quot; (default) or \&quot;public\&quot;. Empty normalizes to private; a value the engine cannot serve is refused by models.ValidateConfiguration with the typed TLS refusal — never a silent downgrade. | [optional] 
 **HaEnabled** | Pointer to **bool** |  | [optional] 
 **MemoryLimit** | Pointer to **string** |  | [optional] 
 **MemoryRequest** | Pointer to **string** |  | [optional] 
@@ -40,6 +43,31 @@ will change when the set of required properties is changed
 NewHandlersValidateDatabaseConfigRequestWithDefaults instantiates a new HandlersValidateDatabaseConfigRequest object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetAllowedAddresses
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetAllowedAddresses() []string`
+
+GetAllowedAddresses returns the AllowedAddresses field if non-nil, zero value otherwise.
+
+### GetAllowedAddressesOk
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetAllowedAddressesOk() (*[]string, bool)`
+
+GetAllowedAddressesOk returns a tuple with the AllowedAddresses field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAllowedAddresses
+
+`func (o *HandlersValidateDatabaseConfigRequest) SetAllowedAddresses(v []string)`
+
+SetAllowedAddresses sets AllowedAddresses field to given value.
+
+### HasAllowedAddresses
+
+`func (o *HandlersValidateDatabaseConfigRequest) HasAllowedAddresses() bool`
+
+HasAllowedAddresses returns a boolean if a field has been set.
 
 ### GetBackupBucketName
 
@@ -116,6 +144,31 @@ SetBackupSchedule sets BackupSchedule field to given value.
 
 HasBackupSchedule returns a boolean if a field has been set.
 
+### GetBindingEnv
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetBindingEnv() []ModelsDatabaseBindingVar`
+
+GetBindingEnv returns the BindingEnv field if non-nil, zero value otherwise.
+
+### GetBindingEnvOk
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetBindingEnvOk() (*[]ModelsDatabaseBindingVar, bool)`
+
+GetBindingEnvOk returns a tuple with the BindingEnv field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBindingEnv
+
+`func (o *HandlersValidateDatabaseConfigRequest) SetBindingEnv(v []ModelsDatabaseBindingVar)`
+
+SetBindingEnv sets BindingEnv field to given value.
+
+### HasBindingEnv
+
+`func (o *HandlersValidateDatabaseConfigRequest) HasBindingEnv() bool`
+
+HasBindingEnv returns a boolean if a field has been set.
+
 ### GetClusterId
 
 `func (o *HandlersValidateDatabaseConfigRequest) GetClusterId() int32`
@@ -190,6 +243,31 @@ SetCpuRequest sets CpuRequest field to given value.
 `func (o *HandlersValidateDatabaseConfigRequest) HasCpuRequest() bool`
 
 HasCpuRequest returns a boolean if a field has been set.
+
+### GetExposure
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetExposure() string`
+
+GetExposure returns the Exposure field if non-nil, zero value otherwise.
+
+### GetExposureOk
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetExposureOk() (*string, bool)`
+
+GetExposureOk returns a tuple with the Exposure field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExposure
+
+`func (o *HandlersValidateDatabaseConfigRequest) SetExposure(v string)`
+
+SetExposure sets Exposure field to given value.
+
+### HasExposure
+
+`func (o *HandlersValidateDatabaseConfigRequest) HasExposure() bool`
+
+HasExposure returns a boolean if a field has been set.
 
 ### GetHaEnabled
 

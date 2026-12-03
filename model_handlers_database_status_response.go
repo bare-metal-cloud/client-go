@@ -20,10 +20,14 @@ var _ MappedNullable = &HandlersDatabaseStatusResponse{}
 
 // HandlersDatabaseStatusResponse struct for HandlersDatabaseStatusResponse
 type HandlersDatabaseStatusResponse struct {
+	// AllowedAddresses (FR-L-3, BAR-8372, Rocky's 2 Dec ruling): the customer's CIDR list — NULL means \"no list\": a public row is reachable from the whole internet (BAR-8268, unchanged) and a private row is unreachable anyway. A non-nil list narrows a public row to exactly these networks; ValidateConfiguration refuses any list on a private row (the door is exposure, never the list). Stored entries are canonical: bare IPv4 -> /32, host bits refused, 0.0.0.0/0 refused, at most DatabaseAllowedAddressesMax entries.
+	AllowedAddresses []string `json:"allowed_addresses,omitempty"`
 	BackupBucketName *string `json:"backup_bucket_name,omitempty"`
 	// Backups
 	BackupEnabled *bool `json:"backup_enabled,omitempty"`
 	BackupSchedule *string `json:"backup_schedule,omitempty"`
+	// App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES an application bound to this database reads its connection facts through. Platform defaults per engine at create; customer-editable before the app deploys. The password coordinate resolves to the row's named secret at bind time — the contract carries no value.
+	BindingEnv []ModelsDatabaseBindingVar `json:"binding_env,omitempty"`
 	ClusterId *int32 `json:"cluster_id,omitempty"`
 	// e.g. 1000m
 	CpuLimit *string `json:"cpu_limit,omitempty"`
@@ -31,6 +35,15 @@ type HandlersDatabaseStatusResponse struct {
 	CpuRequest *string `json:"cpu_request,omitempty"`
 	CreatedAt *string `json:"created_at,omitempty"`
 	CreatedByUserId *int32 `json:"created_by_user_id,omitempty"`
+	// Exposure choice (FR-L-3, Rocky's BAR-8280 ruling): the CHOICE only — never a stored address. See the DatabaseExposure type comment.
+	Exposure *ModelsDatabaseExposure `json:"exposure,omitempty"`
+	ExposureAssignedAt *string `json:"exposure_assigned_at,omitempty"`
+	ExposurePort *int32 `json:"exposure_port,omitempty"`
+	ExposureProbeCheckedAt *string `json:"exposure_probe_checked_at,omitempty"`
+	ExposureProbeReason *string `json:"exposure_probe_reason,omitempty"`
+	// Exposure probe record (BAR-8920): the platform's outside-in verdict, recorded AFTER the deploy publishes the door (and on every on-demand re-check): dial the published host:port from the platform's own egress, complete the engine's TLS handshake as a client (plain TCP success is never \"verified\"), and store the honest outcome — Status (reachable/refused/unreachable/unknown) with the TLS outcome named separately — plus the plain-words reason and WHEN it was checked. Empty Status means no probe has run yet; the detail renders the pending line (\"not verified yet — checked when the deploy finishes\"), never green, never a blank. A private row carries none of these (BeforeSave clears them with the port).
+	ExposureProbeStatus *string `json:"exposure_probe_status,omitempty"`
+	ExposureProbeTls *string `json:"exposure_probe_tls,omitempty"`
 	// High availability
 	HaEnabled *bool `json:"ha_enabled,omitempty"`
 	Id *int32 `json:"id,omitempty"`
@@ -75,6 +88,38 @@ func NewHandlersDatabaseStatusResponse() *HandlersDatabaseStatusResponse {
 func NewHandlersDatabaseStatusResponseWithDefaults() *HandlersDatabaseStatusResponse {
 	this := HandlersDatabaseStatusResponse{}
 	return &this
+}
+
+// GetAllowedAddresses returns the AllowedAddresses field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetAllowedAddresses() []string {
+	if o == nil || IsNil(o.AllowedAddresses) {
+		var ret []string
+		return ret
+	}
+	return o.AllowedAddresses
+}
+
+// GetAllowedAddressesOk returns a tuple with the AllowedAddresses field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetAllowedAddressesOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedAddresses) {
+		return nil, false
+	}
+	return o.AllowedAddresses, true
+}
+
+// HasAllowedAddresses returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasAllowedAddresses() bool {
+	if o != nil && !IsNil(o.AllowedAddresses) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedAddresses gets a reference to the given []string and assigns it to the AllowedAddresses field.
+func (o *HandlersDatabaseStatusResponse) SetAllowedAddresses(v []string) {
+	o.AllowedAddresses = v
 }
 
 // GetBackupBucketName returns the BackupBucketName field value if set, zero value otherwise.
@@ -171,6 +216,38 @@ func (o *HandlersDatabaseStatusResponse) HasBackupSchedule() bool {
 // SetBackupSchedule gets a reference to the given string and assigns it to the BackupSchedule field.
 func (o *HandlersDatabaseStatusResponse) SetBackupSchedule(v string) {
 	o.BackupSchedule = &v
+}
+
+// GetBindingEnv returns the BindingEnv field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetBindingEnv() []ModelsDatabaseBindingVar {
+	if o == nil || IsNil(o.BindingEnv) {
+		var ret []ModelsDatabaseBindingVar
+		return ret
+	}
+	return o.BindingEnv
+}
+
+// GetBindingEnvOk returns a tuple with the BindingEnv field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetBindingEnvOk() ([]ModelsDatabaseBindingVar, bool) {
+	if o == nil || IsNil(o.BindingEnv) {
+		return nil, false
+	}
+	return o.BindingEnv, true
+}
+
+// HasBindingEnv returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasBindingEnv() bool {
+	if o != nil && !IsNil(o.BindingEnv) {
+		return true
+	}
+
+	return false
+}
+
+// SetBindingEnv gets a reference to the given []ModelsDatabaseBindingVar and assigns it to the BindingEnv field.
+func (o *HandlersDatabaseStatusResponse) SetBindingEnv(v []ModelsDatabaseBindingVar) {
+	o.BindingEnv = v
 }
 
 // GetClusterId returns the ClusterId field value if set, zero value otherwise.
@@ -331,6 +408,230 @@ func (o *HandlersDatabaseStatusResponse) HasCreatedByUserId() bool {
 // SetCreatedByUserId gets a reference to the given int32 and assigns it to the CreatedByUserId field.
 func (o *HandlersDatabaseStatusResponse) SetCreatedByUserId(v int32) {
 	o.CreatedByUserId = &v
+}
+
+// GetExposure returns the Exposure field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetExposure() ModelsDatabaseExposure {
+	if o == nil || IsNil(o.Exposure) {
+		var ret ModelsDatabaseExposure
+		return ret
+	}
+	return *o.Exposure
+}
+
+// GetExposureOk returns a tuple with the Exposure field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetExposureOk() (*ModelsDatabaseExposure, bool) {
+	if o == nil || IsNil(o.Exposure) {
+		return nil, false
+	}
+	return o.Exposure, true
+}
+
+// HasExposure returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasExposure() bool {
+	if o != nil && !IsNil(o.Exposure) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposure gets a reference to the given ModelsDatabaseExposure and assigns it to the Exposure field.
+func (o *HandlersDatabaseStatusResponse) SetExposure(v ModelsDatabaseExposure) {
+	o.Exposure = &v
+}
+
+// GetExposureAssignedAt returns the ExposureAssignedAt field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetExposureAssignedAt() string {
+	if o == nil || IsNil(o.ExposureAssignedAt) {
+		var ret string
+		return ret
+	}
+	return *o.ExposureAssignedAt
+}
+
+// GetExposureAssignedAtOk returns a tuple with the ExposureAssignedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetExposureAssignedAtOk() (*string, bool) {
+	if o == nil || IsNil(o.ExposureAssignedAt) {
+		return nil, false
+	}
+	return o.ExposureAssignedAt, true
+}
+
+// HasExposureAssignedAt returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasExposureAssignedAt() bool {
+	if o != nil && !IsNil(o.ExposureAssignedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposureAssignedAt gets a reference to the given string and assigns it to the ExposureAssignedAt field.
+func (o *HandlersDatabaseStatusResponse) SetExposureAssignedAt(v string) {
+	o.ExposureAssignedAt = &v
+}
+
+// GetExposurePort returns the ExposurePort field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetExposurePort() int32 {
+	if o == nil || IsNil(o.ExposurePort) {
+		var ret int32
+		return ret
+	}
+	return *o.ExposurePort
+}
+
+// GetExposurePortOk returns a tuple with the ExposurePort field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetExposurePortOk() (*int32, bool) {
+	if o == nil || IsNil(o.ExposurePort) {
+		return nil, false
+	}
+	return o.ExposurePort, true
+}
+
+// HasExposurePort returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasExposurePort() bool {
+	if o != nil && !IsNil(o.ExposurePort) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposurePort gets a reference to the given int32 and assigns it to the ExposurePort field.
+func (o *HandlersDatabaseStatusResponse) SetExposurePort(v int32) {
+	o.ExposurePort = &v
+}
+
+// GetExposureProbeCheckedAt returns the ExposureProbeCheckedAt field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetExposureProbeCheckedAt() string {
+	if o == nil || IsNil(o.ExposureProbeCheckedAt) {
+		var ret string
+		return ret
+	}
+	return *o.ExposureProbeCheckedAt
+}
+
+// GetExposureProbeCheckedAtOk returns a tuple with the ExposureProbeCheckedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetExposureProbeCheckedAtOk() (*string, bool) {
+	if o == nil || IsNil(o.ExposureProbeCheckedAt) {
+		return nil, false
+	}
+	return o.ExposureProbeCheckedAt, true
+}
+
+// HasExposureProbeCheckedAt returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasExposureProbeCheckedAt() bool {
+	if o != nil && !IsNil(o.ExposureProbeCheckedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposureProbeCheckedAt gets a reference to the given string and assigns it to the ExposureProbeCheckedAt field.
+func (o *HandlersDatabaseStatusResponse) SetExposureProbeCheckedAt(v string) {
+	o.ExposureProbeCheckedAt = &v
+}
+
+// GetExposureProbeReason returns the ExposureProbeReason field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetExposureProbeReason() string {
+	if o == nil || IsNil(o.ExposureProbeReason) {
+		var ret string
+		return ret
+	}
+	return *o.ExposureProbeReason
+}
+
+// GetExposureProbeReasonOk returns a tuple with the ExposureProbeReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetExposureProbeReasonOk() (*string, bool) {
+	if o == nil || IsNil(o.ExposureProbeReason) {
+		return nil, false
+	}
+	return o.ExposureProbeReason, true
+}
+
+// HasExposureProbeReason returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasExposureProbeReason() bool {
+	if o != nil && !IsNil(o.ExposureProbeReason) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposureProbeReason gets a reference to the given string and assigns it to the ExposureProbeReason field.
+func (o *HandlersDatabaseStatusResponse) SetExposureProbeReason(v string) {
+	o.ExposureProbeReason = &v
+}
+
+// GetExposureProbeStatus returns the ExposureProbeStatus field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetExposureProbeStatus() string {
+	if o == nil || IsNil(o.ExposureProbeStatus) {
+		var ret string
+		return ret
+	}
+	return *o.ExposureProbeStatus
+}
+
+// GetExposureProbeStatusOk returns a tuple with the ExposureProbeStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetExposureProbeStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.ExposureProbeStatus) {
+		return nil, false
+	}
+	return o.ExposureProbeStatus, true
+}
+
+// HasExposureProbeStatus returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasExposureProbeStatus() bool {
+	if o != nil && !IsNil(o.ExposureProbeStatus) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposureProbeStatus gets a reference to the given string and assigns it to the ExposureProbeStatus field.
+func (o *HandlersDatabaseStatusResponse) SetExposureProbeStatus(v string) {
+	o.ExposureProbeStatus = &v
+}
+
+// GetExposureProbeTls returns the ExposureProbeTls field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetExposureProbeTls() string {
+	if o == nil || IsNil(o.ExposureProbeTls) {
+		var ret string
+		return ret
+	}
+	return *o.ExposureProbeTls
+}
+
+// GetExposureProbeTlsOk returns a tuple with the ExposureProbeTls field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetExposureProbeTlsOk() (*string, bool) {
+	if o == nil || IsNil(o.ExposureProbeTls) {
+		return nil, false
+	}
+	return o.ExposureProbeTls, true
+}
+
+// HasExposureProbeTls returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasExposureProbeTls() bool {
+	if o != nil && !IsNil(o.ExposureProbeTls) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposureProbeTls gets a reference to the given string and assigns it to the ExposureProbeTls field.
+func (o *HandlersDatabaseStatusResponse) SetExposureProbeTls(v string) {
+	o.ExposureProbeTls = &v
 }
 
 // GetHaEnabled returns the HaEnabled field value if set, zero value otherwise.
@@ -1015,6 +1316,9 @@ func (o HandlersDatabaseStatusResponse) MarshalJSON() ([]byte, error) {
 
 func (o HandlersDatabaseStatusResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AllowedAddresses) {
+		toSerialize["allowed_addresses"] = o.AllowedAddresses
+	}
 	if !IsNil(o.BackupBucketName) {
 		toSerialize["backup_bucket_name"] = o.BackupBucketName
 	}
@@ -1023,6 +1327,9 @@ func (o HandlersDatabaseStatusResponse) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.BackupSchedule) {
 		toSerialize["backup_schedule"] = o.BackupSchedule
+	}
+	if !IsNil(o.BindingEnv) {
+		toSerialize["binding_env"] = o.BindingEnv
 	}
 	if !IsNil(o.ClusterId) {
 		toSerialize["cluster_id"] = o.ClusterId
@@ -1038,6 +1345,27 @@ func (o HandlersDatabaseStatusResponse) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.CreatedByUserId) {
 		toSerialize["created_by_user_id"] = o.CreatedByUserId
+	}
+	if !IsNil(o.Exposure) {
+		toSerialize["exposure"] = o.Exposure
+	}
+	if !IsNil(o.ExposureAssignedAt) {
+		toSerialize["exposure_assigned_at"] = o.ExposureAssignedAt
+	}
+	if !IsNil(o.ExposurePort) {
+		toSerialize["exposure_port"] = o.ExposurePort
+	}
+	if !IsNil(o.ExposureProbeCheckedAt) {
+		toSerialize["exposure_probe_checked_at"] = o.ExposureProbeCheckedAt
+	}
+	if !IsNil(o.ExposureProbeReason) {
+		toSerialize["exposure_probe_reason"] = o.ExposureProbeReason
+	}
+	if !IsNil(o.ExposureProbeStatus) {
+		toSerialize["exposure_probe_status"] = o.ExposureProbeStatus
+	}
+	if !IsNil(o.ExposureProbeTls) {
+		toSerialize["exposure_probe_tls"] = o.ExposureProbeTls
 	}
 	if !IsNil(o.HaEnabled) {
 		toSerialize["ha_enabled"] = o.HaEnabled

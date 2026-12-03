@@ -20,12 +20,18 @@ var _ MappedNullable = &HandlersValidateDatabaseConfigRequest{}
 
 // HandlersValidateDatabaseConfigRequest struct for HandlersValidateDatabaseConfigRequest
 type HandlersValidateDatabaseConfigRequest struct {
+	// AllowedAddresses is the customer's allow-list (FR-L-3, BAR-8372): absent or null means \"no list\" — a public row is reachable from the whole internet (BAR-8268). An explicit empty list is the third answer and is refused typed (\"add at least one address, or choose The internet\"), never read as the whole internet. Entries are canonicalized by the model law in ValidateConfiguration (the same door every other database rule answers through): bare IPv4 stored as /32, host bits refused with the entry named, 0.0.0.0/0 refused, at most 50.
+	AllowedAddresses []string `json:"allowed_addresses,omitempty"`
 	BackupBucketName *string `json:"backup_bucket_name,omitempty"`
 	BackupEnabled *bool `json:"backup_enabled,omitempty"`
 	BackupSchedule *string `json:"backup_schedule,omitempty"`
+	// BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract. Nil = the platform's per-engine defaults (toModel applies them); a non-nil value is the customer's COMPLETE contract for the engine's class, validated against it before any row is written.
+	BindingEnv []ModelsDatabaseBindingVar `json:"binding_env,omitempty"`
 	ClusterId *int32 `json:"cluster_id,omitempty"`
 	CpuLimit *string `json:"cpu_limit,omitempty"`
 	CpuRequest *string `json:"cpu_request,omitempty"`
+	// Exposure is the address choice (FR-L-3): \"private\" (default) or \"public\". Empty normalizes to private; a value the engine cannot serve is refused by models.ValidateConfiguration with the typed TLS refusal — never a silent downgrade.
+	Exposure *string `json:"exposure,omitempty"`
 	HaEnabled *bool `json:"ha_enabled,omitempty"`
 	MemoryLimit *string `json:"memory_limit,omitempty"`
 	MemoryRequest *string `json:"memory_request,omitempty"`
@@ -54,6 +60,38 @@ func NewHandlersValidateDatabaseConfigRequest() *HandlersValidateDatabaseConfigR
 func NewHandlersValidateDatabaseConfigRequestWithDefaults() *HandlersValidateDatabaseConfigRequest {
 	this := HandlersValidateDatabaseConfigRequest{}
 	return &this
+}
+
+// GetAllowedAddresses returns the AllowedAddresses field value if set, zero value otherwise.
+func (o *HandlersValidateDatabaseConfigRequest) GetAllowedAddresses() []string {
+	if o == nil || IsNil(o.AllowedAddresses) {
+		var ret []string
+		return ret
+	}
+	return o.AllowedAddresses
+}
+
+// GetAllowedAddressesOk returns a tuple with the AllowedAddresses field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersValidateDatabaseConfigRequest) GetAllowedAddressesOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedAddresses) {
+		return nil, false
+	}
+	return o.AllowedAddresses, true
+}
+
+// HasAllowedAddresses returns a boolean if a field has been set.
+func (o *HandlersValidateDatabaseConfigRequest) HasAllowedAddresses() bool {
+	if o != nil && !IsNil(o.AllowedAddresses) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedAddresses gets a reference to the given []string and assigns it to the AllowedAddresses field.
+func (o *HandlersValidateDatabaseConfigRequest) SetAllowedAddresses(v []string) {
+	o.AllowedAddresses = v
 }
 
 // GetBackupBucketName returns the BackupBucketName field value if set, zero value otherwise.
@@ -152,6 +190,38 @@ func (o *HandlersValidateDatabaseConfigRequest) SetBackupSchedule(v string) {
 	o.BackupSchedule = &v
 }
 
+// GetBindingEnv returns the BindingEnv field value if set, zero value otherwise.
+func (o *HandlersValidateDatabaseConfigRequest) GetBindingEnv() []ModelsDatabaseBindingVar {
+	if o == nil || IsNil(o.BindingEnv) {
+		var ret []ModelsDatabaseBindingVar
+		return ret
+	}
+	return o.BindingEnv
+}
+
+// GetBindingEnvOk returns a tuple with the BindingEnv field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersValidateDatabaseConfigRequest) GetBindingEnvOk() ([]ModelsDatabaseBindingVar, bool) {
+	if o == nil || IsNil(o.BindingEnv) {
+		return nil, false
+	}
+	return o.BindingEnv, true
+}
+
+// HasBindingEnv returns a boolean if a field has been set.
+func (o *HandlersValidateDatabaseConfigRequest) HasBindingEnv() bool {
+	if o != nil && !IsNil(o.BindingEnv) {
+		return true
+	}
+
+	return false
+}
+
+// SetBindingEnv gets a reference to the given []ModelsDatabaseBindingVar and assigns it to the BindingEnv field.
+func (o *HandlersValidateDatabaseConfigRequest) SetBindingEnv(v []ModelsDatabaseBindingVar) {
+	o.BindingEnv = v
+}
+
 // GetClusterId returns the ClusterId field value if set, zero value otherwise.
 func (o *HandlersValidateDatabaseConfigRequest) GetClusterId() int32 {
 	if o == nil || IsNil(o.ClusterId) {
@@ -246,6 +316,38 @@ func (o *HandlersValidateDatabaseConfigRequest) HasCpuRequest() bool {
 // SetCpuRequest gets a reference to the given string and assigns it to the CpuRequest field.
 func (o *HandlersValidateDatabaseConfigRequest) SetCpuRequest(v string) {
 	o.CpuRequest = &v
+}
+
+// GetExposure returns the Exposure field value if set, zero value otherwise.
+func (o *HandlersValidateDatabaseConfigRequest) GetExposure() string {
+	if o == nil || IsNil(o.Exposure) {
+		var ret string
+		return ret
+	}
+	return *o.Exposure
+}
+
+// GetExposureOk returns a tuple with the Exposure field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersValidateDatabaseConfigRequest) GetExposureOk() (*string, bool) {
+	if o == nil || IsNil(o.Exposure) {
+		return nil, false
+	}
+	return o.Exposure, true
+}
+
+// HasExposure returns a boolean if a field has been set.
+func (o *HandlersValidateDatabaseConfigRequest) HasExposure() bool {
+	if o != nil && !IsNil(o.Exposure) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposure gets a reference to the given string and assigns it to the Exposure field.
+func (o *HandlersValidateDatabaseConfigRequest) SetExposure(v string) {
+	o.Exposure = &v
 }
 
 // GetHaEnabled returns the HaEnabled field value if set, zero value otherwise.
@@ -610,6 +712,9 @@ func (o HandlersValidateDatabaseConfigRequest) MarshalJSON() ([]byte, error) {
 
 func (o HandlersValidateDatabaseConfigRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AllowedAddresses) {
+		toSerialize["allowed_addresses"] = o.AllowedAddresses
+	}
 	if !IsNil(o.BackupBucketName) {
 		toSerialize["backup_bucket_name"] = o.BackupBucketName
 	}
@@ -619,6 +724,9 @@ func (o HandlersValidateDatabaseConfigRequest) ToMap() (map[string]interface{}, 
 	if !IsNil(o.BackupSchedule) {
 		toSerialize["backup_schedule"] = o.BackupSchedule
 	}
+	if !IsNil(o.BindingEnv) {
+		toSerialize["binding_env"] = o.BindingEnv
+	}
 	if !IsNil(o.ClusterId) {
 		toSerialize["cluster_id"] = o.ClusterId
 	}
@@ -627,6 +735,9 @@ func (o HandlersValidateDatabaseConfigRequest) ToMap() (map[string]interface{}, 
 	}
 	if !IsNil(o.CpuRequest) {
 		toSerialize["cpu_request"] = o.CpuRequest
+	}
+	if !IsNil(o.Exposure) {
+		toSerialize["exposure"] = o.Exposure
 	}
 	if !IsNil(o.HaEnabled) {
 		toSerialize["ha_enabled"] = o.HaEnabled

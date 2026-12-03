@@ -16,6 +16,45 @@ info:
 servers:
 - url: //localhost:3001/api/v1
 paths:
+  /abuse/reports:
+    post:
+      description: Report an app address under the platform apps domain for abuse
+        review. No sign-in required; the reporter contact is optional and never echoed
+        back. Honeypot submissions are accepted and silently dropped.
+      operationId: PostAbuseReports
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.abuseReportBody'
+        description: The report
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "429":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Too Many Requests
+      summary: Report an abusive application address
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
   /access-grants:
     get:
       description: Admin or owner only. Lists JIT and pre-granted service-account
@@ -85,6 +124,83 @@ paths:
       summary: Revoke a service-account access grant now
       tags:
       - vault
+  /admin/abuse/reports:
+    get:
+      description: "Staff queue of application abuse reports, newest first; filterable\
+        \ by status, source, and org. Requires the abuse:read scope."
+      operationId: GetAdminAbuseReports
+      parameters:
+      - description: "Filter by status (open, reviewing, actioned, dismissed)"
+        in: query
+        name: status
+        schema:
+          type: string
+      - description: "Filter by source (web, mail, safe_browsing, feed, staff)"
+        in: query
+        name: source
+        schema:
+          type: string
+      - description: Filter by owning org
+        in: query
+        name: org_id
+        schema:
+          type: integer
+      - description: Page number (default 1)
+        in: query
+        name: page
+        schema:
+          type: integer
+      - description: "Page size (default 50, max 200)"
+        in: query
+        name: page_size
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.abuseReportListResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+      summary: List abuse-report queue items
+      tags:
+      - abuse
+  /admin/abuse/reports/{id}:
+    get:
+      description: Staff read of one application abuse report by id. Requires the
+        abuse:read scope.
+      operationId: GetAdminAbuseReportsId
+      parameters:
+      - description: Report id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.AppAbuseReport'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      summary: Get one abuse-report queue item
+      tags:
+      - abuse
   /admin/customers/explore:
     post:
       description: "Mint an explore record (actor, subject, org, Observe default)\
@@ -1591,7 +1707,10 @@ paths:
     get:
       description: |-
         Newest-first fired alerts for the tenant list scope (single
-        project or all), used by the Monitoring overview page. The
+        project or all), used by the Monitoring overview page.
+        Org-level events (project_id null — a bucket on an
+        org-scoped S3 connection) surface to every member of the
+        org in both modes. The
         payload carries the firing list's delivery gap: per channel,
         the picks whose health reached FAILING and the distinct
         undelivered-rule count (story 163.7). The gap uses the SAME
@@ -2411,6 +2530,41 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: request
+  /api/v1/admin/cloudflare/capacity:
+    get:
+      description: "One honest read of the ONE platform Cloudflare account's capacity:\
+        \ DNS records used vs the apps zone's plan limit, live tunnels vs the account's\
+        \ tunnel limit (BAR-8395). A half the account does not answer is omitted with\
+        \ a warning; both halves failing is a 502 whose body is the named unavailable\
+        \ refusal. Platform-admin only."
+      operationId: GetApiV1AdminCloudflareCapacity
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.adminCloudflareCapacityResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: generic
+        "502":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: the named unavailable refusal
+      security:
+      - BearerAuth: []
+      summary: Platform Cloudflare account capacity (staff)
+      tags:
+      - admin
   /api/v1/admin/clusters:
     get:
       description: |-
@@ -2577,6 +2731,43 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: body
+  /api/v1/admin/databases:
+    get:
+      description: |-
+        The Staff panel's Databases register: one row per
+        databases row across organizations — id, name, engine,
+        status, the row's error message when it has one, owner
+        organization (id, name, slug), cluster id, created
+        (UTC). Ordered by id. Filters: ?status=, ?org_id=.
+        Read-only; sensitive read (platform audit rows).
+      operationId: GetApiV1AdminDatabases
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: List every organization's databases (platform admin)
+      tags:
+      - admin
   /api/v1/admin/deploy-triage:
     get:
       description: |-
@@ -3328,6 +3519,156 @@ paths:
       tags:
       - auth
       x-codegen-request-body-name: request
+  /api/v1/clusters/{id}/load-balancer:
+    delete:
+      operationId: DeleteApiV1ClustersIdLoad-balancer
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Not Found
+      security:
+      - ApiKeyAuth: []
+      summary: Withdraw the cluster's own load balancer
+      tags:
+      - clusters
+    get:
+      operationId: GetApiV1ClustersIdLoad-balancer
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Not Found
+      security:
+      - ApiKeyAuth: []
+      summary: Read the cluster's own load balancer
+      tags:
+      - clusters
+    post:
+      operationId: PostApiV1ClustersIdLoad-balancer
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: "{address, tls_mode, client_ip_convention}"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Not Found
+      security:
+      - ApiKeyAuth: []
+      summary: Declare the cluster's own load balancer
+      tags:
+      - clusters
+      x-codegen-request-body-name: body
+  /api/v1/clusters/{id}/load-balancer/verify:
+    post:
+      operationId: PostApiV1ClustersIdLoad-balancerVerify
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: "{edge_hostname}"
+        required: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: the typed refusal (code + sentence)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Too Many Requests
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Service Unavailable
+      security:
+      - ApiKeyAuth: []
+      summary: Run the load balancer's one-time-token check
+      tags:
+      - clusters
+      x-codegen-request-body-name: body
   /api/v1/mfa/disable:
     post:
       description: Disable MFA for the authenticated user. Requires a valid current
@@ -6889,6 +7230,67 @@ paths:
       summary: Review a blueprint stack's update (the compiled-artifact diff)
       tags:
       - deploykit-apps
+  /clusters/{id}/apps/{install}/cli/redis/probe:
+    get:
+      description: |-
+        Pre-flights the redis service CLI's WebSocket gate chain
+        without upgrading: maintainer role or above, cluster
+        scoping, and the redis-install gate. `200 {ok:true,
+        code:"ok"}` on pass; otherwise the same `{error, code}`
+        envelope the WS route answers (403 forbidden, 404 unknown
+        install, 409 not_a_redis_install) — never 426.
+      operationId: GetClustersIdAppsInstallCliRedisProbe
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      - description: Install name
+        in: path
+        name: install
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: OK
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Forbidden
+        "404":
+          content:
+            '*/*':
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Conflict
+      security:
+      - CookieAuth: []
+      summary: Probe the redis service CLI terminal
+      tags:
+      - deploykit-apps
   /clusters/{id}/apps/{install}/cli/redis/ws:
     get:
       description: |-
@@ -9323,6 +9725,57 @@ paths:
       summary: Verify an install component's database answers
       tags:
       - deploykit-apps
+  /clusters/{id}/arrival:
+    get:
+      description: |-
+        BAR-8351: the cluster's read of its BMC-run platform
+        arrival — the BMC tunnel (the tunnel-id lineage ledger's
+        active row for the singular platform entry, instance ""),
+        the app addresses (BAR-8378) and the tunnel connector's
+        state (BAR-8377). Absent is honest: an ensure that has not
+        minted renders nothing, never an error. Read-only: the
+        tunnel ensure's leg owns every write.
+      operationId: GetClustersIdArrival
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterArrivalView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      summary: The cluster's platform arrival
+      tags:
+      - clusters
   /clusters/{id}/available-vms:
     get:
       description: "List VMs that can be added to a cluster (running, unassigned)"
@@ -11788,6 +12241,184 @@ paths:
       security:
       - CookieAuth: []
       summary: Get cluster resource timeline
+      tags:
+      - clusters
+  /clusters/{id}/tunnel:
+    get:
+      description: |-
+        BAR-8376: when the platform answered "My machines don't
+        have a public IP address", BMC created ONE named Cloudflare
+        tunnel on BMC's own account for this application platform.
+        The read carries the stored lineage (tunnel id, minted
+        name, publish target, first/last seen). Absent is honest
+        (no row: no tunnel was ever created for the platform).
+        Read-only: the ensure's converge leg owns every write.
+      operationId: GetClustersIdTunnel
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterTunnelView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      summary: The platform's own tunnel for the cluster
+      tags:
+      - clusters
+  /clusters/{id}/tunnel/suspend:
+    delete:
+      description: |-
+        BAR-8376: switch ONE suspended application platform's
+        tunnel back on — the stored snapshot restores the prior
+        serving document verbatim. Platform-admin only. Refuses
+        when nothing is suspended (409) — the resume never
+        guesses a document back.
+      operationId: DeleteClustersIdTunnelSuspend
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterTunnelLeverView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Service Unavailable
+      security:
+      - CookieAuth: []
+      summary: Resume the platform's own tunnel (staff)
+      tags:
+      - clusters
+    post:
+      description: |-
+        BAR-8376: switch ONE application platform's tunnel off
+        without deleting the platform — the tunnel's serving
+        document becomes exactly one catch-all 451, so nothing on
+        the platform serves until it is resumed (the BAR-8352
+        abuse lever's hook). Platform-admin only. Refuses a
+        second suspension (409) and the config-shaped 503s name
+        the missing seat/custody.
+      operationId: PostClustersIdTunnelSuspend
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterTunnelLeverView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Service Unavailable
+      security:
+      - CookieAuth: []
+      summary: Suspend the platform's own tunnel (staff)
       tags:
       - clusters
   /clusters/{id}/virtual-machines:
@@ -21704,9 +22335,10 @@ paths:
         \ null until an admin sets one, which is also when occupancy percent and projection.days_to_full\
         \ can become non-null. projection.status explains what the fill claim rests\
         \ on: projected, not_enough_history (fewer than 12 measured points in the\
-        \ 7-day window), no_growth, or no_capacity. active_alerts counts the bucket's\
-        \ unresolved alerts (a measured zero when none fire) and alert_severity is\
-        \ the loudest one."
+        \ 7-day window), no_growth, beyond_horizon (growth is real but too slow to\
+        \ reach the goal inside the 10-year horizon, so there is no honest date),\
+        \ or no_capacity. active_alerts counts the bucket's unresolved alerts (a measured\
+        \ zero when none fire) and alert_severity is the loudest one."
       operationId: GetOrgsOrg_idS3-connectionsIdBucketsBucketUsage
       parameters:
       - description: Organization ID
@@ -22575,7 +23207,7 @@ paths:
         storage_class is the PVC's spec storage class at sample time; workload_class names the workload family the attribution resolved ("database" for the database engines — database volumes are grow-only). Both are null when unknown, never guessed.
         active_alerts counts this org's unresolved alerts naming the volume (cluster + namespace/pvc); it is a measured 0 when none fire, and alert_severity ("warning"|"critical") is the loudest one, null when none fire.
         projection: the 7-day fill fit over the measured samples; days_to_full and confidence appear only when they are real.
-        Otherwise the status names the honest reason: not_enough_history, no_growth, or no_capacity.
+        Otherwise the status names the honest reason: not_enough_history, no_growth, beyond_horizon (growth is real but too slow to reach capacity inside the 10-year horizon, so there is no honest date), or no_capacity.
         The register is read-only: growth and resize happen on the owning workload's surface.
         Access is role-gated by organization only — the register holds no secrets and never consults the vault. The path organization must be the caller's active organization; a 403 names both organizations.
       operationId: GetOrgsOrg_idStorageVolumes
@@ -26743,6 +27375,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Name collides with an existing app install
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: The version is not offered for the engine (the refusal names
+            the versions offered; nothing is provisioned)
       security:
       - CookieAuth: []
       summary: Create database configuration
@@ -26799,6 +27439,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: The version is not offered for the engine (the refusal names
+            the versions offered)
       security:
       - CookieAuth: []
       summary: Validate database configuration
@@ -27055,6 +27703,75 @@ paths:
       tags:
       - databases
       x-codegen-request-body-name: request
+  /services/databases/{id}/admin/databases/{name}:
+    delete:
+      description: |-
+        Deletes one panel-created database (FR-T-1, BAR-8265): the overlay entry becomes a hidden
+        tombstone and the live Database CR is pruned on the next apply. The change is recorded with a
+        verdict and evidence. A database that still has present panel users scoped to it refuses —
+        delete those users first.
+      operationId: DeleteServicesDatabasesIdAdminDatabasesName
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - description: Database name
+        in: path
+        name: name
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "500":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: Delete a database on a database service
+      tags:
+      - databases
   /services/databases/{id}/admin/grants:
     get:
       description: |-
@@ -27859,6 +28576,241 @@ paths:
       summary: Revoke a user's login
       tags:
       - databases
+  /services/databases/{id}/allowed-addresses:
+    patch:
+      description: "Edits ONLY the allow-list on a public database. Send no field\
+        \ to leave the list unchanged, null to clear it (back to the whole internet),\
+        \ or the new list of addresses/CIDRs. An empty list is refused — remove the\
+        \ list (null) to allow the whole internet again. While a deploy is in flight\
+        \ the edit is refused (409) — retry once it finishes. A private database carries\
+        \ no list — to add one, delete the database and deploy again with public exposure."
+      operationId: PatchServicesDatabasesIdAllowed-addresses
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              $ref: '#/components/schemas/handlers.updateAllowedAddressesRequest'
+        description: "allowed_addresses: the new list, or null to clear"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "500":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+        "503":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Service Unavailable
+      security:
+      - BearerAuth: []
+      summary: Update a database's allowed addresses
+      tags:
+      - databases
+      x-codegen-request-body-name: request
+  /services/databases/{id}/binding-env:
+    get:
+      description: "FR-L-4: the env-var NAMES an application bound to this database\
+        \ reads its connection facts through — the coordinate vocabulary (deploykit's\
+        \ closed per-class set) and the platform-injected or customer-edited variable\
+        \ names. The password coordinate resolves to the row's named secret at bind\
+        \ time: no credential value ever appears here."
+      operationId: GetServicesDatabasesIdBinding-env
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Get a database's app-binding env-var contract
+      tags:
+      - databases
+    patch:
+      description: "FR-L-4: the env-var NAMES an application bound to this database\
+        \ reads its connection facts through. The platform injects defaults per engine\
+        \ at create; this endpoint replaces the whole contract with a customer edit.\
+        \ The body is the complete list for the engine's class — database (postgresql,\
+        \ mariadb, mysql): exactly 6 coordinates (url, host, port, database, user,\
+        \ password); cache (redis): exactly 4 (url, host, port, password). Each coordinate\
+        \ binds exactly once, each env name is lawful (letters, digits, '_', starting\
+        \ with a letter or '_') and unique — one provider per env. The password coordinate\
+        \ resolves to the row's named secret at bind time: the contract carries no\
+        \ credential value. Viewers and maintainers read the contract on the row and\
+        \ on the connection surface; this write is maintainer tier (the Casbin policy\
+        \ row is the enforcement)."
+      operationId: PatchServicesDatabasesIdBinding-env
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.UpdateDatabaseBindingEnvRequest'
+        description: The complete binding contract for the engine's class
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.Database'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "a named refusal: the contract is not lawful for this engine\
+            \ — nothing was changed"
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Replace a database's app-binding env-var contract
+      tags:
+      - databases
+      x-codegen-request-body-name: body
+  /services/databases/{id}/check:
+    post:
+      description: "Dials the database's published public address from the platform's\
+        \ own egress with a timeout, completes the engine's TLS handshake as a client,\
+        \ records the verdict on the database (reachable / refused / unreachable /\
+        \ unknown, with the TLS outcome named separately) and returns it with the\
+        \ plain-words line the detail shows. Requires the maintainer role."
+      operationId: PostServicesDatabasesIdCheck
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.databaseExposureCheckResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - BearerAuth: []
+      - CookieAuth: []
+      summary: Check database public reachability
+      tags:
+      - databases
   /services/databases/{id}/connection:
     get:
       description: Returns connection credentials and connection strings for a deployed
@@ -27901,11 +28853,15 @@ paths:
     post:
       description: "Generates a new password for the database. Engine-managed databases\
         \ rotate through the engine escrow: the fresh password is recorded before\
-        \ the route answers, and the keep-data re-apply (async) rolls the database\
-        \ onto it — the new password connects once the database has restarted on it,\
-        \ the old one is refused afterwards. A family with no proven rotation mechanism\
-        \ answers 422 naming the reason; a deployed shape with no rotatable password\
-        \ answers 409; both change nothing."
+        \ the route answers, and the keep-data re-apply (async) lands it — the answer\
+        \ carries the apply's job_id, and the row shows \"new password pending\" until\
+        \ the apply finishes. PostgreSQL's apply restarts the instances (rolling);\
+        \ MariaDB and MySQL change the password in place, without a restart. Until\
+        \ the apply finishes the current password keeps working; a failed apply names\
+        \ its reason on the row and the current password still connects. A family\
+        \ with no proven rotation mechanism answers 422 naming the reason; a deployed\
+        \ shape with no rotatable password answers 409; both change nothing. The route\
+        \ needs the maintainer role (a viewer gets 403 naming the missing role)."
       operationId: PostServicesDatabasesIdConnectionReset-password
       parameters:
       - description: Database ID
@@ -27962,6 +28918,77 @@ paths:
       security:
       - CookieAuth: []
       summary: Reset database password
+      tags:
+      - databases
+  /services/databases/{id}/dashboard:
+    get:
+      description: |-
+        One read-only redis-cli INFO through the agent tunnel,
+        typed into the dashboard's panels. Absence is named, not
+        fabricated: a database that is not running or is not Redis
+        answers 200 with available=false and a reason. Panels the
+        cache did not report are null — never 0.
+      operationId: GetServicesDatabasesIdDashboard
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.databaseDashboardResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+        "502":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Gateway
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Service Unavailable
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Get a database's Redis dashboard
       tags:
       - databases
   /services/databases/{id}/deploy:
@@ -28441,6 +29468,13 @@ paths:
         required: true
         schema:
           type: string
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              $ref: '#/components/schemas/handlers.RestartDatabaseRequest'
+        description: Confirmation with database name
+        required: true
       responses:
         "200":
           content:
@@ -28449,11 +29483,33 @@ paths:
                 additionalProperties: true
                 type: object
           description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The row is not running (error_code: database_not_running)"
+        "503":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Cluster lane did not answer (error_code: cluster_unreachable)"
       security:
       - CookieAuth: []
       summary: Restart a database (graceful rolling restart)
       tags:
       - databases
+      x-codegen-request-body-name: request
   /services/databases/{id}/restore:
     post:
       description: "Enqueues the restore verb with the archive handle to restore.\
@@ -29029,6 +30085,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Conflict
+        "422":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: An explicit \"latest\" target is refused with the versions
+            offered
         "500":
           content:
             '*/*':
@@ -31589,10 +32653,8 @@ paths:
       x-codegen-request-body-name: request
   /vms/{id}/console/dev-mode:
     post:
-      description: Admin-only. Emits a `vm.console.dev_mode` audit event when an Admin
-        enables per-session developer mode in the Console UI (allows OSC 52 clipboard
-        writes and title-set sequences to pass through the FE sanitizer). No server-side
-        state change.
+      description: "Platform staff only (BAR-6670): one vm.console.dev_mode audit\
+        \ row per enable; no customer role; no state change."
       operationId: PostVmsIdConsoleDev-mode
       parameters:
       - description: Virtual Machine id
@@ -32968,10 +34030,14 @@ components:
       enum:
       - public
       - tunnel
+      - platform
+      - load-balancer
       type: string
       x-enum-varnames:
       - ArrivalKindPublic
       - ArrivalKindTunnel
+      - ArrivalKindPlatform
+      - ArrivalKindLoadBalancer
     bundle.Ref:
       properties:
         digest:
@@ -34256,6 +35322,12 @@ components:
           description: Budget is the workflow activity budget ("45m").
           type: string
       type: object
+    engine.AppsFact:
+      properties:
+        base_domain:
+          description: BaseDomain is the seat's apps base domain (e.g. dev.lcapps.link).
+          type: string
+      type: object
     engine.ArrivalFact:
       properties:
         health:
@@ -34387,6 +35459,19 @@ components:
             negative allowance under-counts the gate's budget sum). Nil on facts
             collected before dk64 Story A; omitempty keeps pre-dk64 facts
             byte-identical.
+          type: object
+        apps:
+          allOf:
+          - $ref: '#/components/schemas/engine.AppsFact'
+          description: |-
+            Apps are the platform's apps-domain facts (BAR-8519): the base
+            domain every platform-assigned customer app URL lives under, in
+            the BMC_APPS_BASE_DOMAIN seat form (prod lcapps.link, dev
+            dev.lcapps.link). The SERVER stamps it from deployment
+            configuration at the compile entries — never client input: the
+            cookie-guard zone derives from it, and a client-chosen zone would
+            let a tenant pick whose cookies drop and whose survive. omitempty
+            keeps pre-BAR-8519 facts byte-identical (the Arrivals pattern).
           type: object
         arch:
           description: "Arch is the node architecture: amd64 | arm64."
@@ -35003,6 +36088,16 @@ components:
         version:
           type: string
       type: object
+    engineports.PlatformCapacityCount:
+      example:
+        limit: 0
+        used: 6
+      properties:
+        limit:
+          type: integer
+        used:
+          type: integer
+      type: object
     engineports.RecordCleanupOutcome:
       example:
         zone: zone
@@ -35021,6 +36116,71 @@ components:
           type: string
         zone:
           type: string
+      type: object
+    engineports.RedisDashboard:
+      example:
+        expiring_keys: 5
+        keys: 9
+        rejected_connections: 1
+        expired_keys: 5
+        connected_clients: 6
+        blocked_clients: 0
+        keyspace_misses: 2
+        evicted_keys: 1
+        fragmentation_ratio: 2.3021358869347655
+        redis_version: redis_version
+        used_memory_bytes: 6
+        maxmemory_bytes: 4
+        uptime_seconds: 1
+        keyspace_hits: 3
+        hit_rate_pct: 7.061401241503109
+        ops_per_sec: 7
+        maxmemory_policy: maxmemory_policy
+        total_connections_received: 1
+      properties:
+        blocked_clients:
+          type: integer
+        connected_clients:
+          description: Connections.
+          type: integer
+        evicted_keys:
+          type: integer
+        expired_keys:
+          type: integer
+        expiring_keys:
+          type: integer
+        fragmentation_ratio:
+          type: number
+        hit_rate_pct:
+          type: number
+        keys:
+          description: Keyspace and expiration behavior.
+          type: integer
+        keyspace_hits:
+          type: integer
+        keyspace_misses:
+          type: integer
+        maxmemory_bytes:
+          type: integer
+        maxmemory_policy:
+          type: string
+        ops_per_sec:
+          description: Memory and throughput.
+          type: integer
+        redis_version:
+          description: Server facts.
+          type: string
+        rejected_connections:
+          type: integer
+        total_connections_received:
+          description: |-
+            TotalConnectionsReceived is connections accepted since start;
+            RejectedConnections is maxclient/limit refusals.
+          type: integer
+        uptime_seconds:
+          type: integer
+        used_memory_bytes:
+          type: integer
       type: object
     engineports.StrandDeadTarget:
       example:
@@ -36076,11 +37236,62 @@ components:
           example: v1.2.3
           type: string
       type: object
+    handlers.ClusterArrivalConnectorView:
+      example:
+        state: state
+      properties:
+        state:
+          type: string
+      type: object
+    handlers.ClusterArrivalTunnelView:
+      example:
+        tunnel_id: tunnel_id
+        first_seen_at: first_seen_at
+        last_seen_at: last_seen_at
+        target: target
+      properties:
+        first_seen_at:
+          type: string
+        last_seen_at:
+          type: string
+        target:
+          type: string
+        tunnel_id:
+          type: string
+      type: object
+    handlers.ClusterArrivalView:
+      example:
+        cluster_id: 0
+        connector:
+          state: state
+        app_addresses:
+        - app_addresses
+        - app_addresses
+        tunnel:
+          tunnel_id: tunnel_id
+          first_seen_at: first_seen_at
+          last_seen_at: last_seen_at
+          target: target
+      properties:
+        app_addresses:
+          items:
+            type: string
+          type: array
+        cluster_id:
+          type: integer
+        connector:
+          $ref: '#/components/schemas/handlers.ClusterArrivalConnectorView'
+        tunnel:
+          $ref: '#/components/schemas/handlers.ClusterArrivalTunnelView'
+      type: object
     handlers.ClusterEdgeHostnameView:
       example:
         publish_address: publish_address
         cluster_id: 0
         hostname: hostname
+        publish_addresses:
+        - publish_addresses
+        - publish_addresses
         converged_at: converged_at
         warning: warning
       properties:
@@ -36092,7 +37303,88 @@ components:
           type: string
         publish_address:
           type: string
+        publish_addresses:
+          description: |-
+            PublishAddresses is BOTH stored families beside the primary
+            (BAR-8346 story S3): the primary first, the second family's address
+            second — ALWAYS a list (no omitempty): a row without a publish
+            address renders [], never a missing or null field.
+          items:
+            type: string
+          type: array
         warning:
+          type: string
+      type: object
+    handlers.ClusterLoadBalancerView:
+      example:
+        declared: true
+        cluster_id: 0
+        address: address
+        tls_mode: tls_mode
+        verified_at: verified_at
+        verified: true
+        last_check_at: last_check_at
+        client_ip_convention: client_ip_convention
+        last_error_code: last_error_code
+      properties:
+        address:
+          type: string
+        client_ip_convention:
+          type: string
+        cluster_id:
+          type: integer
+        declared:
+          type: boolean
+        last_check_at:
+          type: string
+        last_error_code:
+          type: string
+        tls_mode:
+          type: string
+        verified:
+          type: boolean
+        verified_at:
+          type: string
+      type: object
+    handlers.ClusterTunnelLeverView:
+      example:
+        cluster_id: 0
+        tunnel_id: tunnel_id
+        tunnel_name: tunnel_name
+        message: message
+        suspended_at: suspended_at
+      properties:
+        cluster_id:
+          type: integer
+        message:
+          type: string
+        suspended_at:
+          type: string
+        tunnel_id:
+          type: string
+        tunnel_name:
+          type: string
+      type: object
+    handlers.ClusterTunnelView:
+      example:
+        cluster_id: 0
+        tunnel_id: tunnel_id
+        first_seen_at: first_seen_at
+        tunnel_name: tunnel_name
+        last_seen_at: last_seen_at
+        target: target
+      properties:
+        cluster_id:
+          type: integer
+        first_seen_at:
+          type: string
+        last_seen_at:
+          type: string
+        target:
+          type: string
+        tunnel_id:
+          type: string
+        tunnel_name:
           type: string
       type: object
     handlers.CreateAdminDatabaseRequest:
@@ -37221,6 +38513,7 @@ components:
           priority: 5
           created_by_user_id: 0
           worker_id: worker_id
+          reason_code: reason_code
           completed_at: completed_at
           updated_at: updated_at
           project_id: 7
@@ -37232,6 +38525,7 @@ components:
           started_at: started_at
           timeout_seconds: 2
           current_step: current_step
+          notice: notice
           status: "{}"
         steps:
         - cluster_id: 4
@@ -38378,6 +39672,13 @@ components:
           type: string
         status:
           type: string
+      type: object
+    handlers.RestartDatabaseRequest:
+      properties:
+        confirm_name:
+          type: string
+      required:
+      - confirm_name
       type: object
     handlers.RestoreDatabaseRequest:
       properties:
@@ -41715,6 +43016,13 @@ components:
       - credentials
       - label
       type: object
+    handlers.UpdateDatabaseBindingEnvRequest:
+      properties:
+        binding_env:
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
+      type: object
     handlers.UpdateOrgS3ConnectionRequest:
       properties:
         default_bucket:
@@ -41886,17 +43194,47 @@ components:
       type: object
     handlers.ValidateDatabaseConfigRequest:
       properties:
+        allowed_addresses:
+          description: |-
+            AllowedAddresses is the customer's allow-list (FR-L-3, BAR-8372):
+            absent or null means "no list" — a public row is reachable from the
+            whole internet (BAR-8268). An explicit empty list is the third
+            answer and is refused typed ("add at least one address, or choose
+            The internet"), never read as the whole internet. Entries are
+            canonicalized by the model law in ValidateConfiguration (the same
+            door every other database rule answers through): bare IPv4 stored as
+            /32, host bits refused with the entry named, 0.0.0.0/0 refused, at
+            most 50.
+          items:
+            type: string
+          type: array
         backup_bucket_name:
           type: string
         backup_enabled:
           type: boolean
         backup_schedule:
           type: string
+        binding_env:
+          description: |-
+            BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract.
+            Nil = the platform's per-engine defaults (toModel applies them); a
+            non-nil value is the customer's COMPLETE contract for the engine's
+            class, validated against it before any row is written.
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
         cluster_id:
           type: integer
         cpu_limit:
           type: string
         cpu_request:
+          type: string
+        exposure:
+          description: |-
+            Exposure is the address choice (FR-L-3): "private" (default) or
+            "public". Empty normalizes to private; a value the engine cannot
+            serve is refused by models.ValidateConfiguration with the typed TLS
+            refusal — never a silent downgrade.
           type: string
         ha_enabled:
           type: boolean
@@ -42131,6 +43469,70 @@ components:
         verifying_agent_id:
           type: integer
       type: object
+    handlers.abuseReportBody:
+      properties:
+        address:
+          type: string
+        category:
+          type: string
+        details:
+          type: string
+        evidence_url:
+          type: string
+        reporter_email:
+          type: string
+        website:
+          type: string
+      type: object
+    handlers.abuseReportListResponse:
+      example:
+        summary:
+          open_count: 5
+        reports:
+        - address: address
+          staff_user_id: 1
+          created_at: created_at
+          source: source
+          evidence_url: evidence_url
+          updated_at: updated_at
+          org_id: 6
+          reporter_email: reporter_email
+          decision_reason: decision_reason
+          details: details
+          id: 0
+          category: category
+          status: status
+        - address: address
+          staff_user_id: 1
+          created_at: created_at
+          source: source
+          evidence_url: evidence_url
+          updated_at: updated_at
+          org_id: 6
+          reporter_email: reporter_email
+          decision_reason: decision_reason
+          details: details
+          id: 0
+          category: category
+          status: status
+        total: 5
+      properties:
+        reports:
+          items:
+            $ref: '#/components/schemas/models.AppAbuseReport'
+          type: array
+        summary:
+          $ref: '#/components/schemas/handlers.abuseReportSummary'
+        total:
+          type: integer
+      type: object
+    handlers.abuseReportSummary:
+      example:
+        open_count: 5
+      properties:
+        open_count:
+          type: integer
+      type: object
     handlers.accountAlertEventsResponse:
       example:
         delivery_gaps:
@@ -42245,6 +43647,39 @@ components:
       properties:
         impact_fingerprint:
           type: string
+      type: object
+    handlers.adminCloudflareCapacityResponse:
+      example:
+        tunnels:
+          limit: 0
+          used: 6
+        account_id: account_id
+        dns_records:
+          limit: 0
+          used: 6
+        dns_records_status: dns_records_status
+        warnings:
+        - warnings
+        - warnings
+        read_at: read_at
+        tunnels_status: tunnels_status
+      properties:
+        account_id:
+          type: string
+        dns_records:
+          $ref: '#/components/schemas/engineports.PlatformCapacityCount'
+        dns_records_status:
+          type: string
+        read_at:
+          type: string
+        tunnels:
+          $ref: '#/components/schemas/engineports.PlatformCapacityCount'
+        tunnels_status:
+          type: string
+        warnings:
+          items:
+            type: string
+          type: array
       type: object
     handlers.adminInstallDeleteBody:
       properties:
@@ -43035,6 +44470,68 @@ components:
         secret_type:
           type: string
       type: object
+    handlers.databaseDashboardResponse:
+      example:
+        reason: reason
+        available: true
+        dashboard:
+          expiring_keys: 5
+          keys: 9
+          rejected_connections: 1
+          expired_keys: 5
+          connected_clients: 6
+          blocked_clients: 0
+          keyspace_misses: 2
+          evicted_keys: 1
+          fragmentation_ratio: 2.3021358869347655
+          redis_version: redis_version
+          used_memory_bytes: 6
+          maxmemory_bytes: 4
+          uptime_seconds: 1
+          keyspace_hits: 3
+          hit_rate_pct: 7.061401241503109
+          ops_per_sec: 7
+          maxmemory_policy: maxmemory_policy
+          total_connections_received: 1
+      properties:
+        available:
+          type: boolean
+        dashboard:
+          $ref: '#/components/schemas/engineports.RedisDashboard'
+        reason:
+          type: string
+      type: object
+    handlers.databaseExposureCheckResponse:
+      example:
+        reason: reason
+        checked_at: checked_at
+        engine: engine
+        port: 0
+        line: line
+        tls_served: true
+        host: host
+        tls: tls
+        status: status
+      properties:
+        checked_at:
+          type: string
+        engine:
+          type: string
+        host:
+          type: string
+        line:
+          type: string
+        port:
+          type: integer
+        reason:
+          type: string
+        status:
+          type: string
+        tls:
+          type: string
+        tls_served:
+          type: boolean
+      type: object
     handlers.databaseExtensionsResponse:
       example:
         reason: reason
@@ -43061,9 +44558,10 @@ components:
         status_message: status_message
         created_at: created_at
         memory_request: memory_request
+        exposure_probe_tls: exposure_probe_tls
         type: postgresql
-        max_replica_lag_seconds: 5.962133916683182
-        s3_connection_id: 9
+        max_replica_lag_seconds: 5.637376656633329
+        s3_connection_id: 3
         cpu_request: cpu_request
         provisioned_at: provisioned_at
         last_used_at: last_used_at
@@ -43071,24 +44569,51 @@ components:
         cluster_id: 0
         backup_bucket_name: backup_bucket_name
         updated_at: updated_at
-        project_id: 2
+        project_id: 7
         cpu_limit: cpu_limit
-        replica_count: 7
+        replica_count: 9
         ha_enabled: true
-        id: 1
+        id: 5
         memory_limit: memory_limit
+        allowed_addresses:
+        - allowed_addresses
+        - allowed_addresses
+        exposure_probe_reason: exposure_probe_reason
+        exposure_probe_checked_at: exposure_probe_checked_at
         storage_class: storage_class
+        exposure_probe_status: exposure_probe_status
+        exposure_port: 1
         created_by_user_id: 6
         version: version
         volume:
           key: ""
         backup_enabled: true
-        org_id: 5
+        exposure: "{}"
+        org_id: 2
+        binding_env:
+        - coordinate: coordinate
+          env: env
+        - coordinate: coordinate
+          env: env
         name: name
         namespace: namespace
         storage_size: storage_size
+        exposure_assigned_at: exposure_assigned_at
         status: "{}"
       properties:
+        allowed_addresses:
+          description: |-
+            AllowedAddresses (FR-L-3, BAR-8372, Rocky's 2 Dec ruling): the
+            customer's CIDR list — NULL means "no list": a public row is
+            reachable from the whole internet (BAR-8268, unchanged) and a
+            private row is unreachable anyway. A non-nil list narrows a public
+            row to exactly these networks; ValidateConfiguration refuses any
+            list on a private row (the door is exposure, never the list).
+            Stored entries are canonical: bare IPv4 -> /32, host bits refused,
+            0.0.0.0/0 refused, at most DatabaseAllowedAddressesMax entries.
+          items:
+            type: string
+          type: array
         backup_bucket_name:
           type: string
         backup_enabled:
@@ -43096,6 +44621,16 @@ components:
           type: boolean
         backup_schedule:
           type: string
+        binding_env:
+          description: |-
+            App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES
+            an application bound to this database reads its connection facts
+            through. Platform defaults per engine at create; customer-editable
+            before the app deploys. The password coordinate resolves to the
+            row's named secret at bind time — the contract carries no value.
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
         cluster_id:
           type: integer
         cpu_limit:
@@ -43108,6 +44643,37 @@ components:
           type: string
         created_by_user_id:
           type: integer
+        exposure:
+          allOf:
+          - $ref: '#/components/schemas/models.DatabaseExposure'
+          description: |-
+            Exposure choice (FR-L-3, Rocky's BAR-8280 ruling): the CHOICE only —
+            never a stored address. See the DatabaseExposure type comment.
+          type: object
+        exposure_assigned_at:
+          type: string
+        exposure_port:
+          type: integer
+        exposure_probe_checked_at:
+          type: string
+        exposure_probe_reason:
+          type: string
+        exposure_probe_status:
+          description: |-
+            Exposure probe record (BAR-8920): the platform's outside-in verdict,
+            recorded AFTER the deploy publishes the door (and on every on-demand
+            re-check): dial the published host:port from the platform's own
+            egress, complete the engine's TLS handshake as a client (plain TCP
+            success is never "verified"), and store the honest outcome — Status
+            (reachable/refused/unreachable/unknown) with the TLS outcome named
+            separately — plus the plain-words reason and WHEN it was checked.
+            Empty Status means no probe has run yet; the detail renders the
+            pending line ("not verified yet — checked when the deploy finishes"),
+            never green, never a blank. A private row carries none of these
+            (BeforeSave clears them with the port).
+          type: string
+        exposure_probe_tls:
+          type: string
         ha_enabled:
           description: High availability
           type: boolean
@@ -45136,6 +46702,11 @@ components:
         code:
           type: string
       type: object
+    handlers.updateAllowedAddressesRequest:
+      properties:
+        allowed_addresses:
+          type: object
+      type: object
     handlers.updateBackupPlanBody:
       properties:
         migrate_existing_backups:
@@ -45387,6 +46958,10 @@ components:
         org_id:
           type: integer
         project_id:
+          description: |-
+            ProjectID is NULL for org-level events: a bucket on an org-scoped S3
+            connection (BAR-7837) has no project to inherit. VM and volume events
+            keep their project.
           type: integer
         resolved_at:
           type: string
@@ -45500,6 +47075,73 @@ components:
           type: string
         vm_id:
           type: integer
+      type: object
+    models.AppAbuseReport:
+      example:
+        address: address
+        staff_user_id: 1
+        created_at: created_at
+        source: source
+        evidence_url: evidence_url
+        updated_at: updated_at
+        org_id: 6
+        reporter_email: reporter_email
+        decision_reason: decision_reason
+        details: details
+        id: 0
+        category: category
+        status: status
+      properties:
+        address:
+          description: |-
+            Address is the reported app host under the platform apps domain,
+            normalized to lowercase.
+          type: string
+        category:
+          description: "Category is the report category (e.g. phishing, malware)."
+          type: string
+        created_at:
+          description: CreatedAt is the report stamp (the queue reads newest first).
+          type: string
+        decision_reason:
+          description: |-
+            DecisionReason is the staff decision note (set when the report is
+            dismissed or actioned).
+          type: string
+        details:
+          description: |-
+            Details is the reporter's free-text account (length-capped at the
+            handler).
+          type: string
+        evidence_url:
+          description: EvidenceURL is the optional reporter-supplied evidence link.
+          type: string
+        id:
+          type: integer
+        org_id:
+          description: |-
+            OrgID is the owning org of the reported application (best-effort
+            lookup from the address; nil when no live app maps to it — the
+            reporter may report an address that no longer resolves).
+          type: integer
+        reporter_email:
+          description: |-
+            ReporterEmail is the optional reporter contact — STAFF-ONLY: the
+            public surface never echoes it.
+          type: string
+        source:
+          description: Source is where the report arrived (see the source vocabulary).
+          type: string
+        staff_user_id:
+          description: |-
+            StaffUserID is the staff user who last decided the report (nil
+            while open/reviewing).
+          type: integer
+        status:
+          description: Status is the queue state (see the status vocabulary).
+          type: string
+        updated_at:
+          type: string
       type: object
     models.ArrivalProviderCredential:
       example:
@@ -46431,8 +48073,9 @@ components:
         status_message: status_message
         created_at: created_at
         memory_request: memory_request
+        exposure_probe_tls: exposure_probe_tls
         type: postgresql
-        s3_connection_id: 7
+        s3_connection_id: 9
         cpu_request: cpu_request
         provisioned_at: provisioned_at
         last_used_at: last_used_at
@@ -46440,22 +48083,49 @@ components:
         cluster_id: 0
         backup_bucket_name: backup_bucket_name
         updated_at: updated_at
-        project_id: 5
+        project_id: 2
         cpu_limit: cpu_limit
-        replica_count: 2
+        replica_count: 7
         ha_enabled: true
-        id: 1
+        id: 5
         memory_limit: memory_limit
+        allowed_addresses:
+        - allowed_addresses
+        - allowed_addresses
+        exposure_probe_reason: exposure_probe_reason
+        exposure_probe_checked_at: exposure_probe_checked_at
         storage_class: storage_class
+        exposure_probe_status: exposure_probe_status
+        exposure_port: 1
         created_by_user_id: 6
         version: version
         backup_enabled: true
+        exposure: "{}"
         org_id: 5
+        binding_env:
+        - coordinate: coordinate
+          env: env
+        - coordinate: coordinate
+          env: env
         name: name
         namespace: namespace
         storage_size: storage_size
+        exposure_assigned_at: exposure_assigned_at
         status: "{}"
       properties:
+        allowed_addresses:
+          description: |-
+            AllowedAddresses (FR-L-3, BAR-8372, Rocky's 2 Dec ruling): the
+            customer's CIDR list — NULL means "no list": a public row is
+            reachable from the whole internet (BAR-8268, unchanged) and a
+            private row is unreachable anyway. A non-nil list narrows a public
+            row to exactly these networks; ValidateConfiguration refuses any
+            list on a private row (the door is exposure, never the list).
+            Stored entries are canonical: bare IPv4 -> /32, host bits refused,
+            0.0.0.0/0 refused, at most DatabaseAllowedAddressesMax entries.
+          items:
+            type: string
+          type: array
         backup_bucket_name:
           type: string
         backup_enabled:
@@ -46463,6 +48133,16 @@ components:
           type: boolean
         backup_schedule:
           type: string
+        binding_env:
+          description: |-
+            App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES
+            an application bound to this database reads its connection facts
+            through. Platform defaults per engine at create; customer-editable
+            before the app deploys. The password coordinate resolves to the
+            row's named secret at bind time — the contract carries no value.
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
         cluster_id:
           type: integer
         cpu_limit:
@@ -46475,6 +48155,37 @@ components:
           type: string
         created_by_user_id:
           type: integer
+        exposure:
+          allOf:
+          - $ref: '#/components/schemas/models.DatabaseExposure'
+          description: |-
+            Exposure choice (FR-L-3, Rocky's BAR-8280 ruling): the CHOICE only —
+            never a stored address. See the DatabaseExposure type comment.
+          type: object
+        exposure_assigned_at:
+          type: string
+        exposure_port:
+          type: integer
+        exposure_probe_checked_at:
+          type: string
+        exposure_probe_reason:
+          type: string
+        exposure_probe_status:
+          description: |-
+            Exposure probe record (BAR-8920): the platform's outside-in verdict,
+            recorded AFTER the deploy publishes the door (and on every on-demand
+            re-check): dial the published host:port from the platform's own
+            egress, complete the engine's TLS handshake as a client (plain TCP
+            success is never "verified"), and store the honest outcome — Status
+            (reachable/refused/unreachable/unknown) with the TLS outcome named
+            separately — plus the plain-words reason and WHEN it was checked.
+            Empty Status means no probe has run yet; the detail renders the
+            pending line ("not verified yet — checked when the deploy finishes"),
+            never green, never a blank. A private row carries none of these
+            (BeforeSave clears them with the port).
+          type: string
+        exposure_probe_tls:
+          type: string
         ha_enabled:
           description: High availability
           type: boolean
@@ -46522,6 +48233,26 @@ components:
         version:
           type: string
       type: object
+    models.DatabaseBindingVar:
+      example:
+        coordinate: coordinate
+        env: env
+      properties:
+        coordinate:
+          type: string
+        env:
+          type: string
+      type: object
+    models.DatabaseExposure:
+      enum:
+      - private
+      - public
+      - private
+      type: string
+      x-enum-varnames:
+      - DatabaseExposurePrivate
+      - DatabaseExposurePublic
+      - DefaultDatabaseExposure
     models.DatabaseStatus:
       enum:
       - provisioning
@@ -46970,6 +48701,7 @@ components:
         priority: 5
         created_by_user_id: 0
         worker_id: worker_id
+        reason_code: reason_code
         completed_at: completed_at
         updated_at: updated_at
         project_id: 7
@@ -46981,6 +48713,7 @@ components:
         started_at: started_at
         timeout_seconds: 2
         current_step: current_step
+        notice: notice
         status: "{}"
       properties:
         completed_at:
@@ -47004,6 +48737,12 @@ components:
           items:
             type: integer
           type: array
+        notice:
+          description: |-
+            BAR-8364: customer-facing notice in plain words, shown with the job,
+            plus the stable machine-readable reason code for it. Nil when nothing
+            applies (a v4 or dual-stack intake carries neither).
+          type: string
         org_id:
           type: integer
         priority:
@@ -47017,6 +48756,8 @@ components:
           type: integer
         project_id:
           type: integer
+        reason_code:
+          type: string
         resource_id:
           type: integer
         resource_type:
@@ -50058,19 +51799,60 @@ components:
         replica_hosts:
         - replica_hosts
         - replica_hosts
-        password: password
-        secret_name: secret_name
         connection_strings:
           key: connection_strings
         database_name: database_name
+        public_host: public_host
+        probe_line: probe_line
+        allowed_addresses_phrase: allowed_addresses_phrase
+        public_port: 6
+        service_endpoint: service_endpoint
+        probe_checked_at: probe_checked_at
+        probe_tls: probe_tls
+        probe_status: probe_status
+        password: password
+        secret_name: secret_name
+        exposure: exposure
         primary_host: primary_host
         port: 0
+        probe_reason: probe_reason
+        binding_env:
+        - coordinate: coordinate
+          env: env
+        - coordinate: coordinate
+          env: env
+        exposure_note: exposure_note
         ha_enabled: true
         host: host
         namespace: namespace
-        service_endpoint: service_endpoint
+        allowed_addresses:
+        - allowed_addresses
+        - allowed_addresses
         username: username
       properties:
+        allowed_addresses:
+          description: |-
+            Allow-list block (BAR-8372, Rocky's 2 Dec ruling): the row's stored
+            list, RAW — display never rewrites it (the console may fold a long
+            list behind "show all", it never drops or edits entries) — next to
+            its customer phrase ("From 203.0.113.5, 198.51.100.0/24"). Absent
+            on "no list": a public row without one is reachable from the whole
+            internet (BAR-8268, unchanged).
+          items:
+            type: string
+          type: array
+        allowed_addresses_phrase:
+          type: string
+        binding_env:
+          description: |-
+            BindingEnv is the row's app-binding env-var contract (BAR-8269,
+            FR-L-4): the NAMES an application bound to this database reads the
+            facts above through. Names only — the password coordinate resolves
+            to the row's named secret at bind time; no credential value rides
+            this field.
+          items:
+            $ref: '#/components/schemas/models.DatabaseBindingVar'
+          type: array
         connection_strings:
           additionalProperties:
             type: string
@@ -50078,6 +51860,19 @@ components:
           type: object
         database_name:
           description: Basic connection info
+          type: string
+        exposure:
+          description: |-
+            Exposure block (BAR-8268, Rocky's BAR-8280 ruling change 5 — honest
+            detail): the row's exposure choice and, for a public row, the
+            derived public door. The HOST is derived at READ time from the
+            cluster's edge-hostname row (never stored on the database row — the
+            address-change handler's IP updates stay correct without touching
+            rows); PublicPort is 0 only while the deploy has not stamped it yet
+            and ExposureNote says so — a port is NEVER rendered as 0 to a
+            customer, and a host is never fabricated.
+          type: string
+        exposure_note:
           type: string
         ha_enabled:
           description: HA info (if enabled)
@@ -50096,6 +51891,29 @@ components:
           type: integer
         primary_host:
           type: string
+        probe_checked_at:
+          type: string
+        probe_line:
+          type: string
+        probe_reason:
+          type: string
+        probe_status:
+          description: |-
+            Probe record (BAR-8920): the platform's outside-in verdict on the
+            public door — status (reachable/refused/unreachable/unknown), the
+            TLS outcome named separately (plain TCP success is never
+            "verified"), the plain-words reason, and when it was checked.
+            ProbeLine is the honest customer line: "Reachable from the internet
+            — checked <time>" ONLY for reachable + TLS-ok; "Not verified yet —
+            checked when the deploy finishes" while no probe has run. Never
+            green before the probe ran, never 0, never blank.
+          type: string
+        probe_tls:
+          type: string
+        public_host:
+          type: string
+        public_port:
+          type: integer
         replica_hosts:
           items:
             type: string
@@ -50938,12 +52756,14 @@ components:
       - projected
       - not_enough_history
       - no_growth
+      - beyond_horizon
       - no_capacity
       type: string
       x-enum-varnames:
       - StatusProjected
       - StatusNotEnoughHistory
       - StatusNoGrowth
+      - StatusBeyondHorizon
       - StatusNoCapacity
     storagebucket.UsageView:
       example:
@@ -51000,12 +52820,14 @@ components:
       - projected
       - not_enough_history
       - no_growth
+      - beyond_horizon
       - no_capacity
       type: string
       x-enum-varnames:
       - ProjectionProjected
       - ProjectionNotEnoughHistory
       - ProjectionNoGrowth
+      - ProjectionBeyondHorizon
       - ProjectionNoCapacity
     storageusage.VolumeProjectionView:
       example:

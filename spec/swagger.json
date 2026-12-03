@@ -17,6 +17,56 @@
   "host": "localhost:3001",
   "basePath": "/api/v1",
   "paths": {
+    "/abuse/reports": {
+      "post": {
+        "description": "Report an app address under the platform apps domain for abuse review. No sign-in required; the reporter contact is optional and never echoed back. Honeypot submissions are accepted and silently dropped.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Report an abusive application address",
+        "parameters": [
+          {
+            "description": "The report",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.abuseReportBody"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAbuseReports"
+      }
+    },
     "/access-grants": {
       "get": {
         "security": [
@@ -114,6 +164,103 @@
           }
         },
         "operationId": "DeleteAccess-grantsGrant_id"
+      }
+    },
+    "/admin/abuse/reports": {
+      "get": {
+        "description": "Staff queue of application abuse reports, newest first; filterable by status, source, and org. Requires the abuse:read scope.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "List abuse-report queue items",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Filter by status (open, reviewing, actioned, dismissed)",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Filter by source (web, mail, safe_browsing, feed, staff)",
+            "name": "source",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Filter by owning org",
+            "name": "org_id",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Page number (default 1)",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Page size (default 50, max 200)",
+            "name": "page_size",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.abuseReportListResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetAdminAbuseReports"
+      }
+    },
+    "/admin/abuse/reports/{id}": {
+      "get": {
+        "description": "Staff read of one application abuse report by id. Requires the abuse:read scope.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Get one abuse-report queue item",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Report id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/models.AppAbuseReport"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetAdminAbuseReportsId"
       }
     },
     "/admin/customers/explore": {
@@ -1978,7 +2125,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Newest-first fired alerts for the tenant list scope (single\nproject or all), used by the Monitoring overview page. The\npayload carries the firing list's delivery gap: per channel,\nthe picks whose health reached FAILING and the distinct\nundelivered-rule count (story 163.7). The gap uses the SAME\nproject filter as the events, so it names exactly the rules\nthe list shows. Empty channels = no gaps = an empty array.",
+        "description": "Newest-first fired alerts for the tenant list scope (single\nproject or all), used by the Monitoring overview page.\nOrg-level events (project_id null \u2014 a bucket on an\norg-scoped S3 connection) surface to every member of the\norg in both modes. The\npayload carries the firing list's delivery gap: per channel,\nthe picks whose health reached FAILING and the distinct\nundelivered-rule count (story 163.7). The gap uses the SAME\nproject filter as the events, so it names exactly the rules\nthe list shows. Empty channels = no gaps = an empty array.",
         "produces": [
           "application/json"
         ],
@@ -2945,6 +3092,48 @@
         "operationId": "PutApiV1AdminBackupOrgsOrg_idEntitlement"
       }
     },
+    "/api/v1/admin/cloudflare/capacity": {
+      "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "One honest read of the ONE platform Cloudflare account's capacity: DNS records used vs the apps zone's plan limit, live tunnels vs the account's tunnel limit (BAR-8395). A half the account does not answer is omitted with a warning; both halves failing is a 502 whose body is the named unavailable refusal. Platform-admin only.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Platform Cloudflare account capacity (staff)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.adminCloudflareCapacityResponse"
+            }
+          },
+          "500": {
+            "description": "generic",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "502": {
+            "description": "the named unavailable refusal",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminCloudflareCapacity"
+      }
+    },
     "/api/v1/admin/clusters": {
       "get": {
         "security": [
@@ -3121,6 +3310,47 @@
           }
         },
         "operationId": "DeleteApiV1AdminClustersIdInstallsInstall"
+      }
+    },
+    "/api/v1/admin/databases": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The Staff panel's Databases register: one row per\ndatabases row across organizations \u2014 id, name, engine,\nstatus, the row's error message when it has one, owner\norganization (id, name, slug), cluster id, created\n(UTC). Ordered by id. Filters: ?status=, ?org_id=.\nRead-only; sensitive read (platform audit rows).",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List every organization's databases (platform admin)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminDatabases"
       }
     },
     "/api/v1/admin/deploy-triage": {
@@ -4112,6 +4342,209 @@
           }
         },
         "operationId": "PostApiV1AuthMfaRecover"
+      }
+    },
+    "/api/v1/clusters/{id}/load-balancer": {
+      "get": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Read the cluster's own load balancer",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          }
+        },
+        "operationId": "GetApiV1ClustersIdLoad-balancer"
+      },
+      "post": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Declare the cluster's own load balancer",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "{address, tls_mode, client_ip_convention}",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          }
+        },
+        "operationId": "PostApiV1ClustersIdLoad-balancer"
+      },
+      "delete": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Withdraw the cluster's own load balancer",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          }
+        },
+        "operationId": "DeleteApiV1ClustersIdLoad-balancer"
+      }
+    },
+    "/api/v1/clusters/{id}/load-balancer/verify": {
+      "post": {
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Run the load balancer's one-time-token check",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "{edge_hostname}",
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          },
+          "422": {
+            "description": "the typed refusal (code + sentence)",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          }
+        },
+        "operationId": "PostApiV1ClustersIdLoad-balancerVerify"
       }
     },
     "/api/v1/mfa/disable": {
@@ -8557,6 +8990,75 @@
         "operationId": "GetClustersIdAppsInstallBlueprintUpdate"
       }
     },
+    "/clusters/{id}/apps/{install}/cli/redis/probe": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Pre-flights the redis service CLI's WebSocket gate chain\nwithout upgrading: maintainer role or above, cluster\nscoping, and the redis-install gate. `200 {ok:true,\ncode:\"ok\"}` on pass; otherwise the same `{error, code}`\nenvelope the WS route answers (403 forbidden, 404 unknown\ninstall, 409 not_a_redis_install) \u2014 never 426.",
+        "tags": [
+          "deploykit-apps"
+        ],
+        "summary": "Probe the redis service CLI terminal",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Install name",
+            "name": "install",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetClustersIdAppsInstallCliRedisProbe"
+      }
+    },
     "/clusters/{id}/apps/{install}/cli/redis/ws": {
       "get": {
         "security": [
@@ -11365,6 +11867,62 @@
           }
         },
         "operationId": "GetClustersIdAppsInstallVerify-db"
+      }
+    },
+    "/clusters/{id}/arrival": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "BAR-8351: the cluster's read of its BMC-run platform\narrival \u2014 the BMC tunnel (the tunnel-id lineage ledger's\nactive row for the singular platform entry, instance \"\"),\nthe app addresses (BAR-8378) and the tunnel connector's\nstate (BAR-8377). Absent is honest: an ensure that has not\nminted renders nothing, never an error. Read-only: the\ntunnel ensure's leg owns every write.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "The cluster's platform arrival",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterArrivalView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetClustersIdArrival"
       }
     },
     "/clusters/{id}/available-vms": {
@@ -14357,6 +14915,200 @@
           }
         },
         "operationId": "GetClustersIdTimeline"
+      }
+    },
+    "/clusters/{id}/tunnel": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "BAR-8376: when the platform answered \"My machines don't\nhave a public IP address\", BMC created ONE named Cloudflare\ntunnel on BMC's own account for this application platform.\nThe read carries the stored lineage (tunnel id, minted\nname, publish target, first/last seen). Absent is honest\n(no row: no tunnel was ever created for the platform).\nRead-only: the ensure's converge leg owns every write.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "The platform's own tunnel for the cluster",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterTunnelView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetClustersIdTunnel"
+      }
+    },
+    "/clusters/{id}/tunnel/suspend": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "BAR-8376: switch ONE application platform's tunnel off\nwithout deleting the platform \u2014 the tunnel's serving\ndocument becomes exactly one catch-all 451, so nothing on\nthe platform serves until it is resumed (the BAR-8352\nabuse lever's hook). Platform-admin only. Refuses a\nsecond suspension (409) and the config-shaped 503s name\nthe missing seat/custody.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Suspend the platform's own tunnel (staff)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterTunnelLeverView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostClustersIdTunnelSuspend"
+      },
+      "delete": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "BAR-8376: switch ONE suspended application platform's\ntunnel back on \u2014 the stored snapshot restores the prior\nserving document verbatim. Platform-admin only. Refuses\nwhen nothing is suspended (409) \u2014 the resume never\nguesses a document back.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Resume the platform's own tunnel (staff)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterTunnelLeverView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "DeleteClustersIdTunnelSuspend"
       }
     },
     "/clusters/{id}/virtual-machines": {
@@ -26360,7 +27112,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Latest bucket occupancy snapshot with its freshness stamp, partial flag, the measured trend points, and the fill projection. bytes and object_count are null when the bucket was not measured (for example, the platform cannot read its credential), never 0. capacity_bytes is the org-set fill goal; null until an admin sets one, which is also when occupancy percent and projection.days_to_full can become non-null. projection.status explains what the fill claim rests on: projected, not_enough_history (fewer than 12 measured points in the 7-day window), no_growth, or no_capacity. active_alerts counts the bucket's unresolved alerts (a measured zero when none fire) and alert_severity is the loudest one.",
+        "description": "Latest bucket occupancy snapshot with its freshness stamp, partial flag, the measured trend points, and the fill projection. bytes and object_count are null when the bucket was not measured (for example, the platform cannot read its credential), never 0. capacity_bytes is the org-set fill goal; null until an admin sets one, which is also when occupancy percent and projection.days_to_full can become non-null. projection.status explains what the fill claim rests on: projected, not_enough_history (fewer than 12 measured points in the 7-day window), no_growth, beyond_horizon (growth is real but too slow to reach the goal inside the 10-year horizon, so there is no honest date), or no_capacity. active_alerts counts the bucket's unresolved alerts (a measured zero when none fire) and alert_severity is the loudest one.",
         "produces": [
           "application/json"
         ],
@@ -27390,7 +28142,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Latest kubelet-measured used and capacity bytes per PVC across the org's clusters. used_bytes and capacity_bytes are null when unmeasured, never 0. sampled_at is the freshness stamp.\nworkload_kind, workload_name and install_name name the owning workload; null when unattributed, never guessed.\nstorage_class is the PVC's spec storage class at sample time; workload_class names the workload family the attribution resolved (\"database\" for the database engines \u2014 database volumes are grow-only). Both are null when unknown, never guessed.\nactive_alerts counts this org's unresolved alerts naming the volume (cluster + namespace/pvc); it is a measured 0 when none fire, and alert_severity (\"warning\"|\"critical\") is the loudest one, null when none fire.\nprojection: the 7-day fill fit over the measured samples; days_to_full and confidence appear only when they are real.\nOtherwise the status names the honest reason: not_enough_history, no_growth, or no_capacity.\nThe register is read-only: growth and resize happen on the owning workload's surface.\nAccess is role-gated by organization only \u2014 the register holds no secrets and never consults the vault. The path organization must be the caller's active organization; a 403 names both organizations.",
+        "description": "Latest kubelet-measured used and capacity bytes per PVC across the org's clusters. used_bytes and capacity_bytes are null when unmeasured, never 0. sampled_at is the freshness stamp.\nworkload_kind, workload_name and install_name name the owning workload; null when unattributed, never guessed.\nstorage_class is the PVC's spec storage class at sample time; workload_class names the workload family the attribution resolved (\"database\" for the database engines \u2014 database volumes are grow-only). Both are null when unknown, never guessed.\nactive_alerts counts this org's unresolved alerts naming the volume (cluster + namespace/pvc); it is a measured 0 when none fire, and alert_severity (\"warning\"|\"critical\") is the loudest one, null when none fire.\nprojection: the 7-day fill fit over the measured samples; days_to_full and confidence appear only when they are real.\nOtherwise the status names the honest reason: not_enough_history, no_growth, beyond_horizon (growth is real but too slow to reach capacity inside the 10-year horizon, so there is no honest date), or no_capacity.\nThe register is read-only: growth and resize happen on the owning workload's surface.\nAccess is role-gated by organization only \u2014 the register holds no secrets and never consults the vault. The path organization must be the caller's active organization; a 403 names both organizations.",
         "produces": [
           "application/json"
         ],
@@ -32471,6 +33223,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "422": {
+            "description": "The version is not offered for the engine (the refusal names the versions offered; nothing is provisioned)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostServicesDatabases"
@@ -32552,6 +33311,13 @@
           },
           "400": {
             "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "The version is not offered for the engine (the refusal names the versions offered)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -32853,6 +33619,81 @@
           }
         },
         "operationId": "PostServicesDatabasesIdAdminDatabases"
+      }
+    },
+    "/services/databases/{id}/admin/databases/{name}": {
+      "delete": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Deletes one panel-created database (FR-T-1, BAR-8265): the overlay entry becomes a hidden\ntombstone and the live Database CR is pruned on the next apply. The change is recorded with a\nverdict and evidence. A database that still has present panel users scoped to it refuses \u2014\ndelete those users first.",
+        "tags": [
+          "databases"
+        ],
+        "summary": "Delete a database on a database service",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Database name",
+            "name": "name",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "DeleteServicesDatabasesIdAdminDatabasesName"
       }
     },
     "/services/databases/{id}/admin/grants": {
@@ -33738,6 +34579,271 @@
         "operationId": "PostServicesDatabasesIdAdminUsersNameRevoke"
       }
     },
+    "/services/databases/{id}/allowed-addresses": {
+      "patch": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Edits ONLY the allow-list on a public database. Send no field to leave the list unchanged, null to clear it (back to the whole internet), or the new list of addresses/CIDRs. An empty list is refused \u2014 remove the list (null) to allow the whole internet again. While a deploy is in flight the edit is refused (409) \u2014 retry once it finishes. A private database carries no list \u2014 to add one, delete the database and deploy again with public exposure.",
+        "tags": [
+          "databases"
+        ],
+        "summary": "Update a database's allowed addresses",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "allowed_addresses: the new list, or null to clear",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.updateAllowedAddressesRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PatchServicesDatabasesIdAllowed-addresses"
+      }
+    },
+    "/services/databases/{id}/binding-env": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "FR-L-4: the env-var NAMES an application bound to this database reads its connection facts through \u2014 the coordinate vocabulary (deploykit's closed per-class set) and the platform-injected or customer-edited variable names. The password coordinate resolves to the row's named secret at bind time: no credential value ever appears here.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Get a database's app-binding env-var contract",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetServicesDatabasesIdBinding-env"
+      },
+      "patch": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "FR-L-4: the env-var NAMES an application bound to this database reads its connection facts through. The platform injects defaults per engine at create; this endpoint replaces the whole contract with a customer edit. The body is the complete list for the engine's class \u2014 database (postgresql, mariadb, mysql): exactly 6 coordinates (url, host, port, database, user, password); cache (redis): exactly 4 (url, host, port, password). Each coordinate binds exactly once, each env name is lawful (letters, digits, '_', starting with a letter or '_') and unique \u2014 one provider per env. The password coordinate resolves to the row's named secret at bind time: the contract carries no credential value. Viewers and maintainers read the contract on the row and on the connection surface; this write is maintainer tier (the Casbin policy row is the enforcement).",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Replace a database's app-binding env-var contract",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The complete binding contract for the engine's class",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.UpdateDatabaseBindingEnvRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/models.Database"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "a named refusal: the contract is not lawful for this engine \u2014 nothing was changed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PatchServicesDatabasesIdBinding-env"
+      }
+    },
+    "/services/databases/{id}/check": {
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Dials the database's published public address from the platform's own egress with a timeout, completes the engine's TLS handshake as a client, records the verdict on the database (reachable / refused / unreachable / unknown, with the TLS outcome named separately) and returns it with the plain-words line the detail shows. Requires the maintainer role.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Check database public reachability",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.databaseExposureCheckResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostServicesDatabasesIdCheck"
+      }
+    },
     "/services/databases/{id}/connection": {
       "get": {
         "security": [
@@ -33794,7 +34900,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Generates a new password for the database. Engine-managed databases rotate through the engine escrow: the fresh password is recorded before the route answers, and the keep-data re-apply (async) rolls the database onto it \u2014 the new password connects once the database has restarted on it, the old one is refused afterwards. A family with no proven rotation mechanism answers 422 naming the reason; a deployed shape with no rotatable password answers 409; both change nothing.",
+        "description": "Generates a new password for the database. Engine-managed databases rotate through the engine escrow: the fresh password is recorded before the route answers, and the keep-data re-apply (async) lands it \u2014 the answer carries the apply's job_id, and the row shows \"new password pending\" until the apply finishes. PostgreSQL's apply restarts the instances (rolling); MariaDB and MySQL change the password in place, without a restart. Until the apply finishes the current password keeps working; a failed apply names its reason on the row and the current password still connects. A family with no proven rotation mechanism answers 422 naming the reason; a deployed shape with no rotatable password answers 409; both change nothing. The route needs the maintainer role (a viewer gets 403 naming the missing role).",
         "produces": [
           "application/json"
         ],
@@ -33856,6 +34962,86 @@
           }
         },
         "operationId": "PostServicesDatabasesIdConnectionReset-password"
+      }
+    },
+    "/services/databases/{id}/dashboard": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "One read-only redis-cli INFO through the agent tunnel,\ntyped into the dashboard's panels. Absence is named, not\nfabricated: a database that is not running or is not Redis\nanswers 200 with available=false and a reason. Panels the\ncache did not report are null \u2014 never 0.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Get a database's Redis dashboard",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.databaseDashboardResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetServicesDatabasesIdDashboard"
       }
     },
     "/services/databases/{id}/deploy": {
@@ -34385,11 +35571,41 @@
             "name": "id",
             "in": "path",
             "required": true
+          },
+          {
+            "description": "Confirmation with database name",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.RestartDatabaseRequest"
+            }
           }
         ],
         "responses": {
           "200": {
             "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "The row is not running (error_code: database_not_running)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Cluster lane did not answer (error_code: cluster_unreachable)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35049,6 +36265,13 @@
           },
           "409": {
             "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "An explicit \\\"latest\\\" target is refused with the versions offered",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -38320,7 +39543,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Admin-only. Emits a `vm.console.dev_mode` audit event when an Admin enables per-session developer mode in the Console UI (allows OSC 52 clipboard writes and title-set sequences to pass through the FE sanitizer). No server-side state change.",
+        "description": "Platform staff only (BAR-6670): one vm.console.dev_mode audit row per enable; no customer role; no state change.",
         "consumes": [
           "application/json"
         ],
@@ -39462,11 +40685,15 @@
       "type": "string",
       "enum": [
         "public",
-        "tunnel"
+        "tunnel",
+        "platform",
+        "load-balancer"
       ],
       "x-enum-varnames": [
         "ArrivalKindPublic",
-        "ArrivalKindTunnel"
+        "ArrivalKindTunnel",
+        "ArrivalKindPlatform",
+        "ArrivalKindLoadBalancer"
       ]
     },
     "bundle.Ref": {
@@ -40507,6 +41734,15 @@
         }
       }
     },
+    "engine.AppsFact": {
+      "type": "object",
+      "properties": {
+        "base_domain": {
+          "description": "BaseDomain is the seat's apps base domain (e.g. dev.lcapps.link).",
+          "type": "string"
+        }
+      }
+    },
     "engine.ArrivalFact": {
       "type": "object",
       "properties": {
@@ -40623,6 +41859,14 @@
           "allOf": [
             {
               "$ref": "#/definitions/engine.ActivityBudgetFact"
+            }
+          ]
+        },
+        "apps": {
+          "description": "Apps are the platform's apps-domain facts (BAR-8519): the base\ndomain every platform-assigned customer app URL lives under, in\nthe BMC_APPS_BASE_DOMAIN seat form (prod lcapps.link, dev\ndev.lcapps.link). The SERVER stamps it from deployment\nconfiguration at the compile entries \u2014 never client input: the\ncookie-guard zone derives from it, and a client-chosen zone would\nlet a tenant pick whose cookies drop and whose survive. omitempty\nkeeps pre-BAR-8519 facts byte-identical (the Arrivals pattern).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/engine.AppsFact"
             }
           ]
         },
@@ -41151,6 +42395,17 @@
         }
       }
     },
+    "engineports.PlatformCapacityCount": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer"
+        },
+        "used": {
+          "type": "integer"
+        }
+      }
+    },
     "engineports.RecordCleanupOutcome": {
       "type": "object",
       "properties": {
@@ -41168,6 +42423,70 @@
         },
         "zone": {
           "type": "string"
+        }
+      }
+    },
+    "engineports.RedisDashboard": {
+      "type": "object",
+      "properties": {
+        "blocked_clients": {
+          "type": "integer"
+        },
+        "connected_clients": {
+          "description": "Connections.",
+          "type": "integer"
+        },
+        "evicted_keys": {
+          "type": "integer"
+        },
+        "expired_keys": {
+          "type": "integer"
+        },
+        "expiring_keys": {
+          "type": "integer"
+        },
+        "fragmentation_ratio": {
+          "type": "number"
+        },
+        "hit_rate_pct": {
+          "type": "number"
+        },
+        "keys": {
+          "description": "Keyspace and expiration behavior.",
+          "type": "integer"
+        },
+        "keyspace_hits": {
+          "type": "integer"
+        },
+        "keyspace_misses": {
+          "type": "integer"
+        },
+        "maxmemory_bytes": {
+          "type": "integer"
+        },
+        "maxmemory_policy": {
+          "type": "string"
+        },
+        "ops_per_sec": {
+          "description": "Memory and throughput.",
+          "type": "integer"
+        },
+        "redis_version": {
+          "description": "Server facts.",
+          "type": "string"
+        },
+        "rejected_connections": {
+          "type": "integer"
+        },
+        "total_connections_received": {
+          "description": "TotalConnectionsReceived is connections accepted since start;\nRejectedConnections is maxclient/limit refusals.",
+          "type": "integer"
+        },
+        "uptime_seconds": {
+          "type": "integer"
+        },
+        "used_memory_bytes": {
+          "type": "integer"
         }
       }
     },
@@ -42068,6 +43387,51 @@
         }
       }
     },
+    "handlers.ClusterArrivalConnectorView": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterArrivalTunnelView": {
+      "type": "object",
+      "properties": {
+        "first_seen_at": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "tunnel_id": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterArrivalView": {
+      "type": "object",
+      "properties": {
+        "app_addresses": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cluster_id": {
+          "type": "integer"
+        },
+        "connector": {
+          "$ref": "#/definitions/handlers.ClusterArrivalConnectorView"
+        },
+        "tunnel": {
+          "$ref": "#/definitions/handlers.ClusterArrivalTunnelView"
+        }
+      }
+    },
     "handlers.ClusterEdgeHostnameView": {
       "type": "object",
       "properties": {
@@ -42083,7 +43447,89 @@
         "publish_address": {
           "type": "string"
         },
+        "publish_addresses": {
+          "description": "PublishAddresses is BOTH stored families beside the primary\n(BAR-8346 story S3): the primary first, the second family's address\nsecond \u2014 ALWAYS a list (no omitempty): a row without a publish\naddress renders [], never a missing or null field.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "warning": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterLoadBalancerView": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "client_ip_convention": {
+          "type": "string"
+        },
+        "cluster_id": {
+          "type": "integer"
+        },
+        "declared": {
+          "type": "boolean"
+        },
+        "last_check_at": {
+          "type": "string"
+        },
+        "last_error_code": {
+          "type": "string"
+        },
+        "tls_mode": {
+          "type": "string"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "verified_at": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterTunnelLeverView": {
+      "type": "object",
+      "properties": {
+        "cluster_id": {
+          "type": "integer"
+        },
+        "message": {
+          "type": "string"
+        },
+        "suspended_at": {
+          "type": "string"
+        },
+        "tunnel_id": {
+          "type": "string"
+        },
+        "tunnel_name": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterTunnelView": {
+      "type": "object",
+      "properties": {
+        "cluster_id": {
+          "type": "integer"
+        },
+        "first_seen_at": {
+          "type": "string"
+        },
+        "last_seen_at": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "tunnel_id": {
+          "type": "string"
+        },
+        "tunnel_name": {
           "type": "string"
         }
       }
@@ -44561,6 +46007,17 @@
           "type": "string"
         },
         "status": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.RestartDatabaseRequest": {
+      "type": "object",
+      "required": [
+        "confirm_name"
+      ],
+      "properties": {
+        "confirm_name": {
           "type": "string"
         }
       }
@@ -47400,6 +48857,17 @@
         }
       }
     },
+    "handlers.UpdateDatabaseBindingEnvRequest": {
+      "type": "object",
+      "properties": {
+        "binding_env": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
+        }
+      }
+    },
     "handlers.UpdateOrgS3ConnectionRequest": {
       "type": "object",
       "properties": {
@@ -47597,6 +49065,13 @@
     "handlers.ValidateDatabaseConfigRequest": {
       "type": "object",
       "properties": {
+        "allowed_addresses": {
+          "description": "AllowedAddresses is the customer's allow-list (FR-L-3, BAR-8372):\nabsent or null means \"no list\" \u2014 a public row is reachable from the\nwhole internet (BAR-8268). An explicit empty list is the third\nanswer and is refused typed (\"add at least one address, or choose\nThe internet\"), never read as the whole internet. Entries are\ncanonicalized by the model law in ValidateConfiguration (the same\ndoor every other database rule answers through): bare IPv4 stored as\n/32, host bits refused with the entry named, 0.0.0.0/0 refused, at\nmost 50.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "backup_bucket_name": {
           "type": "string"
         },
@@ -47606,6 +49081,13 @@
         "backup_schedule": {
           "type": "string"
         },
+        "binding_env": {
+          "description": "BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract.\nNil = the platform's per-engine defaults (toModel applies them); a\nnon-nil value is the customer's COMPLETE contract for the engine's\nclass, validated against it before any row is written.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
+        },
         "cluster_id": {
           "type": "integer"
         },
@@ -47613,6 +49095,10 @@
           "type": "string"
         },
         "cpu_request": {
+          "type": "string"
+        },
+        "exposure": {
+          "description": "Exposure is the address choice (FR-L-3): \"private\" (default) or\n\"public\". Empty normalizes to private; a value the engine cannot\nserve is refused by models.ValidateConfiguration with the typed TLS\nrefusal \u2014 never a silent downgrade.",
           "type": "string"
         },
         "ha_enabled": {
@@ -47863,6 +49349,54 @@
         }
       }
     },
+    "handlers.abuseReportBody": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "type": "string"
+        },
+        "category": {
+          "type": "string"
+        },
+        "details": {
+          "type": "string"
+        },
+        "evidence_url": {
+          "type": "string"
+        },
+        "reporter_email": {
+          "type": "string"
+        },
+        "website": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.abuseReportListResponse": {
+      "type": "object",
+      "properties": {
+        "reports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.AppAbuseReport"
+          }
+        },
+        "summary": {
+          "$ref": "#/definitions/handlers.abuseReportSummary"
+        },
+        "total": {
+          "type": "integer"
+        }
+      }
+    },
+    "handlers.abuseReportSummary": {
+      "type": "object",
+      "properties": {
+        "open_count": {
+          "type": "integer"
+        }
+      }
+    },
     "handlers.accountAlertEventsResponse": {
       "type": "object",
       "properties": {
@@ -47932,6 +49466,35 @@
       "properties": {
         "impact_fingerprint": {
           "type": "string"
+        }
+      }
+    },
+    "handlers.adminCloudflareCapacityResponse": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "string"
+        },
+        "dns_records": {
+          "$ref": "#/definitions/engineports.PlatformCapacityCount"
+        },
+        "dns_records_status": {
+          "type": "string"
+        },
+        "read_at": {
+          "type": "string"
+        },
+        "tunnels": {
+          "$ref": "#/definitions/engineports.PlatformCapacityCount"
+        },
+        "tunnels_status": {
+          "type": "string"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -48452,6 +50015,52 @@
         }
       }
     },
+    "handlers.databaseDashboardResponse": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "dashboard": {
+          "$ref": "#/definitions/engineports.RedisDashboard"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.databaseExposureCheckResponse": {
+      "type": "object",
+      "properties": {
+        "checked_at": {
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "host": {
+          "type": "string"
+        },
+        "line": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "tls": {
+          "type": "string"
+        },
+        "tls_served": {
+          "type": "boolean"
+        }
+      }
+    },
     "handlers.databaseExtensionsResponse": {
       "type": "object",
       "properties": {
@@ -48472,6 +50081,13 @@
     "handlers.databaseStatusResponse": {
       "type": "object",
       "properties": {
+        "allowed_addresses": {
+          "description": "AllowedAddresses (FR-L-3, BAR-8372, Rocky's 2 Dec ruling): the\ncustomer's CIDR list \u2014 NULL means \"no list\": a public row is\nreachable from the whole internet (BAR-8268, unchanged) and a\nprivate row is unreachable anyway. A non-nil list narrows a public\nrow to exactly these networks; ValidateConfiguration refuses any\nlist on a private row (the door is exposure, never the list).\nStored entries are canonical: bare IPv4 -> /32, host bits refused,\n0.0.0.0/0 refused, at most DatabaseAllowedAddressesMax entries.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "backup_bucket_name": {
           "type": "string"
         },
@@ -48481,6 +50097,13 @@
         },
         "backup_schedule": {
           "type": "string"
+        },
+        "binding_env": {
+          "description": "App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES\nan application bound to this database reads its connection facts\nthrough. Platform defaults per engine at create; customer-editable\nbefore the app deploys. The password coordinate resolves to the\nrow's named secret at bind time \u2014 the contract carries no value.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
         },
         "cluster_id": {
           "type": "integer"
@@ -48498,6 +50121,33 @@
         },
         "created_by_user_id": {
           "type": "integer"
+        },
+        "exposure": {
+          "description": "Exposure choice (FR-L-3, Rocky's BAR-8280 ruling): the CHOICE only \u2014\nnever a stored address. See the DatabaseExposure type comment.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/models.DatabaseExposure"
+            }
+          ]
+        },
+        "exposure_assigned_at": {
+          "type": "string"
+        },
+        "exposure_port": {
+          "type": "integer"
+        },
+        "exposure_probe_checked_at": {
+          "type": "string"
+        },
+        "exposure_probe_reason": {
+          "type": "string"
+        },
+        "exposure_probe_status": {
+          "description": "Exposure probe record (BAR-8920): the platform's outside-in verdict,\nrecorded AFTER the deploy publishes the door (and on every on-demand\nre-check): dial the published host:port from the platform's own\negress, complete the engine's TLS handshake as a client (plain TCP\nsuccess is never \"verified\"), and store the honest outcome \u2014 Status\n(reachable/refused/unreachable/unknown) with the TLS outcome named\nseparately \u2014 plus the plain-words reason and WHEN it was checked.\nEmpty Status means no probe has run yet; the detail renders the\npending line (\"not verified yet \u2014 checked when the deploy finishes\"),\nnever green, never a blank. A private row carries none of these\n(BeforeSave clears them with the port).",
+          "type": "string"
+        },
+        "exposure_probe_tls": {
+          "type": "string"
         },
         "ha_enabled": {
           "description": "High availability",
@@ -50397,6 +52047,12 @@
         }
       }
     },
+    "handlers.updateAllowedAddressesRequest": {
+      "type": "object",
+      "properties": {
+        "allowed_addresses": {}
+      }
+    },
     "handlers.updateBackupPlanBody": {
       "type": "object",
       "properties": {
@@ -50601,6 +52257,7 @@
           "type": "integer"
         },
         "project_id": {
+          "description": "ProjectID is NULL for org-level events: a bucket on an org-scoped S3\nconnection (BAR-7837) has no project to inherit. VM and volume events\nkeep their project.",
           "type": "integer"
         },
         "resolved_at": {
@@ -50703,6 +52360,61 @@
         },
         "vm_id": {
           "type": "integer"
+        }
+      }
+    },
+    "models.AppAbuseReport": {
+      "type": "object",
+      "properties": {
+        "address": {
+          "description": "Address is the reported app host under the platform apps domain,\nnormalized to lowercase.",
+          "type": "string"
+        },
+        "category": {
+          "description": "Category is the report category (e.g. phishing, malware).",
+          "type": "string"
+        },
+        "created_at": {
+          "description": "CreatedAt is the report stamp (the queue reads newest first).",
+          "type": "string"
+        },
+        "decision_reason": {
+          "description": "DecisionReason is the staff decision note (set when the report is\ndismissed or actioned).",
+          "type": "string"
+        },
+        "details": {
+          "description": "Details is the reporter's free-text account (length-capped at the\nhandler).",
+          "type": "string"
+        },
+        "evidence_url": {
+          "description": "EvidenceURL is the optional reporter-supplied evidence link.",
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "org_id": {
+          "description": "OrgID is the owning org of the reported application (best-effort\nlookup from the address; nil when no live app maps to it \u2014 the\nreporter may report an address that no longer resolves).",
+          "type": "integer"
+        },
+        "reporter_email": {
+          "description": "ReporterEmail is the optional reporter contact \u2014 STAFF-ONLY: the\npublic surface never echoes it.",
+          "type": "string"
+        },
+        "source": {
+          "description": "Source is where the report arrived (see the source vocabulary).",
+          "type": "string"
+        },
+        "staff_user_id": {
+          "description": "StaffUserID is the staff user who last decided the report (nil\nwhile open/reviewing).",
+          "type": "integer"
+        },
+        "status": {
+          "description": "Status is the queue state (see the status vocabulary).",
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
         }
       }
     },
@@ -51303,6 +53015,13 @@
     "models.Database": {
       "type": "object",
       "properties": {
+        "allowed_addresses": {
+          "description": "AllowedAddresses (FR-L-3, BAR-8372, Rocky's 2 Dec ruling): the\ncustomer's CIDR list \u2014 NULL means \"no list\": a public row is\nreachable from the whole internet (BAR-8268, unchanged) and a\nprivate row is unreachable anyway. A non-nil list narrows a public\nrow to exactly these networks; ValidateConfiguration refuses any\nlist on a private row (the door is exposure, never the list).\nStored entries are canonical: bare IPv4 -> /32, host bits refused,\n0.0.0.0/0 refused, at most DatabaseAllowedAddressesMax entries.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "backup_bucket_name": {
           "type": "string"
         },
@@ -51312,6 +53031,13 @@
         },
         "backup_schedule": {
           "type": "string"
+        },
+        "binding_env": {
+          "description": "App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES\nan application bound to this database reads its connection facts\nthrough. Platform defaults per engine at create; customer-editable\nbefore the app deploys. The password coordinate resolves to the\nrow's named secret at bind time \u2014 the contract carries no value.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
         },
         "cluster_id": {
           "type": "integer"
@@ -51329,6 +53055,33 @@
         },
         "created_by_user_id": {
           "type": "integer"
+        },
+        "exposure": {
+          "description": "Exposure choice (FR-L-3, Rocky's BAR-8280 ruling): the CHOICE only \u2014\nnever a stored address. See the DatabaseExposure type comment.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/models.DatabaseExposure"
+            }
+          ]
+        },
+        "exposure_assigned_at": {
+          "type": "string"
+        },
+        "exposure_port": {
+          "type": "integer"
+        },
+        "exposure_probe_checked_at": {
+          "type": "string"
+        },
+        "exposure_probe_reason": {
+          "type": "string"
+        },
+        "exposure_probe_status": {
+          "description": "Exposure probe record (BAR-8920): the platform's outside-in verdict,\nrecorded AFTER the deploy publishes the door (and on every on-demand\nre-check): dial the published host:port from the platform's own\negress, complete the engine's TLS handshake as a client (plain TCP\nsuccess is never \"verified\"), and store the honest outcome \u2014 Status\n(reachable/refused/unreachable/unknown) with the TLS outcome named\nseparately \u2014 plus the plain-words reason and WHEN it was checked.\nEmpty Status means no probe has run yet; the detail renders the\npending line (\"not verified yet \u2014 checked when the deploy finishes\"),\nnever green, never a blank. A private row carries none of these\n(BeforeSave clears them with the port).",
+          "type": "string"
+        },
+        "exposure_probe_tls": {
+          "type": "string"
         },
         "ha_enabled": {
           "description": "High availability",
@@ -51398,6 +53151,30 @@
           "type": "string"
         }
       }
+    },
+    "models.DatabaseBindingVar": {
+      "type": "object",
+      "properties": {
+        "coordinate": {
+          "type": "string"
+        },
+        "env": {
+          "type": "string"
+        }
+      }
+    },
+    "models.DatabaseExposure": {
+      "type": "string",
+      "enum": [
+        "private",
+        "public",
+        "private"
+      ],
+      "x-enum-varnames": [
+        "DatabaseExposurePrivate",
+        "DatabaseExposurePublic",
+        "DefaultDatabaseExposure"
+      ]
     },
     "models.DatabaseStatus": {
       "type": "string",
@@ -51784,6 +53561,10 @@
             "type": "integer"
           }
         },
+        "notice": {
+          "description": "BAR-8364: customer-facing notice in plain words, shown with the job,\nplus the stable machine-readable reason code for it. Nil when nothing\napplies (a v4 or dual-stack intake carries neither).",
+          "type": "string"
+        },
         "org_id": {
           "type": "integer"
         },
@@ -51797,6 +53578,9 @@
         },
         "project_id": {
           "type": "integer"
+        },
+        "reason_code": {
+          "type": "string"
         },
         "resource_id": {
           "type": "integer"
@@ -53649,6 +55433,23 @@
     "services.DatabaseConnectionInfo": {
       "type": "object",
       "properties": {
+        "allowed_addresses": {
+          "description": "Allow-list block (BAR-8372, Rocky's 2 Dec ruling): the row's stored\nlist, RAW \u2014 display never rewrites it (the console may fold a long\nlist behind \"show all\", it never drops or edits entries) \u2014 next to\nits customer phrase (\"From 203.0.113.5, 198.51.100.0/24\"). Absent\non \"no list\": a public row without one is reachable from the whole\ninternet (BAR-8268, unchanged).",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowed_addresses_phrase": {
+          "type": "string"
+        },
+        "binding_env": {
+          "description": "BindingEnv is the row's app-binding env-var contract (BAR-8269,\nFR-L-4): the NAMES an application bound to this database reads the\nfacts above through. Names only \u2014 the password coordinate resolves\nto the row's named secret at bind time; no credential value rides\nthis field.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/models.DatabaseBindingVar"
+          }
+        },
         "connection_strings": {
           "description": "Connection strings",
           "type": "object",
@@ -53658,6 +55459,13 @@
         },
         "database_name": {
           "description": "Basic connection info",
+          "type": "string"
+        },
+        "exposure": {
+          "description": "Exposure block (BAR-8268, Rocky's BAR-8280 ruling change 5 \u2014 honest\ndetail): the row's exposure choice and, for a public row, the\nderived public door. The HOST is derived at READ time from the\ncluster's edge-hostname row (never stored on the database row \u2014 the\naddress-change handler's IP updates stay correct without touching\nrows); PublicPort is 0 only while the deploy has not stamped it yet\nand ExposureNote says so \u2014 a port is NEVER rendered as 0 to a\ncustomer, and a host is never fabricated.",
+          "type": "string"
+        },
+        "exposure_note": {
           "type": "string"
         },
         "ha_enabled": {
@@ -53682,6 +55490,28 @@
         },
         "primary_host": {
           "type": "string"
+        },
+        "probe_checked_at": {
+          "type": "string"
+        },
+        "probe_line": {
+          "type": "string"
+        },
+        "probe_reason": {
+          "type": "string"
+        },
+        "probe_status": {
+          "description": "Probe record (BAR-8920): the platform's outside-in verdict on the\npublic door \u2014 status (reachable/refused/unreachable/unknown), the\nTLS outcome named separately (plain TCP success is never\n\"verified\"), the plain-words reason, and when it was checked.\nProbeLine is the honest customer line: \"Reachable from the internet\n\u2014 checked <time>\" ONLY for reachable + TLS-ok; \"Not verified yet \u2014\nchecked when the deploy finishes\" while no probe has run. Never\ngreen before the probe ran, never 0, never blank.",
+          "type": "string"
+        },
+        "probe_tls": {
+          "type": "string"
+        },
+        "public_host": {
+          "type": "string"
+        },
+        "public_port": {
+          "type": "integer"
         },
         "replica_hosts": {
           "type": "array",
@@ -54448,12 +56278,14 @@
         "projected",
         "not_enough_history",
         "no_growth",
+        "beyond_horizon",
         "no_capacity"
       ],
       "x-enum-varnames": [
         "StatusProjected",
         "StatusNotEnoughHistory",
         "StatusNoGrowth",
+        "StatusBeyondHorizon",
         "StatusNoCapacity"
       ]
     },
@@ -54505,12 +56337,14 @@
         "projected",
         "not_enough_history",
         "no_growth",
+        "beyond_horizon",
         "no_capacity"
       ],
       "x-enum-varnames": [
         "ProjectionProjected",
         "ProjectionNotEnoughHistory",
         "ProjectionNoGrowth",
+        "ProjectionBeyondHorizon",
         "ProjectionNoCapacity"
       ]
     },

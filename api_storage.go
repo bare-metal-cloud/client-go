@@ -79,7 +79,7 @@ workload_kind, workload_name and install_name name the owning workload; null whe
 storage_class is the PVC's spec storage class at sample time; workload_class names the workload family the attribution resolved ("database" for the database engines — database volumes are grow-only). Both are null when unknown, never guessed.
 active_alerts counts this org's unresolved alerts naming the volume (cluster + namespace/pvc); it is a measured 0 when none fire, and alert_severity ("warning"|"critical") is the loudest one, null when none fire.
 projection: the 7-day fill fit over the measured samples; days_to_full and confidence appear only when they are real.
-Otherwise the status names the honest reason: not_enough_history, no_growth, or no_capacity.
+Otherwise the status names the honest reason: not_enough_history, no_growth, beyond_horizon (growth is real but too slow to reach capacity inside the 10-year horizon, so there is no honest date), or no_capacity.
 The register is read-only: growth and resize happen on the owning workload's surface.
 Access is role-gated by organization only — the register holds no secrets and never consults the vault. The path organization must be the caller's active organization; a 403 names both organizations.
 
@@ -596,7 +596,7 @@ workload_kind, workload_name and install_name name the owning workload; null whe
 storage_class is the PVC's spec storage class at sample time; workload_class names the workload family the attribution resolved ("database" for the database engines — database volumes are grow-only). Both are null when unknown, never guessed.
 active_alerts counts this org's unresolved alerts naming the volume (cluster + namespace/pvc); it is a measured 0 when none fire, and alert_severity ("warning"|"critical") is the loudest one, null when none fire.
 projection: the 7-day fill fit over the measured samples; days_to_full and confidence appear only when they are real.
-Otherwise the status names the honest reason: not_enough_history, no_growth, or no_capacity.
+Otherwise the status names the honest reason: not_enough_history, no_growth, beyond_horizon (growth is real but too slow to reach capacity inside the 10-year horizon, so there is no honest date), or no_capacity.
 The register is read-only: growth and resize happen on the owning workload's surface.
 Access is role-gated by organization only — the register holds no secrets and never consults the vault. The path organization must be the caller's active organization; a 403 names both organizations.
 

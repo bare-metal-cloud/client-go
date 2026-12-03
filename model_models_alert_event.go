@@ -33,6 +33,7 @@ type ModelsAlertEvent struct {
 	Metric *string `json:"metric,omitempty"`
 	ObservedValue *float32 `json:"observed_value,omitempty"`
 	OrgId *int32 `json:"org_id,omitempty"`
+	// ProjectID is NULL for org-level events: a bucket on an org-scoped S3 connection (BAR-7837) has no project to inherit. VM and volume events keep their project.
 	ProjectId *int32 `json:"project_id,omitempty"`
 	ResolvedAt *string `json:"resolved_at,omitempty"`
 	ResolvedBy *int32 `json:"resolved_by,omitempty"`

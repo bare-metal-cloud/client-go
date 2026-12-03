@@ -111,6 +111,21 @@ func Test_bmc_DeploykitAppsAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test DeploykitAppsAPIService GetClustersIdAppsInstallCliRedisProbe", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+		var install string
+
+		resp, httpRes, err := apiClient.DeploykitAppsAPI.GetClustersIdAppsInstallCliRedisProbe(context.Background(), id, install).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test DeploykitAppsAPIService GetClustersIdAppsInstallCliRedisWs", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test

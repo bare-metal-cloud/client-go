@@ -13,10 +13,12 @@ Name | Type | Description | Notes
 **JobType** | Pointer to **string** | vm:install, cluster:install, database:deploy, … | [optional] 
 **MaxRetries** | Pointer to **int32** |  | [optional] 
 **Metadata** | Pointer to **[]int32** |  | [optional] 
+**Notice** | Pointer to **string** | BAR-8364: customer-facing notice in plain words, shown with the job, plus the stable machine-readable reason code for it. Nil when nothing applies (a v4 or dual-stack intake carries neither). | [optional] 
 **OrgId** | Pointer to **int32** |  | [optional] 
 **Priority** | Pointer to **int32** | 1&#x3D;highest, 5&#x3D;lowest | [optional] 
 **Progress** | Pointer to **int32** | Fine-grained progress roll-up (0–100) and current step label. Updated by the step writer in the same tx that writes job_steps. List queries read these columns directly — no N+1 on job_steps. | [optional] 
 **ProjectId** | Pointer to **int32** |  | [optional] 
+**ReasonCode** | Pointer to **string** |  | [optional] 
 **ResourceId** | Pointer to **int32** |  | [optional] 
 **ResourceType** | Pointer to **string** | Generic resource link (ADR-060 V6 — replaces cluster_id/vm_id). \&quot;cluster\&quot; | \&quot;vm\&quot; | \&quot;database\&quot; | \&quot;network\&quot; | \&quot;multipass\&quot; | … | [optional] 
 **RetryCount** | Pointer to **int32** |  | [optional] 
@@ -271,6 +273,31 @@ SetMetadata sets Metadata field to given value.
 
 HasMetadata returns a boolean if a field has been set.
 
+### GetNotice
+
+`func (o *ModelsJobMetadata) GetNotice() string`
+
+GetNotice returns the Notice field if non-nil, zero value otherwise.
+
+### GetNoticeOk
+
+`func (o *ModelsJobMetadata) GetNoticeOk() (*string, bool)`
+
+GetNoticeOk returns a tuple with the Notice field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNotice
+
+`func (o *ModelsJobMetadata) SetNotice(v string)`
+
+SetNotice sets Notice field to given value.
+
+### HasNotice
+
+`func (o *ModelsJobMetadata) HasNotice() bool`
+
+HasNotice returns a boolean if a field has been set.
+
 ### GetOrgId
 
 `func (o *ModelsJobMetadata) GetOrgId() int32`
@@ -370,6 +397,31 @@ SetProjectId sets ProjectId field to given value.
 `func (o *ModelsJobMetadata) HasProjectId() bool`
 
 HasProjectId returns a boolean if a field has been set.
+
+### GetReasonCode
+
+`func (o *ModelsJobMetadata) GetReasonCode() string`
+
+GetReasonCode returns the ReasonCode field if non-nil, zero value otherwise.
+
+### GetReasonCodeOk
+
+`func (o *ModelsJobMetadata) GetReasonCodeOk() (*string, bool)`
+
+GetReasonCodeOk returns a tuple with the ReasonCode field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetReasonCode
+
+`func (o *ModelsJobMetadata) SetReasonCode(v string)`
+
+SetReasonCode sets ReasonCode field to given value.
+
+### HasReasonCode
+
+`func (o *ModelsJobMetadata) HasReasonCode() bool`
+
+HasReasonCode returns a boolean if a field has been set.
 
 ### GetResourceId
 

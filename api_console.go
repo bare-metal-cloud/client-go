@@ -26,7 +26,7 @@ type ConsoleAPI interface {
 	/*
 	PostVmsIdConsoleDevMode Record VM Console developer-mode toggle (audit only)
 
-	Admin-only. Emits a `vm.console.dev_mode` audit event when an Admin enables per-session developer mode in the Console UI (allows OSC 52 clipboard writes and title-set sequences to pass through the FE sanitizer). No server-side state change.
+	Platform staff only (BAR-6670): one vm.console.dev_mode audit row per enable; no customer role; no state change.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Virtual Machine id
@@ -61,7 +61,7 @@ func (r ApiPostVmsIdConsoleDevModeRequest) Execute() (*http.Response, error) {
 /*
 PostVmsIdConsoleDevMode Record VM Console developer-mode toggle (audit only)
 
-Admin-only. Emits a `vm.console.dev_mode` audit event when an Admin enables per-session developer mode in the Console UI (allows OSC 52 clipboard writes and title-set sequences to pass through the FE sanitizer). No server-side state change.
+Platform staff only (BAR-6670): one vm.console.dev_mode audit row per enable; no customer role; no state change.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Virtual Machine id

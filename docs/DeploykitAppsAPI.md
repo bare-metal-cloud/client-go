@@ -10,6 +10,7 @@ Method | HTTP request | Description
 [**GetClustersIdAppsDestinations**](DeploykitAppsAPI.md#GetClustersIdAppsDestinations) | **Get** /clusters/{id}/apps/destinations | List the org&#39;s viable backup destinations for app installs
 [**GetClustersIdAppsInstallBlueprintDrift**](DeploykitAppsAPI.md#GetClustersIdAppsInstallBlueprintDrift) | **Get** /clusters/{id}/apps/{install}/blueprint/drift | Check a blueprint stack&#39;s upstream drift (the standing hint)
 [**GetClustersIdAppsInstallBlueprintUpdate**](DeploykitAppsAPI.md#GetClustersIdAppsInstallBlueprintUpdate) | **Get** /clusters/{id}/apps/{install}/blueprint/update | Review a blueprint stack&#39;s update (the compiled-artifact diff)
+[**GetClustersIdAppsInstallCliRedisProbe**](DeploykitAppsAPI.md#GetClustersIdAppsInstallCliRedisProbe) | **Get** /clusters/{id}/apps/{install}/cli/redis/probe | Probe the redis service CLI terminal
 [**GetClustersIdAppsInstallCliRedisWs**](DeploykitAppsAPI.md#GetClustersIdAppsInstallCliRedisWs) | **Get** /clusters/{id}/apps/{install}/cli/redis/ws | Open the redis service CLI terminal
 [**GetClustersIdAppsInstallDurability**](DeploykitAppsAPI.md#GetClustersIdAppsInstallDurability) | **Get** /clusters/{id}/apps/{install}/durability | Get an install&#39;s durability read model
 [**GetClustersIdAppsInstallExportDumpJobDownload**](DeploykitAppsAPI.md#GetClustersIdAppsInstallExportDumpJobDownload) | **Get** /clusters/{id}/apps/{install}/export-dump/{job}/download | Download one completed install dump export
@@ -467,6 +468,79 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetClustersIdAppsInstallCliRedisProbe
+
+> map[string]string GetClustersIdAppsInstallCliRedisProbe(ctx, id, install).Execute()
+
+Probe the redis service CLI terminal
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+	install := "install_example" // string | Install name
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DeploykitAppsAPI.GetClustersIdAppsInstallCliRedisProbe(context.Background(), id, install).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DeploykitAppsAPI.GetClustersIdAppsInstallCliRedisProbe``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetClustersIdAppsInstallCliRedisProbe`: map[string]string
+	fmt.Fprintf(os.Stdout, "Response from `DeploykitAppsAPI.GetClustersIdAppsInstallCliRedisProbe`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+**install** | **string** | Install name | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetClustersIdAppsInstallCliRedisProbeRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+**map[string]string**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: */*
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)

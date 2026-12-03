@@ -9,6 +9,8 @@
 
 * `ProjectionNoGrowth` (value: `"no_growth"`)
 
+* `ProjectionBeyondHorizon` (value: `"beyond_horizon"`)
+
 * `ProjectionNoCapacity` (value: `"no_capacity"`)
 
 
