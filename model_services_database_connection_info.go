@@ -20,10 +20,18 @@ var _ MappedNullable = &ServicesDatabaseConnectionInfo{}
 
 // ServicesDatabaseConnectionInfo struct for ServicesDatabaseConnectionInfo
 type ServicesDatabaseConnectionInfo struct {
+	// Allow-list block (BAR-8372, Rocky's 2 Dec ruling): the row's stored list, RAW — display never rewrites it (the console may fold a long list behind \"show all\", it never drops or edits entries) — next to its customer phrase (\"From 203.0.113.5, 198.51.100.0/24\"). Absent on \"no list\": a public row without one is reachable from the whole internet (BAR-8268, unchanged).
+	AllowedAddresses []string `json:"allowed_addresses,omitempty"`
+	AllowedAddressesPhrase *string `json:"allowed_addresses_phrase,omitempty"`
+	// BindingEnv is the row's app-binding env-var contract (BAR-8269, FR-L-4): the NAMES an application bound to this database reads the facts above through. Names only — the password coordinate resolves to the row's named secret at bind time; no credential value rides this field.
+	BindingEnv []ModelsDatabaseBindingVar `json:"binding_env,omitempty"`
 	// Connection strings
 	ConnectionStrings *map[string]string `json:"connection_strings,omitempty"`
 	// Basic connection info
 	DatabaseName *string `json:"database_name,omitempty"`
+	// Exposure block (BAR-8268, Rocky's BAR-8280 ruling change 5 — honest detail): the row's exposure choice and, for a public row, the derived public door. The HOST is derived at READ time from the cluster's edge-hostname row (never stored on the database row — the address-change handler's IP updates stay correct without touching rows); PublicPort is 0 only while the deploy has not stamped it yet and ExposureNote says so — a port is NEVER rendered as 0 to a customer, and a host is never fabricated.
+	Exposure *string `json:"exposure,omitempty"`
+	ExposureNote *string `json:"exposure_note,omitempty"`
 	// HA info (if enabled)
 	HaEnabled *bool `json:"ha_enabled,omitempty"`
 	// Internal K8s service DNS
@@ -35,6 +43,14 @@ type ServicesDatabaseConnectionInfo struct {
 	// 5432, 27017, 3306
 	Port *int32 `json:"port,omitempty"`
 	PrimaryHost *string `json:"primary_host,omitempty"`
+	ProbeCheckedAt *string `json:"probe_checked_at,omitempty"`
+	ProbeLine *string `json:"probe_line,omitempty"`
+	ProbeReason *string `json:"probe_reason,omitempty"`
+	// Probe record (BAR-8920): the platform's outside-in verdict on the public door — status (reachable/refused/unreachable/unknown), the TLS outcome named separately (plain TCP success is never \"verified\"), the plain-words reason, and when it was checked. ProbeLine is the honest customer line: \"Reachable from the internet — checked <time>\" ONLY for reachable + TLS-ok; \"Not verified yet — checked when the deploy finishes\" while no probe has run. Never green before the probe ran, never 0, never blank.
+	ProbeStatus *string `json:"probe_status,omitempty"`
+	ProbeTls *string `json:"probe_tls,omitempty"`
+	PublicHost *string `json:"public_host,omitempty"`
+	PublicPort *int32 `json:"public_port,omitempty"`
 	ReplicaHosts []string `json:"replica_hosts,omitempty"`
 	SecretName *string `json:"secret_name,omitempty"`
 	ServiceEndpoint *string `json:"service_endpoint,omitempty"`
@@ -56,6 +72,102 @@ func NewServicesDatabaseConnectionInfo() *ServicesDatabaseConnectionInfo {
 func NewServicesDatabaseConnectionInfoWithDefaults() *ServicesDatabaseConnectionInfo {
 	this := ServicesDatabaseConnectionInfo{}
 	return &this
+}
+
+// GetAllowedAddresses returns the AllowedAddresses field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetAllowedAddresses() []string {
+	if o == nil || IsNil(o.AllowedAddresses) {
+		var ret []string
+		return ret
+	}
+	return o.AllowedAddresses
+}
+
+// GetAllowedAddressesOk returns a tuple with the AllowedAddresses field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetAllowedAddressesOk() ([]string, bool) {
+	if o == nil || IsNil(o.AllowedAddresses) {
+		return nil, false
+	}
+	return o.AllowedAddresses, true
+}
+
+// HasAllowedAddresses returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasAllowedAddresses() bool {
+	if o != nil && !IsNil(o.AllowedAddresses) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedAddresses gets a reference to the given []string and assigns it to the AllowedAddresses field.
+func (o *ServicesDatabaseConnectionInfo) SetAllowedAddresses(v []string) {
+	o.AllowedAddresses = v
+}
+
+// GetAllowedAddressesPhrase returns the AllowedAddressesPhrase field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetAllowedAddressesPhrase() string {
+	if o == nil || IsNil(o.AllowedAddressesPhrase) {
+		var ret string
+		return ret
+	}
+	return *o.AllowedAddressesPhrase
+}
+
+// GetAllowedAddressesPhraseOk returns a tuple with the AllowedAddressesPhrase field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetAllowedAddressesPhraseOk() (*string, bool) {
+	if o == nil || IsNil(o.AllowedAddressesPhrase) {
+		return nil, false
+	}
+	return o.AllowedAddressesPhrase, true
+}
+
+// HasAllowedAddressesPhrase returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasAllowedAddressesPhrase() bool {
+	if o != nil && !IsNil(o.AllowedAddressesPhrase) {
+		return true
+	}
+
+	return false
+}
+
+// SetAllowedAddressesPhrase gets a reference to the given string and assigns it to the AllowedAddressesPhrase field.
+func (o *ServicesDatabaseConnectionInfo) SetAllowedAddressesPhrase(v string) {
+	o.AllowedAddressesPhrase = &v
+}
+
+// GetBindingEnv returns the BindingEnv field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetBindingEnv() []ModelsDatabaseBindingVar {
+	if o == nil || IsNil(o.BindingEnv) {
+		var ret []ModelsDatabaseBindingVar
+		return ret
+	}
+	return o.BindingEnv
+}
+
+// GetBindingEnvOk returns a tuple with the BindingEnv field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetBindingEnvOk() ([]ModelsDatabaseBindingVar, bool) {
+	if o == nil || IsNil(o.BindingEnv) {
+		return nil, false
+	}
+	return o.BindingEnv, true
+}
+
+// HasBindingEnv returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasBindingEnv() bool {
+	if o != nil && !IsNil(o.BindingEnv) {
+		return true
+	}
+
+	return false
+}
+
+// SetBindingEnv gets a reference to the given []ModelsDatabaseBindingVar and assigns it to the BindingEnv field.
+func (o *ServicesDatabaseConnectionInfo) SetBindingEnv(v []ModelsDatabaseBindingVar) {
+	o.BindingEnv = v
 }
 
 // GetConnectionStrings returns the ConnectionStrings field value if set, zero value otherwise.
@@ -120,6 +232,70 @@ func (o *ServicesDatabaseConnectionInfo) HasDatabaseName() bool {
 // SetDatabaseName gets a reference to the given string and assigns it to the DatabaseName field.
 func (o *ServicesDatabaseConnectionInfo) SetDatabaseName(v string) {
 	o.DatabaseName = &v
+}
+
+// GetExposure returns the Exposure field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetExposure() string {
+	if o == nil || IsNil(o.Exposure) {
+		var ret string
+		return ret
+	}
+	return *o.Exposure
+}
+
+// GetExposureOk returns a tuple with the Exposure field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetExposureOk() (*string, bool) {
+	if o == nil || IsNil(o.Exposure) {
+		return nil, false
+	}
+	return o.Exposure, true
+}
+
+// HasExposure returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasExposure() bool {
+	if o != nil && !IsNil(o.Exposure) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposure gets a reference to the given string and assigns it to the Exposure field.
+func (o *ServicesDatabaseConnectionInfo) SetExposure(v string) {
+	o.Exposure = &v
+}
+
+// GetExposureNote returns the ExposureNote field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetExposureNote() string {
+	if o == nil || IsNil(o.ExposureNote) {
+		var ret string
+		return ret
+	}
+	return *o.ExposureNote
+}
+
+// GetExposureNoteOk returns a tuple with the ExposureNote field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetExposureNoteOk() (*string, bool) {
+	if o == nil || IsNil(o.ExposureNote) {
+		return nil, false
+	}
+	return o.ExposureNote, true
+}
+
+// HasExposureNote returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasExposureNote() bool {
+	if o != nil && !IsNil(o.ExposureNote) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposureNote gets a reference to the given string and assigns it to the ExposureNote field.
+func (o *ServicesDatabaseConnectionInfo) SetExposureNote(v string) {
+	o.ExposureNote = &v
 }
 
 // GetHaEnabled returns the HaEnabled field value if set, zero value otherwise.
@@ -314,6 +490,230 @@ func (o *ServicesDatabaseConnectionInfo) SetPrimaryHost(v string) {
 	o.PrimaryHost = &v
 }
 
+// GetProbeCheckedAt returns the ProbeCheckedAt field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetProbeCheckedAt() string {
+	if o == nil || IsNil(o.ProbeCheckedAt) {
+		var ret string
+		return ret
+	}
+	return *o.ProbeCheckedAt
+}
+
+// GetProbeCheckedAtOk returns a tuple with the ProbeCheckedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetProbeCheckedAtOk() (*string, bool) {
+	if o == nil || IsNil(o.ProbeCheckedAt) {
+		return nil, false
+	}
+	return o.ProbeCheckedAt, true
+}
+
+// HasProbeCheckedAt returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasProbeCheckedAt() bool {
+	if o != nil && !IsNil(o.ProbeCheckedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetProbeCheckedAt gets a reference to the given string and assigns it to the ProbeCheckedAt field.
+func (o *ServicesDatabaseConnectionInfo) SetProbeCheckedAt(v string) {
+	o.ProbeCheckedAt = &v
+}
+
+// GetProbeLine returns the ProbeLine field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetProbeLine() string {
+	if o == nil || IsNil(o.ProbeLine) {
+		var ret string
+		return ret
+	}
+	return *o.ProbeLine
+}
+
+// GetProbeLineOk returns a tuple with the ProbeLine field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetProbeLineOk() (*string, bool) {
+	if o == nil || IsNil(o.ProbeLine) {
+		return nil, false
+	}
+	return o.ProbeLine, true
+}
+
+// HasProbeLine returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasProbeLine() bool {
+	if o != nil && !IsNil(o.ProbeLine) {
+		return true
+	}
+
+	return false
+}
+
+// SetProbeLine gets a reference to the given string and assigns it to the ProbeLine field.
+func (o *ServicesDatabaseConnectionInfo) SetProbeLine(v string) {
+	o.ProbeLine = &v
+}
+
+// GetProbeReason returns the ProbeReason field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetProbeReason() string {
+	if o == nil || IsNil(o.ProbeReason) {
+		var ret string
+		return ret
+	}
+	return *o.ProbeReason
+}
+
+// GetProbeReasonOk returns a tuple with the ProbeReason field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetProbeReasonOk() (*string, bool) {
+	if o == nil || IsNil(o.ProbeReason) {
+		return nil, false
+	}
+	return o.ProbeReason, true
+}
+
+// HasProbeReason returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasProbeReason() bool {
+	if o != nil && !IsNil(o.ProbeReason) {
+		return true
+	}
+
+	return false
+}
+
+// SetProbeReason gets a reference to the given string and assigns it to the ProbeReason field.
+func (o *ServicesDatabaseConnectionInfo) SetProbeReason(v string) {
+	o.ProbeReason = &v
+}
+
+// GetProbeStatus returns the ProbeStatus field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetProbeStatus() string {
+	if o == nil || IsNil(o.ProbeStatus) {
+		var ret string
+		return ret
+	}
+	return *o.ProbeStatus
+}
+
+// GetProbeStatusOk returns a tuple with the ProbeStatus field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetProbeStatusOk() (*string, bool) {
+	if o == nil || IsNil(o.ProbeStatus) {
+		return nil, false
+	}
+	return o.ProbeStatus, true
+}
+
+// HasProbeStatus returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasProbeStatus() bool {
+	if o != nil && !IsNil(o.ProbeStatus) {
+		return true
+	}
+
+	return false
+}
+
+// SetProbeStatus gets a reference to the given string and assigns it to the ProbeStatus field.
+func (o *ServicesDatabaseConnectionInfo) SetProbeStatus(v string) {
+	o.ProbeStatus = &v
+}
+
+// GetProbeTls returns the ProbeTls field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetProbeTls() string {
+	if o == nil || IsNil(o.ProbeTls) {
+		var ret string
+		return ret
+	}
+	return *o.ProbeTls
+}
+
+// GetProbeTlsOk returns a tuple with the ProbeTls field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetProbeTlsOk() (*string, bool) {
+	if o == nil || IsNil(o.ProbeTls) {
+		return nil, false
+	}
+	return o.ProbeTls, true
+}
+
+// HasProbeTls returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasProbeTls() bool {
+	if o != nil && !IsNil(o.ProbeTls) {
+		return true
+	}
+
+	return false
+}
+
+// SetProbeTls gets a reference to the given string and assigns it to the ProbeTls field.
+func (o *ServicesDatabaseConnectionInfo) SetProbeTls(v string) {
+	o.ProbeTls = &v
+}
+
+// GetPublicHost returns the PublicHost field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetPublicHost() string {
+	if o == nil || IsNil(o.PublicHost) {
+		var ret string
+		return ret
+	}
+	return *o.PublicHost
+}
+
+// GetPublicHostOk returns a tuple with the PublicHost field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetPublicHostOk() (*string, bool) {
+	if o == nil || IsNil(o.PublicHost) {
+		return nil, false
+	}
+	return o.PublicHost, true
+}
+
+// HasPublicHost returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasPublicHost() bool {
+	if o != nil && !IsNil(o.PublicHost) {
+		return true
+	}
+
+	return false
+}
+
+// SetPublicHost gets a reference to the given string and assigns it to the PublicHost field.
+func (o *ServicesDatabaseConnectionInfo) SetPublicHost(v string) {
+	o.PublicHost = &v
+}
+
+// GetPublicPort returns the PublicPort field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetPublicPort() int32 {
+	if o == nil || IsNil(o.PublicPort) {
+		var ret int32
+		return ret
+	}
+	return *o.PublicPort
+}
+
+// GetPublicPortOk returns a tuple with the PublicPort field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetPublicPortOk() (*int32, bool) {
+	if o == nil || IsNil(o.PublicPort) {
+		return nil, false
+	}
+	return o.PublicPort, true
+}
+
+// HasPublicPort returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasPublicPort() bool {
+	if o != nil && !IsNil(o.PublicPort) {
+		return true
+	}
+
+	return false
+}
+
+// SetPublicPort gets a reference to the given int32 and assigns it to the PublicPort field.
+func (o *ServicesDatabaseConnectionInfo) SetPublicPort(v int32) {
+	o.PublicPort = &v
+}
+
 // GetReplicaHosts returns the ReplicaHosts field value if set, zero value otherwise.
 func (o *ServicesDatabaseConnectionInfo) GetReplicaHosts() []string {
 	if o == nil || IsNil(o.ReplicaHosts) {
@@ -452,11 +852,26 @@ func (o ServicesDatabaseConnectionInfo) MarshalJSON() ([]byte, error) {
 
 func (o ServicesDatabaseConnectionInfo) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.AllowedAddresses) {
+		toSerialize["allowed_addresses"] = o.AllowedAddresses
+	}
+	if !IsNil(o.AllowedAddressesPhrase) {
+		toSerialize["allowed_addresses_phrase"] = o.AllowedAddressesPhrase
+	}
+	if !IsNil(o.BindingEnv) {
+		toSerialize["binding_env"] = o.BindingEnv
+	}
 	if !IsNil(o.ConnectionStrings) {
 		toSerialize["connection_strings"] = o.ConnectionStrings
 	}
 	if !IsNil(o.DatabaseName) {
 		toSerialize["database_name"] = o.DatabaseName
+	}
+	if !IsNil(o.Exposure) {
+		toSerialize["exposure"] = o.Exposure
+	}
+	if !IsNil(o.ExposureNote) {
+		toSerialize["exposure_note"] = o.ExposureNote
 	}
 	if !IsNil(o.HaEnabled) {
 		toSerialize["ha_enabled"] = o.HaEnabled
@@ -475,6 +890,27 @@ func (o ServicesDatabaseConnectionInfo) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.PrimaryHost) {
 		toSerialize["primary_host"] = o.PrimaryHost
+	}
+	if !IsNil(o.ProbeCheckedAt) {
+		toSerialize["probe_checked_at"] = o.ProbeCheckedAt
+	}
+	if !IsNil(o.ProbeLine) {
+		toSerialize["probe_line"] = o.ProbeLine
+	}
+	if !IsNil(o.ProbeReason) {
+		toSerialize["probe_reason"] = o.ProbeReason
+	}
+	if !IsNil(o.ProbeStatus) {
+		toSerialize["probe_status"] = o.ProbeStatus
+	}
+	if !IsNil(o.ProbeTls) {
+		toSerialize["probe_tls"] = o.ProbeTls
+	}
+	if !IsNil(o.PublicHost) {
+		toSerialize["public_host"] = o.PublicHost
+	}
+	if !IsNil(o.PublicPort) {
+		toSerialize["public_port"] = o.PublicPort
 	}
 	if !IsNil(o.ReplicaHosts) {
 		toSerialize["replica_hosts"] = o.ReplicaHosts

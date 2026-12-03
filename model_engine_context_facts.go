@@ -22,6 +22,8 @@ var _ MappedNullable = &EngineContextFacts{}
 type EngineContextFacts struct {
 	// ActivityBudget is the restore-activity budget pair (the dk64 ledger, R7 — the member's schema is Story A's, its production and transport the backend plumbing's): Budget is the workflow activity budget the gate's budgeted phases price against, ApplyAllowance is the backend's apply-time allowance for the unbudgeted seconds-scale phases. EITHER figure absent, unparseable, negative, or zero refuses at compile (a negative allowance under-counts the gate's budget sum). Nil on facts collected before dk64 Story A; omitempty keeps pre-dk64 facts byte-identical.
 	ActivityBudget *EngineActivityBudgetFact `json:"activity_budget,omitempty"`
+	// Apps are the platform's apps-domain facts (BAR-8519): the base domain every platform-assigned customer app URL lives under, in the BMC_APPS_BASE_DOMAIN seat form (prod lcapps.link, dev dev.lcapps.link). The SERVER stamps it from deployment configuration at the compile entries — never client input: the cookie-guard zone derives from it, and a client-chosen zone would let a tenant pick whose cookies drop and whose survive. omitempty keeps pre-BAR-8519 facts byte-identical (the Arrivals pattern).
+	Apps *EngineAppsFact `json:"apps,omitempty"`
 	// Arch is the node architecture: amd64 | arm64.
 	Arch *string `json:"arch,omitempty"`
 	// Arrivals are the cluster's installed ingress arrival addons (epic 154, §4.2 — the additive growth after Gateway, following the ClaimedHosts/Datastore precedent): one entry per arrival addon instance, naming the arrival kind, its instance id, the address traffic arrives at (the full tunnel CNAME for cloudflare; a provider-native endpoint for the other shapes), and its health. The Gateway field above stays THE PLATFORM ENTRY — arrival-aware consumers (the plan-time binding resolution, the WAF gate, the backend's appurls classifier) read both, never one instead of the other. A route bound to an arrival this list does not show installed AND healthy refuses at plan (ErrArrivalNotHealthy — intent vs facts). omitempty keeps pre-154 facts byte-identical.
@@ -99,6 +101,38 @@ func (o *EngineContextFacts) HasActivityBudget() bool {
 // SetActivityBudget gets a reference to the given EngineActivityBudgetFact and assigns it to the ActivityBudget field.
 func (o *EngineContextFacts) SetActivityBudget(v EngineActivityBudgetFact) {
 	o.ActivityBudget = &v
+}
+
+// GetApps returns the Apps field value if set, zero value otherwise.
+func (o *EngineContextFacts) GetApps() EngineAppsFact {
+	if o == nil || IsNil(o.Apps) {
+		var ret EngineAppsFact
+		return ret
+	}
+	return *o.Apps
+}
+
+// GetAppsOk returns a tuple with the Apps field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EngineContextFacts) GetAppsOk() (*EngineAppsFact, bool) {
+	if o == nil || IsNil(o.Apps) {
+		return nil, false
+	}
+	return o.Apps, true
+}
+
+// HasApps returns a boolean if a field has been set.
+func (o *EngineContextFacts) HasApps() bool {
+	if o != nil && !IsNil(o.Apps) {
+		return true
+	}
+
+	return false
+}
+
+// SetApps gets a reference to the given EngineAppsFact and assigns it to the Apps field.
+func (o *EngineContextFacts) SetApps(v EngineAppsFact) {
+	o.Apps = &v
 }
 
 // GetArch returns the Arch field value if set, zero value otherwise.
@@ -561,6 +595,9 @@ func (o EngineContextFacts) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.ActivityBudget) {
 		toSerialize["activity_budget"] = o.ActivityBudget
+	}
+	if !IsNil(o.Apps) {
+		toSerialize["apps"] = o.Apps
 	}
 	if !IsNil(o.Arch) {
 		toSerialize["arch"] = o.Arch

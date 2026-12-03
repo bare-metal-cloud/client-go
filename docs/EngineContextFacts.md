@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ActivityBudget** | Pointer to [**EngineActivityBudgetFact**](EngineActivityBudgetFact.md) | ActivityBudget is the restore-activity budget pair (the dk64 ledger, R7 — the member&#39;s schema is Story A&#39;s, its production and transport the backend plumbing&#39;s): Budget is the workflow activity budget the gate&#39;s budgeted phases price against, ApplyAllowance is the backend&#39;s apply-time allowance for the unbudgeted seconds-scale phases. EITHER figure absent, unparseable, negative, or zero refuses at compile (a negative allowance under-counts the gate&#39;s budget sum). Nil on facts collected before dk64 Story A; omitempty keeps pre-dk64 facts byte-identical. | [optional] 
+**Apps** | Pointer to [**EngineAppsFact**](EngineAppsFact.md) | Apps are the platform&#39;s apps-domain facts (BAR-8519): the base domain every platform-assigned customer app URL lives under, in the BMC_APPS_BASE_DOMAIN seat form (prod lcapps.link, dev dev.lcapps.link). The SERVER stamps it from deployment configuration at the compile entries — never client input: the cookie-guard zone derives from it, and a client-chosen zone would let a tenant pick whose cookies drop and whose survive. omitempty keeps pre-BAR-8519 facts byte-identical (the Arrivals pattern). | [optional] 
 **Arch** | Pointer to **string** | Arch is the node architecture: amd64 | arm64. | [optional] 
 **Arrivals** | Pointer to [**[]EngineArrivalFact**](EngineArrivalFact.md) | Arrivals are the cluster&#39;s installed ingress arrival addons (epic 154, §4.2 — the additive growth after Gateway, following the ClaimedHosts/Datastore precedent): one entry per arrival addon instance, naming the arrival kind, its instance id, the address traffic arrives at (the full tunnel CNAME for cloudflare; a provider-native endpoint for the other shapes), and its health. The Gateway field above stays THE PLATFORM ENTRY — arrival-aware consumers (the plan-time binding resolution, the WAF gate, the backend&#39;s appurls classifier) read both, never one instead of the other. A route bound to an arrival this list does not show installed AND healthy refuses at plan (ErrArrivalNotHealthy — intent vs facts). omitempty keeps pre-154 facts byte-identical. | [optional] 
 **ClaimedHosts** | Pointer to [**[]EngineHostClaim**](EngineHostClaim.md) | ClaimedHosts are the route hostnames other installs on this cluster already claim — the fact the hostname-uniqueness preflight (EDGE.md §4 rule 1) checks route hosts against; a collision refuses naming the conflicting install. The HOST keeps this registry authoritative (record on provision, release on uninstall); omitempty keeps legacy facts byte-identical. | [optional] 
@@ -63,6 +64,31 @@ SetActivityBudget sets ActivityBudget field to given value.
 `func (o *EngineContextFacts) HasActivityBudget() bool`
 
 HasActivityBudget returns a boolean if a field has been set.
+
+### GetApps
+
+`func (o *EngineContextFacts) GetApps() EngineAppsFact`
+
+GetApps returns the Apps field if non-nil, zero value otherwise.
+
+### GetAppsOk
+
+`func (o *EngineContextFacts) GetAppsOk() (*EngineAppsFact, bool)`
+
+GetAppsOk returns a tuple with the Apps field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetApps
+
+`func (o *EngineContextFacts) SetApps(v EngineAppsFact)`
+
+SetApps sets Apps field to given value.
+
+### HasApps
+
+`func (o *EngineContextFacts) HasApps() bool`
+
+HasApps returns a boolean if a field has been set.
 
 ### GetArch
 

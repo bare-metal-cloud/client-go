@@ -36,6 +36,21 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test DatabasesAPIService DeleteServicesDatabasesIdAdminDatabasesName", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id string
+		var name string
+
+		resp, httpRes, err := apiClient.DatabasesAPI.DeleteServicesDatabasesIdAdminDatabasesName(context.Background(), id, name).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test DatabasesAPIService DeleteServicesDatabasesIdAdminGrantsGrantId", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -171,6 +186,20 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test DatabasesAPIService GetServicesDatabasesIdBindingEnv", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.DatabasesAPI.GetServicesDatabasesIdBindingEnv(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test DatabasesAPIService GetServicesDatabasesIdConnection", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -178,6 +207,20 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 		var id int32
 
 		resp, httpRes, err := apiClient.DatabasesAPI.GetServicesDatabasesIdConnection(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test DatabasesAPIService GetServicesDatabasesIdDashboard", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id string
+
+		resp, httpRes, err := apiClient.DatabasesAPI.GetServicesDatabasesIdDashboard(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
@@ -288,6 +331,34 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test DatabasesAPIService PatchServicesDatabasesIdAllowedAddresses", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id string
+
+		resp, httpRes, err := apiClient.DatabasesAPI.PatchServicesDatabasesIdAllowedAddresses(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test DatabasesAPIService PatchServicesDatabasesIdBindingEnv", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.DatabasesAPI.PatchServicesDatabasesIdBindingEnv(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test DatabasesAPIService PostServicesDatabases", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -376,6 +447,20 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 		var name string
 
 		resp, httpRes, err := apiClient.DatabasesAPI.PostServicesDatabasesIdAdminUsersNameRevoke(context.Background(), id, name).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test DatabasesAPIService PostServicesDatabasesIdCheck", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.DatabasesAPI.PostServicesDatabasesIdCheck(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

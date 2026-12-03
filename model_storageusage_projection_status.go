@@ -24,6 +24,7 @@ const (
 	STORAGEUSAGEPROJECTIONSTATUS_ProjectionProjected StorageusageProjectionStatus = "projected"
 	STORAGEUSAGEPROJECTIONSTATUS_ProjectionNotEnoughHistory StorageusageProjectionStatus = "not_enough_history"
 	STORAGEUSAGEPROJECTIONSTATUS_ProjectionNoGrowth StorageusageProjectionStatus = "no_growth"
+	STORAGEUSAGEPROJECTIONSTATUS_ProjectionBeyondHorizon StorageusageProjectionStatus = "beyond_horizon"
 	STORAGEUSAGEPROJECTIONSTATUS_ProjectionNoCapacity StorageusageProjectionStatus = "no_capacity"
 )
 
@@ -32,6 +33,7 @@ var AllowedStorageusageProjectionStatusEnumValues = []StorageusageProjectionStat
 	"projected",
 	"not_enough_history",
 	"no_growth",
+	"beyond_horizon",
 	"no_capacity",
 }
 

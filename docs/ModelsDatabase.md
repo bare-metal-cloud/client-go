@@ -4,14 +4,23 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**AllowedAddresses** | Pointer to **[]string** | AllowedAddresses (FR-L-3, BAR-8372, Rocky&#39;s 2 Dec ruling): the customer&#39;s CIDR list — NULL means \&quot;no list\&quot;: a public row is reachable from the whole internet (BAR-8268, unchanged) and a private row is unreachable anyway. A non-nil list narrows a public row to exactly these networks; ValidateConfiguration refuses any list on a private row (the door is exposure, never the list). Stored entries are canonical: bare IPv4 -&gt; /32, host bits refused, 0.0.0.0/0 refused, at most DatabaseAllowedAddressesMax entries. | [optional] 
 **BackupBucketName** | Pointer to **string** |  | [optional] 
 **BackupEnabled** | Pointer to **bool** | Backups | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
+**BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES an application bound to this database reads its connection facts through. Platform defaults per engine at create; customer-editable before the app deploys. The password coordinate resolves to the row&#39;s named secret at bind time — the contract carries no value. | [optional] 
 **ClusterId** | Pointer to **int32** |  | [optional] 
 **CpuLimit** | Pointer to **string** | e.g. 1000m | [optional] 
 **CpuRequest** | Pointer to **string** | Resource configuration | [optional] 
 **CreatedAt** | Pointer to **string** |  | [optional] 
 **CreatedByUserId** | Pointer to **int32** |  | [optional] 
+**Exposure** | Pointer to [**ModelsDatabaseExposure**](ModelsDatabaseExposure.md) | Exposure choice (FR-L-3, Rocky&#39;s BAR-8280 ruling): the CHOICE only — never a stored address. See the DatabaseExposure type comment. | [optional] 
+**ExposureAssignedAt** | Pointer to **string** |  | [optional] 
+**ExposurePort** | Pointer to **int32** |  | [optional] 
+**ExposureProbeCheckedAt** | Pointer to **string** |  | [optional] 
+**ExposureProbeReason** | Pointer to **string** |  | [optional] 
+**ExposureProbeStatus** | Pointer to **string** | Exposure probe record (BAR-8920): the platform&#39;s outside-in verdict, recorded AFTER the deploy publishes the door (and on every on-demand re-check): dial the published host:port from the platform&#39;s own egress, complete the engine&#39;s TLS handshake as a client (plain TCP success is never \&quot;verified\&quot;), and store the honest outcome — Status (reachable/refused/unreachable/unknown) with the TLS outcome named separately — plus the plain-words reason and WHEN it was checked. Empty Status means no probe has run yet; the detail renders the pending line (\&quot;not verified yet — checked when the deploy finishes\&quot;), never green, never a blank. A private row carries none of these (BeforeSave clears them with the port). | [optional] 
+**ExposureProbeTls** | Pointer to **string** |  | [optional] 
 **HaEnabled** | Pointer to **bool** | High availability | [optional] 
 **Id** | Pointer to **int32** |  | [optional] 
 **LastUsedAt** | Pointer to **string** |  | [optional] 
@@ -50,6 +59,31 @@ will change when the set of required properties is changed
 NewModelsDatabaseWithDefaults instantiates a new ModelsDatabase object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetAllowedAddresses
+
+`func (o *ModelsDatabase) GetAllowedAddresses() []string`
+
+GetAllowedAddresses returns the AllowedAddresses field if non-nil, zero value otherwise.
+
+### GetAllowedAddressesOk
+
+`func (o *ModelsDatabase) GetAllowedAddressesOk() (*[]string, bool)`
+
+GetAllowedAddressesOk returns a tuple with the AllowedAddresses field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAllowedAddresses
+
+`func (o *ModelsDatabase) SetAllowedAddresses(v []string)`
+
+SetAllowedAddresses sets AllowedAddresses field to given value.
+
+### HasAllowedAddresses
+
+`func (o *ModelsDatabase) HasAllowedAddresses() bool`
+
+HasAllowedAddresses returns a boolean if a field has been set.
 
 ### GetBackupBucketName
 
@@ -125,6 +159,31 @@ SetBackupSchedule sets BackupSchedule field to given value.
 `func (o *ModelsDatabase) HasBackupSchedule() bool`
 
 HasBackupSchedule returns a boolean if a field has been set.
+
+### GetBindingEnv
+
+`func (o *ModelsDatabase) GetBindingEnv() []ModelsDatabaseBindingVar`
+
+GetBindingEnv returns the BindingEnv field if non-nil, zero value otherwise.
+
+### GetBindingEnvOk
+
+`func (o *ModelsDatabase) GetBindingEnvOk() (*[]ModelsDatabaseBindingVar, bool)`
+
+GetBindingEnvOk returns a tuple with the BindingEnv field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBindingEnv
+
+`func (o *ModelsDatabase) SetBindingEnv(v []ModelsDatabaseBindingVar)`
+
+SetBindingEnv sets BindingEnv field to given value.
+
+### HasBindingEnv
+
+`func (o *ModelsDatabase) HasBindingEnv() bool`
+
+HasBindingEnv returns a boolean if a field has been set.
 
 ### GetClusterId
 
@@ -250,6 +309,181 @@ SetCreatedByUserId sets CreatedByUserId field to given value.
 `func (o *ModelsDatabase) HasCreatedByUserId() bool`
 
 HasCreatedByUserId returns a boolean if a field has been set.
+
+### GetExposure
+
+`func (o *ModelsDatabase) GetExposure() ModelsDatabaseExposure`
+
+GetExposure returns the Exposure field if non-nil, zero value otherwise.
+
+### GetExposureOk
+
+`func (o *ModelsDatabase) GetExposureOk() (*ModelsDatabaseExposure, bool)`
+
+GetExposureOk returns a tuple with the Exposure field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExposure
+
+`func (o *ModelsDatabase) SetExposure(v ModelsDatabaseExposure)`
+
+SetExposure sets Exposure field to given value.
+
+### HasExposure
+
+`func (o *ModelsDatabase) HasExposure() bool`
+
+HasExposure returns a boolean if a field has been set.
+
+### GetExposureAssignedAt
+
+`func (o *ModelsDatabase) GetExposureAssignedAt() string`
+
+GetExposureAssignedAt returns the ExposureAssignedAt field if non-nil, zero value otherwise.
+
+### GetExposureAssignedAtOk
+
+`func (o *ModelsDatabase) GetExposureAssignedAtOk() (*string, bool)`
+
+GetExposureAssignedAtOk returns a tuple with the ExposureAssignedAt field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExposureAssignedAt
+
+`func (o *ModelsDatabase) SetExposureAssignedAt(v string)`
+
+SetExposureAssignedAt sets ExposureAssignedAt field to given value.
+
+### HasExposureAssignedAt
+
+`func (o *ModelsDatabase) HasExposureAssignedAt() bool`
+
+HasExposureAssignedAt returns a boolean if a field has been set.
+
+### GetExposurePort
+
+`func (o *ModelsDatabase) GetExposurePort() int32`
+
+GetExposurePort returns the ExposurePort field if non-nil, zero value otherwise.
+
+### GetExposurePortOk
+
+`func (o *ModelsDatabase) GetExposurePortOk() (*int32, bool)`
+
+GetExposurePortOk returns a tuple with the ExposurePort field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExposurePort
+
+`func (o *ModelsDatabase) SetExposurePort(v int32)`
+
+SetExposurePort sets ExposurePort field to given value.
+
+### HasExposurePort
+
+`func (o *ModelsDatabase) HasExposurePort() bool`
+
+HasExposurePort returns a boolean if a field has been set.
+
+### GetExposureProbeCheckedAt
+
+`func (o *ModelsDatabase) GetExposureProbeCheckedAt() string`
+
+GetExposureProbeCheckedAt returns the ExposureProbeCheckedAt field if non-nil, zero value otherwise.
+
+### GetExposureProbeCheckedAtOk
+
+`func (o *ModelsDatabase) GetExposureProbeCheckedAtOk() (*string, bool)`
+
+GetExposureProbeCheckedAtOk returns a tuple with the ExposureProbeCheckedAt field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExposureProbeCheckedAt
+
+`func (o *ModelsDatabase) SetExposureProbeCheckedAt(v string)`
+
+SetExposureProbeCheckedAt sets ExposureProbeCheckedAt field to given value.
+
+### HasExposureProbeCheckedAt
+
+`func (o *ModelsDatabase) HasExposureProbeCheckedAt() bool`
+
+HasExposureProbeCheckedAt returns a boolean if a field has been set.
+
+### GetExposureProbeReason
+
+`func (o *ModelsDatabase) GetExposureProbeReason() string`
+
+GetExposureProbeReason returns the ExposureProbeReason field if non-nil, zero value otherwise.
+
+### GetExposureProbeReasonOk
+
+`func (o *ModelsDatabase) GetExposureProbeReasonOk() (*string, bool)`
+
+GetExposureProbeReasonOk returns a tuple with the ExposureProbeReason field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExposureProbeReason
+
+`func (o *ModelsDatabase) SetExposureProbeReason(v string)`
+
+SetExposureProbeReason sets ExposureProbeReason field to given value.
+
+### HasExposureProbeReason
+
+`func (o *ModelsDatabase) HasExposureProbeReason() bool`
+
+HasExposureProbeReason returns a boolean if a field has been set.
+
+### GetExposureProbeStatus
+
+`func (o *ModelsDatabase) GetExposureProbeStatus() string`
+
+GetExposureProbeStatus returns the ExposureProbeStatus field if non-nil, zero value otherwise.
+
+### GetExposureProbeStatusOk
+
+`func (o *ModelsDatabase) GetExposureProbeStatusOk() (*string, bool)`
+
+GetExposureProbeStatusOk returns a tuple with the ExposureProbeStatus field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExposureProbeStatus
+
+`func (o *ModelsDatabase) SetExposureProbeStatus(v string)`
+
+SetExposureProbeStatus sets ExposureProbeStatus field to given value.
+
+### HasExposureProbeStatus
+
+`func (o *ModelsDatabase) HasExposureProbeStatus() bool`
+
+HasExposureProbeStatus returns a boolean if a field has been set.
+
+### GetExposureProbeTls
+
+`func (o *ModelsDatabase) GetExposureProbeTls() string`
+
+GetExposureProbeTls returns the ExposureProbeTls field if non-nil, zero value otherwise.
+
+### GetExposureProbeTlsOk
+
+`func (o *ModelsDatabase) GetExposureProbeTlsOk() (*string, bool)`
+
+GetExposureProbeTlsOk returns a tuple with the ExposureProbeTls field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExposureProbeTls
+
+`func (o *ModelsDatabase) SetExposureProbeTls(v string)`
+
+SetExposureProbeTls sets ExposureProbeTls field to given value.
+
+### HasExposureProbeTls
+
+`func (o *ModelsDatabase) HasExposureProbeTls() bool`
+
+HasExposureProbeTls returns a boolean if a field has been set.
 
 ### GetHaEnabled
 

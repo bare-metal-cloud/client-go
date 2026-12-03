@@ -15,7 +15,7 @@ Name | Type | Description | Notes
 **Metric** | Pointer to **string** |  | [optional] 
 **ObservedValue** | Pointer to **float32** |  | [optional] 
 **OrgId** | Pointer to **int32** |  | [optional] 
-**ProjectId** | Pointer to **int32** |  | [optional] 
+**ProjectId** | Pointer to **int32** | ProjectID is NULL for org-level events: a bucket on an org-scoped S3 connection (BAR-7837) has no project to inherit. VM and volume events keep their project. | [optional] 
 **ResolvedAt** | Pointer to **string** |  | [optional] 
 **ResolvedBy** | Pointer to **int32** |  | [optional] 
 **RuleId** | Pointer to **string** |  | [optional] 

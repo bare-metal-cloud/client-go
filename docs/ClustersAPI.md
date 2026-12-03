@@ -4,12 +4,16 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**DeleteApiV1ClustersIdLoadBalancer**](ClustersAPI.md#DeleteApiV1ClustersIdLoadBalancer) | **Delete** /api/v1/clusters/{id}/load-balancer | Withdraw the cluster&#39;s own load balancer
 [**DeleteClustersId**](ClustersAPI.md#DeleteClustersId) | **Delete** /clusters/{id} | Delete a cluster
+[**DeleteClustersIdTunnelSuspend**](ClustersAPI.md#DeleteClustersIdTunnelSuspend) | **Delete** /clusters/{id}/tunnel/suspend | Resume the platform&#39;s own tunnel (staff)
 [**GetApiClustersValidateNameName**](ClustersAPI.md#GetApiClustersValidateNameName) | **Get** /api/clusters/validate-name/{name} | Validate cluster name
+[**GetApiV1ClustersIdLoadBalancer**](ClustersAPI.md#GetApiV1ClustersIdLoadBalancer) | **Get** /api/v1/clusters/{id}/load-balancer | Read the cluster&#39;s own load balancer
 [**GetClusters**](ClustersAPI.md#GetClusters) | **Get** /clusters | List all clusters
 [**GetClustersId**](ClustersAPI.md#GetClustersId) | **Get** /clusters/{id} | Get cluster details
 [**GetClustersIdAgentDeployment**](ClustersAPI.md#GetClustersIdAgentDeployment) | **Get** /clusters/{id}/agent-deployment | Get cluster agent deployment progress
 [**GetClustersIdAgentDeploymentWs**](ClustersAPI.md#GetClustersIdAgentDeploymentWs) | **Get** /clusters/{id}/agent-deployment-ws | WebSocket for cluster agent deployment progress
+[**GetClustersIdArrival**](ClustersAPI.md#GetClustersIdArrival) | **Get** /clusters/{id}/arrival | The cluster&#39;s platform arrival
 [**GetClustersIdBackupMigration**](ClustersAPI.md#GetClustersIdBackupMigration) | **Get** /clusters/{id}/backup-migration | Get the cluster&#39;s backup destination migration status
 [**GetClustersIdBackupRuns**](ClustersAPI.md#GetClustersIdBackupRuns) | **Get** /clusters/{id}/backup-runs | List the cluster backup plan&#39;s runs
 [**GetClustersIdBackupStatus**](ClustersAPI.md#GetClustersIdBackupStatus) | **Get** /clusters/{id}/backup-status | Get the cluster backup plan&#39;s status
@@ -23,21 +27,93 @@ Method | HTTP request | Description
 [**GetClustersIdMonitorStatus**](ClustersAPI.md#GetClustersIdMonitorStatus) | **Get** /clusters/{id}/monitor-status | Get a cluster&#39;s monitor-context status and composition
 [**GetClustersIdNetwork**](ClustersAPI.md#GetClustersIdNetwork) | **Get** /clusters/{id}/network | Get cluster network
 [**GetClustersIdTimeline**](ClustersAPI.md#GetClustersIdTimeline) | **Get** /clusters/{id}/timeline | Get cluster resource timeline
+[**GetClustersIdTunnel**](ClustersAPI.md#GetClustersIdTunnel) | **Get** /clusters/{id}/tunnel | The platform&#39;s own tunnel for the cluster
 [**GetClustersIdVirtualMachinesNew**](ClustersAPI.md#GetClustersIdVirtualMachinesNew) | **Get** /clusters/{id}/virtual-machines/new | Get available VMs to add to cluster
 [**GetClustersIdVirtualMachinesVmIdRemoveImpact**](ClustersAPI.md#GetClustersIdVirtualMachinesVmIdRemoveImpact) | **Get** /clusters/{id}/virtual-machines/{vm_id}/remove-impact | Preflight the consequences of removing a VM from its platform
 [**GetClustersNew**](ClustersAPI.md#GetClustersNew) | **Get** /clusters/new | Get cluster creation options
 [**PatchClustersIdBackupPlan**](ClustersAPI.md#PatchClustersIdBackupPlan) | **Patch** /clusters/{id}/backup-plan | Update the cluster&#39;s backup plan
+[**PostApiV1ClustersIdLoadBalancer**](ClustersAPI.md#PostApiV1ClustersIdLoadBalancer) | **Post** /api/v1/clusters/{id}/load-balancer | Declare the cluster&#39;s own load balancer
+[**PostApiV1ClustersIdLoadBalancerVerify**](ClustersAPI.md#PostApiV1ClustersIdLoadBalancerVerify) | **Post** /api/v1/clusters/{id}/load-balancer/verify | Run the load balancer&#39;s one-time-token check
 [**PostClusters**](ClustersAPI.md#PostClusters) | **Post** /clusters | Create a new cluster
 [**PostClustersIdBackupMigrationResume**](ClustersAPI.md#PostClustersIdBackupMigrationResume) | **Post** /clusters/{id}/backup-migration/resume | Resume a failed backup destination migration
 [**PostClustersIdBackupRunsRunIdRestore**](ClustersAPI.md#PostClustersIdBackupRunsRunIdRestore) | **Post** /clusters/{id}/backup-runs/{run_id}/restore | Restore an install&#39;s data from a recorded backup run
 [**PostClustersIdExplorerSetup**](ClustersAPI.md#PostClustersIdExplorerSetup) | **Post** /clusters/{id}/explorer/setup | Setup K8s cluster explorer tunnel
 [**PostClustersIdK8sViewAccessRequest**](ClustersAPI.md#PostClustersIdK8sViewAccessRequest) | **Post** /clusters/{id}/k8s-view/access/request | Request K8s View access (disabled at launch)
 [**PostClustersIdNetwork**](ClustersAPI.md#PostClustersIdNetwork) | **Post** /clusters/{id}/network | Set cluster network
+[**PostClustersIdTunnelSuspend**](ClustersAPI.md#PostClustersIdTunnelSuspend) | **Post** /clusters/{id}/tunnel/suspend | Suspend the platform&#39;s own tunnel (staff)
 [**PostClustersIdVirtualMachines**](ClustersAPI.md#PostClustersIdVirtualMachines) | **Post** /clusters/{id}/virtual-machines | Add VMs to cluster
 [**PostClustersImport**](ClustersAPI.md#PostClustersImport) | **Post** /clusters/import | Import an existing cluster (unified)
 [**PostClustersPeerProbe**](ClustersAPI.md#PostClustersPeerProbe) | **Post** /clusters/peer-probe | Briefly test connections between the selected machines
 [**PostClustersRoleRecommendations**](ClustersAPI.md#PostClustersRoleRecommendations) | **Post** /clusters/role-recommendations | Recommend cluster roles for a VM selection
 
+
+
+## DeleteApiV1ClustersIdLoadBalancer
+
+> HandlersClusterLoadBalancerView DeleteApiV1ClustersIdLoadBalancer(ctx, id).Execute()
+
+Withdraw the cluster's own load balancer
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.DeleteApiV1ClustersIdLoadBalancer(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.DeleteApiV1ClustersIdLoadBalancer``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `DeleteApiV1ClustersIdLoadBalancer`: HandlersClusterLoadBalancerView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.DeleteApiV1ClustersIdLoadBalancer`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteApiV1ClustersIdLoadBalancerRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**HandlersClusterLoadBalancerView**](HandlersClusterLoadBalancerView.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## DeleteClustersId
@@ -112,6 +188,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## DeleteClustersIdTunnelSuspend
+
+> HandlersClusterTunnelLeverView DeleteClustersIdTunnelSuspend(ctx, id).Execute()
+
+Resume the platform's own tunnel (staff)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.DeleteClustersIdTunnelSuspend(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.DeleteClustersIdTunnelSuspend``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `DeleteClustersIdTunnelSuspend`: HandlersClusterTunnelLeverView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.DeleteClustersIdTunnelSuspend`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteClustersIdTunnelSuspendRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**HandlersClusterTunnelLeverView**](HandlersClusterTunnelLeverView.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetApiClustersValidateNameName
 
 > HandlersValidateClusterNameResponse GetApiClustersValidateNameName(ctx, name).Execute()
@@ -176,6 +322,74 @@ No authorization required
 
 - **Content-Type**: Not defined
 - **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetApiV1ClustersIdLoadBalancer
+
+> HandlersClusterLoadBalancerView GetApiV1ClustersIdLoadBalancer(ctx, id).Execute()
+
+Read the cluster's own load balancer
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.GetApiV1ClustersIdLoadBalancer(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.GetApiV1ClustersIdLoadBalancer``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetApiV1ClustersIdLoadBalancer`: HandlersClusterLoadBalancerView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.GetApiV1ClustersIdLoadBalancer`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetApiV1ClustersIdLoadBalancerRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**HandlersClusterLoadBalancerView**](HandlersClusterLoadBalancerView.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
@@ -445,6 +659,76 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetClustersIdArrival
+
+> HandlersClusterArrivalView GetClustersIdArrival(ctx, id).Execute()
+
+The cluster's platform arrival
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.GetClustersIdArrival(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.GetClustersIdArrival``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetClustersIdArrival`: HandlersClusterArrivalView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.GetClustersIdArrival`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetClustersIdArrivalRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**HandlersClusterArrivalView**](HandlersClusterArrivalView.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
@@ -1384,6 +1668,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## GetClustersIdTunnel
+
+> HandlersClusterTunnelView GetClustersIdTunnel(ctx, id).Execute()
+
+The platform's own tunnel for the cluster
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.GetClustersIdTunnel(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.GetClustersIdTunnel``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetClustersIdTunnel`: HandlersClusterTunnelView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.GetClustersIdTunnel`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetClustersIdTunnelRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**HandlersClusterTunnelView**](HandlersClusterTunnelView.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetClustersIdVirtualMachinesNew
 
 > map[string]interface{} GetClustersIdVirtualMachinesNew(ctx, id).Execute()
@@ -1654,6 +2008,146 @@ Name | Type | Description  | Notes
 ### Authorization
 
 [CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostApiV1ClustersIdLoadBalancer
+
+> HandlersClusterLoadBalancerView PostApiV1ClustersIdLoadBalancer(ctx, id).Body(body).Execute()
+
+Declare the cluster's own load balancer
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+	body := map[string]interface{}{ ... } // map[string]interface{} | {address, tls_mode, client_ip_convention}
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.PostApiV1ClustersIdLoadBalancer(context.Background(), id).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.PostApiV1ClustersIdLoadBalancer``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostApiV1ClustersIdLoadBalancer`: HandlersClusterLoadBalancerView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.PostApiV1ClustersIdLoadBalancer`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostApiV1ClustersIdLoadBalancerRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | **map[string]interface{}** | {address, tls_mode, client_ip_convention} | 
+
+### Return type
+
+[**HandlersClusterLoadBalancerView**](HandlersClusterLoadBalancerView.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostApiV1ClustersIdLoadBalancerVerify
+
+> HandlersClusterLoadBalancerView PostApiV1ClustersIdLoadBalancerVerify(ctx, id).Body(body).Execute()
+
+Run the load balancer's one-time-token check
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+	body := map[string]interface{}{ ... } // map[string]interface{} | {edge_hostname} (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.PostApiV1ClustersIdLoadBalancerVerify(context.Background(), id).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.PostApiV1ClustersIdLoadBalancerVerify``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostApiV1ClustersIdLoadBalancerVerify`: HandlersClusterLoadBalancerView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.PostApiV1ClustersIdLoadBalancerVerify`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostApiV1ClustersIdLoadBalancerVerifyRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | **map[string]interface{}** | {edge_hostname} | 
+
+### Return type
+
+[**HandlersClusterLoadBalancerView**](HandlersClusterLoadBalancerView.md)
+
+### Authorization
+
+No authorization required
 
 ### HTTP request headers
 
@@ -2081,6 +2575,76 @@ No authorization required
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostClustersIdTunnelSuspend
+
+> HandlersClusterTunnelLeverView PostClustersIdTunnelSuspend(ctx, id).Execute()
+
+Suspend the platform's own tunnel (staff)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.PostClustersIdTunnelSuspend(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.PostClustersIdTunnelSuspend``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostClustersIdTunnelSuspend`: HandlersClusterTunnelLeverView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.PostClustersIdTunnelSuspend`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostClustersIdTunnelSuspendRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**HandlersClusterTunnelLeverView**](HandlersClusterTunnelLeverView.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
