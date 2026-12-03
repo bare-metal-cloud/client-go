@@ -34649,7 +34649,31 @@ components:
             PublishAddress is the address the gateway's edge publishes: an IP
             (A-record form) or a hostname (CNAME form — tunnel topologies). The
             record type the dns steps use FOLLOWS this form.
+
+            The PRIMARY publish address: the first globally routable IPv4 of the
+            gateway's nodes, else the first globally routable IPv6. The full
+            surface — every routable address, either family — is
+            PublishAddresses. (Before the BAR-8361 contract widening this was
+            the first node's first internal IP; a node with only private
+            addresses now reports an empty primary instead of a private one.)
           type: string
+        publish_addresses:
+          description: |-
+            PublishAddresses is every globally routable address of the gateway's
+            nodes — deduplicated, IPv4 before IPv6, node-list order within a
+            family — each with its family and the node reporting it. This is the
+            full publish surface the internet can reach the gateway on (the
+            BAR-8346 family: an IPv6-only or dual-stack machine's addresses were
+            invisible behind the single A-form primary). The same
+            gatewayIPGlobalUnicast law decides "routable": RFC 1918/4193
+            private space, loopback, link-local, and the RFC 6598 CGNAT range
+            never enter the list. Additive omitempty (the frozen-130.2-payload
+            law, same ruling as ArrivalKind): facts collected before this field
+            marshal and parse byte-identically, and nothing reading only
+            PublishAddress changes behavior.
+          items:
+            $ref: '#/components/schemas/engine.PublishAddressEntry'
+          type: array
       type: object
     engine.HostClaim:
       properties:
@@ -34816,6 +34840,30 @@ components:
             this offer, and a linked binding refuses at resolve naming the gap.
           type: string
       type: object
+    engine.PublishAddressEntry:
+      properties:
+        address:
+          description: Address is the routable IP as reported on the node.
+          type: string
+        family:
+          allOf:
+          - $ref: '#/components/schemas/engine.PublishAddressFamily'
+          description: Family is the address family (the PublishAddressFamily vocabulary).
+          type: object
+        node:
+          description: |-
+            Node is the node reporting the address — the first reporter when
+            several nodes share one address (the list is deduplicated).
+          type: string
+      type: object
+    engine.PublishAddressFamily:
+      enum:
+      - ipv4
+      - ipv6
+      type: string
+      x-enum-varnames:
+      - FamilyIPv4
+      - FamilyIPv6
     engine.StorageClassDefaults:
       properties:
         declared:

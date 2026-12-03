@@ -220,6 +220,8 @@ docs/EngineMetricGate.md
 docs/EngineNodeCapacity.md
 docs/EngineNodeTier.md
 docs/EngineProvideFact.md
+docs/EnginePublishAddressEntry.md
+docs/EnginePublishAddressFamily.md
 docs/EngineStorageClassDefaults.md
 docs/EngineStorageClassFact.md
 docs/EngineThresholdRange.md
@@ -919,6 +921,8 @@ model_engine_metric_gate.go
 model_engine_node_capacity.go
 model_engine_node_tier.go
 model_engine_provide_fact.go
+model_engine_publish_address_entry.go
+model_engine_publish_address_family.go
 model_engine_storage_class_defaults.go
 model_engine_storage_class_fact.go
 model_engine_threshold_range.go
