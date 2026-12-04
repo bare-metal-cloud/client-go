@@ -93,7 +93,8 @@ FIXTURE = {
 }
 
 
-def run(spec):
+def _run(spec):
+    """Returns (spec read back from disk, log, main()'s exit code)."""
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "swagger.json")
         with open(path, "w") as f:
@@ -103,11 +104,20 @@ def run(spec):
         sys.argv = ["normalize-spec.py", path]
         try:
             with contextlib.redirect_stdout(out):
-                normalize_spec.main()
+                code = normalize_spec.main()
         finally:
             sys.argv = old_argv
         with open(path) as f:
-            return json.load(f), out.getvalue()
+            return json.load(f), out.getvalue(), code
+
+
+def run(spec):
+    normalized, log, _code = _run(spec)
+    return normalized, log
+
+
+def run_code(spec):
+    return _run(spec)
 
 
 class NormalizeSpecFreeFormMaps(unittest.TestCase):
@@ -200,6 +210,135 @@ class NormalizeSpecCleanSpec(unittest.TestCase):
         normalized, log = run(spec)
         self.assertEqual(normalized, spec)
         self.assertIn("applied 0 fix(es)", log)
+
+
+# BAR-9634, defect 5: a small cut-down spec with the key shapes that matter
+# for the basePath re-key: two keys still carrying the prefix, one already
+# base-relative, and one that only looks like a prefix match ("/api/v1x" is
+# not under basePath "/api/v1" — no segment boundary).
+BASEPATH_SPEC = {
+    "swagger": "2.0",
+    "basePath": "/api/v1",
+    "paths": {
+        "/api/v1/admin/agents": {
+            "get": {
+                "tags": ["admin"],
+                "operationId": "GetApiV1AdminAgents",
+                "responses": {"200": {"description": "OK"}},
+            }
+        },
+        "/api/v1/admin/agents/{id}": {
+            "get": {
+                "tags": ["admin"],
+                "operationId": "GetApiV1AdminAgentsId",
+                "responses": {"200": {"description": "OK"}},
+            }
+        },
+        "/admin/agents/count": {
+            "get": {
+                "tags": ["admin"],
+                "operationId": "GetAdminAgentsCount",
+                "responses": {"200": {"description": "OK"}},
+            }
+        },
+        "/api/v1x/agents": {
+            "get": {
+                "tags": ["admin"],
+                "operationId": "GetApiV1xAgents",
+                "responses": {"200": {"description": "OK"}},
+            }
+        },
+    },
+}
+
+
+class NormalizeSpecBasePath(unittest.TestCase):
+    """Defect 5: keys still carrying the basePath prefix are re-keyed."""
+
+    def test_prefixed_keys_stripped_operation_ids_unchanged(self):
+        normalized, log = run(json.loads(json.dumps(BASEPATH_SPEC)))
+        self.assertEqual(
+            sorted(normalized["paths"]),
+            ["/admin/agents", "/admin/agents/count", "/admin/agents/{id}", "/api/v1x/agents"],
+        )
+        # main carries 59 ApiV1* ids; they must not change (no SDK renames).
+        self.assertEqual(
+            normalized["paths"]["/admin/agents"]["get"]["operationId"],
+            "GetApiV1AdminAgents",
+        )
+        self.assertEqual(
+            normalized["paths"]["/admin/agents/{id}"]["get"]["operationId"],
+            "GetApiV1AdminAgentsId",
+        )
+        self.assertEqual(
+            normalized["paths"]["/admin/agents/count"]["get"]["operationId"],
+            "GetAdminAgentsCount",
+        )
+        # The segment boundary: /api/v1x is not under /api/v1.
+        self.assertEqual(
+            normalized["paths"]["/api/v1x/agents"]["get"]["operationId"],
+            "GetApiV1xAgents",
+        )
+        self.assertIn("/api/v1/admin/agents -> /admin/agents (basePath /api/v1)", log)
+        self.assertIn("/api/v1/admin/agents/{id} -> /admin/agents/{id}", log)
+        self.assertNotIn("/api/v1x/agents ->", log)
+
+    def test_missing_operation_id_derived_from_key_before_stripping(self):
+        # A fresh backend spec carries no operationIds; deriving from the
+        # STRIPPED key would produce GetAdminAgents and rename the SDK
+        # method. It must come from the key before stripping.
+        spec = json.loads(json.dumps(BASEPATH_SPEC))
+        del spec["paths"]["/api/v1/admin/agents"]["get"]["operationId"]
+        normalized, log = run(spec)
+        self.assertEqual(
+            normalized["paths"]["/admin/agents"]["get"]["operationId"],
+            "GetApiV1AdminAgents",
+        )
+        self.assertIn("(+operationId GetApiV1AdminAgents, from the key before stripping)", log)
+
+    def test_collision_with_existing_relative_key_refused(self):
+        # The backend flipped one route twice over: both spellings exist.
+        spec = json.loads(json.dumps(BASEPATH_SPEC))
+        spec["paths"]["/admin/agents"] = {
+            "get": {
+                "tags": ["admin"],
+                "operationId": "GetAdminAgents",
+                "responses": {"200": {"description": "OK"}},
+            }
+        }
+        normalized, log, code = run_code(spec)
+        self.assertEqual(code, 2)
+        self.assertIn("already defines '/admin/agents'", log)
+        # Refusal rewrites nothing.
+        self.assertIn("/api/v1/admin/agents", normalized["paths"])
+        self.assertIn("/admin/agents", normalized["paths"])
+
+    def test_spec_without_basepath_untouched(self):
+        # No basePath: behave exactly as before the fix, keys as written.
+        spec = {
+            "swagger": "2.0",
+            "paths": {
+                "/api/v1/agents": {
+                    "get": {"responses": {"200": {"description": "OK"}}}
+                }
+            },
+        }
+        normalized, log = run(spec)
+        self.assertEqual(sorted(normalized["paths"]), ["/api/v1/agents"])
+        # operationId still derived from the key as written.
+        self.assertEqual(
+            normalized["paths"]["/api/v1/agents"]["get"]["operationId"],
+            "GetApiV1Agents",
+        )
+        self.assertNotIn("-> ", log)
+        self.assertIn("applied 1 fix(es)", log)
+
+    def test_root_basepath_strips_nothing(self):
+        # basePath "/" (or "") must not re-key every absolute path.
+        spec = json.loads(json.dumps(BASEPATH_SPEC))
+        spec["basePath"] = "/"
+        normalized, _log = run(spec)
+        self.assertEqual(sorted(normalized["paths"]), sorted(BASEPATH_SPEC["paths"]))
 
 
 if __name__ == "__main__":

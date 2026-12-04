@@ -18,7 +18,20 @@ and exits non-zero when the new one removes anything:
   operation requires (Bearer / Cookie / EncryptionKey, union over the
   security requirement alternatives) shrinks. An operation without its own
   `security` inherits the global one; an explicit empty list means "no auth"
-  and counts as a weakening when the old one required anything.
+  and counts as a weakening when the old one required anything. A scheme
+  name the spec does not define enforces nothing (the generator emits no
+  such credential), so undefined names are ignored on both sides: dev
+  release now requires the defined BearerAuth where main's load-balancer
+  ops carried a dangling ApiKeyAuth reference (BAR-9634), and that is an
+  upgrade, not a weakening.
+
+Both specs are folded to absolute route keys first (BAR-9634): the backend
+moves route keys from absolute ("/api/v1/admin/agents") to base-relative
+("admin/agents") while `basePath` stays `/api/v1`, and the generated client
+prepends basePath itself, so a flip of the key in either direction must not
+count as a removal. Folding adds the basePath to every path key that does
+not already start with it (segment boundary: `/api/v1x` is not under
+`/api/v1`).
 
 Usage: check-regen.py <new-spec.json> <old-spec.json>
 Exit 0: additive or identical. Exit 1: regressions (each printed as a
@@ -28,6 +41,45 @@ import json
 import sys
 
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "head", "options", "trace"}
+
+
+def fold_paths(spec):
+    """Rewrite a spec's path keys to absolute routes (basePath + key).
+
+    Keys already carrying the basePath stay as they are, so both sides of the
+    comparison land on the same key space. When a base-relative key folds
+    onto a key an already-prefixed key occupies, the base-relative copy wins:
+    that is the direction the backend is moving, so it is the live one.
+    """
+    base = spec.get("basePath")
+    if not isinstance(base, str):
+        return spec
+    base = base.rstrip("/")
+    if not base:
+        return spec
+    prefix = base + "/"
+    paths = spec.get("paths") or {}
+    # Prefixed keys first (sort key False), base-relative keys last, so a
+    # fold collision leaves the base-relative copy in place.
+    ordered = sorted(
+        paths,
+        key=lambda r: not (isinstance(r, str) and r.startswith(prefix)),
+    )
+    folded = {}
+    for route in ordered:
+        if (
+            isinstance(route, str)
+            and route.startswith("/")
+            and not route.startswith(prefix)
+        ):
+            key = base + route
+        else:
+            key = route
+        if key in folded:
+            folded[key] = {**folded[key], **paths[route]}
+        else:
+            folded[key] = paths[route]
+    return {**spec, "paths": folded}
 
 
 def load(path):
@@ -67,16 +119,22 @@ def parameters(spec, route, op):
 
 def required_schemes(spec, op):
     """Scheme names the operation requires: union over the requirement
-    alternatives. Operation-level `security` replaces the global one."""
+    alternatives. Operation-level `security` replaces the global one.
+    Undefined scheme names are dropped: a reference to a scheme the spec
+    does not define enforces nothing (BAR-9634)."""
+    defined = schemes(spec)
     sec = op["security"] if "security" in op else spec.get("security") or []
     names = set()
     for req in sec:
         if isinstance(req, dict):
             names.update(req)
-    return names
+    return names & defined
 
 
 def regressions(new_spec, old_spec):
+    # Compare on absolute routes so a basePath flip is not a removal (BAR-9634).
+    new_spec = fold_paths(new_spec)
+    old_spec = fold_paths(old_spec)
     problems = []
 
     for name in sorted(schemes(old_spec) - schemes(new_spec)):
