@@ -406,7 +406,7 @@ func (a *AuthAPIService) GetApiV1AuthLoginEmailLinkExecute(r ApiGetApiV1AuthLogi
 		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/auth/login/email-link"
+	localVarPath := localBasePath + "/auth/login/email-link"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -975,7 +975,7 @@ func (a *AuthAPIService) PostApiV1AuthLoginMfaExecute(r ApiPostApiV1AuthLoginMfa
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/auth/login/mfa"
+	localVarPath := localBasePath + "/auth/login/mfa"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -1129,7 +1129,7 @@ func (a *AuthAPIService) PostApiV1AuthMfaEmailLinkExecute(r ApiPostApiV1AuthMfaE
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/auth/mfa/email-link"
+	localVarPath := localBasePath + "/auth/mfa/email-link"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -1294,7 +1294,7 @@ func (a *AuthAPIService) PostApiV1AuthMfaRecoverExecute(r ApiPostApiV1AuthMfaRec
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/auth/mfa/recover"
+	localVarPath := localBasePath + "/auth/mfa/recover"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

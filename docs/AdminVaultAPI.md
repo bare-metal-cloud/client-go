@@ -4,8 +4,8 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**GetApiV1AdminVaultRotationHealth**](AdminVaultAPI.md#GetApiV1AdminVaultRotationHealth) | **Get** /api/v1/admin/vault/rotation-health | SMK rotation health check
-[**GetApiV1AdminVaultRotationStatus**](AdminVaultAPI.md#GetApiV1AdminVaultRotationStatus) | **Get** /api/v1/admin/vault/rotation-status | SMK rotation status
+[**GetApiV1AdminVaultRotationHealth**](AdminVaultAPI.md#GetApiV1AdminVaultRotationHealth) | **Get** /admin/vault/rotation-health | SMK rotation health check
+[**GetApiV1AdminVaultRotationStatus**](AdminVaultAPI.md#GetApiV1AdminVaultRotationStatus) | **Get** /admin/vault/rotation-status | SMK rotation status
 
 
 

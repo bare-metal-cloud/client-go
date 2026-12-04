@@ -7,8 +7,8 @@ Method | HTTP request | Description
 [**GetMultipassVmsId**](MultipassVmsAPI.md#GetMultipassVmsId) | **Get** /multipass-vms/{id} | Get Multipass VM
 [**GetMultipassVmsIdHost**](MultipassVmsAPI.md#GetMultipassVmsIdHost) | **Get** /multipass-vms/{id}/host | Get Multipass VM Host
 [**GetVirtualMachinesHostVmIdMultipassVms**](MultipassVmsAPI.md#GetVirtualMachinesHostVmIdMultipassVms) | **Get** /virtual-machines/{host_vm_id}/multipass-vms | List Multipass VMs
-[**PostApiV1MultipassVmsDelete**](MultipassVmsAPI.md#PostApiV1MultipassVmsDelete) | **Post** /api/v1/multipass-vms/delete | Handle Multipass Delete Request
-[**PostApiV1MultipassVmsSync**](MultipassVmsAPI.md#PostApiV1MultipassVmsSync) | **Post** /api/v1/multipass-vms/sync | Handle Multipass Sync Message
+[**PostApiV1MultipassVmsDelete**](MultipassVmsAPI.md#PostApiV1MultipassVmsDelete) | **Post** /multipass-vms/delete | Handle Multipass Delete Request
+[**PostApiV1MultipassVmsSync**](MultipassVmsAPI.md#PostApiV1MultipassVmsSync) | **Post** /multipass-vms/sync | Handle Multipass Sync Message
 
 
 

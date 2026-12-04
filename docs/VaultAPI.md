@@ -9,8 +9,8 @@ Method | HTTP request | Description
 [**DeleteOrgsOrgIdVaultRentalsId**](VaultAPI.md#DeleteOrgsOrgIdVaultRentalsId) | **Delete** /orgs/{org_id}/vault/rentals/{id} | Revoke a vault rental (issue #4027)
 [**DeleteOrgsOrgIdVaultSharesShareId**](VaultAPI.md#DeleteOrgsOrgIdVaultSharesShareId) | **Delete** /orgs/{org_id}/vault/shares/{share_id} | End a secret share
 [**GetAccessGrants**](VaultAPI.md#GetAccessGrants) | **Get** /access-grants | List active access grants in my org
-[**GetApiV1VaultJitRequests**](VaultAPI.md#GetApiV1VaultJitRequests) | **Get** /api/v1/vault/jit-requests | List JIT requests (admin)
-[**GetApiV1VaultJitStatusRequestToken**](VaultAPI.md#GetApiV1VaultJitStatusRequestToken) | **Get** /api/v1/vault/jit-status/{request_token} | Get JIT request status
+[**GetApiV1VaultJitRequests**](VaultAPI.md#GetApiV1VaultJitRequests) | **Get** /vault/jit-requests | List JIT requests (admin)
+[**GetApiV1VaultJitStatusRequestToken**](VaultAPI.md#GetApiV1VaultJitStatusRequestToken) | **Get** /vault/jit-status/{request_token} | Get JIT request status
 [**GetOrgsOrgIdVaultAccessGrants**](VaultAPI.md#GetOrgsOrgIdVaultAccessGrants) | **Get** /orgs/{org_id}/vault/access-grants | List org vault access grants
 [**GetOrgsOrgIdVaultAccessGrantsMe**](VaultAPI.md#GetOrgsOrgIdVaultAccessGrantsMe) | **Get** /orgs/{org_id}/vault/access-grants/me | Check my org vault access
 [**GetOrgsOrgIdVaultDeliveries**](VaultAPI.md#GetOrgsOrgIdVaultDeliveries) | **Get** /orgs/{org_id}/vault/deliveries | Read the org vault&#39;s delivery ledger (issue #4030, A7)
@@ -22,8 +22,8 @@ Method | HTTP request | Description
 [**GetOrgsOrgIdVaultShares**](VaultAPI.md#GetOrgsOrgIdVaultShares) | **Get** /orgs/{org_id}/vault/shares | List the org&#39;s secret shares
 [**GetServiceAccountsSaIdAccessGrants**](VaultAPI.md#GetServiceAccountsSaIdAccessGrants) | **Get** /service-accounts/{sa_id}/access-grants | List access grants for a service account
 [**GetServiceAccountsSaIdAccessGrantsMe**](VaultAPI.md#GetServiceAccountsSaIdAccessGrantsMe) | **Get** /service-accounts/{sa_id}/access-grants/me | Check my access to a service account
-[**PostApiV1VaultJitApprove**](VaultAPI.md#PostApiV1VaultJitApprove) | **Post** /api/v1/vault/jit-approve | Approve or deny JIT access request
-[**PostApiV1VaultJitRequest**](VaultAPI.md#PostApiV1VaultJitRequest) | **Post** /api/v1/vault/jit-request | Create JIT access request
+[**PostApiV1VaultJitApprove**](VaultAPI.md#PostApiV1VaultJitApprove) | **Post** /vault/jit-approve | Approve or deny JIT access request
+[**PostApiV1VaultJitRequest**](VaultAPI.md#PostApiV1VaultJitRequest) | **Post** /vault/jit-request | Create JIT access request
 [**PostOrgsOrgIdVaultAccessGrants**](VaultAPI.md#PostOrgsOrgIdVaultAccessGrants) | **Post** /orgs/{org_id}/vault/access-grants | Grant a member org-wide vault access
 [**PostOrgsOrgIdVaultMachinesAgentIdRotateHeldSecrets**](VaultAPI.md#PostOrgsOrgIdVaultMachinesAgentIdRotateHeldSecrets) | **Post** /orgs/{org_id}/vault/machines/{agent_id}/rotate-held-secrets | Rotate the secrets a machine holds (issue #4030, A11 — the tab&#39;s only write)
 [**PostOrgsOrgIdVaultRentals**](VaultAPI.md#PostOrgsOrgIdVaultRentals) | **Post** /orgs/{org_id}/vault/rentals | Mint an operation-scoped vault secret rental (issue #4027, D3)

@@ -487,6 +487,31 @@ carry for execute-time re-verification).
 	GetClustersIdVirtualMachinesVmIdRemoveImpactExecute(r ApiGetClustersIdVirtualMachinesVmIdRemoveImpactRequest) (*ServicesImpactResponse, *http.Response, error)
 
 	/*
+	GetClustersIdWebsiteAccess The platform's Website Access answer and its outside check
+
+	BAR-8360 (BAR-8368's addendum): the answer to the setup
+wizard's Website Access question ("How does internet
+traffic reach your application platform?") — which of
+public_ips / load_balancer / tunnel was given, plus the
+outside check's result for that answer: whether the
+checked ports answered the platform's probe, and on a
+failure the named warning with the fix. Unanswered is an
+honest empty 200. Read-only: the per-arrival check sources
+(the gateway publish probe, the load balancer's
+one-time-token check) own every verdict; this endpoint
+never runs a probe.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Cluster ID
+	@return ApiGetClustersIdWebsiteAccessRequest
+	*/
+	GetClustersIdWebsiteAccess(ctx context.Context, id int32) ApiGetClustersIdWebsiteAccessRequest
+
+	// GetClustersIdWebsiteAccessExecute executes the request
+	//  @return HandlersClusterWebsiteAccessView
+	GetClustersIdWebsiteAccessExecute(r ApiGetClustersIdWebsiteAccessRequest) (*HandlersClusterWebsiteAccessView, *http.Response, error)
+
+	/*
 	GetClustersNew Get cluster creation options
 
 	Get available configuration options for creating a cluster with the specified provider
@@ -761,6 +786,29 @@ No side effects, no guest contact.
 	// PostClustersRoleRecommendationsExecute executes the request
 	//  @return ServicesRoleRecommendationResponse
 	PostClustersRoleRecommendationsExecute(r ApiPostClustersRoleRecommendationsRequest) (*ServicesRoleRecommendationResponse, *http.Response, error)
+
+	/*
+	PutClustersIdWebsiteAccess Set the platform's Website Access answer
+
+	BAR-8360 (BAR-8368's addendum): record the answer to the
+setup wizard's Website Access question — which of
+public_ips / load_balancer / tunnel the customer chose;
+a tunnel answer names its provider (bmc, cloudflare or
+ngrok), a non-tunnel answer carries none. The answer
+persists cluster-scoped next to the arrival publish
+shape, so the platform's own mint gate can read it later;
+setting it alone hands out nothing. Re-setting replaces
+the answer.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Cluster ID
+	@return ApiPutClustersIdWebsiteAccessRequest
+	*/
+	PutClustersIdWebsiteAccess(ctx context.Context, id int32) ApiPutClustersIdWebsiteAccessRequest
+
+	// PutClustersIdWebsiteAccessExecute executes the request
+	//  @return HandlersClusterWebsiteAccessView
+	PutClustersIdWebsiteAccessExecute(r ApiPutClustersIdWebsiteAccessRequest) (*HandlersClusterWebsiteAccessView, *http.Response, error)
 }
 
 // ClustersAPIService ClustersAPI service
@@ -806,7 +854,7 @@ func (a *ClustersAPIService) DeleteApiV1ClustersIdLoadBalancerExecute(r ApiDelet
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/clusters/{id}/load-balancer"
+	localVarPath := localBasePath + "/clusters/{id}/load-balancer"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -829,6 +877,20 @@ func (a *ClustersAPIService) DeleteApiV1ClustersIdLoadBalancerExecute(r ApiDelet
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
@@ -1397,7 +1459,7 @@ func (a *ClustersAPIService) GetApiV1ClustersIdLoadBalancerExecute(r ApiGetApiV1
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/clusters/{id}/load-balancer"
+	localVarPath := localBasePath + "/clusters/{id}/load-balancer"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -1420,6 +1482,20 @@ func (a *ClustersAPIService) GetApiV1ClustersIdLoadBalancerExecute(r ApiGetApiV1
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
@@ -4783,6 +4859,179 @@ func (a *ClustersAPIService) GetClustersIdVirtualMachinesVmIdRemoveImpactExecute
 	return localVarReturnValue, localVarHTTPResponse, nil
 }
 
+type ApiGetClustersIdWebsiteAccessRequest struct {
+	ctx context.Context
+	ApiService ClustersAPI
+	id int32
+}
+
+func (r ApiGetClustersIdWebsiteAccessRequest) Execute() (*HandlersClusterWebsiteAccessView, *http.Response, error) {
+	return r.ApiService.GetClustersIdWebsiteAccessExecute(r)
+}
+
+/*
+GetClustersIdWebsiteAccess The platform's Website Access answer and its outside check
+
+BAR-8360 (BAR-8368's addendum): the answer to the setup
+wizard's Website Access question ("How does internet
+traffic reach your application platform?") — which of
+public_ips / load_balancer / tunnel was given, plus the
+outside check's result for that answer: whether the
+checked ports answered the platform's probe, and on a
+failure the named warning with the fix. Unanswered is an
+honest empty 200. Read-only: the per-arrival check sources
+(the gateway publish probe, the load balancer's
+one-time-token check) own every verdict; this endpoint
+never runs a probe.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Cluster ID
+ @return ApiGetClustersIdWebsiteAccessRequest
+*/
+func (a *ClustersAPIService) GetClustersIdWebsiteAccess(ctx context.Context, id int32) ApiGetClustersIdWebsiteAccessRequest {
+	return ApiGetClustersIdWebsiteAccessRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersClusterWebsiteAccessView
+func (a *ClustersAPIService) GetClustersIdWebsiteAccessExecute(r ApiGetClustersIdWebsiteAccessRequest) (*HandlersClusterWebsiteAccessView, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersClusterWebsiteAccessView
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ClustersAPIService.GetClustersIdWebsiteAccess")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{id}/website-access"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiGetClustersNewRequest struct {
 	ctx context.Context
 	ApiService ClustersAPI
@@ -5182,7 +5431,7 @@ func (a *ClustersAPIService) PostApiV1ClustersIdLoadBalancerExecute(r ApiPostApi
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/clusters/{id}/load-balancer"
+	localVarPath := localBasePath + "/clusters/{id}/load-balancer"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -5211,6 +5460,20 @@ func (a *ClustersAPIService) PostApiV1ClustersIdLoadBalancerExecute(r ApiPostApi
 	}
 	// body params
 	localVarPostBody = r.body
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -5316,7 +5579,7 @@ func (a *ClustersAPIService) PostApiV1ClustersIdLoadBalancerVerifyExecute(r ApiP
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/clusters/{id}/load-balancer/verify"
+	localVarPath := localBasePath + "/clusters/{id}/load-balancer/verify"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -5342,6 +5605,20 @@ func (a *ClustersAPIService) PostApiV1ClustersIdLoadBalancerVerifyExecute(r ApiP
 	}
 	// body params
 	localVarPostBody = r.body
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -7338,6 +7615,189 @@ func (a *ClustersAPIService) PostClustersRoleRecommendationsExecute(r ApiPostClu
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPutClustersIdWebsiteAccessRequest struct {
+	ctx context.Context
+	ApiService ClustersAPI
+	id int32
+	body *HandlersSetClusterWebsiteAccessBody
+}
+
+// The Website Access answer
+func (r ApiPutClustersIdWebsiteAccessRequest) Body(body HandlersSetClusterWebsiteAccessBody) ApiPutClustersIdWebsiteAccessRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiPutClustersIdWebsiteAccessRequest) Execute() (*HandlersClusterWebsiteAccessView, *http.Response, error) {
+	return r.ApiService.PutClustersIdWebsiteAccessExecute(r)
+}
+
+/*
+PutClustersIdWebsiteAccess Set the platform's Website Access answer
+
+BAR-8360 (BAR-8368's addendum): record the answer to the
+setup wizard's Website Access question — which of
+public_ips / load_balancer / tunnel the customer chose;
+a tunnel answer names its provider (bmc, cloudflare or
+ngrok), a non-tunnel answer carries none. The answer
+persists cluster-scoped next to the arrival publish
+shape, so the platform's own mint gate can read it later;
+setting it alone hands out nothing. Re-setting replaces
+the answer.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Cluster ID
+ @return ApiPutClustersIdWebsiteAccessRequest
+*/
+func (a *ClustersAPIService) PutClustersIdWebsiteAccess(ctx context.Context, id int32) ApiPutClustersIdWebsiteAccessRequest {
+	return ApiPutClustersIdWebsiteAccessRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersClusterWebsiteAccessView
+func (a *ClustersAPIService) PutClustersIdWebsiteAccessExecute(r ApiPutClustersIdWebsiteAccessRequest) (*HandlersClusterWebsiteAccessView, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPut
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersClusterWebsiteAccessView
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ClustersAPIService.PutClustersIdWebsiteAccess")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{id}/website-access"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

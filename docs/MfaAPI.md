@@ -4,10 +4,10 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**GetApiV1MfaStatus**](MfaAPI.md#GetApiV1MfaStatus) | **Get** /api/v1/mfa/status | Get MFA status
-[**PostApiV1MfaDisable**](MfaAPI.md#PostApiV1MfaDisable) | **Post** /api/v1/mfa/disable | Disable own MFA
-[**PostApiV1MfaSetup**](MfaAPI.md#PostApiV1MfaSetup) | **Post** /api/v1/mfa/setup | Setup MFA (generate TOTP secret)
-[**PostApiV1MfaVerify**](MfaAPI.md#PostApiV1MfaVerify) | **Post** /api/v1/mfa/verify | Verify MFA (enable MFA + issue backup codes)
+[**GetApiV1MfaStatus**](MfaAPI.md#GetApiV1MfaStatus) | **Get** /mfa/status | Get MFA status
+[**PostApiV1MfaDisable**](MfaAPI.md#PostApiV1MfaDisable) | **Post** /mfa/disable | Disable own MFA
+[**PostApiV1MfaSetup**](MfaAPI.md#PostApiV1MfaSetup) | **Post** /mfa/setup | Setup MFA (generate TOTP secret)
+[**PostApiV1MfaVerify**](MfaAPI.md#PostApiV1MfaVerify) | **Post** /mfa/verify | Verify MFA (enable MFA + issue backup codes)
 
 
 

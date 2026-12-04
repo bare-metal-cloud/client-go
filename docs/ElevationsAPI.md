@@ -4,15 +4,15 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**DeleteApiV1OrgsOrgIdElevationApproversUserId**](ElevationsAPI.md#DeleteApiV1OrgsOrgIdElevationApproversUserId) | **Delete** /api/v1/orgs/{org_id}/elevation-approvers/{user_id} | Remove an elevation approver
-[**GetApiV1OrgsOrgIdElevationApprovers**](ElevationsAPI.md#GetApiV1OrgsOrgIdElevationApprovers) | **Get** /api/v1/orgs/{org_id}/elevation-approvers | List elevation approvers
-[**GetApiV1OrgsOrgIdElevations**](ElevationsAPI.md#GetApiV1OrgsOrgIdElevations) | **Get** /api/v1/orgs/{org_id}/elevations | List admin elevations
-[**GetApiV1OrgsOrgIdElevationsCurrent**](ElevationsAPI.md#GetApiV1OrgsOrgIdElevationsCurrent) | **Get** /api/v1/orgs/{org_id}/elevations/current | Current admin elevation
-[**PostApiV1OrgsOrgIdElevations**](ElevationsAPI.md#PostApiV1OrgsOrgIdElevations) | **Post** /api/v1/orgs/{org_id}/elevations | Request admin elevation
-[**PostApiV1OrgsOrgIdElevationsIdApprove**](ElevationsAPI.md#PostApiV1OrgsOrgIdElevationsIdApprove) | **Post** /api/v1/orgs/{org_id}/elevations/{id}/approve | Approve admin elevation
-[**PostApiV1OrgsOrgIdElevationsIdDeny**](ElevationsAPI.md#PostApiV1OrgsOrgIdElevationsIdDeny) | **Post** /api/v1/orgs/{org_id}/elevations/{id}/deny | Deny admin elevation
-[**PostApiV1OrgsOrgIdElevationsIdEnd**](ElevationsAPI.md#PostApiV1OrgsOrgIdElevationsIdEnd) | **Post** /api/v1/orgs/{org_id}/elevations/{id}/end | End or cancel admin elevation
-[**PutApiV1OrgsOrgIdElevationApproversUserId**](ElevationsAPI.md#PutApiV1OrgsOrgIdElevationApproversUserId) | **Put** /api/v1/orgs/{org_id}/elevation-approvers/{user_id} | Add an elevation approver
+[**DeleteApiV1OrgsOrgIdElevationApproversUserId**](ElevationsAPI.md#DeleteApiV1OrgsOrgIdElevationApproversUserId) | **Delete** /orgs/{org_id}/elevation-approvers/{user_id} | Remove an elevation approver
+[**GetApiV1OrgsOrgIdElevationApprovers**](ElevationsAPI.md#GetApiV1OrgsOrgIdElevationApprovers) | **Get** /orgs/{org_id}/elevation-approvers | List elevation approvers
+[**GetApiV1OrgsOrgIdElevations**](ElevationsAPI.md#GetApiV1OrgsOrgIdElevations) | **Get** /orgs/{org_id}/elevations | List admin elevations
+[**GetApiV1OrgsOrgIdElevationsCurrent**](ElevationsAPI.md#GetApiV1OrgsOrgIdElevationsCurrent) | **Get** /orgs/{org_id}/elevations/current | Current admin elevation
+[**PostApiV1OrgsOrgIdElevations**](ElevationsAPI.md#PostApiV1OrgsOrgIdElevations) | **Post** /orgs/{org_id}/elevations | Request admin elevation
+[**PostApiV1OrgsOrgIdElevationsIdApprove**](ElevationsAPI.md#PostApiV1OrgsOrgIdElevationsIdApprove) | **Post** /orgs/{org_id}/elevations/{id}/approve | Approve admin elevation
+[**PostApiV1OrgsOrgIdElevationsIdDeny**](ElevationsAPI.md#PostApiV1OrgsOrgIdElevationsIdDeny) | **Post** /orgs/{org_id}/elevations/{id}/deny | Deny admin elevation
+[**PostApiV1OrgsOrgIdElevationsIdEnd**](ElevationsAPI.md#PostApiV1OrgsOrgIdElevationsIdEnd) | **Post** /orgs/{org_id}/elevations/{id}/end | End or cancel admin elevation
+[**PutApiV1OrgsOrgIdElevationApproversUserId**](ElevationsAPI.md#PutApiV1OrgsOrgIdElevationApproversUserId) | **Put** /orgs/{org_id}/elevation-approvers/{user_id} | Add an elevation approver
 
 
 

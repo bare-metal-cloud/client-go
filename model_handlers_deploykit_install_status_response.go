@@ -39,6 +39,8 @@ type HandlersDeploykitInstallStatusResponse struct {
 	Install *string `json:"install,omitempty"`
 	// Labels is the record's movable label pointers (story 149.6, additive and omitempty): name → revision (\"next\", \"staging\" — the deploykit label law), served verbatim so the deploy timeline's revision cards can join the labels by revision number. A record with no labels serves no key at all (the pre-149.6 shape).
 	Labels []EngineLabel `json:"labels,omitempty"`
+	// ManagedByStack is the managed-slot marker (BAR-9385, additive and omitempty): the OWNING STACK's install name when THIS install is a managed slot's provisioning. The status page reads it to branch the teardown affordance to the stack surface's failed-slot removal (the fence fences the install-scoped verbs; the status route is the read that shows why). Absent on plain installs.
+	ManagedByStack *string `json:"managed_by_stack,omitempty"`
 	// Revisions is the per-revision provenance surface (story 143.3, additive and omitempty): every revision's bundle identity and provenance, with the CI build subject beside the revisions that carry one. A nil Build is the MANUAL subject — never inherited (Law 12b): a panel deploy after a CI deploy renders the manual subject on its own revision while the CI revision keeps its own. The panel's rollback affordance reads the CI-stamped numbers off this list.
 	Revisions []HandlersDeploykitRevisionStatus `json:"revisions,omitempty"`
 	// Slots is the stack view's slot panel (epic managed-xyz story 5b, issue #4085, additive and omitempty): the stack's managed slots with the SERVER-AUTHORED action list — the rotate action renders from here, never invented client-side. Absent on a stack that declares no slots.
@@ -480,6 +482,38 @@ func (o *HandlersDeploykitInstallStatusResponse) SetLabels(v []EngineLabel) {
 	o.Labels = v
 }
 
+// GetManagedByStack returns the ManagedByStack field value if set, zero value otherwise.
+func (o *HandlersDeploykitInstallStatusResponse) GetManagedByStack() string {
+	if o == nil || IsNil(o.ManagedByStack) {
+		var ret string
+		return ret
+	}
+	return *o.ManagedByStack
+}
+
+// GetManagedByStackOk returns a tuple with the ManagedByStack field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDeploykitInstallStatusResponse) GetManagedByStackOk() (*string, bool) {
+	if o == nil || IsNil(o.ManagedByStack) {
+		return nil, false
+	}
+	return o.ManagedByStack, true
+}
+
+// HasManagedByStack returns a boolean if a field has been set.
+func (o *HandlersDeploykitInstallStatusResponse) HasManagedByStack() bool {
+	if o != nil && !IsNil(o.ManagedByStack) {
+		return true
+	}
+
+	return false
+}
+
+// SetManagedByStack gets a reference to the given string and assigns it to the ManagedByStack field.
+func (o *HandlersDeploykitInstallStatusResponse) SetManagedByStack(v string) {
+	o.ManagedByStack = &v
+}
+
 // GetRevisions returns the Revisions field value if set, zero value otherwise.
 func (o *HandlersDeploykitInstallStatusResponse) GetRevisions() []HandlersDeploykitRevisionStatus {
 	if o == nil || IsNil(o.Revisions) {
@@ -656,6 +690,9 @@ func (o HandlersDeploykitInstallStatusResponse) ToMap() (map[string]interface{},
 	}
 	if !IsNil(o.Labels) {
 		toSerialize["labels"] = o.Labels
+	}
+	if !IsNil(o.ManagedByStack) {
+		toSerialize["managed_by_stack"] = o.ManagedByStack
 	}
 	if !IsNil(o.Revisions) {
 		toSerialize["revisions"] = o.Revisions

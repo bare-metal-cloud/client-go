@@ -169,6 +169,8 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+      security:
+      - BearerAuth: []
       summary: List abuse-report queue items
       tags:
       - abuse
@@ -198,6 +200,8 @@ paths:
                 additionalProperties: true
                 type: object
           description: Not Found
+      security:
+      - BearerAuth: []
       summary: Get one abuse-report queue item
       tags:
       - abuse
@@ -2171,7 +2175,7 @@ paths:
       summary: Preview error page (504)
       tags:
       - test-error-preview
-  /api/v1/admin/agents:
+  /admin/agents:
     get:
       description: |-
         The DB-4 fleet read: every agent with org+VM linkage, the
@@ -2228,7 +2232,7 @@ paths:
       summary: List the agent fleet (platform admin)
       tags:
       - admin
-  /api/v1/admin/agents/{id}:
+  /admin/agents/{id}:
     get:
       description: |-
         The Screen-D drill-in: the agent row (same shape as the
@@ -2271,7 +2275,7 @@ paths:
       summary: One agent's fleet detail (platform admin)
       tags:
       - admin
-  /api/v1/admin/agents/{id}/force-delete:
+  /admin/agents/{id}/force-delete:
     post:
       description: |-
         The dashboard force-delete: runs the 1:1 pinned-pair unwind
@@ -2344,7 +2348,7 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: body
-  /api/v1/admin/audit-events:
+  /admin/audit-events:
     get:
       description: |-
         The platform audit home, plus the impersonated rows of the org
@@ -2437,7 +2441,7 @@ paths:
       summary: List platform audit events (platform admin)
       tags:
       - admin
-  /api/v1/admin/backup/orgs/{org_id}/entitlement:
+  /admin/backup/orgs/{org_id}/entitlement:
     get:
       description: |-
         Reads the org's backup entitlement state. Absence of a row is
@@ -2530,7 +2534,7 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: request
-  /api/v1/admin/cloudflare/capacity:
+  /admin/cloudflare/capacity:
     get:
       description: "One honest read of the ONE platform Cloudflare account's capacity:\
         \ DNS records used vs the apps zone's plan limit, live tunnels vs the account's\
@@ -2565,7 +2569,7 @@ paths:
       summary: Platform Cloudflare account capacity (staff)
       tags:
       - admin
-  /api/v1/admin/clusters:
+  /admin/clusters:
     get:
       description: |-
         The Staff panel's cluster picker: id, name and owner
@@ -2592,7 +2596,7 @@ paths:
       summary: List clusters across orgs (platform admin)
       tags:
       - admin
-  /api/v1/admin/clusters/{id}/installs:
+  /admin/clusters/{id}/installs:
     get:
       description: |-
         One row per install on the cluster: name, status, owner
@@ -2646,7 +2650,7 @@ paths:
       summary: List one cluster's installs across orgs (platform admin)
       tags:
       - admin
-  /api/v1/admin/clusters/{id}/installs/{install}:
+  /admin/clusters/{id}/installs/{install}:
     delete:
       description: |-
         The platform-admin keep-data teardown — the SAME shared
@@ -2731,7 +2735,7 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: body
-  /api/v1/admin/databases:
+  /admin/databases:
     get:
       description: |-
         The Staff panel's Databases register: one row per
@@ -2768,7 +2772,7 @@ paths:
       summary: List every organization's databases (platform admin)
       tags:
       - admin
-  /api/v1/admin/deploy-triage:
+  /admin/deploy-triage:
     get:
       description: |-
         The failure queue across orgs with attribution (discovery
@@ -2799,7 +2803,7 @@ paths:
       summary: Cross-org failed-deploy triage list (platform admin)
       tags:
       - admin
-  /api/v1/admin/deploy-triage/jobs/{job_id}:
+  /admin/deploy-triage/jobs/{job_id}:
     get:
       description: |-
         One job's status, per-step state, and the per-attempt retry
@@ -2835,7 +2839,7 @@ paths:
       summary: Job debugger by id across orgs (platform admin)
       tags:
       - admin
-  /api/v1/admin/monitoring/orgs/{org_id}/entitlement:
+  /admin/monitoring/orgs/{org_id}/entitlement:
     get:
       description: |-
         Resolves the org's effective subject limit, retention window,
@@ -2876,7 +2880,7 @@ paths:
       summary: Get an org's effective monitoring entitlement (admin)
       tags:
       - admin
-  /api/v1/admin/monitoring/orgs/{org_id}/exemption:
+  /admin/monitoring/orgs/{org_id}/exemption:
     put:
       description: |-
         The boundary-based grandfathering mechanics (story AC4,
@@ -2927,7 +2931,7 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: request
-  /api/v1/admin/monitoring/orgs/{org_id}/limits:
+  /admin/monitoring/orgs/{org_id}/limits:
     put:
       description: |-
         Upserts the org's monitoring_subjects and
@@ -2977,7 +2981,7 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: request
-  /api/v1/admin/orgs:
+  /admin/orgs:
     get:
       description: |-
         The Customers explorer org page (mockup Screen B). Searchable
@@ -3024,7 +3028,7 @@ paths:
       summary: List organizations across orgs (platform admin)
       tags:
       - admin
-  /api/v1/admin/overview/fleet:
+  /admin/overview/fleet:
     get:
       description: "One counters payload: organizations, users (+ MFA-enrolled subset),\
         \ clusters, virtual machines (+ unreachable subset), registered vs connected\
@@ -3048,7 +3052,7 @@ paths:
       summary: Admin Overview fleet counters (platform admin)
       tags:
       - admin
-  /api/v1/admin/overview/health:
+  /admin/overview/health:
     get:
       description: "One aggregation payload covering PostgreSQL, Redis Sentinel, Temporal,\
         \ Headscale, agent-service, the workers process, and the Cloudflare edge —\
@@ -3073,7 +3077,7 @@ paths:
       summary: Admin Overview health strip (platform admin)
       tags:
       - admin
-  /api/v1/admin/overview/sensors:
+  /admin/overview/sensors:
     get:
       description: "The full platform_sensors read plus watchdog staleness, VM-watchdog\
         \ bell counts, metrics-collector freshness, and the dead-man candidate count.\
@@ -3097,7 +3101,7 @@ paths:
       summary: Admin Overview sensors row (platform admin)
       tags:
       - admin
-  /api/v1/admin/overview/work:
+  /admin/overview/work:
     get:
       description: "Asynq per-queue state (deep-linking /admin/jobs), Temporal open\
         \ workflow counts per task queue, and the dead-man sweep's stuck-transition\
@@ -3121,7 +3125,7 @@ paths:
       summary: Admin Overview work-in-flight board (platform admin)
       tags:
       - admin
-  /api/v1/admin/platform/runner-images:
+  /admin/platform/runner-images:
     get:
       description: |-
         The platform's bootable OS image catalogue, image_id ASC: id, version,
@@ -3163,7 +3167,7 @@ paths:
       summary: List the base image catalogue (platform admin)
       tags:
       - admin
-  /api/v1/admin/users:
+  /admin/users:
     get:
       description: |-
         The Customers explorer user list. Status is the derived set
@@ -3209,7 +3213,7 @@ paths:
       summary: List users across orgs (platform admin)
       tags:
       - admin
-  /api/v1/admin/users/{id}/mfa/disable:
+  /admin/users/{id}/mfa/disable:
     post:
       description: Force-disable MFA for a user. Requires admin role. No TOTP code
         needed.
@@ -3263,7 +3267,7 @@ paths:
       summary: Admin force-disable user MFA
       tags:
       - admin
-  /api/v1/admin/vault/rotation-health:
+  /admin/vault/rotation-health:
     get:
       description: "Returns current SMK state, blob version counts, and last rotation\
         \ timestamp. Requires admin role."
@@ -3286,7 +3290,7 @@ paths:
       summary: SMK rotation health check
       tags:
       - admin-vault
-  /api/v1/admin/vault/rotation-status:
+  /admin/vault/rotation-status:
     get:
       description: "Returns recent rotation events, current key state, and whether\
         \ blobs need rewrap. Requires admin role."
@@ -3309,7 +3313,7 @@ paths:
       summary: SMK rotation status
       tags:
       - admin-vault
-  /api/v1/auth/login/email-link:
+  /auth/login/email-link:
     get:
       description: "Consumes a single-use email login link (sha256 match, unexpired,\
         \ unused), mints the full session bypassing TOTP, and redirects to the frontend\
@@ -3332,7 +3336,7 @@ paths:
       summary: Complete login via one-time emailed link
       tags:
       - auth
-  /api/v1/auth/login/mfa:
+  /auth/login/mfa:
     post:
       description: "Validate challenge token and TOTP code, create full session with\
         \ mfa_verified=true"
@@ -3388,7 +3392,7 @@ paths:
       tags:
       - auth
       x-codegen-request-body-name: request
-  /api/v1/auth/mfa/email-link:
+  /auth/mfa/email-link:
     post:
       description: "Verifies the pending MFA challenge token and emails a single-use\
         \ login link (10-min TTL) to the user's verified account email. The challenge\
@@ -3455,7 +3459,7 @@ paths:
       tags:
       - auth
       x-codegen-request-body-name: request
-  /api/v1/auth/mfa/recover:
+  /auth/mfa/recover:
     post:
       description: Authenticate using a backup code instead of TOTP when device is
         lost. Creates a full session on success. Consumes the backup code (single-use).
@@ -3519,157 +3523,7 @@ paths:
       tags:
       - auth
       x-codegen-request-body-name: request
-  /api/v1/clusters/{id}/load-balancer:
-    delete:
-      operationId: DeleteApiV1ClustersIdLoad-balancer
-      parameters:
-      - description: Cluster ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
-          description: OK
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/fiber.Map'
-          description: Not Found
-      security:
-      - ApiKeyAuth: []
-      summary: Withdraw the cluster's own load balancer
-      tags:
-      - clusters
-    get:
-      operationId: GetApiV1ClustersIdLoad-balancer
-      parameters:
-      - description: Cluster ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
-          description: OK
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/fiber.Map'
-          description: Not Found
-      security:
-      - ApiKeyAuth: []
-      summary: Read the cluster's own load balancer
-      tags:
-      - clusters
-    post:
-      operationId: PostApiV1ClustersIdLoad-balancer
-      parameters:
-      - description: Cluster ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        description: "{address, tls_mode, client_ip_convention}"
-        required: true
-      responses:
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
-          description: Created
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/fiber.Map'
-          description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/fiber.Map'
-          description: Not Found
-      security:
-      - ApiKeyAuth: []
-      summary: Declare the cluster's own load balancer
-      tags:
-      - clusters
-      x-codegen-request-body-name: body
-  /api/v1/clusters/{id}/load-balancer/verify:
-    post:
-      operationId: PostApiV1ClustersIdLoad-balancerVerify
-      parameters:
-      - description: Cluster ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        description: "{edge_hostname}"
-        required: false
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
-          description: OK
-        "404":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/fiber.Map'
-          description: Not Found
-        "422":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/fiber.Map'
-          description: the typed refusal (code + sentence)
-        "429":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/fiber.Map'
-          description: Too Many Requests
-        "503":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/fiber.Map'
-          description: Service Unavailable
-      security:
-      - ApiKeyAuth: []
-      summary: Run the load balancer's one-time-token check
-      tags:
-      - clusters
-      x-codegen-request-body-name: body
-  /api/v1/mfa/disable:
+  /mfa/disable:
     post:
       description: Disable MFA for the authenticated user. Requires a valid current
         TOTP code.
@@ -3732,7 +3586,7 @@ paths:
       tags:
       - mfa
       x-codegen-request-body-name: request
-  /api/v1/mfa/setup:
+  /mfa/setup:
     post:
       description: "Generate a TOTP secret, SMK-encrypt it, persist to users.mfa_secret,\
         \ return QR URL + base32 secret"
@@ -3779,7 +3633,7 @@ paths:
       summary: Setup MFA (generate TOTP secret)
       tags:
       - mfa
-  /api/v1/mfa/status:
+  /mfa/status:
     get:
       description: Check if MFA is enabled for the current user
       operationId: GetApiV1MfaStatus
@@ -3803,7 +3657,7 @@ paths:
       summary: Get MFA status
       tags:
       - mfa
-  /api/v1/mfa/verify:
+  /mfa/verify:
     post:
       description: "Validate the TOTP code, enable MFA, generate and persist bcrypt-hashed\
         \ backup codes, return plaintext codes once"
@@ -3874,7 +3728,7 @@ paths:
       tags:
       - mfa
       x-codegen-request-body-name: request
-  /api/v1/multipass-vms/delete:
+  /multipass-vms/delete:
     post:
       description: Process a delete request from an agent
       operationId: PostApiV1Multipass-vmsDelete
@@ -3914,7 +3768,7 @@ paths:
       tags:
       - multipass_vms
       x-codegen-request-body-name: request
-  /api/v1/multipass-vms/sync:
+  /multipass-vms/sync:
     post:
       description: Process a sync message from an agent
       operationId: PostApiV1Multipass-vmsSync
@@ -3954,7 +3808,7 @@ paths:
       tags:
       - multipass_vms
       x-codegen-request-body-name: request
-  /api/v1/organizations/{org_id}/usage-measurement:
+  /organizations/{org_id}/usage-measurement:
     put:
       description: Turn the org's S3 usage measurement on or off (ADR-107 D3). Owner-tier
         and sudo-gated. The default is on.
@@ -4013,7 +3867,7 @@ paths:
       tags:
       - Organizations
       x-codegen-request-body-name: body
-  /api/v1/orgs/{org_id}/elevation-approvers:
+  /orgs/{org_id}/elevation-approvers:
     get:
       operationId: GetApiV1OrgsOrg_idElevation-approvers
       parameters:
@@ -4042,7 +3896,7 @@ paths:
       summary: List elevation approvers
       tags:
       - elevations
-  /api/v1/orgs/{org_id}/elevation-approvers/{user_id}:
+  /orgs/{org_id}/elevation-approvers/{user_id}:
     delete:
       operationId: DeleteApiV1OrgsOrg_idElevation-approversUser_id
       parameters:
@@ -4119,7 +3973,7 @@ paths:
       summary: Add an elevation approver
       tags:
       - elevations
-  /api/v1/orgs/{org_id}/elevations:
+  /orgs/{org_id}/elevations:
     get:
       operationId: GetApiV1OrgsOrg_idElevations
       parameters:
@@ -4208,7 +4062,7 @@ paths:
       tags:
       - elevations
       x-codegen-request-body-name: body
-  /api/v1/orgs/{org_id}/elevations/current:
+  /orgs/{org_id}/elevations/current:
     get:
       operationId: GetApiV1OrgsOrg_idElevationsCurrent
       parameters:
@@ -4231,7 +4085,7 @@ paths:
       summary: Current admin elevation
       tags:
       - elevations
-  /api/v1/orgs/{org_id}/elevations/{id}/approve:
+  /orgs/{org_id}/elevations/{id}/approve:
     post:
       operationId: PostApiV1OrgsOrg_idElevationsIdApprove
       parameters:
@@ -4271,7 +4125,7 @@ paths:
       summary: Approve admin elevation
       tags:
       - elevations
-  /api/v1/orgs/{org_id}/elevations/{id}/deny:
+  /orgs/{org_id}/elevations/{id}/deny:
     post:
       operationId: PostApiV1OrgsOrg_idElevationsIdDeny
       parameters:
@@ -4319,7 +4173,7 @@ paths:
       tags:
       - elevations
       x-codegen-request-body-name: body
-  /api/v1/orgs/{org_id}/elevations/{id}/end:
+  /orgs/{org_id}/elevations/{id}/end:
     post:
       operationId: PostApiV1OrgsOrg_idElevationsIdEnd
       parameters:
@@ -4359,7 +4213,7 @@ paths:
       summary: End or cancel admin elevation
       tags:
       - elevations
-  /api/v1/requirements:
+  /requirements:
     get:
       description: Returns the active account requirements and their per-user status
       operationId: GetApiV1Requirements
@@ -4391,7 +4245,7 @@ paths:
       summary: List onboarding requirements
       tags:
       - requirements
-  /api/v1/requirements/{key}/resolve:
+  /requirements/{key}/resolve:
     post:
       description: Fulfill an evidence-type requirement by submitting its payload
       operationId: PostApiV1RequirementsKeyResolve
@@ -4454,7 +4308,7 @@ paths:
       tags:
       - requirements
       x-codegen-request-body-name: body
-  /api/v1/requirements/{key}/skip:
+  /requirements/{key}/skip:
     post:
       description: Skip a skippable requirement for the current user
       operationId: PostApiV1RequirementsKeySkip
@@ -4509,7 +4363,7 @@ paths:
       summary: Skip a requirement
       tags:
       - requirements
-  /api/v1/runner/machine/verify/poll:
+  /runner/machine/verify/poll:
     get:
       description: "Long-polls this machine's verify-request queue: parks until a\
         \ webhook verify request arrives (the raw push plus the machine's own sealed\
@@ -4546,7 +4400,7 @@ paths:
       summary: Verify-relay long-poll (machine chain)
       tags:
       - runner-machine
-  /api/v1/runner/machine/verify/verdict:
+  /runner/machine/verify/verdict:
     post:
       description: Posts this machine's verdict for one verify request (the correlation
         id comes from the poll). Machine-poll credential IS the auth.
@@ -4595,7 +4449,7 @@ paths:
       tags:
       - runner-machine
       x-codegen-request-body-name: body
-  /api/v1/vault/jit-approve:
+  /vault/jit-approve:
     post:
       description: Admin approves/denies a JIT request with MFA
       operationId: PostApiV1VaultJit-approve
@@ -4674,7 +4528,7 @@ paths:
       tags:
       - vault
       x-codegen-request-body-name: request
-  /api/v1/vault/jit-request:
+  /vault/jit-request:
     post:
       description: Request temporary vault access via admin MFA approval
       operationId: PostApiV1VaultJit-request
@@ -4737,7 +4591,7 @@ paths:
       tags:
       - vault
       x-codegen-request-body-name: request
-  /api/v1/vault/jit-requests:
+  /vault/jit-requests:
     get:
       description: "Admin approval-queue snapshot: pending + recently resolved JIT\
         \ requests"
@@ -4768,7 +4622,7 @@ paths:
       summary: List JIT requests (admin)
       tags:
       - vault
-  /api/v1/vault/jit-status/{request_token}:
+  /vault/jit-status/{request_token}:
     get:
       description: Poll the status of a JIT access request
       operationId: GetApiV1VaultJit-statusRequest_token
@@ -11736,6 +11590,156 @@ paths:
       summary: Real-time latency between the cluster's nodes
       tags:
       - clusters
+  /clusters/{id}/load-balancer:
+    delete:
+      operationId: DeleteApiV1ClustersIdLoad-balancer
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Withdraw the cluster's own load balancer
+      tags:
+      - clusters
+    get:
+      operationId: GetApiV1ClustersIdLoad-balancer
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Read the cluster's own load balancer
+      tags:
+      - clusters
+    post:
+      operationId: PostApiV1ClustersIdLoad-balancer
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: "{address, tls_mode, client_ip_convention}"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Not Found
+      security:
+      - BearerAuth: []
+      summary: Declare the cluster's own load balancer
+      tags:
+      - clusters
+      x-codegen-request-body-name: body
+  /clusters/{id}/load-balancer/verify:
+    post:
+      operationId: PostApiV1ClustersIdLoad-balancerVerify
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: "{edge_hostname}"
+        required: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterLoadBalancerView'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: the typed refusal (code + sentence)
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Too Many Requests
+        "503":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/fiber.Map'
+          description: Service Unavailable
+      security:
+      - BearerAuth: []
+      summary: Run the load balancer's one-time-token check
+      tags:
+      - clusters
+      x-codegen-request-body-name: body
   /clusters/{id}/monitor-status:
     get:
       description: |-
@@ -12652,6 +12656,123 @@ paths:
       tags:
       - capacity
       x-codegen-request-body-name: request
+  /clusters/{id}/website-access:
+    get:
+      description: |-
+        BAR-8360 (BAR-8368's addendum): the answer to the setup
+        wizard's Website Access question ("How does internet
+        traffic reach your application platform?") — which of
+        public_ips / load_balancer / tunnel was given, plus the
+        outside check's result for that answer: whether the
+        checked ports answered the platform's probe, and on a
+        failure the named warning with the fix. Unanswered is an
+        honest empty 200. Read-only: the per-arrival check sources
+        (the gateway publish probe, the load balancer's
+        one-time-token check) own every verdict; this endpoint
+        never runs a probe.
+      operationId: GetClustersIdWebsite-access
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterWebsiteAccessView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: The platform's Website Access answer and its outside check
+      tags:
+      - clusters
+    put:
+      description: |-
+        BAR-8360 (BAR-8368's addendum): record the answer to the
+        setup wizard's Website Access question — which of
+        public_ips / load_balancer / tunnel the customer chose;
+        a tunnel answer names its provider (bmc, cloudflare or
+        ngrok), a non-tunnel answer carries none. The answer
+        persists cluster-scoped next to the arrival publish
+        shape, so the platform's own mint gate can read it later;
+        setting it alone hands out nothing. Re-setting replaces
+        the answer.
+      operationId: PutClustersIdWebsite-access
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              $ref: '#/components/schemas/handlers.SetClusterWebsiteAccessBody'
+        description: The Website Access answer
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ClusterWebsiteAccessView'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Set the platform's Website Access answer
+      tags:
+      - clusters
+      x-codegen-request-body-name: body
   /devices:
     get:
       description: "Returns a list of all devices registered to the current user,\
@@ -28855,13 +28976,13 @@ paths:
         \ rotate through the engine escrow: the fresh password is recorded before\
         \ the route answers, and the keep-data re-apply (async) lands it — the answer\
         \ carries the apply's job_id, and the row shows \"new password pending\" until\
-        \ the apply finishes. PostgreSQL's apply restarts the instances (rolling);\
-        \ MariaDB and MySQL change the password in place, without a restart. Until\
-        \ the apply finishes the current password keeps working; a failed apply names\
-        \ its reason on the row and the current password still connects. A family\
-        \ with no proven rotation mechanism answers 422 naming the reason; a deployed\
-        \ shape with no rotatable password answers 409; both change nothing. The route\
-        \ needs the maintainer role (a viewer gets 403 naming the missing role)."
+        \ the apply finishes. The apply changes the password in place, without restarting\
+        \ the database (BAR-9455: no engine restarts on this path). Until the apply\
+        \ finishes the current password keeps working; a failed apply names its reason\
+        \ on the row and the current password still connects. A family with no proven\
+        \ rotation mechanism answers 422 naming the reason; a deployed shape with\
+        \ no rotatable password answers 409; both change nothing. The route needs\
+        \ the maintainer role (a viewer gets 403 naming the missing role)."
       operationId: PostServicesDatabasesIdConnectionReset-password
       parameters:
       - description: Database ID
@@ -37387,6 +37508,37 @@ components:
         tunnel_name:
           type: string
       type: object
+    handlers.ClusterWebsiteAccessView:
+      example:
+        cluster_id: 0
+        set_at: set_at
+        tunnel_provider: tunnel_provider
+        set_by_user_id: 6
+        arrival: arrival
+        check: "{}"
+      properties:
+        arrival:
+          description: |-
+            Arrival is the stored answer: public_ips | load_balancer | tunnel
+            (empty when the question is unanswered — an honest empty 200).
+          type: string
+        check:
+          allOf:
+          - $ref: '#/components/schemas/handlers.WebsiteAccessCheckView'
+          description: |-
+            Check is the outside check's result for the stored answer; nil
+            while the question is unanswered.
+          type: object
+        cluster_id:
+          type: integer
+        set_at:
+          type: string
+        set_by_user_id:
+          type: integer
+        tunnel_provider:
+          description: TunnelProvider rides only on the tunnel answer.
+          type: string
+      type: object
     handlers.CreateAdminDatabaseRequest:
       properties:
         name:
@@ -42418,6 +42570,17 @@ components:
         network_id:
           type: string
       type: object
+    handlers.SetClusterWebsiteAccessBody:
+      properties:
+        arrival:
+          description: "Arrival is the answer: public_ips | load_balancer | tunnel."
+          type: string
+        tunnel_provider:
+          description: |-
+            TunnelProvider is the tunnel answer's provider sub-choice
+            (bmc | cloudflare | ngrok); refused on a non-tunnel answer.
+          type: string
+      type: object
     handlers.SetExemptionRequest:
       properties:
         exempt:
@@ -43468,6 +43631,30 @@ components:
           type: boolean
         verifying_agent_id:
           type: integer
+      type: object
+    handlers.WebsiteAccessCheckView:
+      properties:
+        ports_checked:
+          description: PortsChecked lists the ports the platform actually dialed.
+          items:
+            type: integer
+          type: array
+        ports_to_open:
+          description: |-
+            PortsToOpen lists the checked ports that did not answer (empty
+            unless state is fail).
+          items:
+            type: integer
+          type: array
+        state:
+          type: string
+        warning:
+          description: |-
+            Warning is the named warning on a fail — what is wrong and the
+            fix (empty otherwise). The public_ips fail carries the probe's own
+            text; a load_balancer fail carries the named refusal class and
+            names no port (ports_to_open stays empty — nothing was dialed).
+          type: string
       type: object
     handlers.abuseReportBody:
       properties:
@@ -44827,6 +45014,7 @@ components:
           install: install
           current_revision: 0
           status: status
+        managed_by_stack: managed_by_stack
         current_revision: 6
         display_name: display_name
         build_binding: "{}"
@@ -45013,6 +45201,15 @@ components:
           items:
             $ref: '#/components/schemas/engine.Label'
           type: array
+        managed_by_stack:
+          description: |-
+            ManagedByStack is the managed-slot marker (BAR-9385, additive and
+            omitempty): the OWNING STACK's install name when THIS install is a
+            managed slot's provisioning. The status page reads it to branch the
+            teardown affordance to the stack surface's failed-slot removal (the
+            fence fences the install-scoped verbs; the status route is the
+            read that shows why). Absent on plain installs.
+          type: string
         revisions:
           description: |-
             Revisions is the per-revision provenance surface (story 143.3,

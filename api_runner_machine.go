@@ -221,7 +221,7 @@ func (a *RunnerMachineAPIService) GetApiV1RunnerMachineVerifyPollExecute(r ApiGe
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/runner/machine/verify/poll"
+	localVarPath := localBasePath + "/runner/machine/verify/poll"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -648,7 +648,7 @@ func (a *RunnerMachineAPIService) PostApiV1RunnerMachineVerifyVerdictExecute(r A
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/runner/machine/verify/verdict"
+	localVarPath := localBasePath + "/runner/machine/verify/verdict"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

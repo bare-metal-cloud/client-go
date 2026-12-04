@@ -1210,7 +1210,7 @@ func (a *VaultAPIService) GetApiV1VaultJitRequestsExecute(r ApiGetApiV1VaultJitR
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/vault/jit-requests"
+	localVarPath := localBasePath + "/vault/jit-requests"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -1325,7 +1325,7 @@ func (a *VaultAPIService) GetApiV1VaultJitStatusRequestTokenExecute(r ApiGetApiV
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/vault/jit-status/{request_token}"
+	localVarPath := localBasePath + "/vault/jit-status/{request_token}"
 	localVarPath = strings.Replace(localVarPath, "{"+"request_token"+"}", url.PathEscape(parameterValueToString(r.requestToken, "requestToken")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -3138,7 +3138,7 @@ func (a *VaultAPIService) PostApiV1VaultJitApproveExecute(r ApiPostApiV1VaultJit
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/vault/jit-approve"
+	localVarPath := localBasePath + "/vault/jit-approve"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -3325,7 +3325,7 @@ func (a *VaultAPIService) PostApiV1VaultJitRequestExecute(r ApiPostApiV1VaultJit
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/vault/jit-request"
+	localVarPath := localBasePath + "/vault/jit-request"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

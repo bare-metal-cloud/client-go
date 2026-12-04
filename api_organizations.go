@@ -287,7 +287,7 @@ func (a *OrganizationsAPIService) PutApiV1OrganizationsOrgIdUsageMeasurementExec
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/organizations/{org_id}/usage-measurement"
+	localVarPath := localBasePath + "/organizations/{org_id}/usage-measurement"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)

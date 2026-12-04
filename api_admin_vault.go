@@ -93,7 +93,7 @@ func (a *AdminVaultAPIService) GetApiV1AdminVaultRotationHealthExecute(r ApiGetA
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/vault/rotation-health"
+	localVarPath := localBasePath + "/admin/vault/rotation-health"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -202,7 +202,7 @@ func (a *AdminVaultAPIService) GetApiV1AdminVaultRotationStatusExecute(r ApiGetA
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/vault/rotation-status"
+	localVarPath := localBasePath + "/admin/vault/rotation-status"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

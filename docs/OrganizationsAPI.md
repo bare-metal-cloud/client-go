@@ -5,7 +5,7 @@ All URIs are relative to *http://localhost:3001/api/v1*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**PostOrganizations**](OrganizationsAPI.md#PostOrganizations) | **Post** /organizations | Create an organisation (slug, default project and vault provisioned atomically)
-[**PutApiV1OrganizationsOrgIdUsageMeasurement**](OrganizationsAPI.md#PutApiV1OrganizationsOrgIdUsageMeasurement) | **Put** /api/v1/organizations/{org_id}/usage-measurement | Set the organization&#39;s usage-measurement toggle
+[**PutApiV1OrganizationsOrgIdUsageMeasurement**](OrganizationsAPI.md#PutApiV1OrganizationsOrgIdUsageMeasurement) | **Put** /organizations/{org_id}/usage-measurement | Set the organization&#39;s usage-measurement toggle
 
 
 

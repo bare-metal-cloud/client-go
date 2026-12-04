@@ -121,7 +121,7 @@ func (a *MfaAPIService) GetApiV1MfaStatusExecute(r ApiGetApiV1MfaStatusRequest) 
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/mfa/status"
+	localVarPath := localBasePath + "/mfa/status"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -251,7 +251,7 @@ func (a *MfaAPIService) PostApiV1MfaDisableExecute(r ApiPostApiV1MfaDisableReque
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/mfa/disable"
+	localVarPath := localBasePath + "/mfa/disable"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -409,7 +409,7 @@ func (a *MfaAPIService) PostApiV1MfaSetupExecute(r ApiPostApiV1MfaSetupRequest) 
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/mfa/setup"
+	localVarPath := localBasePath + "/mfa/setup"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -558,7 +558,7 @@ func (a *MfaAPIService) PostApiV1MfaVerifyExecute(r ApiPostApiV1MfaVerifyRequest
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/mfa/verify"
+	localVarPath := localBasePath + "/mfa/verify"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
