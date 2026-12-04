@@ -466,7 +466,7 @@ Name | Type | Description  | Notes
 
 ## GetServicesDatabasesId
 
-> GetServicesDatabasesId(ctx, id).Execute()
+> map[string]interface{} GetServicesDatabasesId(ctx, id).Execute()
 
 Get database details
 
@@ -487,11 +487,13 @@ func main() {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	r, err := apiClient.DatabasesAPI.GetServicesDatabasesId(context.Background(), id).Execute()
+	resp, r, err := apiClient.DatabasesAPI.GetServicesDatabasesId(context.Background(), id).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.GetServicesDatabasesId``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
+	// response from `GetServicesDatabasesId`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.GetServicesDatabasesId`: %v\n", resp)
 }
 ```
 
@@ -514,7 +516,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
- (empty response body)
+**map[string]interface{}**
 
 ### Authorization
 
@@ -523,7 +525,7 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: Not defined
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)

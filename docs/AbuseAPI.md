@@ -7,6 +7,10 @@ Method | HTTP request | Description
 [**GetAdminAbuseReports**](AbuseAPI.md#GetAdminAbuseReports) | **Get** /admin/abuse/reports | List abuse-report queue items
 [**GetAdminAbuseReportsId**](AbuseAPI.md#GetAdminAbuseReportsId) | **Get** /admin/abuse/reports/{id} | Get one abuse-report queue item
 [**PostAbuseReports**](AbuseAPI.md#PostAbuseReports) | **Post** /abuse/reports | Report an abusive application address
+[**PostAdminAbuseAddressesAddressRestore**](AbuseAPI.md#PostAdminAbuseAddressesAddressRestore) | **Post** /admin/abuse/addresses/{address}/restore | Restore a suspended app address
+[**PostAdminAbuseAddressesAddressSuspend**](AbuseAPI.md#PostAdminAbuseAddressesAddressSuspend) | **Post** /admin/abuse/addresses/{address}/suspend | Suspend an app address
+[**PostAdminAbuseOrgsOrgIdRestore**](AbuseAPI.md#PostAdminAbuseOrgsOrgIdRestore) | **Post** /admin/abuse/orgs/{org_id}/restore | Restore a suspended org&#39;s app addresses
+[**PostAdminAbuseOrgsOrgIdSuspend**](AbuseAPI.md#PostAdminAbuseOrgsOrgIdSuspend) | **Post** /admin/abuse/orgs/{org_id}/suspend | Suspend an org&#39;s app addresses
 
 
 
@@ -201,6 +205,294 @@ Other parameters are passed through a pointer to a apiPostAbuseReportsRequest st
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **body** | [**HandlersAbuseReportBody**](HandlersAbuseReportBody.md) | The report | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostAdminAbuseAddressesAddressRestore
+
+> map[string]interface{} PostAdminAbuseAddressesAddressRestore(ctx, address).Body(body).Execute()
+
+Restore a suspended app address
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	address := "address_example" // string | The app address (host, or a URL whose host is used)
+	body := *openapiclient.NewHandlersAppRestoreBody() // HandlersAppRestoreBody | The optional restore note
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.PostAdminAbuseAddressesAddressRestore(context.Background(), address).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.PostAdminAbuseAddressesAddressRestore``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostAdminAbuseAddressesAddressRestore`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.PostAdminAbuseAddressesAddressRestore`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**address** | **string** | The app address (host, or a URL whose host is used) | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostAdminAbuseAddressesAddressRestoreRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | [**HandlersAppRestoreBody**](HandlersAppRestoreBody.md) | The optional restore note | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostAdminAbuseAddressesAddressSuspend
+
+> map[string]interface{} PostAdminAbuseAddressesAddressSuspend(ctx, address).Body(body).Execute()
+
+Suspend an app address
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	address := "address_example" // string | The app address (host, or a URL whose host is used)
+	body := *openapiclient.NewHandlersAppSuspendBody() // HandlersAppSuspendBody | The suspension
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.PostAdminAbuseAddressesAddressSuspend(context.Background(), address).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.PostAdminAbuseAddressesAddressSuspend``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostAdminAbuseAddressesAddressSuspend`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.PostAdminAbuseAddressesAddressSuspend`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**address** | **string** | The app address (host, or a URL whose host is used) | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostAdminAbuseAddressesAddressSuspendRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | [**HandlersAppSuspendBody**](HandlersAppSuspendBody.md) | The suspension | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostAdminAbuseOrgsOrgIdRestore
+
+> map[string]interface{} PostAdminAbuseOrgsOrgIdRestore(ctx, orgId).Body(body).Execute()
+
+Restore a suspended org's app addresses
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	orgId := int32(56) // int32 | Organization id
+	body := *openapiclient.NewHandlersAppRestoreBody() // HandlersAppRestoreBody | The optional restore note
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.PostAdminAbuseOrgsOrgIdRestore(context.Background(), orgId).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.PostAdminAbuseOrgsOrgIdRestore``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostAdminAbuseOrgsOrgIdRestore`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.PostAdminAbuseOrgsOrgIdRestore`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**orgId** | **int32** | Organization id | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostAdminAbuseOrgsOrgIdRestoreRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | [**HandlersAppRestoreBody**](HandlersAppRestoreBody.md) | The optional restore note | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostAdminAbuseOrgsOrgIdSuspend
+
+> map[string]interface{} PostAdminAbuseOrgsOrgIdSuspend(ctx, orgId).Body(body).Execute()
+
+Suspend an org's app addresses
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	orgId := int32(56) // int32 | Organization id
+	body := *openapiclient.NewHandlersAppSuspendBody() // HandlersAppSuspendBody | The suspension
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.PostAdminAbuseOrgsOrgIdSuspend(context.Background(), orgId).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.PostAdminAbuseOrgsOrgIdSuspend``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostAdminAbuseOrgsOrgIdSuspend`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.PostAdminAbuseOrgsOrgIdSuspend`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**orgId** | **int32** | Organization id | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostAdminAbuseOrgsOrgIdSuspendRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | [**HandlersAppSuspendBody**](HandlersAppSuspendBody.md) | The suspension | 
 
 ### Return type
 

@@ -1,7 +1,7 @@
 {
   "swagger": "2.0",
   "info": {
-    "description": "API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Inventory: docs/agents/tenant-list-inventory.md.",
+    "description": "API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Database by-id routes (/services/databases/:id\u2026) enforce the same org membership and project access as the databases list and refuse with the identical tenant_list_forbidden body, so a database in a project you cannot list is not addressable by id. Inventory: docs/agents/tenant-list-inventory.md.",
     "title": "Bare Metal Cloud API",
     "termsOfService": "http://swagger.io/terms/",
     "contact": {
@@ -166,6 +166,276 @@
         "operationId": "DeleteAccess-grantsGrant_id"
       }
     },
+    "/admin/abuse/addresses/{address}/restore": {
+      "post": {
+        "description": "Lift an active address suspension (stamps lifted_at and the lifting staff user; the row is never deleted). An address covered by an active org suspension refuses \u2014 lift the org suspension instead. Requires MFA and the abuse:write scope.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Restore a suspended app address",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "The app address (host, or a URL whose host is used)",
+            "name": "address",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The optional restore note",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.appRestoreBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseAddressesAddressRestore"
+      }
+    },
+    "/admin/abuse/addresses/{address}/suspend": {
+      "post": {
+        "description": "Suspend one app address under the platform apps domain. The address must resolve to a live app (a host claim or a platform-minted edge hostname). Creates the suspension plus its per-address enforcement target; enforcement layers confirm asynchronously, so the response reports status \"suspending\" until they do. Optionally actions an abuse-queue report by id \u2014 the item must be the report for this address and still undecided. Requires MFA and the abuse:write scope.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Suspend an app address",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "The app address (host, or a URL whose host is used)",
+            "name": "address",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The suspension",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.appSuspendBody"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseAddressesAddressSuspend"
+      }
+    },
+    "/admin/abuse/orgs/{org_id}/restore": {
+      "post": {
+        "description": "Lift an active org suspension and every enforcement target it still holds (stamps lifted_at and the lifting staff user on each; rows are never deleted). Requires MFA and the abuse:write scope.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Restore a suspended org's app addresses",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization id",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The optional restore note",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.appRestoreBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseOrgsOrg_idRestore"
+      }
+    },
+    "/admin/abuse/orgs/{org_id}/suspend": {
+      "post": {
+        "description": "Suspend every public address of an org (its apps-domain names and platform-minted ingress hostnames) with one suspension row fanning out one enforcement target per address. Addresses assigned later are covered by the periodic reconcile; zero addresses is allowed (the reconcile picks those up too). One of the org's addresses already under an active address suspension refuses the whole write \u2014 nothing half-applies. Requires MFA and the abuse:write scope.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Suspend an org's app addresses",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization id",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The suspension",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.appSuspendBody"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseOrgsOrg_idSuspend"
+      }
+    },
     "/admin/abuse/reports": {
       "get": {
         "security": [
@@ -271,6 +541,51 @@
           }
         },
         "operationId": "GetAdminAbuseReportsId"
+      }
+    },
+    "/admin/cloudflare/capacity": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "One honest read of the ONE platform Cloudflare account's capacity: DNS records used vs the apps zone's plan limit, live tunnels vs the account's tunnel limit (BAR-8395). A half the account does not answer is omitted with a warning; both halves failing is a 502 whose body is the named unavailable refusal. Platform-admin only.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Platform Cloudflare account capacity (staff)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.adminCloudflareCapacityResponse"
+            }
+          },
+          "500": {
+            "description": "generic",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "502": {
+            "description": "the named unavailable refusal",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminCloudflareCapacity"
       }
     },
     "/admin/customers/explore": {
@@ -3100,48 +3415,6 @@
           }
         },
         "operationId": "PutApiV1AdminBackupOrgsOrg_idEntitlement"
-      }
-    },
-    "/admin/cloudflare/capacity": {
-      "get": {
-        "security": [
-          {
-            "BearerAuth": []
-          }
-        ],
-        "description": "One honest read of the ONE platform Cloudflare account's capacity: DNS records used vs the apps zone's plan limit, live tunnels vs the account's tunnel limit (BAR-8395). A half the account does not answer is omitted with a warning; both halves failing is a 502 whose body is the named unavailable refusal. Platform-admin only.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Platform Cloudflare account capacity (staff)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.adminCloudflareCapacityResponse"
-            }
-          },
-          "500": {
-            "description": "generic",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "502": {
-            "description": "the named unavailable refusal",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminCloudflareCapacity"
       }
     },
     "/admin/clusters": {
@@ -33487,7 +33760,18 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "GetServicesDatabasesId"
@@ -33530,6 +33814,13 @@
           },
           "400": {
             "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -33587,6 +33878,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -33651,6 +33949,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -33731,6 +34036,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -33806,6 +34118,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -33865,6 +34184,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -33933,6 +34259,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34013,6 +34346,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -34076,6 +34416,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34145,6 +34492,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -34208,6 +34562,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34311,6 +34672,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -34384,6 +34752,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34464,6 +34839,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -34534,6 +34916,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34621,6 +35010,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -34684,6 +35080,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34766,6 +35169,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -34833,6 +35243,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -34890,6 +35307,13 @@
           },
           "400": {
             "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35010,6 +35434,13 @@
               "$ref": "#/definitions/services.DatabaseConnectionInfo"
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -35055,6 +35486,13 @@
         "responses": {
           "200": {
             "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "project not accessible (tenant_list_forbidden) or role insufficient",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35147,6 +35585,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -35214,6 +35659,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -35276,7 +35728,7 @@
             }
           },
           "403": {
-            "description": "Foreign destination, or role below maintainer",
+            "description": "Foreign destination, role below maintainer, or caller cannot access the database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35409,6 +35861,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -35493,7 +35952,7 @@
             }
           },
           "403": {
-            "description": "Foreign destination, or role below maintainer",
+            "description": "Foreign destination, role below maintainer, or caller cannot access the database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35663,6 +36122,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -35727,6 +36193,13 @@
           },
           "400": {
             "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35800,6 +36273,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35885,7 +36365,7 @@
             }
           },
           "403": {
-            "description": "Foreign destination, or role below maintainer",
+            "description": "Foreign destination, role below maintainer, or caller cannot access the database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35952,6 +36432,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostServicesDatabasesIdScale-resources"
@@ -35997,6 +36484,13 @@
           },
           "400": {
             "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -36217,6 +36711,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostServicesDatabasesIdStart"
@@ -36262,6 +36763,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -36329,6 +36837,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "503": {
             "description": "Cluster lane did not answer within its bound (error_code: cluster_unreachable)",
             "schema": {
@@ -36386,6 +36901,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -49266,6 +49788,15 @@
             "$ref": "#/definitions/models.DatabaseBindingVar"
           }
         },
+        "cache_type": {
+          "description": "CacheType is the cache offer's variant (BAR-2024, FR-D-13 ruling 6\nplus Cluster at launch) \u2014 one of the schema's cache_types values;\nempty/omitted on a redis create means redis_standalone. Refused on\nnon-redis engines. The enums line keeps client-go and the CLI on\nboth values (review r1).",
+          "type": "string",
+          "enum": [
+            "redis_standalone",
+            "redis_cluster"
+          ],
+          "example": "redis_cluster"
+        },
         "cluster_id": {
           "type": "integer"
         },
@@ -49705,6 +50236,28 @@
     "handlers.adminInstallDeleteBody": {
       "type": "object",
       "properties": {
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.appRestoreBody": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.appSuspendBody": {
+      "type": "object",
+      "properties": {
+        "appeal_text": {
+          "type": "string"
+        },
+        "queue_item_id": {
+          "type": "integer"
+        },
         "reason": {
           "type": "string"
         }
@@ -50308,6 +50861,14 @@
           "items": {
             "$ref": "#/definitions/models.DatabaseBindingVar"
           }
+        },
+        "cache_type": {
+          "description": "CacheType carries the cache offer's variant (BAR-2024 story pass,\nFR-D-13 ruling 6 + Cluster at launch): redis rows are\nredis_standalone (the BAR-5321 single-instance bundle) or\nredis_cluster (the 6-node sharded bundle the catalog publishes as\n\"redis-cluster\"). The column's STORED default is the empty string:\na redis-flavored column default would stamp postgres and mariadb\nrows on insert too (review r1 \u2014 GORM omits a zero-valued field that\ncarries a default tag, so the column default landed under every\nengine and the API answered \"redis_standalone\" for a postgres row).\nThe migration backfills the pre-existing redis rows to\nredis_standalone, so every redis row keeps its meaning; non-redis\nrows store \"\" and answer \"\" on the wire (a non-redis create\ncarrying a cache_type is refused, the config gate). \"\" on a redis\nrow reads as standalone at every consumer: BeforeCreate normalizes\nit, the bundle router only switches on redis_cluster, and the day-2\nstop/start arm patches the cluster's StatefulSet instead of a\nDeployment (dbops).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/models.CacheType"
+            }
+          ]
         },
         "cluster_id": {
           "type": "integer"
@@ -52891,6 +53452,17 @@
         }
       }
     },
+    "models.CacheType": {
+      "type": "string",
+      "enum": [
+        "redis_standalone",
+        "redis_cluster"
+      ],
+      "x-enum-varnames": [
+        "CacheTypeRedisStandalone",
+        "CacheTypeRedisCluster"
+      ]
+    },
     "models.Cluster": {
       "type": "object",
       "properties": {
@@ -53246,6 +53818,14 @@
           "items": {
             "$ref": "#/definitions/models.DatabaseBindingVar"
           }
+        },
+        "cache_type": {
+          "description": "CacheType carries the cache offer's variant (BAR-2024 story pass,\nFR-D-13 ruling 6 + Cluster at launch): redis rows are\nredis_standalone (the BAR-5321 single-instance bundle) or\nredis_cluster (the 6-node sharded bundle the catalog publishes as\n\"redis-cluster\"). The column's STORED default is the empty string:\na redis-flavored column default would stamp postgres and mariadb\nrows on insert too (review r1 \u2014 GORM omits a zero-valued field that\ncarries a default tag, so the column default landed under every\nengine and the API answered \"redis_standalone\" for a postgres row).\nThe migration backfills the pre-existing redis rows to\nredis_standalone, so every redis row keeps its meaning; non-redis\nrows store \"\" and answer \"\" on the wire (a non-redis create\ncarrying a cache_type is refused, the config gate). \"\" on a redis\nrow reads as standalone at every consumer: BeforeCreate normalizes\nit, the bundle router only switches on redis_cluster, and the day-2\nstop/start arm patches the cluster's StatefulSet instead of a\nDeployment (dbops).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/models.CacheType"
+            }
+          ]
         },
         "cluster_id": {
           "type": "integer"

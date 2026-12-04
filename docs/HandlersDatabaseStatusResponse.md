@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **BackupEnabled** | Pointer to **bool** | Backups | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
 **BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES an application bound to this database reads its connection facts through. Platform defaults per engine at create; customer-editable before the app deploys. The password coordinate resolves to the row&#39;s named secret at bind time — the contract carries no value. | [optional] 
+**CacheType** | Pointer to [**ModelsCacheType**](ModelsCacheType.md) | CacheType carries the cache offer&#39;s variant (BAR-2024 story pass, FR-D-13 ruling 6 + Cluster at launch): redis rows are redis_standalone (the BAR-5321 single-instance bundle) or redis_cluster (the 6-node sharded bundle the catalog publishes as \&quot;redis-cluster\&quot;). The column&#39;s STORED default is the empty string: a redis-flavored column default would stamp postgres and mariadb rows on insert too (review r1 — GORM omits a zero-valued field that carries a default tag, so the column default landed under every engine and the API answered \&quot;redis_standalone\&quot; for a postgres row). The migration backfills the pre-existing redis rows to redis_standalone, so every redis row keeps its meaning; non-redis rows store \&quot;\&quot; and answer \&quot;\&quot; on the wire (a non-redis create carrying a cache_type is refused, the config gate). \&quot;\&quot; on a redis row reads as standalone at every consumer: BeforeCreate normalizes it, the bundle router only switches on redis_cluster, and the day-2 stop/start arm patches the cluster&#39;s StatefulSet instead of a Deployment (dbops). | [optional] 
 **ClusterId** | Pointer to **int32** |  | [optional] 
 **CpuLimit** | Pointer to **string** | e.g. 1000m | [optional] 
 **CpuRequest** | Pointer to **string** | Resource configuration | [optional] 
@@ -186,6 +187,31 @@ SetBindingEnv sets BindingEnv field to given value.
 `func (o *HandlersDatabaseStatusResponse) HasBindingEnv() bool`
 
 HasBindingEnv returns a boolean if a field has been set.
+
+### GetCacheType
+
+`func (o *HandlersDatabaseStatusResponse) GetCacheType() ModelsCacheType`
+
+GetCacheType returns the CacheType field if non-nil, zero value otherwise.
+
+### GetCacheTypeOk
+
+`func (o *HandlersDatabaseStatusResponse) GetCacheTypeOk() (*ModelsCacheType, bool)`
+
+GetCacheTypeOk returns a tuple with the CacheType field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCacheType
+
+`func (o *HandlersDatabaseStatusResponse) SetCacheType(v ModelsCacheType)`
+
+SetCacheType sets CacheType field to given value.
+
+### HasCacheType
+
+`func (o *HandlersDatabaseStatusResponse) HasCacheType() bool`
+
+HasCacheType returns a boolean if a field has been set.
 
 ### GetClusterId
 

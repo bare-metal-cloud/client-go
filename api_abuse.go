@@ -1,7 +1,7 @@
 /*
 Bare Metal Cloud API
 
-API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Inventory: docs/agents/tenant-list-inventory.md.
+API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Database by-id routes (/services/databases/:id…) enforce the same org membership and project access as the databases list and refuse with the identical tenant_list_forbidden body, so a database in a project you cannot list is not addressable by id. Inventory: docs/agents/tenant-list-inventory.md.
 
 API version: 1.0
 Contact: support@baremetalcloud.com
@@ -65,6 +65,66 @@ type AbuseAPI interface {
 	// PostAbuseReportsExecute executes the request
 	//  @return map[string]interface{}
 	PostAbuseReportsExecute(r ApiPostAbuseReportsRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	PostAdminAbuseAddressesAddressRestore Restore a suspended app address
+
+	Lift an active address suspension (stamps lifted_at and the lifting staff user; the row is never deleted). An address covered by an active org suspension refuses — lift the org suspension instead. Requires MFA and the abuse:write scope.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param address The app address (host, or a URL whose host is used)
+	@return ApiPostAdminAbuseAddressesAddressRestoreRequest
+	*/
+	PostAdminAbuseAddressesAddressRestore(ctx context.Context, address string) ApiPostAdminAbuseAddressesAddressRestoreRequest
+
+	// PostAdminAbuseAddressesAddressRestoreExecute executes the request
+	//  @return map[string]interface{}
+	PostAdminAbuseAddressesAddressRestoreExecute(r ApiPostAdminAbuseAddressesAddressRestoreRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	PostAdminAbuseAddressesAddressSuspend Suspend an app address
+
+	Suspend one app address under the platform apps domain. The address must resolve to a live app (a host claim or a platform-minted edge hostname). Creates the suspension plus its per-address enforcement target; enforcement layers confirm asynchronously, so the response reports status "suspending" until they do. Optionally actions an abuse-queue report by id — the item must be the report for this address and still undecided. Requires MFA and the abuse:write scope.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param address The app address (host, or a URL whose host is used)
+	@return ApiPostAdminAbuseAddressesAddressSuspendRequest
+	*/
+	PostAdminAbuseAddressesAddressSuspend(ctx context.Context, address string) ApiPostAdminAbuseAddressesAddressSuspendRequest
+
+	// PostAdminAbuseAddressesAddressSuspendExecute executes the request
+	//  @return map[string]interface{}
+	PostAdminAbuseAddressesAddressSuspendExecute(r ApiPostAdminAbuseAddressesAddressSuspendRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	PostAdminAbuseOrgsOrgIdRestore Restore a suspended org's app addresses
+
+	Lift an active org suspension and every enforcement target it still holds (stamps lifted_at and the lifting staff user on each; rows are never deleted). Requires MFA and the abuse:write scope.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param orgId Organization id
+	@return ApiPostAdminAbuseOrgsOrgIdRestoreRequest
+	*/
+	PostAdminAbuseOrgsOrgIdRestore(ctx context.Context, orgId int32) ApiPostAdminAbuseOrgsOrgIdRestoreRequest
+
+	// PostAdminAbuseOrgsOrgIdRestoreExecute executes the request
+	//  @return map[string]interface{}
+	PostAdminAbuseOrgsOrgIdRestoreExecute(r ApiPostAdminAbuseOrgsOrgIdRestoreRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	PostAdminAbuseOrgsOrgIdSuspend Suspend an org's app addresses
+
+	Suspend every public address of an org (its apps-domain names and platform-minted ingress hostnames) with one suspension row fanning out one enforcement target per address. Addresses assigned later are covered by the periodic reconcile; zero addresses is allowed (the reconcile picks those up too). One of the org's addresses already under an active address suspension refuses the whole write — nothing half-applies. Requires MFA and the abuse:write scope.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param orgId Organization id
+	@return ApiPostAdminAbuseOrgsOrgIdSuspendRequest
+	*/
+	PostAdminAbuseOrgsOrgIdSuspend(ctx context.Context, orgId int32) ApiPostAdminAbuseOrgsOrgIdSuspendRequest
+
+	// PostAdminAbuseOrgsOrgIdSuspendExecute executes the request
+	//  @return map[string]interface{}
+	PostAdminAbuseOrgsOrgIdSuspendExecute(r ApiPostAdminAbuseOrgsOrgIdSuspendRequest) (map[string]interface{}, *http.Response, error)
 }
 
 // AbuseAPIService AbuseAPI service
@@ -478,6 +538,616 @@ func (a *AbuseAPIService) PostAbuseReportsExecute(r ApiPostAbuseReportsRequest) 
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostAdminAbuseAddressesAddressRestoreRequest struct {
+	ctx context.Context
+	ApiService AbuseAPI
+	address string
+	body *HandlersAppRestoreBody
+}
+
+// The optional restore note
+func (r ApiPostAdminAbuseAddressesAddressRestoreRequest) Body(body HandlersAppRestoreBody) ApiPostAdminAbuseAddressesAddressRestoreRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiPostAdminAbuseAddressesAddressRestoreRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.PostAdminAbuseAddressesAddressRestoreExecute(r)
+}
+
+/*
+PostAdminAbuseAddressesAddressRestore Restore a suspended app address
+
+Lift an active address suspension (stamps lifted_at and the lifting staff user; the row is never deleted). An address covered by an active org suspension refuses — lift the org suspension instead. Requires MFA and the abuse:write scope.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param address The app address (host, or a URL whose host is used)
+ @return ApiPostAdminAbuseAddressesAddressRestoreRequest
+*/
+func (a *AbuseAPIService) PostAdminAbuseAddressesAddressRestore(ctx context.Context, address string) ApiPostAdminAbuseAddressesAddressRestoreRequest {
+	return ApiPostAdminAbuseAddressesAddressRestoreRequest{
+		ApiService: a,
+		ctx: ctx,
+		address: address,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *AbuseAPIService) PostAdminAbuseAddressesAddressRestoreExecute(r ApiPostAdminAbuseAddressesAddressRestoreRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AbuseAPIService.PostAdminAbuseAddressesAddressRestore")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/abuse/addresses/{address}/restore"
+	localVarPath = strings.Replace(localVarPath, "{"+"address"+"}", url.PathEscape(parameterValueToString(r.address, "address")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostAdminAbuseAddressesAddressSuspendRequest struct {
+	ctx context.Context
+	ApiService AbuseAPI
+	address string
+	body *HandlersAppSuspendBody
+}
+
+// The suspension
+func (r ApiPostAdminAbuseAddressesAddressSuspendRequest) Body(body HandlersAppSuspendBody) ApiPostAdminAbuseAddressesAddressSuspendRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiPostAdminAbuseAddressesAddressSuspendRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.PostAdminAbuseAddressesAddressSuspendExecute(r)
+}
+
+/*
+PostAdminAbuseAddressesAddressSuspend Suspend an app address
+
+Suspend one app address under the platform apps domain. The address must resolve to a live app (a host claim or a platform-minted edge hostname). Creates the suspension plus its per-address enforcement target; enforcement layers confirm asynchronously, so the response reports status "suspending" until they do. Optionally actions an abuse-queue report by id — the item must be the report for this address and still undecided. Requires MFA and the abuse:write scope.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param address The app address (host, or a URL whose host is used)
+ @return ApiPostAdminAbuseAddressesAddressSuspendRequest
+*/
+func (a *AbuseAPIService) PostAdminAbuseAddressesAddressSuspend(ctx context.Context, address string) ApiPostAdminAbuseAddressesAddressSuspendRequest {
+	return ApiPostAdminAbuseAddressesAddressSuspendRequest{
+		ApiService: a,
+		ctx: ctx,
+		address: address,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *AbuseAPIService) PostAdminAbuseAddressesAddressSuspendExecute(r ApiPostAdminAbuseAddressesAddressSuspendRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AbuseAPIService.PostAdminAbuseAddressesAddressSuspend")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/abuse/addresses/{address}/suspend"
+	localVarPath = strings.Replace(localVarPath, "{"+"address"+"}", url.PathEscape(parameterValueToString(r.address, "address")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostAdminAbuseOrgsOrgIdRestoreRequest struct {
+	ctx context.Context
+	ApiService AbuseAPI
+	orgId int32
+	body *HandlersAppRestoreBody
+}
+
+// The optional restore note
+func (r ApiPostAdminAbuseOrgsOrgIdRestoreRequest) Body(body HandlersAppRestoreBody) ApiPostAdminAbuseOrgsOrgIdRestoreRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiPostAdminAbuseOrgsOrgIdRestoreRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.PostAdminAbuseOrgsOrgIdRestoreExecute(r)
+}
+
+/*
+PostAdminAbuseOrgsOrgIdRestore Restore a suspended org's app addresses
+
+Lift an active org suspension and every enforcement target it still holds (stamps lifted_at and the lifting staff user on each; rows are never deleted). Requires MFA and the abuse:write scope.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param orgId Organization id
+ @return ApiPostAdminAbuseOrgsOrgIdRestoreRequest
+*/
+func (a *AbuseAPIService) PostAdminAbuseOrgsOrgIdRestore(ctx context.Context, orgId int32) ApiPostAdminAbuseOrgsOrgIdRestoreRequest {
+	return ApiPostAdminAbuseOrgsOrgIdRestoreRequest{
+		ApiService: a,
+		ctx: ctx,
+		orgId: orgId,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *AbuseAPIService) PostAdminAbuseOrgsOrgIdRestoreExecute(r ApiPostAdminAbuseOrgsOrgIdRestoreRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AbuseAPIService.PostAdminAbuseOrgsOrgIdRestore")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/abuse/orgs/{org_id}/restore"
+	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostAdminAbuseOrgsOrgIdSuspendRequest struct {
+	ctx context.Context
+	ApiService AbuseAPI
+	orgId int32
+	body *HandlersAppSuspendBody
+}
+
+// The suspension
+func (r ApiPostAdminAbuseOrgsOrgIdSuspendRequest) Body(body HandlersAppSuspendBody) ApiPostAdminAbuseOrgsOrgIdSuspendRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiPostAdminAbuseOrgsOrgIdSuspendRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.PostAdminAbuseOrgsOrgIdSuspendExecute(r)
+}
+
+/*
+PostAdminAbuseOrgsOrgIdSuspend Suspend an org's app addresses
+
+Suspend every public address of an org (its apps-domain names and platform-minted ingress hostnames) with one suspension row fanning out one enforcement target per address. Addresses assigned later are covered by the periodic reconcile; zero addresses is allowed (the reconcile picks those up too). One of the org's addresses already under an active address suspension refuses the whole write — nothing half-applies. Requires MFA and the abuse:write scope.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param orgId Organization id
+ @return ApiPostAdminAbuseOrgsOrgIdSuspendRequest
+*/
+func (a *AbuseAPIService) PostAdminAbuseOrgsOrgIdSuspend(ctx context.Context, orgId int32) ApiPostAdminAbuseOrgsOrgIdSuspendRequest {
+	return ApiPostAdminAbuseOrgsOrgIdSuspendRequest{
+		ApiService: a,
+		ctx: ctx,
+		orgId: orgId,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *AbuseAPIService) PostAdminAbuseOrgsOrgIdSuspendExecute(r ApiPostAdminAbuseOrgsOrgIdSuspendRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AbuseAPIService.PostAdminAbuseOrgsOrgIdSuspend")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/abuse/orgs/{org_id}/suspend"
+	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
