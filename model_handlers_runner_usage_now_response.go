@@ -1,7 +1,7 @@
 /*
 Bare Metal Cloud API
 
-API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Inventory: docs/agents/tenant-list-inventory.md.
+API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Database by-id routes (/services/databases/:id…) enforce the same org membership and project access as the databases list and refuse with the identical tenant_list_forbidden body, so a database in a project you cannot list is not addressable by id. Inventory: docs/agents/tenant-list-inventory.md.
 
 API version: 1.0
 Contact: support@baremetalcloud.com

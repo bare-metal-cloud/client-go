@@ -592,7 +592,7 @@ Other parameters are passed through a pointer to a apiGetApiV1AdminCloudflareCap
 
 ### Authorization
 
-[BearerAuth](../README.md#BearerAuth)
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 

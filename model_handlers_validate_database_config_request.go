@@ -1,7 +1,7 @@
 /*
 Bare Metal Cloud API
 
-API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Inventory: docs/agents/tenant-list-inventory.md.
+API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Database by-id routes (/services/databases/:id…) enforce the same org membership and project access as the databases list and refuse with the identical tenant_list_forbidden body, so a database in a project you cannot list is not addressable by id. Inventory: docs/agents/tenant-list-inventory.md.
 
 API version: 1.0
 Contact: support@baremetalcloud.com
@@ -27,6 +27,8 @@ type HandlersValidateDatabaseConfigRequest struct {
 	BackupSchedule *string `json:"backup_schedule,omitempty"`
 	// BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract. Nil = the platform's per-engine defaults (toModel applies them); a non-nil value is the customer's COMPLETE contract for the engine's class, validated against it before any row is written.
 	BindingEnv []ModelsDatabaseBindingVar `json:"binding_env,omitempty"`
+	// CacheType is the cache offer's variant (BAR-2024, FR-D-13 ruling 6 plus Cluster at launch) — one of the schema's cache_types values; empty/omitted on a redis create means redis_standalone. Refused on non-redis engines. The enums line keeps client-go and the CLI on both values (review r1).
+	CacheType *string `json:"cache_type,omitempty"`
 	ClusterId *int32 `json:"cluster_id,omitempty"`
 	CpuLimit *string `json:"cpu_limit,omitempty"`
 	CpuRequest *string `json:"cpu_request,omitempty"`
@@ -220,6 +222,38 @@ func (o *HandlersValidateDatabaseConfigRequest) HasBindingEnv() bool {
 // SetBindingEnv gets a reference to the given []ModelsDatabaseBindingVar and assigns it to the BindingEnv field.
 func (o *HandlersValidateDatabaseConfigRequest) SetBindingEnv(v []ModelsDatabaseBindingVar) {
 	o.BindingEnv = v
+}
+
+// GetCacheType returns the CacheType field value if set, zero value otherwise.
+func (o *HandlersValidateDatabaseConfigRequest) GetCacheType() string {
+	if o == nil || IsNil(o.CacheType) {
+		var ret string
+		return ret
+	}
+	return *o.CacheType
+}
+
+// GetCacheTypeOk returns a tuple with the CacheType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersValidateDatabaseConfigRequest) GetCacheTypeOk() (*string, bool) {
+	if o == nil || IsNil(o.CacheType) {
+		return nil, false
+	}
+	return o.CacheType, true
+}
+
+// HasCacheType returns a boolean if a field has been set.
+func (o *HandlersValidateDatabaseConfigRequest) HasCacheType() bool {
+	if o != nil && !IsNil(o.CacheType) {
+		return true
+	}
+
+	return false
+}
+
+// SetCacheType gets a reference to the given string and assigns it to the CacheType field.
+func (o *HandlersValidateDatabaseConfigRequest) SetCacheType(v string) {
+	o.CacheType = &v
 }
 
 // GetClusterId returns the ClusterId field value if set, zero value otherwise.
@@ -726,6 +760,9 @@ func (o HandlersValidateDatabaseConfigRequest) ToMap() (map[string]interface{}, 
 	}
 	if !IsNil(o.BindingEnv) {
 		toSerialize["binding_env"] = o.BindingEnv
+	}
+	if !IsNil(o.CacheType) {
+		toSerialize["cache_type"] = o.CacheType
 	}
 	if !IsNil(o.ClusterId) {
 		toSerialize["cluster_id"] = o.ClusterId

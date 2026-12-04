@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **BackupEnabled** | Pointer to **bool** |  | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
 **BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract. Nil &#x3D; the platform&#39;s per-engine defaults (toModel applies them); a non-nil value is the customer&#39;s COMPLETE contract for the engine&#39;s class, validated against it before any row is written. | [optional] 
+**CacheType** | Pointer to **string** | CacheType is the cache offer&#39;s variant (BAR-2024, FR-D-13 ruling 6 plus Cluster at launch) — one of the schema&#39;s cache_types values; empty/omitted on a redis create means redis_standalone. Refused on non-redis engines. The enums line keeps client-go and the CLI on both values (review r1). | [optional] 
 **ClusterId** | Pointer to **int32** |  | [optional] 
 **CpuLimit** | Pointer to **string** |  | [optional] 
 **CpuRequest** | Pointer to **string** |  | [optional] 
@@ -168,6 +169,31 @@ SetBindingEnv sets BindingEnv field to given value.
 `func (o *HandlersValidateDatabaseConfigRequest) HasBindingEnv() bool`
 
 HasBindingEnv returns a boolean if a field has been set.
+
+### GetCacheType
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetCacheType() string`
+
+GetCacheType returns the CacheType field if non-nil, zero value otherwise.
+
+### GetCacheTypeOk
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetCacheTypeOk() (*string, bool)`
+
+GetCacheTypeOk returns a tuple with the CacheType field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetCacheType
+
+`func (o *HandlersValidateDatabaseConfigRequest) SetCacheType(v string)`
+
+SetCacheType sets CacheType field to given value.
+
+### HasCacheType
+
+`func (o *HandlersValidateDatabaseConfigRequest) HasCacheType() bool`
+
+HasCacheType returns a boolean if a field has been set.
 
 ### GetClusterId
 

@@ -109,9 +109,10 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 
 		var id string
 
-		httpRes, err := apiClient.DatabasesAPI.GetServicesDatabasesId(context.Background(), id).Execute()
+		resp, httpRes, err := apiClient.DatabasesAPI.GetServicesDatabasesId(context.Background(), id).Execute()
 
 		require.Nil(t, err)
+		require.NotNil(t, resp)
 		assert.Equal(t, 200, httpRes.StatusCode)
 
 	})

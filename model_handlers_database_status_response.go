@@ -1,7 +1,7 @@
 /*
 Bare Metal Cloud API
 
-API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Inventory: docs/agents/tenant-list-inventory.md.
+API for managing bare metal cloud infrastructure. Tenant resource list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric project id, or the sentinel `all` for every accessible project in that org). Database by-id routes (/services/databases/:id…) enforce the same org membership and project access as the databases list and refuse with the identical tenant_list_forbidden body, so a database in a project you cannot list is not addressable by id. Inventory: docs/agents/tenant-list-inventory.md.
 
 API version: 1.0
 Contact: support@baremetalcloud.com
@@ -28,6 +28,8 @@ type HandlersDatabaseStatusResponse struct {
 	BackupSchedule *string `json:"backup_schedule,omitempty"`
 	// App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES an application bound to this database reads its connection facts through. Platform defaults per engine at create; customer-editable before the app deploys. The password coordinate resolves to the row's named secret at bind time — the contract carries no value.
 	BindingEnv []ModelsDatabaseBindingVar `json:"binding_env,omitempty"`
+	// CacheType carries the cache offer's variant (BAR-2024 story pass, FR-D-13 ruling 6 + Cluster at launch): redis rows are redis_standalone (the BAR-5321 single-instance bundle) or redis_cluster (the 6-node sharded bundle the catalog publishes as \"redis-cluster\"). The column's STORED default is the empty string: a redis-flavored column default would stamp postgres and mariadb rows on insert too (review r1 — GORM omits a zero-valued field that carries a default tag, so the column default landed under every engine and the API answered \"redis_standalone\" for a postgres row). The migration backfills the pre-existing redis rows to redis_standalone, so every redis row keeps its meaning; non-redis rows store \"\" and answer \"\" on the wire (a non-redis create carrying a cache_type is refused, the config gate). \"\" on a redis row reads as standalone at every consumer: BeforeCreate normalizes it, the bundle router only switches on redis_cluster, and the day-2 stop/start arm patches the cluster's StatefulSet instead of a Deployment (dbops).
+	CacheType *ModelsCacheType `json:"cache_type,omitempty"`
 	ClusterId *int32 `json:"cluster_id,omitempty"`
 	// e.g. 1000m
 	CpuLimit *string `json:"cpu_limit,omitempty"`
@@ -248,6 +250,38 @@ func (o *HandlersDatabaseStatusResponse) HasBindingEnv() bool {
 // SetBindingEnv gets a reference to the given []ModelsDatabaseBindingVar and assigns it to the BindingEnv field.
 func (o *HandlersDatabaseStatusResponse) SetBindingEnv(v []ModelsDatabaseBindingVar) {
 	o.BindingEnv = v
+}
+
+// GetCacheType returns the CacheType field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetCacheType() ModelsCacheType {
+	if o == nil || IsNil(o.CacheType) {
+		var ret ModelsCacheType
+		return ret
+	}
+	return *o.CacheType
+}
+
+// GetCacheTypeOk returns a tuple with the CacheType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetCacheTypeOk() (*ModelsCacheType, bool) {
+	if o == nil || IsNil(o.CacheType) {
+		return nil, false
+	}
+	return o.CacheType, true
+}
+
+// HasCacheType returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasCacheType() bool {
+	if o != nil && !IsNil(o.CacheType) {
+		return true
+	}
+
+	return false
+}
+
+// SetCacheType gets a reference to the given ModelsCacheType and assigns it to the CacheType field.
+func (o *HandlersDatabaseStatusResponse) SetCacheType(v ModelsCacheType) {
+	o.CacheType = &v
 }
 
 // GetClusterId returns the ClusterId field value if set, zero value otherwise.
@@ -1330,6 +1364,9 @@ func (o HandlersDatabaseStatusResponse) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.BindingEnv) {
 		toSerialize["binding_env"] = o.BindingEnv
+	}
+	if !IsNil(o.CacheType) {
+		toSerialize["cache_type"] = o.CacheType
 	}
 	if !IsNil(o.ClusterId) {
 		toSerialize["cluster_id"] = o.ClusterId

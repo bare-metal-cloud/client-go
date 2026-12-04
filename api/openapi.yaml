@@ -6,7 +6,10 @@ info:
   description: "API for managing bare metal cloud infrastructure. Tenant resource\
     \ list/index GETs use TenantListScope: send X-Org-ID plus X-Project-Id (numeric\
     \ project id, or the sentinel `all` for every accessible project in that org).\
-    \ Inventory: docs/agents/tenant-list-inventory.md."
+    \ Database by-id routes (/services/databases/:id…) enforce the same org membership\
+    \ and project access as the databases list and refuse with the identical tenant_list_forbidden\
+    \ body, so a database in a project you cannot list is not addressable by id. Inventory:\
+    \ docs/agents/tenant-list-inventory.md."
   license:
     name: Apache 2.0
     url: http://www.apache.org/licenses/LICENSE-2.0.html
@@ -124,6 +127,241 @@ paths:
       summary: Revoke a service-account access grant now
       tags:
       - vault
+  /admin/abuse/addresses/{address}/restore:
+    post:
+      description: Lift an active address suspension (stamps lifted_at and the lifting
+        staff user; the row is never deleted). An address covered by an active org
+        suspension refuses — lift the org suspension instead. Requires MFA and the
+        abuse:write scope.
+      operationId: PostAdminAbuseAddressesAddressRestore
+      parameters:
+      - description: "The app address (host, or a URL whose host is used)"
+        in: path
+        name: address
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.appRestoreBody'
+        description: The optional restore note
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unprocessable Entity
+      summary: Restore a suspended app address
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/addresses/{address}/suspend:
+    post:
+      description: "Suspend one app address under the platform apps domain. The address\
+        \ must resolve to a live app (a host claim or a platform-minted edge hostname).\
+        \ Creates the suspension plus its per-address enforcement target; enforcement\
+        \ layers confirm asynchronously, so the response reports status \"suspending\"\
+        \ until they do. Optionally actions an abuse-queue report by id — the item\
+        \ must be the report for this address and still undecided. Requires MFA and\
+        \ the abuse:write scope."
+      operationId: PostAdminAbuseAddressesAddressSuspend
+      parameters:
+      - description: "The app address (host, or a URL whose host is used)"
+        in: path
+        name: address
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.appSuspendBody'
+        description: The suspension
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unprocessable Entity
+      summary: Suspend an app address
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/orgs/{org_id}/restore:
+    post:
+      description: Lift an active org suspension and every enforcement target it still
+        holds (stamps lifted_at and the lifting staff user on each; rows are never
+        deleted). Requires MFA and the abuse:write scope.
+      operationId: PostAdminAbuseOrgsOrg_idRestore
+      parameters:
+      - description: Organization id
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.appRestoreBody'
+        description: The optional restore note
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Restore a suspended org's app addresses
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/orgs/{org_id}/suspend:
+    post:
+      description: Suspend every public address of an org (its apps-domain names and
+        platform-minted ingress hostnames) with one suspension row fanning out one
+        enforcement target per address. Addresses assigned later are covered by the
+        periodic reconcile; zero addresses is allowed (the reconcile picks those up
+        too). One of the org's addresses already under an active address suspension
+        refuses the whole write — nothing half-applies. Requires MFA and the abuse:write
+        scope.
+      operationId: PostAdminAbuseOrgsOrg_idSuspend
+      parameters:
+      - description: Organization id
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.appSuspendBody'
+        description: The suspension
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Suspend an org's app addresses
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
   /admin/abuse/reports:
     get:
       description: "Staff queue of application abuse reports, newest first; filterable\
@@ -205,6 +443,42 @@ paths:
       summary: Get one abuse-report queue item
       tags:
       - abuse
+  /admin/cloudflare/capacity:
+    get:
+      description: "One honest read of the ONE platform Cloudflare account's capacity:\
+        \ DNS records used vs the apps zone's plan limit, live tunnels vs the account's\
+        \ tunnel limit (BAR-8395). A half the account does not answer is omitted with\
+        \ a warning; both halves failing is a 502 whose body is the named unavailable\
+        \ refusal. Platform-admin only."
+      operationId: GetApiV1AdminCloudflareCapacity
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.adminCloudflareCapacityResponse'
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: generic
+        "502":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: the named unavailable refusal
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Platform Cloudflare account capacity (staff)
+      tags:
+      - admin
   /admin/customers/explore:
     post:
       description: "Mint an explore record (actor, subject, org, Observe default)\
@@ -2534,41 +2808,6 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: request
-  /admin/cloudflare/capacity:
-    get:
-      description: "One honest read of the ONE platform Cloudflare account's capacity:\
-        \ DNS records used vs the apps zone's plan limit, live tunnels vs the account's\
-        \ tunnel limit (BAR-8395). A half the account does not answer is omitted with\
-        \ a warning; both halves failing is a 502 whose body is the named unavailable\
-        \ refusal. Platform-admin only."
-      operationId: GetApiV1AdminCloudflareCapacity
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.adminCloudflareCapacityResponse'
-          description: OK
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: generic
-        "502":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: the named unavailable refusal
-      security:
-      - BearerAuth: []
-      summary: Platform Cloudflare account capacity (staff)
-      tags:
-      - admin
   /admin/clusters:
     get:
       description: |-
@@ -27606,6 +27845,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "409":
           content:
             '*/*':
@@ -27639,8 +27886,20 @@ paths:
           type: string
       responses:
         "200":
-          content: {}
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
           description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
       security:
       - CookieAuth: []
       summary: Get database details
@@ -27674,6 +27933,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -27729,6 +27996,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -27797,6 +28072,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -27867,6 +28150,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -27924,6 +28215,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -27987,6 +28286,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28055,6 +28362,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28115,6 +28430,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28172,6 +28495,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -28234,6 +28565,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28325,6 +28664,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28396,6 +28743,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -28466,6 +28821,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28535,6 +28898,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28609,6 +28980,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28671,6 +29050,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28742,6 +29129,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28799,6 +29194,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -28854,6 +29257,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -28951,6 +29362,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/services.DatabaseConnectionInfo'
           description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -28999,6 +29418,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: project not accessible (tenant_list_forbidden) or role insufficient
         "404":
           content:
             application/json:
@@ -29078,6 +29504,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -29137,6 +29571,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -29197,7 +29639,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "Foreign destination, or role below maintainer"
+          description: "Foreign destination, role below maintainer, or caller cannot\
+            \ access the database's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -29311,6 +29754,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -29401,7 +29852,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "Foreign destination, or role below maintainer"
+          description: "Foreign destination, role below maintainer, or caller cannot\
+            \ access the database's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -29552,6 +30004,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -29611,6 +30071,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "409":
           content:
             '*/*':
@@ -29675,6 +30143,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -29753,7 +30229,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "Foreign destination, or role below maintainer"
+          description: "Foreign destination, role below maintainer, or caller cannot\
+            \ access the database's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -29808,6 +30285,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: OK
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
       security:
       - CookieAuth: []
       summary: Scale database CPU/memory resources
@@ -29854,6 +30339,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "409":
           content:
             '*/*':
@@ -30045,6 +30538,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: OK
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
       security:
       - CookieAuth: []
       summary: Start a stopped database (unhibernate the cluster)
@@ -30085,6 +30586,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -30136,6 +30645,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "503":
           content:
             '*/*':
@@ -30192,6 +30709,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -43386,6 +43911,18 @@ components:
           items:
             $ref: '#/components/schemas/models.DatabaseBindingVar'
           type: array
+        cache_type:
+          description: |-
+            CacheType is the cache offer's variant (BAR-2024, FR-D-13 ruling 6
+            plus Cluster at launch) — one of the schema's cache_types values;
+            empty/omitted on a redis create means redis_standalone. Refused on
+            non-redis engines. The enums line keeps client-go and the CLI on
+            both values (review r1).
+          enum:
+          - redis_standalone
+          - redis_cluster
+          example: redis_cluster
+          type: string
         cluster_id:
           type: integer
         cpu_limit:
@@ -43870,6 +44407,20 @@ components:
       type: object
     handlers.adminInstallDeleteBody:
       properties:
+        reason:
+          type: string
+      type: object
+    handlers.appRestoreBody:
+      properties:
+        reason:
+          type: string
+      type: object
+    handlers.appSuspendBody:
+      properties:
+        appeal_text:
+          type: string
+        queue_item_id:
+          type: integer
         reason:
           type: string
       type: object
@@ -44770,6 +45321,7 @@ components:
         storage_class: storage_class
         exposure_probe_status: exposure_probe_status
         exposure_port: 1
+        cache_type: "{}"
         created_by_user_id: 6
         version: version
         volume:
@@ -44818,6 +45370,28 @@ components:
           items:
             $ref: '#/components/schemas/models.DatabaseBindingVar'
           type: array
+        cache_type:
+          allOf:
+          - $ref: '#/components/schemas/models.CacheType'
+          description: |-
+            CacheType carries the cache offer's variant (BAR-2024 story pass,
+            FR-D-13 ruling 6 + Cluster at launch): redis rows are
+            redis_standalone (the BAR-5321 single-instance bundle) or
+            redis_cluster (the 6-node sharded bundle the catalog publishes as
+            "redis-cluster"). The column's STORED default is the empty string:
+            a redis-flavored column default would stamp postgres and mariadb
+            rows on insert too (review r1 — GORM omits a zero-valued field that
+            carries a default tag, so the column default landed under every
+            engine and the API answered "redis_standalone" for a postgres row).
+            The migration backfills the pre-existing redis rows to
+            redis_standalone, so every redis row keeps its meaning; non-redis
+            rows store "" and answer "" on the wire (a non-redis create
+            carrying a cache_type is refused, the config gate). "" on a redis
+            row reads as standalone at every consumer: BeforeCreate normalizes
+            it, the bundle router only switches on redis_cluster, and the day-2
+            stop/start arm patches the cluster's StatefulSet instead of a
+            Deployment (dbops).
+          type: object
         cluster_id:
           type: integer
         cpu_limit:
@@ -47672,6 +48246,14 @@ components:
         updated_at:
           type: string
       type: object
+    models.CacheType:
+      enum:
+      - redis_standalone
+      - redis_cluster
+      type: string
+      x-enum-varnames:
+      - CacheTypeRedisStandalone
+      - CacheTypeRedisCluster
     models.Cluster:
       example:
         stack: k3s
@@ -48294,6 +48876,7 @@ components:
         storage_class: storage_class
         exposure_probe_status: exposure_probe_status
         exposure_port: 1
+        cache_type: "{}"
         created_by_user_id: 6
         version: version
         backup_enabled: true
@@ -48340,6 +48923,28 @@ components:
           items:
             $ref: '#/components/schemas/models.DatabaseBindingVar'
           type: array
+        cache_type:
+          allOf:
+          - $ref: '#/components/schemas/models.CacheType'
+          description: |-
+            CacheType carries the cache offer's variant (BAR-2024 story pass,
+            FR-D-13 ruling 6 + Cluster at launch): redis rows are
+            redis_standalone (the BAR-5321 single-instance bundle) or
+            redis_cluster (the 6-node sharded bundle the catalog publishes as
+            "redis-cluster"). The column's STORED default is the empty string:
+            a redis-flavored column default would stamp postgres and mariadb
+            rows on insert too (review r1 — GORM omits a zero-valued field that
+            carries a default tag, so the column default landed under every
+            engine and the API answered "redis_standalone" for a postgres row).
+            The migration backfills the pre-existing redis rows to
+            redis_standalone, so every redis row keeps its meaning; non-redis
+            rows store "" and answer "" on the wire (a non-redis create
+            carrying a cache_type is refused, the config gate). "" on a redis
+            row reads as standalone at every consumer: BeforeCreate normalizes
+            it, the bundle router only switches on redis_cluster, and the day-2
+            stop/start arm patches the cluster's StatefulSet instead of a
+            Deployment (dbops).
+          type: object
         cluster_id:
           type: integer
         cpu_limit:

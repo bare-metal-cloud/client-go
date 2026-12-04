@@ -276,6 +276,8 @@ docs/HandlersAgentReenrollCommandResponse.md
 docs/HandlersAgentToolCatalogResponse.md
 docs/HandlersAgentToolView.md
 docs/HandlersAgentUpdateRequest.md
+docs/HandlersAppRestoreBody.md
+docs/HandlersAppSuspendBody.md
 docs/HandlersApplyRefusal.md
 docs/HandlersApproverView.md
 docs/HandlersAppsPromoteRequest.md
@@ -677,6 +679,7 @@ docs/ModelsArrivalProviderCredential.md
 docs/ModelsAuthorizedAccess.md
 docs/ModelsBuildHealthGate.md
 docs/ModelsBuildRevision.md
+docs/ModelsCacheType.md
 docs/ModelsCluster.md
 docs/ModelsClusterNode.md
 docs/ModelsClusterProvider.md
@@ -994,6 +997,8 @@ model_handlers_agent_reenroll_command_response.go
 model_handlers_agent_tool_catalog_response.go
 model_handlers_agent_tool_view.go
 model_handlers_agent_update_request.go
+model_handlers_app_restore_body.go
+model_handlers_app_suspend_body.go
 model_handlers_apply_refusal.go
 model_handlers_approver_view.go
 model_handlers_apps_promote_request.go
@@ -1390,6 +1395,7 @@ model_models_arrival_provider_credential.go
 model_models_authorized_access.go
 model_models_build_health_gate.go
 model_models_build_revision.go
+model_models_cache_type.go
 model_models_cluster.go
 model_models_cluster_node.go
 model_models_cluster_provider.go
