@@ -25,13 +25,71 @@ pipeline tolerates until the backend annotations are fixed:
    We rewrite every empty-schema `additionalProperties: {}` to `true`, wherever
    it sits in the document.
 
-Usage: normalize-spec.py spec/swagger.json   (rewrites in place)
+5. Backend #5399 moves route keys from absolute ("/api/v1/admin/agents") to
+   base-relative ("admin/agents") with `basePath: /api/v1`. The generated
+   client prepends basePath itself, so a key still carrying the prefix makes
+   it request /api/v1/api/v1/... and 404 (BAR-9440). The client-go spec is
+   canonical base-relative: every path key that starts with `basePath + "/"`
+   (segment boundary; `/api/v1x` is not a match) is re-keyed base-relative,
+   and a collision with an existing key refuses the whole rewrite.
+
+   The id derived from the key covers keys that still carry the prefix, but
+   upstream can flip a key to base-relative BEFORE the spec reaches this
+   script (the four load-balancer routes did exactly that), and a key that
+   arrives stripped derives a shorter id (GetClustersIdLoadBalancer) that
+   renames the SDK method main published (GetApiV1ClustersIdLoadBalancer).
+   So the ids are pinned to the reference spec: the second argument is the
+   spec main carries (`git show HEAD:spec/swagger.json`, which generate.sh
+   also hands the guard). Any operation whose folded absolute route + method
+   exists in the reference reuses the reference's operationId verbatim; a
+   route the reference does not name falls back to the derived id. Renaming
+   a published SDK method is exactly what the reference must prevent, and
+   deriving from the pre-strip key cannot see a key that was already
+   stripped upstream.
+
+Usage: normalize-spec.py spec/swagger.json [reference-spec.json]
+   (rewrites the first file in place; exit 2 without rewriting on a basePath
+   collision or an unreadable reference)
 """
 import json
 import re
 import sys
 
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "head", "options", "trace"}
+
+
+def base_relative_renames(spec):
+    """Paths to re-key so route keys are base-relative (BAR-9634).
+
+    Returns (renames, fixes, errors): renames maps a prefixed key to the
+    base-relative key it must become; errors lists collisions the caller
+    must refuse (apply nothing when it is non-empty).
+    """
+    renames = {}
+    fixes = []
+    errors = []
+    base = spec.get("basePath")
+    if not isinstance(base, str):
+        return renames, fixes, errors
+    base = base.rstrip("/")
+    if not base:  # "/" or "": every absolute key would match; nothing to strip
+        return renames, fixes, errors
+    prefix = base + "/"
+    paths = spec.get("paths") or {}
+    for route in paths:
+        if not isinstance(route, str) or not route.startswith(prefix):
+            continue
+        stripped = route[len(prefix) - 1:]  # keeps the leading "/"
+        if stripped in paths:
+            errors.append(
+                f"cannot re-key '{route}' to '{stripped}': "
+                f"the spec already defines '{stripped}'"
+            )
+            continue
+        renames[route] = stripped
+        fixes.append(f"{route} -> {stripped} (basePath {base})")
+    return renames, fixes, errors
+
 
 
 def operation_id(method: str, route: str) -> str:
@@ -67,13 +125,113 @@ def free_empty_additional_properties(node, where: str = "") -> list:
     return fixes
 
 
-def main() -> None:
+def pinned_ids(reference):
+    """{(absolute route, method): operationId} from the reference spec (BAR-9634).
+
+    The reference is the spec main carries (generate.sh passes
+    `git show HEAD:spec/swagger.json`). Folding to absolute routes with the
+    reference's own basePath makes the lookup survive the key flip in either
+    direction, so an operation whose key arrives already base-relative still
+    finds the id main published. Operations without an operationId are not
+    indexed: there is nothing to pin to.
+    """
+    index = {}
+    base = reference.get("basePath")
+    fold_base = base.rstrip("/") if isinstance(base, str) and base.rstrip("/") else None
+    for route, item in (reference.get("paths") or {}).items():
+        if not isinstance(route, str) or not isinstance(item, dict):
+            continue
+        key = route
+        if (
+            fold_base
+            and route.startswith("/")
+            and not route.startswith(fold_base + "/")
+        ):
+            key = fold_base + route
+        for method, op in item.items():
+            if (
+                method.lower() in HTTP_METHODS
+                and isinstance(op, dict)
+                and op.get("operationId")
+            ):
+                index[(key, method.lower())] = op["operationId"]
+    return index
+
+
+def main() -> int:
+    if len(sys.argv) not in (2, 3):
+        print(__doc__)
+        return 2
     path = sys.argv[1]
     with open(path) as f:
         spec = json.load(f)
 
     fixes = []
-    seen_ids = set()
+
+    renames, rekey_fixes, errors = base_relative_renames(spec)
+    if errors:
+        for e in errors:
+            print(f"::error::normalize-spec: {e}")
+        print("normalize-spec: refusing to rewrite the spec: a base-relative key "
+              "and a key still carrying the basePath define the same route. Fix "
+              "the collisions above first (this is a backend spec bug).")
+        return 2
+
+    reference_index = {}
+    if len(sys.argv) == 3:
+        try:
+            with open(sys.argv[2]) as f:
+                reference_index = pinned_ids(json.load(f))
+        except (OSError, ValueError) as e:
+            print(f"::error::normalize-spec: cannot read or parse the reference "
+                  f"spec: {e}")
+            return 2
+
+    # Defect 3 + the BAR-9634 pin: give every operation its SDK name. The
+    # reference wins when it names the same absolute route + method: a key
+    # upstream already stripped would derive a shorter id
+    # (GetClustersIdLoadBalancer) that renames the method main published
+    # (GetApiV1ClustersIdLoadBalancer), so the pin restores it. Derivation
+    # uses the key BEFORE stripping (a key still carrying the prefix derives
+    # its ApiV1* name), and the assignment runs before the re-key below.
+    base = spec.get("basePath")
+    base = base.rstrip("/") if isinstance(base, str) and base.rstrip("/") else None
+    for route, item in spec.get("paths", {}).items():
+        if not isinstance(item, dict):
+            continue
+        abs_route = route
+        if (
+            base
+            and isinstance(route, str)
+            and route.startswith("/")
+            and not route.startswith(base + "/")
+        ):
+            abs_route = base + route
+        for method, op in item.items():
+            if method.lower() not in HTTP_METHODS or not isinstance(op, dict):
+                continue
+            pinned = reference_index.get((abs_route, method.lower()))
+            if pinned:
+                if op.get("operationId") != pinned:
+                    fixes.append(
+                        f"{method.upper()} {route} (operationId -> {pinned}, "
+                        f"pinned by the reference spec)"
+                    )
+                op["operationId"] = pinned
+            elif not op.get("operationId"):
+                candidate = operation_id(method, route)
+                op["operationId"] = candidate
+                suffix = ", from the key before stripping" if route in renames else ""
+                fixes.append(
+                    f"{method.upper()} {route} (+operationId {candidate}{suffix})"
+                )
+
+    if renames:
+        spec["paths"] = {
+            renames.get(route, route): item for route, item in spec["paths"].items()
+        }
+    fixes = rekey_fixes + fixes
+
     for route, item in spec.get("paths", {}).items():
         declared = {
             p.get("name")
@@ -106,12 +264,6 @@ def main() -> None:
                 )
                 fixes.append(f"{method.upper()} {route} (+param {name})")
 
-            if not op.get("operationId"):
-                candidate = operation_id(method, route)
-                op["operationId"] = candidate
-                seen_ids.add(candidate)
-                fixes.append(f"{method.upper()} {route} (+operationId {candidate})")
-
             tags = op.get("tags")
             if tags and len(tags) > 1:
                 op["tags"] = tags[:1]
@@ -126,7 +278,8 @@ def main() -> None:
     print(f"normalize-spec: applied {len(fixes)} fix(es)")
     for f_ in fixes:
         print(f"  {f_}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
