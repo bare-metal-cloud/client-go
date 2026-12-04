@@ -168,6 +168,11 @@
     },
     "/admin/abuse/reports": {
       "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "description": "Staff queue of application abuse reports, newest first; filterable by status, source, and org. Requires the abuse:read scope.",
         "produces": [
           "application/json"
@@ -228,6 +233,11 @@
     },
     "/admin/abuse/reports/{id}": {
       "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
         "description": "Staff read of one application abuse report by id. Requires the abuse:read scope.",
         "produces": [
           "application/json"
@@ -2681,7 +2691,7 @@
         "operationId": "GetApiTestError504"
       }
     },
-    "/api/v1/admin/agents": {
+    "/admin/agents": {
       "get": {
         "security": [
           {
@@ -2741,7 +2751,7 @@
         "operationId": "GetApiV1AdminAgents"
       }
     },
-    "/api/v1/admin/agents/{id}": {
+    "/admin/agents/{id}": {
       "get": {
         "security": [
           {
@@ -2791,7 +2801,7 @@
         "operationId": "GetApiV1AdminAgentsId"
       }
     },
-    "/api/v1/admin/agents/{id}/force-delete": {
+    "/admin/agents/{id}/force-delete": {
       "post": {
         "security": [
           {
@@ -2874,7 +2884,7 @@
         "operationId": "PostApiV1AdminAgentsIdForce-delete"
       }
     },
-    "/api/v1/admin/audit-events": {
+    "/admin/audit-events": {
       "get": {
         "security": [
           {
@@ -2982,7 +2992,7 @@
         "operationId": "GetApiV1AdminAudit-events"
       }
     },
-    "/api/v1/admin/backup/orgs/{org_id}/entitlement": {
+    "/admin/backup/orgs/{org_id}/entitlement": {
       "get": {
         "security": [
           {
@@ -3092,7 +3102,7 @@
         "operationId": "PutApiV1AdminBackupOrgsOrg_idEntitlement"
       }
     },
-    "/api/v1/admin/cloudflare/capacity": {
+    "/admin/cloudflare/capacity": {
       "get": {
         "security": [
           {
@@ -3134,7 +3144,7 @@
         "operationId": "GetApiV1AdminCloudflareCapacity"
       }
     },
-    "/api/v1/admin/clusters": {
+    "/admin/clusters": {
       "get": {
         "security": [
           {
@@ -3168,7 +3178,7 @@
         "operationId": "GetApiV1AdminClusters"
       }
     },
-    "/api/v1/admin/clusters/{id}/installs": {
+    "/admin/clusters/{id}/installs": {
       "get": {
         "security": [
           {
@@ -3225,7 +3235,7 @@
         "operationId": "GetApiV1AdminClustersIdInstalls"
       }
     },
-    "/api/v1/admin/clusters/{id}/installs/{install}": {
+    "/admin/clusters/{id}/installs/{install}": {
       "delete": {
         "security": [
           {
@@ -3312,7 +3322,7 @@
         "operationId": "DeleteApiV1AdminClustersIdInstallsInstall"
       }
     },
-    "/api/v1/admin/databases": {
+    "/admin/databases": {
       "get": {
         "security": [
           {
@@ -3353,7 +3363,7 @@
         "operationId": "GetApiV1AdminDatabases"
       }
     },
-    "/api/v1/admin/deploy-triage": {
+    "/admin/deploy-triage": {
       "get": {
         "security": [
           {
@@ -3388,7 +3398,7 @@
         "operationId": "GetApiV1AdminDeploy-triage"
       }
     },
-    "/api/v1/admin/deploy-triage/jobs/{job_id}": {
+    "/admin/deploy-triage/jobs/{job_id}": {
       "get": {
         "security": [
           {
@@ -3431,7 +3441,7 @@
         "operationId": "GetApiV1AdminDeploy-triageJobsJob_id"
       }
     },
-    "/api/v1/admin/monitoring/orgs/{org_id}/entitlement": {
+    "/admin/monitoring/orgs/{org_id}/entitlement": {
       "get": {
         "security": [
           {
@@ -3481,7 +3491,7 @@
         "operationId": "GetApiV1AdminMonitoringOrgsOrg_idEntitlement"
       }
     },
-    "/api/v1/admin/monitoring/orgs/{org_id}/exemption": {
+    "/admin/monitoring/orgs/{org_id}/exemption": {
       "put": {
         "security": [
           {
@@ -3543,7 +3553,7 @@
         "operationId": "PutApiV1AdminMonitoringOrgsOrg_idExemption"
       }
     },
-    "/api/v1/admin/monitoring/orgs/{org_id}/limits": {
+    "/admin/monitoring/orgs/{org_id}/limits": {
       "put": {
         "security": [
           {
@@ -3605,7 +3615,7 @@
         "operationId": "PutApiV1AdminMonitoringOrgsOrg_idLimits"
       }
     },
-    "/api/v1/admin/orgs": {
+    "/admin/orgs": {
       "get": {
         "security": [
           {
@@ -3659,7 +3669,7 @@
         "operationId": "GetApiV1AdminOrgs"
       }
     },
-    "/api/v1/admin/overview/fleet": {
+    "/admin/overview/fleet": {
       "get": {
         "description": "One counters payload: organizations, users (+ MFA-enrolled subset), clusters, virtual machines (+ unreachable subset), registered vs connected agents. Routine read: no platform audit row.",
         "produces": [
@@ -3718,7 +3728,7 @@
         "operationId": "GetApiV1AdminOverviewFleet"
       }
     },
-    "/api/v1/admin/overview/health": {
+    "/admin/overview/health": {
       "get": {
         "description": "One aggregation payload covering PostgreSQL, Redis Sentinel, Temporal, Headscale, agent-service, the workers process, and the Cloudflare edge \u2014 every leg always present, degrading loudly. Routine read: no platform audit row.",
         "produces": [
@@ -3759,7 +3769,7 @@
         "operationId": "GetApiV1AdminOverviewHealth"
       }
     },
-    "/api/v1/admin/overview/sensors": {
+    "/admin/overview/sensors": {
       "get": {
         "description": "The full platform_sensors read plus watchdog staleness, VM-watchdog bell counts, metrics-collector freshness, and the dead-man candidate count. Routine read: no platform audit row.",
         "produces": [
@@ -3809,7 +3819,7 @@
         "operationId": "GetApiV1AdminOverviewSensors"
       }
     },
-    "/api/v1/admin/overview/work": {
+    "/admin/overview/work": {
       "get": {
         "description": "Asynq per-queue state (deep-linking /admin/jobs), Temporal open workflow counts per task queue, and the dead-man sweep's stuck-transition candidates. Routine read: no platform audit row.",
         "produces": [
@@ -3850,7 +3860,7 @@
         "operationId": "GetApiV1AdminOverviewWork"
       }
     },
-    "/api/v1/admin/platform/runner-images": {
+    "/admin/platform/runner-images": {
       "get": {
         "security": [
           {
@@ -3897,7 +3907,7 @@
         "operationId": "GetApiV1AdminPlatformRunner-images"
       }
     },
-    "/api/v1/admin/users": {
+    "/admin/users": {
       "get": {
         "security": [
           {
@@ -3951,7 +3961,7 @@
         "operationId": "GetApiV1AdminUsers"
       }
     },
-    "/api/v1/admin/users/{id}/mfa/disable": {
+    "/admin/users/{id}/mfa/disable": {
       "post": {
         "description": "Force-disable MFA for a user. Requires admin role. No TOTP code needed.",
         "consumes": [
@@ -4020,7 +4030,7 @@
         "operationId": "PostApiV1AdminUsersIdMfaDisable"
       }
     },
-    "/api/v1/admin/vault/rotation-health": {
+    "/admin/vault/rotation-health": {
       "get": {
         "description": "Returns current SMK state, blob version counts, and last rotation timestamp. Requires admin role.",
         "produces": [
@@ -4050,7 +4060,7 @@
         "operationId": "GetApiV1AdminVaultRotation-health"
       }
     },
-    "/api/v1/admin/vault/rotation-status": {
+    "/admin/vault/rotation-status": {
       "get": {
         "description": "Returns recent rotation events, current key state, and whether blobs need rewrap. Requires admin role.",
         "produces": [
@@ -4080,7 +4090,7 @@
         "operationId": "GetApiV1AdminVaultRotation-status"
       }
     },
-    "/api/v1/auth/login/email-link": {
+    "/auth/login/email-link": {
       "get": {
         "description": "Consumes a single-use email login link (sha256 match, unexpired, unused), mints the full session bypassing TOTP, and redirects to the frontend dashboard. Failures redirect to the login page with error=email_link_invalid.",
         "produces": [
@@ -4110,7 +4120,7 @@
         "operationId": "GetApiV1AuthLoginEmail-link"
       }
     },
-    "/api/v1/auth/login/mfa": {
+    "/auth/login/mfa": {
       "post": {
         "description": "Validate challenge token and TOTP code, create full session with mfa_verified=true",
         "consumes": [
@@ -4181,7 +4191,7 @@
         "operationId": "PostApiV1AuthLoginMfa"
       }
     },
-    "/api/v1/auth/mfa/email-link": {
+    "/auth/mfa/email-link": {
       "post": {
         "description": "Verifies the pending MFA challenge token and emails a single-use login link (10-min TTL) to the user's verified account email. The challenge token is NOT consumed. Send budget: max 3 per rate-limit window per user.",
         "consumes": [
@@ -4264,7 +4274,7 @@
         "operationId": "PostApiV1AuthMfaEmail-link"
       }
     },
-    "/api/v1/auth/mfa/recover": {
+    "/auth/mfa/recover": {
       "post": {
         "description": "Authenticate using a backup code instead of TOTP when device is lost. Creates a full session on success. Consumes the backup code (single-use). Auto-disables MFA when all codes consumed.",
         "consumes": [
@@ -4344,210 +4354,7 @@
         "operationId": "PostApiV1AuthMfaRecover"
       }
     },
-    "/api/v1/clusters/{id}/load-balancer": {
-      "get": {
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "clusters"
-        ],
-        "summary": "Read the cluster's own load balancer",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Cluster ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "$ref": "#/definitions/fiber.Map"
-            }
-          }
-        },
-        "operationId": "GetApiV1ClustersIdLoad-balancer"
-      },
-      "post": {
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ],
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "clusters"
-        ],
-        "summary": "Declare the cluster's own load balancer",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Cluster ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "{address, tls_mode, client_ip_convention}",
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "type": "object"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "schema": {
-              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "$ref": "#/definitions/fiber.Map"
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "$ref": "#/definitions/fiber.Map"
-            }
-          }
-        },
-        "operationId": "PostApiV1ClustersIdLoad-balancer"
-      },
-      "delete": {
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "clusters"
-        ],
-        "summary": "Withdraw the cluster's own load balancer",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Cluster ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "$ref": "#/definitions/fiber.Map"
-            }
-          }
-        },
-        "operationId": "DeleteApiV1ClustersIdLoad-balancer"
-      }
-    },
-    "/api/v1/clusters/{id}/load-balancer/verify": {
-      "post": {
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ],
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "clusters"
-        ],
-        "summary": "Run the load balancer's one-time-token check",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Cluster ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "{edge_hostname}",
-            "name": "body",
-            "in": "body",
-            "schema": {
-              "type": "object"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "$ref": "#/definitions/fiber.Map"
-            }
-          },
-          "422": {
-            "description": "the typed refusal (code + sentence)",
-            "schema": {
-              "$ref": "#/definitions/fiber.Map"
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "schema": {
-              "$ref": "#/definitions/fiber.Map"
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "schema": {
-              "$ref": "#/definitions/fiber.Map"
-            }
-          }
-        },
-        "operationId": "PostApiV1ClustersIdLoad-balancerVerify"
-      }
-    },
-    "/api/v1/mfa/disable": {
+    "/mfa/disable": {
       "post": {
         "description": "Disable MFA for the authenticated user. Requires a valid current TOTP code.",
         "consumes": [
@@ -4627,7 +4434,7 @@
         "operationId": "PostApiV1MfaDisable"
       }
     },
-    "/api/v1/mfa/setup": {
+    "/mfa/setup": {
       "post": {
         "description": "Generate a TOTP secret, SMK-encrypt it, persist to users.mfa_secret, return QR URL + base32 secret",
         "consumes": [
@@ -4687,7 +4494,7 @@
         "operationId": "PostApiV1MfaSetup"
       }
     },
-    "/api/v1/mfa/status": {
+    "/mfa/status": {
       "get": {
         "security": [
           {
@@ -4722,7 +4529,7 @@
         "operationId": "GetApiV1MfaStatus"
       }
     },
-    "/api/v1/mfa/verify": {
+    "/mfa/verify": {
       "post": {
         "description": "Validate the TOTP code, enable MFA, generate and persist bcrypt-hashed backup codes, return plaintext codes once",
         "consumes": [
@@ -4811,7 +4618,7 @@
         "operationId": "PostApiV1MfaVerify"
       }
     },
-    "/api/v1/multipass-vms/delete": {
+    "/multipass-vms/delete": {
       "post": {
         "description": "Process a delete request from an agent",
         "consumes": [
@@ -4867,7 +4674,7 @@
         "operationId": "PostApiV1Multipass-vmsDelete"
       }
     },
-    "/api/v1/multipass-vms/sync": {
+    "/multipass-vms/sync": {
       "post": {
         "description": "Process a sync message from an agent",
         "consumes": [
@@ -4923,7 +4730,7 @@
         "operationId": "PostApiV1Multipass-vmsSync"
       }
     },
-    "/api/v1/organizations/{org_id}/usage-measurement": {
+    "/organizations/{org_id}/usage-measurement": {
       "put": {
         "description": "Turn the org's S3 usage measurement on or off (ADR-107 D3). Owner-tier and sudo-gated. The default is on.",
         "consumes": [
@@ -4994,7 +4801,7 @@
         "operationId": "PutApiV1OrganizationsOrg_idUsage-measurement"
       }
     },
-    "/api/v1/orgs/{org_id}/elevation-approvers": {
+    "/orgs/{org_id}/elevation-approvers": {
       "get": {
         "produces": [
           "application/json"
@@ -5033,7 +4840,7 @@
         "operationId": "GetApiV1OrgsOrg_idElevation-approvers"
       }
     },
-    "/api/v1/orgs/{org_id}/elevation-approvers/{user_id}": {
+    "/orgs/{org_id}/elevation-approvers/{user_id}": {
       "put": {
         "produces": [
           "application/json"
@@ -5126,7 +4933,7 @@
         "operationId": "DeleteApiV1OrgsOrg_idElevation-approversUser_id"
       }
     },
-    "/api/v1/orgs/{org_id}/elevations": {
+    "/orgs/{org_id}/elevations": {
       "get": {
         "produces": [
           "application/json"
@@ -5238,7 +5045,7 @@
         "operationId": "PostApiV1OrgsOrg_idElevations"
       }
     },
-    "/api/v1/orgs/{org_id}/elevations/current": {
+    "/orgs/{org_id}/elevations/current": {
       "get": {
         "produces": [
           "application/json"
@@ -5270,7 +5077,7 @@
         "operationId": "GetApiV1OrgsOrg_idElevationsCurrent"
       }
     },
-    "/api/v1/orgs/{org_id}/elevations/{id}/approve": {
+    "/orgs/{org_id}/elevations/{id}/approve": {
       "post": {
         "produces": [
           "application/json"
@@ -5320,7 +5127,7 @@
         "operationId": "PostApiV1OrgsOrg_idElevationsIdApprove"
       }
     },
-    "/api/v1/orgs/{org_id}/elevations/{id}/deny": {
+    "/orgs/{org_id}/elevations/{id}/deny": {
       "post": {
         "consumes": [
           "application/json"
@@ -5381,7 +5188,7 @@
         "operationId": "PostApiV1OrgsOrg_idElevationsIdDeny"
       }
     },
-    "/api/v1/orgs/{org_id}/elevations/{id}/end": {
+    "/orgs/{org_id}/elevations/{id}/end": {
       "post": {
         "produces": [
           "application/json"
@@ -5431,7 +5238,7 @@
         "operationId": "PostApiV1OrgsOrg_idElevationsIdEnd"
       }
     },
-    "/api/v1/requirements": {
+    "/requirements": {
       "get": {
         "security": [
           {
@@ -5475,7 +5282,7 @@
         "operationId": "GetApiV1Requirements"
       }
     },
-    "/api/v1/requirements/{key}/resolve": {
+    "/requirements/{key}/resolve": {
       "post": {
         "security": [
           {
@@ -5558,7 +5365,7 @@
         "operationId": "PostApiV1RequirementsKeyResolve"
       }
     },
-    "/api/v1/requirements/{key}/skip": {
+    "/requirements/{key}/skip": {
       "post": {
         "security": [
           {
@@ -5629,7 +5436,7 @@
         "operationId": "PostApiV1RequirementsKeySkip"
       }
     },
-    "/api/v1/runner/machine/verify/poll": {
+    "/runner/machine/verify/poll": {
       "get": {
         "description": "Long-polls this machine's verify-request queue: parks until a webhook verify request arrives (the raw push plus the machine's own sealed blob), then returns it. The machine opens the blob in memory and verifies the HMAC; the verdict posts back over /verify/verdict. Machine-poll credential IS the auth; a machine serves only itself.",
         "produces": [
@@ -5671,7 +5478,7 @@
         "operationId": "GetApiV1RunnerMachineVerifyPoll"
       }
     },
-    "/api/v1/runner/machine/verify/verdict": {
+    "/runner/machine/verify/verdict": {
       "post": {
         "description": "Posts this machine's verdict for one verify request (the correlation id comes from the poll). Machine-poll credential IS the auth.",
         "consumes": [
@@ -5736,7 +5543,7 @@
         "operationId": "PostApiV1RunnerMachineVerifyVerdict"
       }
     },
-    "/api/v1/vault/jit-approve": {
+    "/vault/jit-approve": {
       "post": {
         "description": "Admin approves/denies a JIT request with MFA",
         "consumes": [
@@ -5835,7 +5642,7 @@
         "operationId": "PostApiV1VaultJit-approve"
       }
     },
-    "/api/v1/vault/jit-request": {
+    "/vault/jit-request": {
       "post": {
         "description": "Request temporary vault access via admin MFA approval",
         "consumes": [
@@ -5916,7 +5723,7 @@
         "operationId": "PostApiV1VaultJit-request"
       }
     },
-    "/api/v1/vault/jit-requests": {
+    "/vault/jit-requests": {
       "get": {
         "description": "Admin approval-queue snapshot: pending + recently resolved JIT requests",
         "consumes": [
@@ -5960,7 +5767,7 @@
         "operationId": "GetApiV1VaultJit-requests"
       }
     },
-    "/api/v1/vault/jit-status/{request_token}": {
+    "/vault/jit-status/{request_token}": {
       "get": {
         "description": "Poll the status of a JIT access request",
         "consumes": [
@@ -14299,6 +14106,209 @@
         "operationId": "GetClustersIdLatency"
       }
     },
+    "/clusters/{id}/load-balancer": {
+      "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Read the cluster's own load balancer",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          }
+        },
+        "operationId": "GetApiV1ClustersIdLoad-balancer"
+      },
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Declare the cluster's own load balancer",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "{address, tls_mode, client_ip_convention}",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          }
+        },
+        "operationId": "PostApiV1ClustersIdLoad-balancer"
+      },
+      "delete": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Withdraw the cluster's own load balancer",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          }
+        },
+        "operationId": "DeleteApiV1ClustersIdLoad-balancer"
+      }
+    },
+    "/clusters/{id}/load-balancer/verify": {
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Run the load balancer's one-time-token check",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "{edge_hostname}",
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterLoadBalancerView"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          },
+          "422": {
+            "description": "the typed refusal (code + sentence)",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "$ref": "#/definitions/fiber.Map"
+            }
+          }
+        },
+        "operationId": "PostApiV1ClustersIdLoad-balancerVerify"
+      }
+    },
     "/clusters/{id}/monitor-status": {
       "get": {
         "security": [
@@ -15393,6 +15403,131 @@
           }
         },
         "operationId": "PostClustersIdVms"
+      }
+    },
+    "/clusters/{id}/website-access": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "BAR-8360 (BAR-8368's addendum): the answer to the setup\nwizard's Website Access question (\"How does internet\ntraffic reach your application platform?\") \u2014 which of\npublic_ips / load_balancer / tunnel was given, plus the\noutside check's result for that answer: whether the\nchecked ports answered the platform's probe, and on a\nfailure the named warning with the fix. Unanswered is an\nhonest empty 200. Read-only: the per-arrival check sources\n(the gateway publish probe, the load balancer's\none-time-token check) own every verdict; this endpoint\nnever runs a probe.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "The platform's Website Access answer and its outside check",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterWebsiteAccessView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetClustersIdWebsite-access"
+      },
+      "put": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "BAR-8360 (BAR-8368's addendum): record the answer to the\nsetup wizard's Website Access question \u2014 which of\npublic_ips / load_balancer / tunnel the customer chose;\na tunnel answer names its provider (bmc, cloudflare or\nngrok), a non-tunnel answer carries none. The answer\npersists cluster-scoped next to the arrival publish\nshape, so the platform's own mint gate can read it later;\nsetting it alone hands out nothing. Re-setting replaces\nthe answer.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Set the platform's Website Access answer",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The Website Access answer",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.SetClusterWebsiteAccessBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterWebsiteAccessView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PutClustersIdWebsite-access"
       }
     },
     "/devices": {
@@ -34900,7 +35035,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Generates a new password for the database. Engine-managed databases rotate through the engine escrow: the fresh password is recorded before the route answers, and the keep-data re-apply (async) lands it \u2014 the answer carries the apply's job_id, and the row shows \"new password pending\" until the apply finishes. PostgreSQL's apply restarts the instances (rolling); MariaDB and MySQL change the password in place, without a restart. Until the apply finishes the current password keeps working; a failed apply names its reason on the row and the current password still connects. A family with no proven rotation mechanism answers 422 naming the reason; a deployed shape with no rotatable password answers 409; both change nothing. The route needs the maintainer role (a viewer gets 403 naming the missing role).",
+        "description": "Generates a new password for the database. Engine-managed databases rotate through the engine escrow: the fresh password is recorded before the route answers, and the keep-data re-apply (async) lands it \u2014 the answer carries the apply's job_id, and the row shows \"new password pending\" until the apply finishes. The apply changes the password in place, without restarting the database (BAR-9455: no engine restarts on this path). Until the apply finishes the current password keeps working; a failed apply names its reason on the row and the current password still connects. A family with no proven rotation mechanism answers 422 naming the reason; a deployed shape with no rotatable password answers 409; both change nothing. The route needs the maintainer role (a viewer gets 403 naming the missing role).",
         "produces": [
           "application/json"
         ],
@@ -43534,6 +43669,36 @@
         }
       }
     },
+    "handlers.ClusterWebsiteAccessView": {
+      "type": "object",
+      "properties": {
+        "arrival": {
+          "description": "Arrival is the stored answer: public_ips | load_balancer | tunnel\n(empty when the question is unanswered \u2014 an honest empty 200).",
+          "type": "string"
+        },
+        "check": {
+          "description": "Check is the outside check's result for the stored answer; nil\nwhile the question is unanswered.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/handlers.WebsiteAccessCheckView"
+            }
+          ]
+        },
+        "cluster_id": {
+          "type": "integer"
+        },
+        "set_at": {
+          "type": "string"
+        },
+        "set_by_user_id": {
+          "type": "integer"
+        },
+        "tunnel_provider": {
+          "description": "TunnelProvider rides only on the tunnel answer.",
+          "type": "string"
+        }
+      }
+    },
     "handlers.CreateAdminDatabaseRequest": {
       "type": "object",
       "properties": {
@@ -48341,6 +48506,19 @@
         }
       }
     },
+    "handlers.SetClusterWebsiteAccessBody": {
+      "type": "object",
+      "properties": {
+        "arrival": {
+          "description": "Arrival is the answer: public_ips | load_balancer | tunnel.",
+          "type": "string"
+        },
+        "tunnel_provider": {
+          "description": "TunnelProvider is the tunnel answer's provider sub-choice\n(bmc | cloudflare | ngrok); refused on a non-tunnel answer.",
+          "type": "string"
+        }
+      }
+    },
     "handlers.SetExemptionRequest": {
       "type": "object",
       "properties": {
@@ -49346,6 +49524,32 @@
         },
         "verifying_agent_id": {
           "type": "integer"
+        }
+      }
+    },
+    "handlers.WebsiteAccessCheckView": {
+      "type": "object",
+      "properties": {
+        "ports_checked": {
+          "description": "PortsChecked lists the ports the platform actually dialed.",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "ports_to_open": {
+          "description": "PortsToOpen lists the checked ports that did not answer (empty\nunless state is fail).",
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "state": {
+          "type": "string"
+        },
+        "warning": {
+          "description": "Warning is the named warning on a fail \u2014 what is wrong and the\nfix (empty otherwise). The public_ips fail carries the probe's own\ntext; a load_balancer fail carries the named refusal class and\nnames no port (ports_to_open stays empty \u2014 nothing was dialed).",
+          "type": "string"
         }
       }
     },
@@ -50398,6 +50602,10 @@
           "items": {
             "$ref": "#/definitions/engine.Label"
           }
+        },
+        "managed_by_stack": {
+          "description": "ManagedByStack is the managed-slot marker (BAR-9385, additive and\nomitempty): the OWNING STACK's install name when THIS install is a\nmanaged slot's provisioning. The status page reads it to branch the\nteardown affordance to the stack surface's failed-slot removal (the\nfence fences the install-scoped verbs; the status route is the\nread that shows why). Absent on plain installs.",
+          "type": "string"
         },
         "revisions": {
           "description": "Revisions is the per-revision provenance surface (story 143.3,\nadditive and omitempty): every revision's bundle identity and\nprovenance, with the CI build subject beside the revisions that\ncarry one. A nil Build is the MANUAL subject \u2014 never inherited (Law\n12b): a panel deploy after a CI deploy renders the manual subject on\nits own revision while the CI revision keeps its own. The panel's\nrollback affordance reads the CI-stamped numbers off this list.",

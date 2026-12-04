@@ -110,7 +110,7 @@ func (a *RequirementsAPIService) GetApiV1RequirementsExecute(r ApiGetApiV1Requir
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/requirements"
+	localVarPath := localBasePath + "/requirements"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -254,7 +254,7 @@ func (a *RequirementsAPIService) PostApiV1RequirementsKeyResolveExecute(r ApiPos
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/requirements/{key}/resolve"
+	localVarPath := localBasePath + "/requirements/{key}/resolve"
 	localVarPath = strings.Replace(localVarPath, "{"+"key"+"}", url.PathEscape(parameterValueToString(r.key, "key")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -419,7 +419,7 @@ func (a *RequirementsAPIService) PostApiV1RequirementsKeySkipExecute(r ApiPostAp
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/requirements/{key}/skip"
+	localVarPath := localBasePath + "/requirements/{key}/skip"
 	localVarPath = strings.Replace(localVarPath, "{"+"key"+"}", url.PathEscape(parameterValueToString(r.key, "key")), -1)
 
 	localVarHeaderParams := make(map[string]string)

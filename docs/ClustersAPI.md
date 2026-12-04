@@ -4,11 +4,11 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**DeleteApiV1ClustersIdLoadBalancer**](ClustersAPI.md#DeleteApiV1ClustersIdLoadBalancer) | **Delete** /api/v1/clusters/{id}/load-balancer | Withdraw the cluster&#39;s own load balancer
+[**DeleteApiV1ClustersIdLoadBalancer**](ClustersAPI.md#DeleteApiV1ClustersIdLoadBalancer) | **Delete** /clusters/{id}/load-balancer | Withdraw the cluster&#39;s own load balancer
 [**DeleteClustersId**](ClustersAPI.md#DeleteClustersId) | **Delete** /clusters/{id} | Delete a cluster
 [**DeleteClustersIdTunnelSuspend**](ClustersAPI.md#DeleteClustersIdTunnelSuspend) | **Delete** /clusters/{id}/tunnel/suspend | Resume the platform&#39;s own tunnel (staff)
 [**GetApiClustersValidateNameName**](ClustersAPI.md#GetApiClustersValidateNameName) | **Get** /api/clusters/validate-name/{name} | Validate cluster name
-[**GetApiV1ClustersIdLoadBalancer**](ClustersAPI.md#GetApiV1ClustersIdLoadBalancer) | **Get** /api/v1/clusters/{id}/load-balancer | Read the cluster&#39;s own load balancer
+[**GetApiV1ClustersIdLoadBalancer**](ClustersAPI.md#GetApiV1ClustersIdLoadBalancer) | **Get** /clusters/{id}/load-balancer | Read the cluster&#39;s own load balancer
 [**GetClusters**](ClustersAPI.md#GetClusters) | **Get** /clusters | List all clusters
 [**GetClustersId**](ClustersAPI.md#GetClustersId) | **Get** /clusters/{id} | Get cluster details
 [**GetClustersIdAgentDeployment**](ClustersAPI.md#GetClustersIdAgentDeployment) | **Get** /clusters/{id}/agent-deployment | Get cluster agent deployment progress
@@ -30,10 +30,11 @@ Method | HTTP request | Description
 [**GetClustersIdTunnel**](ClustersAPI.md#GetClustersIdTunnel) | **Get** /clusters/{id}/tunnel | The platform&#39;s own tunnel for the cluster
 [**GetClustersIdVirtualMachinesNew**](ClustersAPI.md#GetClustersIdVirtualMachinesNew) | **Get** /clusters/{id}/virtual-machines/new | Get available VMs to add to cluster
 [**GetClustersIdVirtualMachinesVmIdRemoveImpact**](ClustersAPI.md#GetClustersIdVirtualMachinesVmIdRemoveImpact) | **Get** /clusters/{id}/virtual-machines/{vm_id}/remove-impact | Preflight the consequences of removing a VM from its platform
+[**GetClustersIdWebsiteAccess**](ClustersAPI.md#GetClustersIdWebsiteAccess) | **Get** /clusters/{id}/website-access | The platform&#39;s Website Access answer and its outside check
 [**GetClustersNew**](ClustersAPI.md#GetClustersNew) | **Get** /clusters/new | Get cluster creation options
 [**PatchClustersIdBackupPlan**](ClustersAPI.md#PatchClustersIdBackupPlan) | **Patch** /clusters/{id}/backup-plan | Update the cluster&#39;s backup plan
-[**PostApiV1ClustersIdLoadBalancer**](ClustersAPI.md#PostApiV1ClustersIdLoadBalancer) | **Post** /api/v1/clusters/{id}/load-balancer | Declare the cluster&#39;s own load balancer
-[**PostApiV1ClustersIdLoadBalancerVerify**](ClustersAPI.md#PostApiV1ClustersIdLoadBalancerVerify) | **Post** /api/v1/clusters/{id}/load-balancer/verify | Run the load balancer&#39;s one-time-token check
+[**PostApiV1ClustersIdLoadBalancer**](ClustersAPI.md#PostApiV1ClustersIdLoadBalancer) | **Post** /clusters/{id}/load-balancer | Declare the cluster&#39;s own load balancer
+[**PostApiV1ClustersIdLoadBalancerVerify**](ClustersAPI.md#PostApiV1ClustersIdLoadBalancerVerify) | **Post** /clusters/{id}/load-balancer/verify | Run the load balancer&#39;s one-time-token check
 [**PostClusters**](ClustersAPI.md#PostClusters) | **Post** /clusters | Create a new cluster
 [**PostClustersIdBackupMigrationResume**](ClustersAPI.md#PostClustersIdBackupMigrationResume) | **Post** /clusters/{id}/backup-migration/resume | Resume a failed backup destination migration
 [**PostClustersIdBackupRunsRunIdRestore**](ClustersAPI.md#PostClustersIdBackupRunsRunIdRestore) | **Post** /clusters/{id}/backup-runs/{run_id}/restore | Restore an install&#39;s data from a recorded backup run
@@ -45,6 +46,7 @@ Method | HTTP request | Description
 [**PostClustersImport**](ClustersAPI.md#PostClustersImport) | **Post** /clusters/import | Import an existing cluster (unified)
 [**PostClustersPeerProbe**](ClustersAPI.md#PostClustersPeerProbe) | **Post** /clusters/peer-probe | Briefly test connections between the selected machines
 [**PostClustersRoleRecommendations**](ClustersAPI.md#PostClustersRoleRecommendations) | **Post** /clusters/role-recommendations | Recommend cluster roles for a VM selection
+[**PutClustersIdWebsiteAccess**](ClustersAPI.md#PutClustersIdWebsiteAccess) | **Put** /clusters/{id}/website-access | Set the platform&#39;s Website Access answer
 
 
 
@@ -104,7 +106,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -384,7 +386,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -1881,6 +1883,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## GetClustersIdWebsiteAccess
+
+> HandlersClusterWebsiteAccessView GetClustersIdWebsiteAccess(ctx, id).Execute()
+
+The platform's Website Access answer and its outside check
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.GetClustersIdWebsiteAccess(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.GetClustersIdWebsiteAccess``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetClustersIdWebsiteAccess`: HandlersClusterWebsiteAccessView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.GetClustersIdWebsiteAccess`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetClustersIdWebsiteAccessRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**HandlersClusterWebsiteAccessView**](HandlersClusterWebsiteAccessView.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetClustersNew
 
 > map[string]interface{} GetClustersNew(ctx).Provider(provider).Execute()
@@ -2077,7 +2149,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -2147,7 +2219,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -2917,6 +2989,78 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PutClustersIdWebsiteAccess
+
+> HandlersClusterWebsiteAccessView PutClustersIdWebsiteAccess(ctx, id).Body(body).Execute()
+
+Set the platform's Website Access answer
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+	body := *openapiclient.NewHandlersSetClusterWebsiteAccessBody() // HandlersSetClusterWebsiteAccessBody | The Website Access answer
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.PutClustersIdWebsiteAccess(context.Background(), id).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.PutClustersIdWebsiteAccess``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PutClustersIdWebsiteAccess`: HandlersClusterWebsiteAccessView
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.PutClustersIdWebsiteAccess`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPutClustersIdWebsiteAccessRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | [**HandlersSetClusterWebsiteAccessBody**](HandlersSetClusterWebsiteAccessBody.md) | The Website Access answer | 
+
+### Return type
+
+[**HandlersClusterWebsiteAccessView**](HandlersClusterWebsiteAccessView.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

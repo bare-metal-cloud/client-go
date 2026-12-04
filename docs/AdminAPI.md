@@ -4,27 +4,27 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**DeleteApiV1AdminClustersIdInstallsInstall**](AdminAPI.md#DeleteApiV1AdminClustersIdInstallsInstall) | **Delete** /api/v1/admin/clusters/{id}/installs/{install} | Delete one install on a cluster (platform admin)
+[**DeleteApiV1AdminClustersIdInstallsInstall**](AdminAPI.md#DeleteApiV1AdminClustersIdInstallsInstall) | **Delete** /admin/clusters/{id}/installs/{install} | Delete one install on a cluster (platform admin)
 [**GetAdminExplorerRequests**](AdminAPI.md#GetAdminExplorerRequests) | **Get** /admin/explorer/requests | List explorer access requests (BMC-admin queue)
 [**GetAdminExplorerViewas**](AdminAPI.md#GetAdminExplorerViewas) | **Get** /admin/explorer/viewas | View-as session status (BMC-admin)
-[**GetApiV1AdminAgents**](AdminAPI.md#GetApiV1AdminAgents) | **Get** /api/v1/admin/agents | List the agent fleet (platform admin)
-[**GetApiV1AdminAgentsId**](AdminAPI.md#GetApiV1AdminAgentsId) | **Get** /api/v1/admin/agents/{id} | One agent&#39;s fleet detail (platform admin)
-[**GetApiV1AdminAuditEvents**](AdminAPI.md#GetApiV1AdminAuditEvents) | **Get** /api/v1/admin/audit-events | List platform audit events (platform admin)
-[**GetApiV1AdminBackupOrgsOrgIdEntitlement**](AdminAPI.md#GetApiV1AdminBackupOrgsOrgIdEntitlement) | **Get** /api/v1/admin/backup/orgs/{org_id}/entitlement | Get an org&#39;s backup entitlement (admin)
-[**GetApiV1AdminCloudflareCapacity**](AdminAPI.md#GetApiV1AdminCloudflareCapacity) | **Get** /api/v1/admin/cloudflare/capacity | Platform Cloudflare account capacity (staff)
-[**GetApiV1AdminClusters**](AdminAPI.md#GetApiV1AdminClusters) | **Get** /api/v1/admin/clusters | List clusters across orgs (platform admin)
-[**GetApiV1AdminClustersIdInstalls**](AdminAPI.md#GetApiV1AdminClustersIdInstalls) | **Get** /api/v1/admin/clusters/{id}/installs | List one cluster&#39;s installs across orgs (platform admin)
-[**GetApiV1AdminDatabases**](AdminAPI.md#GetApiV1AdminDatabases) | **Get** /api/v1/admin/databases | List every organization&#39;s databases (platform admin)
-[**GetApiV1AdminDeployTriage**](AdminAPI.md#GetApiV1AdminDeployTriage) | **Get** /api/v1/admin/deploy-triage | Cross-org failed-deploy triage list (platform admin)
-[**GetApiV1AdminDeployTriageJobsJobId**](AdminAPI.md#GetApiV1AdminDeployTriageJobsJobId) | **Get** /api/v1/admin/deploy-triage/jobs/{job_id} | Job debugger by id across orgs (platform admin)
-[**GetApiV1AdminMonitoringOrgsOrgIdEntitlement**](AdminAPI.md#GetApiV1AdminMonitoringOrgsOrgIdEntitlement) | **Get** /api/v1/admin/monitoring/orgs/{org_id}/entitlement | Get an org&#39;s effective monitoring entitlement (admin)
-[**GetApiV1AdminOrgs**](AdminAPI.md#GetApiV1AdminOrgs) | **Get** /api/v1/admin/orgs | List organizations across orgs (platform admin)
-[**GetApiV1AdminOverviewFleet**](AdminAPI.md#GetApiV1AdminOverviewFleet) | **Get** /api/v1/admin/overview/fleet | Admin Overview fleet counters (platform admin)
-[**GetApiV1AdminOverviewHealth**](AdminAPI.md#GetApiV1AdminOverviewHealth) | **Get** /api/v1/admin/overview/health | Admin Overview health strip (platform admin)
-[**GetApiV1AdminOverviewSensors**](AdminAPI.md#GetApiV1AdminOverviewSensors) | **Get** /api/v1/admin/overview/sensors | Admin Overview sensors row (platform admin)
-[**GetApiV1AdminOverviewWork**](AdminAPI.md#GetApiV1AdminOverviewWork) | **Get** /api/v1/admin/overview/work | Admin Overview work-in-flight board (platform admin)
-[**GetApiV1AdminPlatformRunnerImages**](AdminAPI.md#GetApiV1AdminPlatformRunnerImages) | **Get** /api/v1/admin/platform/runner-images | List the base image catalogue (platform admin)
-[**GetApiV1AdminUsers**](AdminAPI.md#GetApiV1AdminUsers) | **Get** /api/v1/admin/users | List users across orgs (platform admin)
+[**GetApiV1AdminAgents**](AdminAPI.md#GetApiV1AdminAgents) | **Get** /admin/agents | List the agent fleet (platform admin)
+[**GetApiV1AdminAgentsId**](AdminAPI.md#GetApiV1AdminAgentsId) | **Get** /admin/agents/{id} | One agent&#39;s fleet detail (platform admin)
+[**GetApiV1AdminAuditEvents**](AdminAPI.md#GetApiV1AdminAuditEvents) | **Get** /admin/audit-events | List platform audit events (platform admin)
+[**GetApiV1AdminBackupOrgsOrgIdEntitlement**](AdminAPI.md#GetApiV1AdminBackupOrgsOrgIdEntitlement) | **Get** /admin/backup/orgs/{org_id}/entitlement | Get an org&#39;s backup entitlement (admin)
+[**GetApiV1AdminCloudflareCapacity**](AdminAPI.md#GetApiV1AdminCloudflareCapacity) | **Get** /admin/cloudflare/capacity | Platform Cloudflare account capacity (staff)
+[**GetApiV1AdminClusters**](AdminAPI.md#GetApiV1AdminClusters) | **Get** /admin/clusters | List clusters across orgs (platform admin)
+[**GetApiV1AdminClustersIdInstalls**](AdminAPI.md#GetApiV1AdminClustersIdInstalls) | **Get** /admin/clusters/{id}/installs | List one cluster&#39;s installs across orgs (platform admin)
+[**GetApiV1AdminDatabases**](AdminAPI.md#GetApiV1AdminDatabases) | **Get** /admin/databases | List every organization&#39;s databases (platform admin)
+[**GetApiV1AdminDeployTriage**](AdminAPI.md#GetApiV1AdminDeployTriage) | **Get** /admin/deploy-triage | Cross-org failed-deploy triage list (platform admin)
+[**GetApiV1AdminDeployTriageJobsJobId**](AdminAPI.md#GetApiV1AdminDeployTriageJobsJobId) | **Get** /admin/deploy-triage/jobs/{job_id} | Job debugger by id across orgs (platform admin)
+[**GetApiV1AdminMonitoringOrgsOrgIdEntitlement**](AdminAPI.md#GetApiV1AdminMonitoringOrgsOrgIdEntitlement) | **Get** /admin/monitoring/orgs/{org_id}/entitlement | Get an org&#39;s effective monitoring entitlement (admin)
+[**GetApiV1AdminOrgs**](AdminAPI.md#GetApiV1AdminOrgs) | **Get** /admin/orgs | List organizations across orgs (platform admin)
+[**GetApiV1AdminOverviewFleet**](AdminAPI.md#GetApiV1AdminOverviewFleet) | **Get** /admin/overview/fleet | Admin Overview fleet counters (platform admin)
+[**GetApiV1AdminOverviewHealth**](AdminAPI.md#GetApiV1AdminOverviewHealth) | **Get** /admin/overview/health | Admin Overview health strip (platform admin)
+[**GetApiV1AdminOverviewSensors**](AdminAPI.md#GetApiV1AdminOverviewSensors) | **Get** /admin/overview/sensors | Admin Overview sensors row (platform admin)
+[**GetApiV1AdminOverviewWork**](AdminAPI.md#GetApiV1AdminOverviewWork) | **Get** /admin/overview/work | Admin Overview work-in-flight board (platform admin)
+[**GetApiV1AdminPlatformRunnerImages**](AdminAPI.md#GetApiV1AdminPlatformRunnerImages) | **Get** /admin/platform/runner-images | List the base image catalogue (platform admin)
+[**GetApiV1AdminUsers**](AdminAPI.md#GetApiV1AdminUsers) | **Get** /admin/users | List users across orgs (platform admin)
 [**PostAdminExplorerGrantsIdApprove**](AdminAPI.md#PostAdminExplorerGrantsIdApprove) | **Post** /admin/explorer/grants/{id}/approve | Approve an explorer access request (BMC-admin)
 [**PostAdminExplorerGrantsIdDeny**](AdminAPI.md#PostAdminExplorerGrantsIdDeny) | **Post** /admin/explorer/grants/{id}/deny | Deny an explorer access request (BMC-admin)
 [**PostAdminExplorerGrantsIdRevoke**](AdminAPI.md#PostAdminExplorerGrantsIdRevoke) | **Post** /admin/explorer/grants/{id}/revoke | Revoke an active explorer grant (BMC-admin)
@@ -33,11 +33,11 @@ Method | HTTP request | Description
 [**PostAdminFeatureGates**](AdminAPI.md#PostAdminFeatureGates) | **Post** /admin/feature-gates | Flip a feature gate (BMC-admin)
 [**PostAdminRunnerReservations**](AdminAPI.md#PostAdminRunnerReservations) | **Post** /admin/runner/reservations | Grant a hosted-runner reservation (BMC-admin)
 [**PostAdminRunnerReservationsOrgIdRevoke**](AdminAPI.md#PostAdminRunnerReservationsOrgIdRevoke) | **Post** /admin/runner/reservations/{org_id}/revoke | Revoke a hosted-runner reservation (BMC-admin)
-[**PostApiV1AdminAgentsIdForceDelete**](AdminAPI.md#PostApiV1AdminAgentsIdForceDelete) | **Post** /api/v1/admin/agents/{id}/force-delete | Force-delete an agent (platform admin) — revoke + archive
-[**PostApiV1AdminUsersIdMfaDisable**](AdminAPI.md#PostApiV1AdminUsersIdMfaDisable) | **Post** /api/v1/admin/users/{id}/mfa/disable | Admin force-disable user MFA
-[**PutApiV1AdminBackupOrgsOrgIdEntitlement**](AdminAPI.md#PutApiV1AdminBackupOrgsOrgIdEntitlement) | **Put** /api/v1/admin/backup/orgs/{org_id}/entitlement | Set or clear an org&#39;s backup entitlement (admin)
-[**PutApiV1AdminMonitoringOrgsOrgIdExemption**](AdminAPI.md#PutApiV1AdminMonitoringOrgsOrgIdExemption) | **Put** /api/v1/admin/monitoring/orgs/{org_id}/exemption | Set or clear an org&#39;s enforcement exemption (admin)
-[**PutApiV1AdminMonitoringOrgsOrgIdLimits**](AdminAPI.md#PutApiV1AdminMonitoringOrgsOrgIdLimits) | **Put** /api/v1/admin/monitoring/orgs/{org_id}/limits | Set an org&#39;s monitoring limits (admin set-path)
+[**PostApiV1AdminAgentsIdForceDelete**](AdminAPI.md#PostApiV1AdminAgentsIdForceDelete) | **Post** /admin/agents/{id}/force-delete | Force-delete an agent (platform admin) — revoke + archive
+[**PostApiV1AdminUsersIdMfaDisable**](AdminAPI.md#PostApiV1AdminUsersIdMfaDisable) | **Post** /admin/users/{id}/mfa/disable | Admin force-disable user MFA
+[**PutApiV1AdminBackupOrgsOrgIdEntitlement**](AdminAPI.md#PutApiV1AdminBackupOrgsOrgIdEntitlement) | **Put** /admin/backup/orgs/{org_id}/entitlement | Set or clear an org&#39;s backup entitlement (admin)
+[**PutApiV1AdminMonitoringOrgsOrgIdExemption**](AdminAPI.md#PutApiV1AdminMonitoringOrgsOrgIdExemption) | **Put** /admin/monitoring/orgs/{org_id}/exemption | Set or clear an org&#39;s enforcement exemption (admin)
+[**PutApiV1AdminMonitoringOrgsOrgIdLimits**](AdminAPI.md#PutApiV1AdminMonitoringOrgsOrgIdLimits) | **Put** /admin/monitoring/orgs/{org_id}/limits | Set an org&#39;s monitoring limits (admin set-path)
 
 
 

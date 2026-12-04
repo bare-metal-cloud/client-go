@@ -4,9 +4,9 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**GetApiV1Requirements**](RequirementsAPI.md#GetApiV1Requirements) | **Get** /api/v1/requirements | List onboarding requirements
-[**PostApiV1RequirementsKeyResolve**](RequirementsAPI.md#PostApiV1RequirementsKeyResolve) | **Post** /api/v1/requirements/{key}/resolve | Resolve an evidence requirement
-[**PostApiV1RequirementsKeySkip**](RequirementsAPI.md#PostApiV1RequirementsKeySkip) | **Post** /api/v1/requirements/{key}/skip | Skip a requirement
+[**GetApiV1Requirements**](RequirementsAPI.md#GetApiV1Requirements) | **Get** /requirements | List onboarding requirements
+[**PostApiV1RequirementsKeyResolve**](RequirementsAPI.md#PostApiV1RequirementsKeyResolve) | **Post** /requirements/{key}/resolve | Resolve an evidence requirement
+[**PostApiV1RequirementsKeySkip**](RequirementsAPI.md#PostApiV1RequirementsKeySkip) | **Post** /requirements/{key}/skip | Skip a requirement
 
 
 

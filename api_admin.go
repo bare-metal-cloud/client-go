@@ -693,7 +693,7 @@ func (a *AdminAPIService) DeleteApiV1AdminClustersIdInstallsInstallExecute(r Api
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/clusters/{id}/installs/{install}"
+	localVarPath := localBasePath + "/admin/clusters/{id}/installs/{install}"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"install"+"}", url.PathEscape(parameterValueToString(r.install, "install")), -1)
 
@@ -1167,7 +1167,7 @@ func (a *AdminAPIService) GetApiV1AdminAgentsExecute(r ApiGetApiV1AdminAgentsReq
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/agents"
+	localVarPath := localBasePath + "/admin/agents"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -1309,7 +1309,7 @@ func (a *AdminAPIService) GetApiV1AdminAgentsIdExecute(r ApiGetApiV1AdminAgentsI
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/agents/{id}"
+	localVarPath := localBasePath + "/admin/agents/{id}"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -1534,7 +1534,7 @@ func (a *AdminAPIService) GetApiV1AdminAuditEventsExecute(r ApiGetApiV1AdminAudi
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/audit-events"
+	localVarPath := localBasePath + "/admin/audit-events"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -1699,7 +1699,7 @@ func (a *AdminAPIService) GetApiV1AdminBackupOrgsOrgIdEntitlementExecute(r ApiGe
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/backup/orgs/{org_id}/entitlement"
+	localVarPath := localBasePath + "/admin/backup/orgs/{org_id}/entitlement"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -1834,7 +1834,7 @@ func (a *AdminAPIService) GetApiV1AdminCloudflareCapacityExecute(r ApiGetApiV1Ad
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/cloudflare/capacity"
+	localVarPath := localBasePath + "/admin/cloudflare/capacity"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -1970,7 +1970,7 @@ func (a *AdminAPIService) GetApiV1AdminClustersExecute(r ApiGetApiV1AdminCluster
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/clusters"
+	localVarPath := localBasePath + "/admin/clusters"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -2104,7 +2104,7 @@ func (a *AdminAPIService) GetApiV1AdminClustersIdInstallsExecute(r ApiGetApiV1Ad
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/clusters/{id}/installs"
+	localVarPath := localBasePath + "/admin/clusters/{id}/installs"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -2255,7 +2255,7 @@ func (a *AdminAPIService) GetApiV1AdminDatabasesExecute(r ApiGetApiV1AdminDataba
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/databases"
+	localVarPath := localBasePath + "/admin/databases"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -2403,7 +2403,7 @@ func (a *AdminAPIService) GetApiV1AdminDeployTriageExecute(r ApiGetApiV1AdminDep
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/deploy-triage"
+	localVarPath := localBasePath + "/admin/deploy-triage"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -2526,7 +2526,7 @@ func (a *AdminAPIService) GetApiV1AdminDeployTriageJobsJobIdExecute(r ApiGetApiV
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/deploy-triage/jobs/{job_id}"
+	localVarPath := localBasePath + "/admin/deploy-triage/jobs/{job_id}"
 	localVarPath = strings.Replace(localVarPath, "{"+"job_id"+"}", url.PathEscape(parameterValueToString(r.jobId, "jobId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -2655,7 +2655,7 @@ func (a *AdminAPIService) GetApiV1AdminMonitoringOrgsOrgIdEntitlementExecute(r A
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/monitoring/orgs/{org_id}/entitlement"
+	localVarPath := localBasePath + "/admin/monitoring/orgs/{org_id}/entitlement"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -2817,7 +2817,7 @@ func (a *AdminAPIService) GetApiV1AdminOrgsExecute(r ApiGetApiV1AdminOrgsRequest
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/orgs"
+	localVarPath := localBasePath + "/admin/orgs"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -2949,7 +2949,7 @@ func (a *AdminAPIService) GetApiV1AdminOverviewFleetExecute(r ApiGetApiV1AdminOv
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/overview/fleet"
+	localVarPath := localBasePath + "/admin/overview/fleet"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -3058,7 +3058,7 @@ func (a *AdminAPIService) GetApiV1AdminOverviewHealthExecute(r ApiGetApiV1AdminO
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/overview/health"
+	localVarPath := localBasePath + "/admin/overview/health"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -3167,7 +3167,7 @@ func (a *AdminAPIService) GetApiV1AdminOverviewSensorsExecute(r ApiGetApiV1Admin
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/overview/sensors"
+	localVarPath := localBasePath + "/admin/overview/sensors"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -3276,7 +3276,7 @@ func (a *AdminAPIService) GetApiV1AdminOverviewWorkExecute(r ApiGetApiV1AdminOve
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/overview/work"
+	localVarPath := localBasePath + "/admin/overview/work"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -3389,7 +3389,7 @@ func (a *AdminAPIService) GetApiV1AdminPlatformRunnerImagesExecute(r ApiGetApiV1
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/platform/runner-images"
+	localVarPath := localBasePath + "/admin/platform/runner-images"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -3560,7 +3560,7 @@ func (a *AdminAPIService) GetApiV1AdminUsersExecute(r ApiGetApiV1AdminUsersReque
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/users"
+	localVarPath := localBasePath + "/admin/users"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -4861,7 +4861,7 @@ func (a *AdminAPIService) PostApiV1AdminAgentsIdForceDeleteExecute(r ApiPostApiV
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/agents/{id}/force-delete"
+	localVarPath := localBasePath + "/admin/agents/{id}/force-delete"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -5037,7 +5037,7 @@ func (a *AdminAPIService) PostApiV1AdminUsersIdMfaDisableExecute(r ApiPostApiV1A
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/users/{id}/mfa/disable"
+	localVarPath := localBasePath + "/admin/users/{id}/mfa/disable"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -5195,7 +5195,7 @@ func (a *AdminAPIService) PutApiV1AdminBackupOrgsOrgIdEntitlementExecute(r ApiPu
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/backup/orgs/{org_id}/entitlement"
+	localVarPath := localBasePath + "/admin/backup/orgs/{org_id}/entitlement"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -5349,7 +5349,7 @@ func (a *AdminAPIService) PutApiV1AdminMonitoringOrgsOrgIdExemptionExecute(r Api
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/monitoring/orgs/{org_id}/exemption"
+	localVarPath := localBasePath + "/admin/monitoring/orgs/{org_id}/exemption"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -5502,7 +5502,7 @@ func (a *AdminAPIService) PutApiV1AdminMonitoringOrgsOrgIdLimitsExecute(r ApiPut
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/admin/monitoring/orgs/{org_id}/limits"
+	localVarPath := localBasePath + "/admin/monitoring/orgs/{org_id}/limits"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)

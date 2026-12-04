@@ -317,6 +317,7 @@ docs/HandlersClusterEdgeHostnameView.md
 docs/HandlersClusterLoadBalancerView.md
 docs/HandlersClusterTunnelLeverView.md
 docs/HandlersClusterTunnelView.md
+docs/HandlersClusterWebsiteAccessView.md
 docs/HandlersCreateAdminDatabaseRequest.md
 docs/HandlersCreateAdminGrantRequest.md
 docs/HandlersCreateAdminUserRequest.md
@@ -586,6 +587,7 @@ docs/HandlersSecretValueEnvelope.md
 docs/HandlersSetAdminParameterRequest.md
 docs/HandlersSetBackupEntitlementRequest.md
 docs/HandlersSetClusterNetworkRequest.md
+docs/HandlersSetClusterWebsiteAccessBody.md
 docs/HandlersSetExemptionRequest.md
 docs/HandlersSetMonitoringLimitsRequest.md
 docs/HandlersShareReleaseBody.md
@@ -657,6 +659,7 @@ docs/HandlersVerifySSHRequest.md
 docs/HandlersVerifySSHResponse.md
 docs/HandlersVerifyVerdictRequest.md
 docs/HandlersVerifyingMachineRow.md
+docs/HandlersWebsiteAccessCheckView.md
 docs/HealthAPI.md
 docs/HelmOperationsAPI.md
 docs/ImageRegistriesAPI.md
@@ -1034,6 +1037,7 @@ model_handlers_cluster_edge_hostname_view.go
 model_handlers_cluster_load_balancer_view.go
 model_handlers_cluster_tunnel_lever_view.go
 model_handlers_cluster_tunnel_view.go
+model_handlers_cluster_website_access_view.go
 model_handlers_create_admin_database_request.go
 model_handlers_create_admin_grant_request.go
 model_handlers_create_admin_user_request.go
@@ -1301,6 +1305,7 @@ model_handlers_secret_value_envelope.go
 model_handlers_set_admin_parameter_request.go
 model_handlers_set_backup_entitlement_request.go
 model_handlers_set_cluster_network_request.go
+model_handlers_set_cluster_website_access_body.go
 model_handlers_set_exemption_request.go
 model_handlers_set_monitoring_limits_request.go
 model_handlers_share_release_body.go
@@ -1374,6 +1379,7 @@ model_handlers_vm_check_k3s_response.go
 model_handlers_vm_console_dev_mode_request.go
 model_handlers_vm_metrics_response.go
 model_handlers_vm_role.go
+model_handlers_website_access_check_view.go
 model_middlewares_error_response.go
 model_middlewares_rate_limit_error_response.go
 model_models_agent_update_preference.go

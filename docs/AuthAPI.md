@@ -5,14 +5,14 @@ All URIs are relative to *http://localhost:3001/api/v1*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**DeleteAuthSessions**](AuthAPI.md#DeleteAuthSessions) | **Delete** /auth/sessions | Sign out everywhere
-[**GetApiV1AuthLoginEmailLink**](AuthAPI.md#GetApiV1AuthLoginEmailLink) | **Get** /api/v1/auth/login/email-link | Complete login via one-time emailed link
+[**GetApiV1AuthLoginEmailLink**](AuthAPI.md#GetApiV1AuthLoginEmailLink) | **Get** /auth/login/email-link | Complete login via one-time emailed link
 [**GetAuthMe**](AuthAPI.md#GetAuthMe) | **Get** /auth/me | Get current authenticated user
 [**GetAuthMeLocalEcho**](AuthAPI.md#GetAuthMeLocalEcho) | **Get** /auth/me/local-echo | Get user&#39;s terminal local-echo preference
 [**GetAuthMeUiMode**](AuthAPI.md#GetAuthMeUiMode) | **Get** /auth/me/ui-mode | Get user&#39;s UI mode preference
 [**GetAuthOauthDiagnostics**](AuthAPI.md#GetAuthOauthDiagnostics) | **Get** /auth/oauth-diagnostics | Get OAuth configuration diagnostics
-[**PostApiV1AuthLoginMfa**](AuthAPI.md#PostApiV1AuthLoginMfa) | **Post** /api/v1/auth/login/mfa | MFA-Enforced Login Flow: complete MFA login
-[**PostApiV1AuthMfaEmailLink**](AuthAPI.md#PostApiV1AuthMfaEmailLink) | **Post** /api/v1/auth/mfa/email-link | MFA lockout escape hatch: email a one-time login link
-[**PostApiV1AuthMfaRecover**](AuthAPI.md#PostApiV1AuthMfaRecover) | **Post** /api/v1/auth/mfa/recover | MFA Backup Code Recovery
+[**PostApiV1AuthLoginMfa**](AuthAPI.md#PostApiV1AuthLoginMfa) | **Post** /auth/login/mfa | MFA-Enforced Login Flow: complete MFA login
+[**PostApiV1AuthMfaEmailLink**](AuthAPI.md#PostApiV1AuthMfaEmailLink) | **Post** /auth/mfa/email-link | MFA lockout escape hatch: email a one-time login link
+[**PostApiV1AuthMfaRecover**](AuthAPI.md#PostApiV1AuthMfaRecover) | **Post** /auth/mfa/recover | MFA Backup Code Recovery
 [**PostAuthSessions**](AuthAPI.md#PostAuthSessions) | **Post** /auth/sessions | Login to an existing account
 [**PostAuthToken**](AuthAPI.md#PostAuthToken) | **Post** /auth/token | Generate a JWT token for the authenticated user
 [**PostAuthTokenRefresh**](AuthAPI.md#PostAuthTokenRefresh) | **Post** /auth/token/refresh | Refresh access token

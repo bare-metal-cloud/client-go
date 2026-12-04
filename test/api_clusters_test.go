@@ -384,6 +384,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test ClustersAPIService GetClustersIdWebsiteAccess", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.GetClustersIdWebsiteAccess(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test ClustersAPIService GetClustersNew", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -577,6 +591,20 @@ func Test_bmc_ClustersAPIService(t *testing.T) {
 		t.Skip("skip test")  // remove to run test
 
 		resp, httpRes, err := apiClient.ClustersAPI.PostClustersRoleRecommendations(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test ClustersAPIService PutClustersIdWebsiteAccess", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.ClustersAPI.PutClustersIdWebsiteAccess(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

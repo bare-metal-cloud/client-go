@@ -191,7 +191,7 @@ func (a *ElevationsAPIService) DeleteApiV1OrgsOrgIdElevationApproversUserIdExecu
 		return nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/orgs/{org_id}/elevation-approvers/{user_id}"
+	localVarPath := localBasePath + "/orgs/{org_id}/elevation-approvers/{user_id}"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"user_id"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
 
@@ -305,7 +305,7 @@ func (a *ElevationsAPIService) GetApiV1OrgsOrgIdElevationApproversExecute(r ApiG
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/orgs/{org_id}/elevation-approvers"
+	localVarPath := localBasePath + "/orgs/{org_id}/elevation-approvers"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -430,7 +430,7 @@ func (a *ElevationsAPIService) GetApiV1OrgsOrgIdElevationsExecute(r ApiGetApiV1O
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/orgs/{org_id}/elevations"
+	localVarPath := localBasePath + "/orgs/{org_id}/elevations"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -547,7 +547,7 @@ func (a *ElevationsAPIService) GetApiV1OrgsOrgIdElevationsCurrentExecute(r ApiGe
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/orgs/{org_id}/elevations/current"
+	localVarPath := localBasePath + "/orgs/{org_id}/elevations/current"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -657,7 +657,7 @@ func (a *ElevationsAPIService) PostApiV1OrgsOrgIdElevationsExecute(r ApiPostApiV
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/orgs/{org_id}/elevations"
+	localVarPath := localBasePath + "/orgs/{org_id}/elevations"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 
 	localVarHeaderParams := make(map[string]string)
@@ -798,7 +798,7 @@ func (a *ElevationsAPIService) PostApiV1OrgsOrgIdElevationsIdApproveExecute(r Ap
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/orgs/{org_id}/elevations/{id}/approve"
+	localVarPath := localBasePath + "/orgs/{org_id}/elevations/{id}/approve"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
@@ -931,7 +931,7 @@ func (a *ElevationsAPIService) PostApiV1OrgsOrgIdElevationsIdDenyExecute(r ApiPo
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/orgs/{org_id}/elevations/{id}/deny"
+	localVarPath := localBasePath + "/orgs/{org_id}/elevations/{id}/deny"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
@@ -1059,7 +1059,7 @@ func (a *ElevationsAPIService) PostApiV1OrgsOrgIdElevationsIdEndExecute(r ApiPos
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/orgs/{org_id}/elevations/{id}/end"
+	localVarPath := localBasePath + "/orgs/{org_id}/elevations/{id}/end"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
 
@@ -1185,7 +1185,7 @@ func (a *ElevationsAPIService) PutApiV1OrgsOrgIdElevationApproversUserIdExecute(
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/orgs/{org_id}/elevation-approvers/{user_id}"
+	localVarPath := localBasePath + "/orgs/{org_id}/elevation-approvers/{user_id}"
 	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
 	localVarPath = strings.Replace(localVarPath, "{"+"user_id"+"}", url.PathEscape(parameterValueToString(r.userId, "userId")), -1)
 

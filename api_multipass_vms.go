@@ -635,7 +635,7 @@ func (a *MultipassVmsAPIService) PostApiV1MultipassVmsDeleteExecute(r ApiPostApi
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/multipass-vms/delete"
+	localVarPath := localBasePath + "/multipass-vms/delete"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -767,7 +767,7 @@ func (a *MultipassVmsAPIService) PostApiV1MultipassVmsSyncExecute(r ApiPostApiV1
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/api/v1/multipass-vms/sync"
+	localVarPath := localBasePath + "/multipass-vms/sync"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

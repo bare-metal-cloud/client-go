@@ -4,10 +4,10 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
-[**GetApiV1RunnerMachineVerifyPoll**](RunnerMachineAPI.md#GetApiV1RunnerMachineVerifyPoll) | **Get** /api/v1/runner/machine/verify/poll | Verify-relay long-poll (machine chain)
+[**GetApiV1RunnerMachineVerifyPoll**](RunnerMachineAPI.md#GetApiV1RunnerMachineVerifyPoll) | **Get** /runner/machine/verify/poll | Verify-relay long-poll (machine chain)
 [**GetRunnerMachineCancels**](RunnerMachineAPI.md#GetRunnerMachineCancels) | **Get** /runner/machine/cancels | Poll a build machine&#39;s pending cancel directives (machine credential)
 [**GetRunnerMachineDispatch**](RunnerMachineAPI.md#GetRunnerMachineDispatch) | **Get** /runner/machine/dispatch | Poll a build machine&#39;s dispatched jobs (machine credential)
-[**PostApiV1RunnerMachineVerifyVerdict**](RunnerMachineAPI.md#PostApiV1RunnerMachineVerifyVerdict) | **Post** /api/v1/runner/machine/verify/verdict | Verify-relay verdict (machine chain)
+[**PostApiV1RunnerMachineVerifyVerdict**](RunnerMachineAPI.md#PostApiV1RunnerMachineVerifyVerdict) | **Post** /runner/machine/verify/verdict | Verify-relay verdict (machine chain)
 [**PostRunnerMachineBuildsCompletion**](RunnerMachineAPI.md#PostRunnerMachineBuildsCompletion) | **Post** /runner/machine/builds/completion | Deliver a build completion (machine credential)
 [**PostRunnerMachineBuildsFailure**](RunnerMachineAPI.md#PostRunnerMachineBuildsFailure) | **Post** /runner/machine/builds/failure | Deliver a build failure report (machine credential)
 [**PostRunnerMachineFacts**](RunnerMachineAPI.md#PostRunnerMachineFacts) | **Post** /runner/machine/facts | Deliver a start attempt&#39;s probed runtime facts (machine credential)
