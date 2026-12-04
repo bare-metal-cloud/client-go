@@ -262,6 +262,8 @@ docs/GormDeletedAt.md
 docs/GuardAPI.md
 docs/HandlersAWSVMWorkerRequest.md
 docs/HandlersAWSVMWorkerResponse.md
+docs/HandlersAbuseChecksState.md
+docs/HandlersAbuseQueueSummaryResponse.md
 docs/HandlersAbuseReportBody.md
 docs/HandlersAbuseReportListResponse.md
 docs/HandlersAbuseReportSummary.md
@@ -673,6 +675,7 @@ docs/ModelsAgentUpdatePreference.md
 docs/ModelsAlertEvent.md
 docs/ModelsAlertRule.md
 docs/ModelsAppAbuseReport.md
+docs/ModelsAppSuspension.md
 docs/ModelsArrivalProviderCredential.md
 docs/ModelsAuthorizedAccess.md
 docs/ModelsBuildHealthGate.md
@@ -980,6 +983,8 @@ model_gitops_vault_sealed_envelope.go
 model_gitops_verdict_component.go
 model_gitops_volume_delta.go
 model_gorm_deleted_at.go
+model_handlers_abuse_checks_state.go
+model_handlers_abuse_queue_summary_response.go
 model_handlers_abuse_report_body.go
 model_handlers_abuse_report_list_response.go
 model_handlers_abuse_report_summary.go
@@ -1386,6 +1391,7 @@ model_models_agent_update_preference.go
 model_models_alert_event.go
 model_models_alert_rule.go
 model_models_app_abuse_report.go
+model_models_app_suspension.go
 model_models_arrival_provider_credential.go
 model_models_authorized_access.go
 model_models_build_health_gate.go

@@ -32870,6 +32870,337 @@ paths:
       summary: Get the agent install status of a VM
       tags:
       - virtual-machines
+  /admin/abuse/addresses/{address}/restore:
+    post:
+      description: "Ends the active suspension of one app host, recording the restore\
+        \ note and when. The address grammar is re-checked the same way as the suspend.\
+        \ Requires the abuse:write scope and sudo mode."
+      operationId: PostAdminAbuseAddressesAddressRestore
+      parameters:
+      - description: App host (or URL) under the platform apps domain
+        in: path
+        name: address
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: Decision note
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.AppSuspension'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      summary: Restore a suspended app address
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/addresses/{address}/suspend:
+    post:
+      description: "Suspends one app host (the intake's address grammar, under the\
+        \ platform apps domain), optionally actioning the cited queue item in the\
+        \ same transaction. One active suspension per address. Requires the abuse:write\
+        \ scope and sudo mode."
+      operationId: PostAdminAbuseAddressesAddressSuspend
+      parameters:
+      - description: App host (or URL) under the platform apps domain
+        in: path
+        name: address
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: Decision note; optional queue_item_id to action
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.AppSuspension'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Suspend an app address
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/orgs/{org_id}/restore:
+    post:
+      description: "Ends the active suspension of one org, recording the restore note\
+        \ and when. Requires the abuse:write scope and sudo mode."
+      operationId: PostAdminAbuseOrgsOrg_idRestore
+      parameters:
+      - description: Org id
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: Decision note
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.AppSuspension'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      summary: Restore a suspended org
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/orgs/{org_id}/suspend:
+    post:
+      description: "Suspends an org across the application platform (BAR-8404's enforcement\
+        \ reads this ledger), optionally actioning the cited queue item in the same\
+        \ transaction. One active suspension per org. Requires the abuse:write scope\
+        \ and sudo mode."
+      operationId: PostAdminAbuseOrgsOrg_idSuspend
+      parameters:
+      - description: Org id
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: Decision note; optional queue_item_id to action
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.AppSuspension'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Suspend an org
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/reports/{id}/check:
+    post:
+      description: "Records WHAT was checked (the ticket reference) and WHEN, and\
+        \ moves an open report to reviewing. A check never closes a report: a reviewing\
+        \ report stays reviewing (a re-check re-stamps). Requires the abuse:write\
+        \ scope and sudo mode."
+      operationId: PostAdminAbuseReportsIdCheck
+      parameters:
+      - description: Abuse report id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: Ticket reference
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.AppAbuseReport'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Check a report's evidence
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/reports/{id}/dismiss:
+    post:
+      description: "Closes an open or reviewing report as dismissed, recording the\
+        \ decision note and the deciding staff user. Requires the abuse:write scope\
+        \ and sudo mode."
+      operationId: PostAdminAbuseReportsIdDismiss
+      parameters:
+      - description: Abuse report id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: Decision note
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.AppAbuseReport'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Dismiss a report
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/summary:
+    get:
+      description: "One honest read of the queue's numbers: open reports (open + reviewing),\
+        \ active address suspensions, active org suspensions, and the automated-checks\
+        \ state. The single source for the queue's counts. Requires the abuse:read\
+        \ scope."
+      operationId: GetAdminAbuseSummary
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.abuseQueueSummaryResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      summary: Staff abuse queue summary
+      tags:
+      - abuse
 components:
   schemas:
     addresschange.ExecuteResult:
@@ -43678,9 +44009,11 @@ components:
         reports:
         - address: address
           staff_user_id: 1
+          ticket: ticket
           created_at: created_at
           source: source
           evidence_url: evidence_url
+          evidence_checked_at: evidence_checked_at
           updated_at: updated_at
           org_id: 6
           reporter_email: reporter_email
@@ -43691,9 +44024,11 @@ components:
           status: status
         - address: address
           staff_user_id: 1
+          ticket: ticket
           created_at: created_at
           source: source
           evidence_url: evidence_url
+          evidence_checked_at: evidence_checked_at
           updated_at: updated_at
           org_id: 6
           reporter_email: reporter_email
@@ -47277,9 +47612,11 @@ components:
       example:
         address: address
         staff_user_id: 1
+        ticket: ticket
         created_at: created_at
         source: source
         evidence_url: evidence_url
+        evidence_checked_at: evidence_checked_at
         updated_at: updated_at
         org_id: 6
         reporter_email: reporter_email
@@ -47310,6 +47647,11 @@ components:
             Details is the reporter's free-text account (length-capped at the
             handler).
           type: string
+        evidence_checked_at:
+          description: |-
+            EvidenceCheckedAt is stamped when a staff evidence check moves the
+            report open -> reviewing (nil while unchecked).
+          type: string
         evidence_url:
           description: EvidenceURL is the optional reporter-supplied evidence link.
           type: string
@@ -47336,6 +47678,11 @@ components:
           type: integer
         status:
           description: Status is the queue state (see the status vocabulary).
+          type: string
+        ticket:
+          description: |-
+            Ticket is the optional tracking reference recorded with the staff
+            evidence check (BAR-8409 staff writes).
           type: string
         updated_at:
           type: string
@@ -53181,6 +53528,89 @@ components:
         ram_size_mb:
           type: integer
         reason:
+          type: string
+      type: object
+    handlers.abuseChecksState:
+      example:
+        paused: true
+        paused_reason: paused_reason
+        enabled: true
+      properties:
+        enabled:
+          type: boolean
+        paused:
+          type: boolean
+        paused_reason:
+          type: string
+      type: object
+    handlers.abuseQueueSummaryResponse:
+      example:
+        suspended_addresses: 6
+        checks:
+          paused: true
+          paused_reason: paused_reason
+          enabled: true
+        open_count: 0
+        suspended_orgs: 1
+      properties:
+        checks:
+          $ref: '#/components/schemas/handlers.abuseChecksState'
+        open_count:
+          type: integer
+        suspended_addresses:
+          type: integer
+        suspended_orgs:
+          type: integer
+      type: object
+    models.AppSuspension:
+      example:
+        reason: reason
+        address: address
+        restored_reason: restored_reason
+        staff_user_id: 1
+        updated_at: updated_at
+        org_id: 6
+        scope: scope
+        active: true
+        created_at: created_at
+        id: 0
+        restored_at: restored_at
+      properties:
+        active:
+          description: |-
+            Active reports whether the suspension currently stands; a restore
+            deactivates the row.
+          type: boolean
+        address:
+          description: |-
+            Address is the suspended app host (lowercase), set when Scope is
+            address; empty for org suspensions.
+          type: string
+        created_at:
+          description: CreatedAt is the suspend stamp.
+          type: string
+        id:
+          type: integer
+        org_id:
+          description: |-
+            OrgID is the suspended org (Scope=org) or the best-effort owning org
+            at suspend time (Scope=address); nil when unknown.
+          type: integer
+        reason:
+          description: Reason is the staff decision note recorded at suspend time.
+          type: string
+        restored_at:
+          description: RestoredAt / RestoredReason are stamped by the restore action.
+          type: string
+        restored_reason:
+          type: string
+        scope:
+          description: Scope is address | org (see the scope vocabulary).
+          type: string
+        staff_user_id:
+          description: StaffUserID is the staff user who suspended.
+          type: integer
+        updated_at:
           type: string
       type: object
     GetApiV1AdminOverviewFleet_200_response:
