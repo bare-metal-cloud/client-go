@@ -176,5 +176,75 @@ class TestCheckRegen(unittest.TestCase):
         self.assertEqual(run_check(reordered, BASE_SPEC), [])
 
 
+
+class TestCheckRegenBasePathCanonicalization(unittest.TestCase):
+    """swag writes a route with or without the declared basePath prefix
+    depending on the @Router annotation (normalize-spec.py defect 5). A
+    spelling change between regenerations is a rename, not an operation
+    removal — and a real removal under either spelling is still refused."""
+
+    PREFIXED = {
+        "swagger": "2.0",
+        "basePath": "/api/v1",
+        "securityDefinitions": {
+            "Bearer": {"type": "apiKey", "in": "header", "name": "Authorization"},
+        },
+        "security": [{"Bearer": []}],
+        "paths": {
+            "/api/v1/clusters/{id}/load-balancer": {
+                "parameters": [
+                    {"name": "id", "in": "path", "type": "string", "required": True},
+                ],
+                "get": {
+                    "tags": ["clusters"],
+                    "security": [{"Bearer": []}],
+                    "parameters": [{"name": "verbose", "in": "query", "type": "boolean"}],
+                    "responses": {"200": {"description": "OK"}},
+                },
+                "delete": {
+                    "tags": ["clusters"],
+                    "responses": {"204": {"description": "No Content"}},
+                },
+            },
+            "/clusters": {
+                "post": {"tags": ["clusters"], "responses": {"201": {"description": "Created"}}},
+            },
+        },
+    }
+
+    def test_route_spelling_change_passes(self):
+        # BAR-8393 flipped the annotation to base-relative: same operations,
+        # written relative to the declared basePath.
+        new = json.loads(json.dumps(self.PREFIXED))
+        item = new["paths"].pop("/api/v1/clusters/{id}/load-balancer")
+        new["paths"]["/clusters/{id}/load-balancer"] = item
+        self.assertEqual(run_check(new, self.PREFIXED), [])
+
+    def test_operation_removed_under_either_spelling_is_refused(self):
+        new = json.loads(json.dumps(self.PREFIXED))
+        del new["paths"]["/api/v1/clusters/{id}/load-balancer"]["delete"]
+        problems = run_check(new, self.PREFIXED)
+        self.assertTrue(
+            any("DELETE /clusters/{id}/load-balancer removed" in p for p in problems),
+            problems,
+        )
+
+    def test_parameter_removal_is_caught_across_spellings(self):
+        new = json.loads(json.dumps(self.PREFIXED))
+        item = new["paths"].pop("/api/v1/clusters/{id}/load-balancer")
+        del item["get"]["parameters"]
+        new["paths"]["/clusters/{id}/load-balancer"] = item
+        problems = run_check(new, self.PREFIXED)
+        self.assertTrue(
+            any("parameter 'verbose' (query) removed" in p for p in problems),
+            problems,
+        )
+
+    def test_missing_path_item_does_not_crash_lookup(self):
+        new = json.loads(json.dumps(self.PREFIXED))
+        del new["paths"]["/api/v1/clusters/{id}/load-balancer"]
+        problems = run_check(new, self.PREFIXED)
+        self.assertTrue(any("removed" in p for p in problems), problems)
+
 if __name__ == "__main__":
     unittest.main()

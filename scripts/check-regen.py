@@ -43,12 +43,28 @@ def schemes(spec):
     return set(defs)
 
 
+def canonical_route(route, base):
+    """Strip a declared basePath prefix so both compared spellings of a
+    route (swag writes `/api/v1/x` or `/x` depending on the @Router
+    annotation, see normalize-spec.py defect 5) map to one key."""
+    if base:
+        if route == base:
+            return "/"
+        if route.startswith(base + "/"):
+            return route[len(base):]
+    return route
+
+
 def operations(spec):
-    """(route, method) -> operation object."""
+    """(route, method) -> operation object. Routes are canonicalized
+    against the spec's own basePath, so a route's spelling change between
+    regenerations is not an operation removal."""
+    base = (spec.get("basePath") or "").rstrip("/")
     out = {}
     for route, item in (spec.get("paths") or {}).items():
         if not isinstance(item, dict):
             continue
+        route = canonical_route(route, base)
         for method, op in item.items():
             if method.lower() in HTTP_METHODS and isinstance(op, dict):
                 out[(route, method.lower())] = op
@@ -56,9 +72,18 @@ def operations(spec):
 
 
 def parameters(spec, route, op):
-    """(name, in) pairs visible to the operation: path-item + operation level."""
+    """(name, in) pairs visible to the operation: path-item + operation level.
+    `route` is canonicalized (see operations), so look it up against the
+    canonical keys of the spec's paths."""
     out = set()
-    item = (spec.get("paths") or {}).get(route) or {}
+    base = (spec.get("basePath") or "").rstrip("/")
+    item = None
+    for raw, candidate in (spec.get("paths") or {}).items():
+        if canonical_route(raw, base) == route:
+            item = candidate
+            break
+    if item is None:
+        item = {}
     for p in item.get("parameters", []) + op.get("parameters", []):
         if isinstance(p, dict) and p.get("name") is not None:
             out.add((p.get("name"), p.get("in")))
@@ -102,8 +127,13 @@ def regressions(new_spec, old_spec):
         for code in sorted(resp_old - resp_new):
             problems.append(f"{label}: response {code} removed")
 
-        need_old = required_schemes(old_spec, op_old)
-        need_new = required_schemes(new_spec, op_new)
+        # A scheme name that the spec does not define cannot have applied:
+        # openapi-generator silently drops the requirement (the BAR-8393
+        # load-balancer ops referenced a nonexistent "ApiKeyAuth" while the
+        # generated client sent the real BearerAuth header). Weigh only
+        # schemes that exist, on each side's own definitions.
+        need_old = required_schemes(old_spec, op_old) & schemes(old_spec)
+        need_new = required_schemes(new_spec, op_new) & schemes(new_spec)
         if not need_old <= need_new:
             problems.append(
                 f"{label}: auth weakened, required {sorted(need_old)} now {sorted(need_new)}"

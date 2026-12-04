@@ -202,5 +202,68 @@ class NormalizeSpecCleanSpec(unittest.TestCase):
         self.assertIn("applied 0 fix(es)", log)
 
 
+class NormalizeSpecBasePathStrip(unittest.TestCase):
+    """Defect 5: a route carrying the declared basePath prefix (swag writes
+    it when the @Router annotation spells the full path) is stripped to the
+    one canonical relative spelling, so the rendered spec stops mixing two
+    spellings of the same URL and generated clients stop building doubled
+    /api/v1/api/v1/... paths (backend#4683)."""
+
+    SPEC = {
+        "swagger": "2.0",
+        "basePath": "/api/v1",
+        "paths": {
+            "/api/v1/clusters/{id}/load-balancer": {
+                "get": {"responses": {"200": {"description": "OK"}}},
+            },
+            "/clusters/{id}/load-balancer/verify": {
+                "post": {"responses": {"200": {"description": "OK"}}},
+            },
+            "/api/v1/admin/cloudflare/capacity": {
+                "get": {"responses": {"200": {"description": "OK"}}},
+            },
+        },
+    }
+
+    def test_prefixed_routes_are_stripped_to_relative(self):
+        normalized, log = run(json.loads(json.dumps(self.SPEC)))
+        self.assertEqual(
+            sorted(normalized["paths"]),
+            [
+                "/admin/cloudflare/capacity",
+                "/clusters/{id}/load-balancer",
+                "/clusters/{id}/load-balancer/verify",
+            ],
+        )
+        self.assertIn(
+            "get", normalized["paths"]["/clusters/{id}/load-balancer"]
+        )
+        self.assertIn("/clusters/{id}/load-balancer (strip basePath)", log)
+        self.assertIn("/admin/cloudflare/capacity (strip basePath)", log)
+
+    def test_relative_routes_are_left_alone(self):
+        normalized, _ = run(json.loads(json.dumps(self.SPEC)))
+        self.assertIn(
+            "/clusters/{id}/load-balancer/verify", normalized["paths"]
+        )
+
+    def test_basePath_root_route_becomes_slash(self):
+        spec = {
+            "swagger": "2.0",
+            "basePath": "/api/v1",
+            "paths": {"/api/v1": {"get": {"responses": {"200": {"description": "OK"}}}}},
+        }
+        normalized, log = run(spec)
+        self.assertIn("/", normalized["paths"])
+        self.assertNotIn("/api/v1", normalized["paths"])
+
+    def test_no_basePath_leaves_routes_alone(self):
+        spec = json.loads(json.dumps(self.SPEC))
+        del spec["basePath"]
+        normalized, log = run(spec)
+        self.assertIn("/api/v1/clusters/{id}/load-balancer", normalized["paths"])
+        self.assertNotIn("strip basePath", log)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Normalize the backend's swag output so openapi-generator accepts it.
 
-swag (the backend's annotation->spec generator) emits four defects this
+swag (the backend's annotation->spec generator) emits five defects this
 pipeline tolerates until the backend annotations are fixed:
 
 1. Some operations have no `responses` section (8 known cases). The
@@ -24,6 +24,19 @@ pipeline tolerates until the backend annotations are fixed:
    The schema-equivalent boolean form `true` generates `map[string]interface{}`.
    We rewrite every empty-schema `additionalProperties: {}` to `true`, wherever
    it sits in the document.
+5. swag writes a route WITH the declared `basePath` prefix when the handler's
+   @Router annotation carries it, and base-relative when it does not, so
+   `paths` mixes two spellings of the same URL (54 prefixed vs 478 relative
+   routes at the time of writing; BAR-8393 flipped the cluster
+   load-balancer and admin cloudflare-capacity routes to relative). The
+   spec declares a global `basePath` and swagger 2.0 has no per-path
+   server override, so the prefixed spelling makes openapi-generator build
+   doubled URLs (`/api/v1/api/v1/...`) that 404 — backend#4683. We strip
+   the declared basePath prefix from every route that carries it, giving
+   one canonical (relative) spelling; the next regeneration therefore
+   rewrites those routes once, and check-regen.py (which normalizes both
+   sides the same way) does not mistake the rename for an operation
+   removal.
 
 Usage: normalize-spec.py spec/swagger.json   (rewrites in place)
 """
@@ -74,6 +87,18 @@ def main() -> None:
 
     fixes = []
     seen_ids = set()
+
+    base = (spec.get("basePath") or "").rstrip("/")
+    if base:
+        stripped = {}
+        for route, item in spec.get("paths", {}).items():
+            if route == base:
+                route = "/"
+            elif route.startswith(base + "/"):
+                route = route[len(base):]
+                fixes.append(f"{route} (strip basePath)")
+            stripped[route] = item
+        spec["paths"] = stripped
     for route, item in spec.get("paths", {}).items():
         declared = {
             p.get("name")
