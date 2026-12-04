@@ -50,6 +50,7 @@ jobs:
         id: watch
         env:
           GH_TOKEN: ${{ secrets.BMC_BACKEND_SPEC_TOKEN }}
+          GH_REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PAYLOAD_SHA: ${{ github.event.client_payload.sha }}
           INPUT_SHA: ${{ github.event.inputs.sha }}
         run: |
@@ -85,19 +86,34 @@ jobs:
           # regenerate and force-push a new head whose only delta was
           # spec/source-state.json — restarting CI and moving the review
           # target under an unchanged PR (client-go#26, run 47187221750).
+          # Only an OPEN PR counts: a closed, unmerged PR leaves its branch
+          # behind in this repo (client-go#13 did), and trusting it would
+          # stall every hourly run with no PR, no push, no warning.
+          echo "open=false" >> "$GITHUB_OUTPUT"
           baseline=main
           state_sha="$(jq -r .raw_spec_sha256 spec/source-state.json)"
           # actions/checkout fetches only the checked-out ref, so ask for the
           # tracking ref explicitly; a missing branch is fine (nothing open).
           if git fetch -q origin +refs/heads/chore/regenerate:refs/remotes/origin/chore/regenerate 2>/dev/null; then
+            # gh PR queries need this repo's token, not the backend PAT.
+            if GH_TOKEN="$GH_REPO_TOKEN" gh pr list --repo bare-metal-cloud/client-go \
+                 --head chore/regenerate --state open --json number --jq 'length' \
+                 | grep -qv '^0$'; then
+              open=true
+              echo "open=true" >> "$GITHUB_OUTPUT"
+            fi
             branch_sha="$(git show origin/chore/regenerate:spec/source-state.json 2>/dev/null | jq -r '.raw_spec_sha256 // empty')"
-            if [ -n "$branch_sha" ]; then
+            if [ -n "$branch_sha" ] && [ "${open:-false}" = true ]; then
               baseline=chore/regenerate
               state_sha="$branch_sha"
             fi
           fi
 
-          echo "backend commit: $sha (last generated: $(jq -r .source_sha spec/source-state.json); baseline: $baseline)"
+          last_gen="$(jq -r .source_sha spec/source-state.json)"
+          if [ "$baseline" = chore/regenerate ]; then
+            last_gen="$(git show origin/chore/regenerate:spec/source-state.json 2>/dev/null | jq -r '.source_sha // empty')"
+          fi
+          echo "backend commit: $sha (last generated: $last_gen; baseline: $baseline)"
           if [ "$spec_sha" = "$state_sha" ]; then
             echo "spec unchanged since last regeneration (baseline: $baseline)"
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -172,10 +188,11 @@ jobs:
       # the open chore/regenerate head, leave that head alone: no force
       # push, no new CI run, no moved review target. Stage everything first
       # so the comparison sees newly added generated files that a plain
-      # `git diff` against the branch would miss.
+      # `git diff` against the branch would miss. Gated on an open PR: a
+      # leftover branch from a closed PR must never hold the push back.
       - name: Skip the push when only source-state moved
         id: push
-        if: steps.watch.outputs.changed == 'true'
+        if: steps.watch.outputs.changed == 'true' && steps.watch.outputs.open == 'true'
         run: |
           set -euo pipefail
           echo "push=true" >> "$GITHUB_OUTPUT"
@@ -188,7 +205,9 @@ jobs:
           fi
 
       - name: Open regeneration PR
-        if: steps.push.outputs.push == 'true'
+        # When no PR is open the belt never runs (no head to protect), so
+        # create the PR unconditionally; with one open, only when it moved.
+        if: steps.watch.outputs.changed == 'true' && (steps.watch.outputs.open != 'true' || steps.push.outputs.push == 'true')
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
