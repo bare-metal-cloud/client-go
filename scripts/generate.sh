@@ -15,7 +15,19 @@ fi
 
 # swag leaves a few operations without responses; openapi-generator refuses
 # those. Backfill before generating (no-op once the backend annotations land).
-python3 scripts/normalize-spec.py spec/swagger.json
+#
+# BAR-9634: operationIds are pinned to the names the committed spec carries,
+# so an SDK method that exists never renames (a route key that arrives already
+# base-relative would otherwise derive a shorter id and rename the four
+# load-balancer methods). The generate.yml backward-regen guard reads the
+# same HEAD snapshot for the same comparison.
+if git show HEAD:spec/swagger.json > /tmp/spec-main.json; then
+  REFERENCE=(/tmp/spec-main.json)
+else
+  echo "normalize-spec: no committed spec/swagger.json at HEAD; deriving operationIds from route keys without a reference"
+  REFERENCE=()
+fi
+python3 scripts/normalize-spec.py spec/swagger.json "${REFERENCE[@]+"${REFERENCE[@]}"}"
 
 # The generator writes but never cleans; stale files from earlier specs would
 # linger and break the build. Wipe generated output first (README.md, LICENSE,

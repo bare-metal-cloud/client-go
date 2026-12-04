@@ -176,5 +176,181 @@ class TestCheckRegen(unittest.TestCase):
         self.assertEqual(run_check(reordered, BASE_SPEC), [])
 
 
+# BAR-9634: the backend flips route keys from absolute ("/api/v1/x") to
+# base-relative ("x") while basePath stays "/api/v1", and the generated
+# client prepends basePath itself. ALL_PREFIXED_OLD is the spec shape main
+# carries (every key absolute); MIXED_NEW is the regenerated shape (the
+# load-balancer routes flipped, clusters not yet). The route sets are the
+# same, so the flip must compare equal in either direction.
+def _lb_paths(prefix):
+    p = "/api/v1" if prefix else ""
+    return {
+        f"{p}/load-balancers": {
+            "get": {
+                "tags": ["loadbalancers"],
+                "security": [{"Bearer": []}],
+                "responses": {"200": {"description": "OK"}},
+            },
+            "post": {
+                "tags": ["loadbalancers"],
+                "security": [{"Bearer": []}],
+                "responses": {"201": {"description": "Created"}},
+            },
+        },
+        f"{p}/load-balancers/{{id}}": {
+            "parameters": [
+                {"name": "id", "in": "path", "type": "string", "required": True},
+            ],
+            "get": {
+                "tags": ["loadbalancers"],
+                "security": [{"Bearer": []}],
+                "parameters": [
+                    {"name": "verbose", "in": "query", "type": "boolean"},
+                ],
+                "responses": {
+                    "200": {"description": "OK"},
+                    "404": {"description": "Not Found"},
+                },
+            },
+            "delete": {
+                "tags": ["loadbalancers"],
+                "security": [{"Bearer": []}],
+                "responses": {"204": {"description": "No Content"}},
+            },
+        },
+    }
+
+
+def _basepath_spec(paths):
+    return {
+        "swagger": "2.0",
+        "basePath": "/api/v1",
+        "securityDefinitions": dict(BASE_SPEC["securityDefinitions"]),
+        "security": [{"Bearer": []}],
+        "paths": paths,
+    }
+
+
+ALL_PREFIXED_OLD = _basepath_spec(
+    {
+        **_lb_paths(prefix=True),
+        "/api/v1/clusters": {
+            "get": {"tags": ["clusters"], "responses": {"200": {"description": "OK"}}},
+        },
+    }
+)
+
+MIXED_NEW = _basepath_spec(
+    {
+        **_lb_paths(prefix=False),  # flipped to base-relative
+        "/api/v1/clusters": {       # not yet flipped
+            "get": {"tags": ["clusters"], "responses": {"200": {"description": "OK"}}},
+        },
+    }
+)
+
+
+class TestBasePathFold(unittest.TestCase):
+    """BAR-9634: a basePath flip of a route key must not count as a removal."""
+
+    def assert_refused(self, problems, needle):
+        self.assertTrue(problems, "expected the guard to refuse this spec")
+        self.assertTrue(
+            any(needle in p for p in problems),
+            f"no refusal mentions {needle!r}; got {problems}",
+        )
+
+    def test_mixed_new_vs_all_prefixed_old_passes(self):
+        # The regen that first carries the key flip (backend #5399) must not
+        # be refused: 0 problems on the folded key space.
+        self.assertEqual(run_check(MIXED_NEW, ALL_PREFIXED_OLD), [])
+
+    def test_flip_back_to_all_prefixed_passes(self):
+        # A flip in the other direction compares equal too.
+        self.assertEqual(run_check(ALL_PREFIXED_OLD, MIXED_NEW), [])
+
+    def test_deleting_a_load_balancer_operation_is_refused(self):
+        new = json.loads(json.dumps(MIXED_NEW))
+        del new["paths"]["/load-balancers/{id}"]["delete"]
+        problems = run_check(new, ALL_PREFIXED_OLD)
+        self.assert_refused(problems, "DELETE /api/v1/load-balancers/{id} removed")
+
+    def test_auth_weakening_across_a_flip_is_refused(self):
+        new = json.loads(json.dumps(MIXED_NEW))
+        new["paths"]["/load-balancers"]["get"]["security"] = []
+        problems = run_check(new, ALL_PREFIXED_OLD)
+        self.assert_refused(problems, "GET /api/v1/load-balancers: auth weakened")
+
+    def test_dropping_a_parameter_across_a_flip_is_refused(self):
+        new = json.loads(json.dumps(MIXED_NEW))
+        new["paths"]["/load-balancers/{id}"]["get"]["parameters"] = []
+        problems = run_check(new, ALL_PREFIXED_OLD)
+        self.assert_refused(
+            problems,
+            "GET /api/v1/load-balancers/{id}: parameter 'verbose' (query) removed",
+        )
+
+    def test_v1x_boundary_is_not_folded(self):
+        # "/api/v1x" does not start with basePath "/api/v1" at a segment
+        # boundary: it stays its own route (folded to /api/v1/api/v1x/agents
+        # on both sides), and removing it is still a removal.
+        old = json.loads(json.dumps(MIXED_NEW))
+        old["paths"]["/api/v1x/agents"] = {
+            "get": {"responses": {"200": {"description": "OK"}}},
+        }
+        problems = run_check(MIXED_NEW, old)
+        self.assert_refused(problems, "/api/v1x/agents removed")
+
+    def test_no_basepath_still_compares_raw_keys(self):
+        # Without basePath nothing folds: a key flip counts exactly as it
+        # did before this fix.
+        old = {
+            "swagger": "2.0",
+            "paths": {
+                "/api/v1/agents": {
+                    "get": {"responses": {"200": {"description": "OK"}}}
+                }
+            },
+        }
+        new = {
+            "swagger": "2.0",
+            "paths": {
+                "/agents": {"get": {"responses": {"200": {"description": "OK"}}}}
+            },
+        }
+        problems = run_check(new, old)
+        self.assert_refused(problems, "GET /api/v1/agents removed")
+
+    def test_dangling_scheme_upgraded_to_defined_passes(self):
+        # main's load-balancer ops require ApiKeyAuth, which no spec side
+        # defines: it enforced nothing. Dev release now requires the defined
+        # BearerAuth — an upgrade, not a weakening.
+        old = json.loads(json.dumps(ALL_PREFIXED_OLD))
+        new = json.loads(json.dumps(MIXED_NEW))
+        for spec in (old, new):
+            del spec["securityDefinitions"]["Bearer"]  # the old dangling name
+            spec["securityDefinitions"]["BearerAuth"] = {
+                "type": "apiKey", "in": "header", "name": "Authorization",
+            }
+            spec["security"] = []  # so the inherited requirement stays equal
+        old["paths"]["/api/v1/load-balancers"]["get"]["security"] = [
+            {"ApiKeyAuth": []},
+        ]
+        new["paths"]["/load-balancers"]["get"]["security"] = [
+            {"BearerAuth": []},
+        ]
+        self.assertEqual(run_check(new, old), [])
+
+    def test_defined_scheme_dropped_for_dangling_is_refused(self):
+        # The reverse is still a real weakening: a defined scheme the old
+        # spec required must not silently become a dangling name.
+        old = json.loads(json.dumps(MIXED_NEW))
+        new = json.loads(json.dumps(MIXED_NEW))
+        old["paths"]["/load-balancers"]["get"]["security"] = [{"Bearer": []}]
+        new["paths"]["/load-balancers"]["get"]["security"] = [{"ApiKeyAuth": []}]
+        problems = run_check(new, old)
+        self.assert_refused(problems, "GET /api/v1/load-balancers: auth weakened")
+
+
 if __name__ == "__main__":
     unittest.main()
