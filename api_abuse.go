@@ -53,6 +53,20 @@ type AbuseAPI interface {
 	GetAdminAbuseReportsIdExecute(r ApiGetAdminAbuseReportsIdRequest) (*ModelsAppAbuseReport, *http.Response, error)
 
 	/*
+	GetSuspendedPage The suspended-app-address page
+
+	The HTML page the bmc-suspended Worker serves (HTTP 451) for an app address under suspension: the reason the staff gave, the appeal path, and the acceptable-use terms. Language follows the request's Accept-Language primary tag, bounded to the console's language vocabulary (anything else renders in English). A hostname not under an active suspension answers 404 (the Worker fails closed on that).
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetSuspendedPageRequest
+	*/
+	GetSuspendedPage(ctx context.Context) ApiGetSuspendedPageRequest
+
+	// GetSuspendedPageExecute executes the request
+	//  @return string
+	GetSuspendedPageExecute(r ApiGetSuspendedPageRequest) (string, *http.Response, error)
+
+	/*
 	PostAbuseReports Report an abusive application address
 
 	Report an app address under the platform apps domain for abuse review. No sign-in required; the reporter contact is optional and never echoed back. Honeypot submissions are accepted and silently dropped.
@@ -407,6 +421,126 @@ func (a *AbuseAPIService) GetAdminAbuseReportsIdExecute(r ApiGetAdminAbuseReport
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetSuspendedPageRequest struct {
+	ctx context.Context
+	ApiService AbuseAPI
+	hostname *string
+}
+
+// the suspended app address
+func (r ApiGetSuspendedPageRequest) Hostname(hostname string) ApiGetSuspendedPageRequest {
+	r.hostname = &hostname
+	return r
+}
+
+func (r ApiGetSuspendedPageRequest) Execute() (string, *http.Response, error) {
+	return r.ApiService.GetSuspendedPageExecute(r)
+}
+
+/*
+GetSuspendedPage The suspended-app-address page
+
+The HTML page the bmc-suspended Worker serves (HTTP 451) for an app address under suspension: the reason the staff gave, the appeal path, and the acceptable-use terms. Language follows the request's Accept-Language primary tag, bounded to the console's language vocabulary (anything else renders in English). A hostname not under an active suspension answers 404 (the Worker fails closed on that).
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiGetSuspendedPageRequest
+*/
+func (a *AbuseAPIService) GetSuspendedPage(ctx context.Context) ApiGetSuspendedPageRequest {
+	return ApiGetSuspendedPageRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+//  @return string
+func (a *AbuseAPIService) GetSuspendedPageExecute(r ApiGetSuspendedPageRequest) (string, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  string
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AbuseAPIService.GetSuspendedPage")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/suspended-page"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.hostname == nil {
+		return localVarReturnValue, nil, reportError("hostname is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "hostname", r.hostname, "", "")
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"text/html"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: localVarHTTPResponse.Status,
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v string
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

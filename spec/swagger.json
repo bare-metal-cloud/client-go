@@ -37350,6 +37350,42 @@
         "operationId": "DeleteSsh-keysId"
       }
     },
+    "/suspended-page": {
+      "get": {
+        "description": "The HTML page the bmc-suspended Worker serves (HTTP 451) for an app address under suspension: the reason the staff gave, the appeal path, and the acceptable-use terms. Language follows the request's Accept-Language primary tag, bounded to the console's language vocabulary (anything else renders in English). A hostname not under an active suspension answers 404 (the Worker fails closed on that).",
+        "produces": [
+          "text/html"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "The suspended-app-address page",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "the suspended app address",
+            "name": "hostname",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the page HTML",
+            "schema": {
+              "type": "string"
+            }
+          },
+          "404": {
+            "description": "not under suspension",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "operationId": "GetSuspended-page"
+      }
+    },
     "/user/profile": {
       "put": {
         "description": "Updates the user's name",
