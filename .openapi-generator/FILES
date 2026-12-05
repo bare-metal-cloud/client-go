@@ -262,6 +262,8 @@ docs/GormDeletedAt.md
 docs/GuardAPI.md
 docs/HandlersAWSVMWorkerRequest.md
 docs/HandlersAWSVMWorkerResponse.md
+docs/HandlersAbuseChecksState.md
+docs/HandlersAbuseQueueSummaryResponse.md
 docs/HandlersAbuseReportBody.md
 docs/HandlersAbuseReportListResponse.md
 docs/HandlersAbuseReportSummary.md
@@ -983,6 +985,8 @@ model_gitops_vault_sealed_envelope.go
 model_gitops_verdict_component.go
 model_gitops_volume_delta.go
 model_gorm_deleted_at.go
+model_handlers_abuse_checks_state.go
+model_handlers_abuse_queue_summary_response.go
 model_handlers_abuse_report_body.go
 model_handlers_abuse_report_list_response.go
 model_handlers_abuse_report_summary.go

@@ -30,6 +30,8 @@ type ModelsAppAbuseReport struct {
 	DecisionReason *string `json:"decision_reason,omitempty"`
 	// Details is the reporter's free-text account (length-capped at the handler).
 	Details *string `json:"details,omitempty"`
+	// EvidenceCheckedAt is stamped when a staff evidence check moves the report open -> reviewing (nil while unchecked).
+	EvidenceCheckedAt *string `json:"evidence_checked_at,omitempty"`
 	// EvidenceURL is the optional reporter-supplied evidence link.
 	EvidenceUrl *string `json:"evidence_url,omitempty"`
 	Id *int32 `json:"id,omitempty"`
@@ -43,6 +45,8 @@ type ModelsAppAbuseReport struct {
 	StaffUserId *int32 `json:"staff_user_id,omitempty"`
 	// Status is the queue state (see the status vocabulary).
 	Status *string `json:"status,omitempty"`
+	// Ticket is the optional tracking reference recorded with the staff evidence check (BAR-8409 staff writes).
+	Ticket *string `json:"ticket,omitempty"`
 	UpdatedAt *string `json:"updated_at,omitempty"`
 }
 
@@ -221,6 +225,38 @@ func (o *ModelsAppAbuseReport) HasDetails() bool {
 // SetDetails gets a reference to the given string and assigns it to the Details field.
 func (o *ModelsAppAbuseReport) SetDetails(v string) {
 	o.Details = &v
+}
+
+// GetEvidenceCheckedAt returns the EvidenceCheckedAt field value if set, zero value otherwise.
+func (o *ModelsAppAbuseReport) GetEvidenceCheckedAt() string {
+	if o == nil || IsNil(o.EvidenceCheckedAt) {
+		var ret string
+		return ret
+	}
+	return *o.EvidenceCheckedAt
+}
+
+// GetEvidenceCheckedAtOk returns a tuple with the EvidenceCheckedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModelsAppAbuseReport) GetEvidenceCheckedAtOk() (*string, bool) {
+	if o == nil || IsNil(o.EvidenceCheckedAt) {
+		return nil, false
+	}
+	return o.EvidenceCheckedAt, true
+}
+
+// HasEvidenceCheckedAt returns a boolean if a field has been set.
+func (o *ModelsAppAbuseReport) HasEvidenceCheckedAt() bool {
+	if o != nil && !IsNil(o.EvidenceCheckedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetEvidenceCheckedAt gets a reference to the given string and assigns it to the EvidenceCheckedAt field.
+func (o *ModelsAppAbuseReport) SetEvidenceCheckedAt(v string) {
+	o.EvidenceCheckedAt = &v
 }
 
 // GetEvidenceUrl returns the EvidenceUrl field value if set, zero value otherwise.
@@ -447,6 +483,38 @@ func (o *ModelsAppAbuseReport) SetStatus(v string) {
 	o.Status = &v
 }
 
+// GetTicket returns the Ticket field value if set, zero value otherwise.
+func (o *ModelsAppAbuseReport) GetTicket() string {
+	if o == nil || IsNil(o.Ticket) {
+		var ret string
+		return ret
+	}
+	return *o.Ticket
+}
+
+// GetTicketOk returns a tuple with the Ticket field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModelsAppAbuseReport) GetTicketOk() (*string, bool) {
+	if o == nil || IsNil(o.Ticket) {
+		return nil, false
+	}
+	return o.Ticket, true
+}
+
+// HasTicket returns a boolean if a field has been set.
+func (o *ModelsAppAbuseReport) HasTicket() bool {
+	if o != nil && !IsNil(o.Ticket) {
+		return true
+	}
+
+	return false
+}
+
+// SetTicket gets a reference to the given string and assigns it to the Ticket field.
+func (o *ModelsAppAbuseReport) SetTicket(v string) {
+	o.Ticket = &v
+}
+
 // GetUpdatedAt returns the UpdatedAt field value if set, zero value otherwise.
 func (o *ModelsAppAbuseReport) GetUpdatedAt() string {
 	if o == nil || IsNil(o.UpdatedAt) {
@@ -504,6 +572,9 @@ func (o ModelsAppAbuseReport) ToMap() (map[string]interface{}, error) {
 	if !IsNil(o.Details) {
 		toSerialize["details"] = o.Details
 	}
+	if !IsNil(o.EvidenceCheckedAt) {
+		toSerialize["evidence_checked_at"] = o.EvidenceCheckedAt
+	}
 	if !IsNil(o.EvidenceUrl) {
 		toSerialize["evidence_url"] = o.EvidenceUrl
 	}
@@ -524,6 +595,9 @@ func (o ModelsAppAbuseReport) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
+	}
+	if !IsNil(o.Ticket) {
+		toSerialize["ticket"] = o.Ticket
 	}
 	if !IsNil(o.UpdatedAt) {
 		toSerialize["updated_at"] = o.UpdatedAt

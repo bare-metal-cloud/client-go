@@ -46,6 +46,8 @@ type HandlersDatabaseStatusResponse struct {
 	// Exposure probe record (BAR-8920): the platform's outside-in verdict, recorded AFTER the deploy publishes the door (and on every on-demand re-check): dial the published host:port from the platform's own egress, complete the engine's TLS handshake as a client (plain TCP success is never \"verified\"), and store the honest outcome — Status (reachable/refused/unreachable/unknown) with the TLS outcome named separately — plus the plain-words reason and WHEN it was checked. Empty Status means no probe has run yet; the detail renders the pending line (\"not verified yet — checked when the deploy finishes\"), never green, never a blank. A private row carries none of these (BeforeSave clears them with the port).
 	ExposureProbeStatus *string `json:"exposure_probe_status,omitempty"`
 	ExposureProbeTls *string `json:"exposure_probe_tls,omitempty"`
+	// ExposureRulesConfirmedAt (BAR-8374, Rocky's 5 Dec ruling, BAR-9801): the rules-confirmed fact a listed door's probe line needs. The proof of a listed door is two facts together: every machine confirmed the rules for this door's port, AND the platform's outside-in check did not get through. This field carries the first fact — set when the converge that precedes the probe returned success on EVERY live machine (the deploy's publish leg and the PATCH tx, on converge success), cleared when a converge fails, when the list changes without a converge, and on the private lifecycle reset. NULL = the rules are not confirmed (or unknown): a listed door then never renders the passing line, whatever the check saw.
+	ExposureRulesConfirmedAt *string `json:"exposure_rules_confirmed_at,omitempty"`
 	// High availability
 	HaEnabled *bool `json:"ha_enabled,omitempty"`
 	Id *int32 `json:"id,omitempty"`
@@ -666,6 +668,38 @@ func (o *HandlersDatabaseStatusResponse) HasExposureProbeTls() bool {
 // SetExposureProbeTls gets a reference to the given string and assigns it to the ExposureProbeTls field.
 func (o *HandlersDatabaseStatusResponse) SetExposureProbeTls(v string) {
 	o.ExposureProbeTls = &v
+}
+
+// GetExposureRulesConfirmedAt returns the ExposureRulesConfirmedAt field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetExposureRulesConfirmedAt() string {
+	if o == nil || IsNil(o.ExposureRulesConfirmedAt) {
+		var ret string
+		return ret
+	}
+	return *o.ExposureRulesConfirmedAt
+}
+
+// GetExposureRulesConfirmedAtOk returns a tuple with the ExposureRulesConfirmedAt field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetExposureRulesConfirmedAtOk() (*string, bool) {
+	if o == nil || IsNil(o.ExposureRulesConfirmedAt) {
+		return nil, false
+	}
+	return o.ExposureRulesConfirmedAt, true
+}
+
+// HasExposureRulesConfirmedAt returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasExposureRulesConfirmedAt() bool {
+	if o != nil && !IsNil(o.ExposureRulesConfirmedAt) {
+		return true
+	}
+
+	return false
+}
+
+// SetExposureRulesConfirmedAt gets a reference to the given string and assigns it to the ExposureRulesConfirmedAt field.
+func (o *HandlersDatabaseStatusResponse) SetExposureRulesConfirmedAt(v string) {
+	o.ExposureRulesConfirmedAt = &v
 }
 
 // GetHaEnabled returns the HaEnabled field value if set, zero value otherwise.
@@ -1403,6 +1437,9 @@ func (o HandlersDatabaseStatusResponse) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.ExposureProbeTls) {
 		toSerialize["exposure_probe_tls"] = o.ExposureProbeTls
+	}
+	if !IsNil(o.ExposureRulesConfirmedAt) {
+		toSerialize["exposure_rules_confirmed_at"] = o.ExposureRulesConfirmedAt
 	}
 	if !IsNil(o.HaEnabled) {
 		toSerialize["ha_enabled"] = o.HaEnabled

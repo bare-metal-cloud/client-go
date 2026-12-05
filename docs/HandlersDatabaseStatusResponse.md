@@ -22,6 +22,7 @@ Name | Type | Description | Notes
 **ExposureProbeReason** | Pointer to **string** |  | [optional] 
 **ExposureProbeStatus** | Pointer to **string** | Exposure probe record (BAR-8920): the platform&#39;s outside-in verdict, recorded AFTER the deploy publishes the door (and on every on-demand re-check): dial the published host:port from the platform&#39;s own egress, complete the engine&#39;s TLS handshake as a client (plain TCP success is never \&quot;verified\&quot;), and store the honest outcome — Status (reachable/refused/unreachable/unknown) with the TLS outcome named separately — plus the plain-words reason and WHEN it was checked. Empty Status means no probe has run yet; the detail renders the pending line (\&quot;not verified yet — checked when the deploy finishes\&quot;), never green, never a blank. A private row carries none of these (BeforeSave clears them with the port). | [optional] 
 **ExposureProbeTls** | Pointer to **string** |  | [optional] 
+**ExposureRulesConfirmedAt** | Pointer to **string** | ExposureRulesConfirmedAt (BAR-8374, Rocky&#39;s 5 Dec ruling, BAR-9801): the rules-confirmed fact a listed door&#39;s probe line needs. The proof of a listed door is two facts together: every machine confirmed the rules for this door&#39;s port, AND the platform&#39;s outside-in check did not get through. This field carries the first fact — set when the converge that precedes the probe returned success on EVERY live machine (the deploy&#39;s publish leg and the PATCH tx, on converge success), cleared when a converge fails, when the list changes without a converge, and on the private lifecycle reset. NULL &#x3D; the rules are not confirmed (or unknown): a listed door then never renders the passing line, whatever the check saw. | [optional] 
 **HaEnabled** | Pointer to **bool** | High availability | [optional] 
 **Id** | Pointer to **int32** |  | [optional] 
 **LastUsedAt** | Pointer to **string** |  | [optional] 
@@ -512,6 +513,31 @@ SetExposureProbeTls sets ExposureProbeTls field to given value.
 `func (o *HandlersDatabaseStatusResponse) HasExposureProbeTls() bool`
 
 HasExposureProbeTls returns a boolean if a field has been set.
+
+### GetExposureRulesConfirmedAt
+
+`func (o *HandlersDatabaseStatusResponse) GetExposureRulesConfirmedAt() string`
+
+GetExposureRulesConfirmedAt returns the ExposureRulesConfirmedAt field if non-nil, zero value otherwise.
+
+### GetExposureRulesConfirmedAtOk
+
+`func (o *HandlersDatabaseStatusResponse) GetExposureRulesConfirmedAtOk() (*string, bool)`
+
+GetExposureRulesConfirmedAtOk returns a tuple with the ExposureRulesConfirmedAt field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetExposureRulesConfirmedAt
+
+`func (o *HandlersDatabaseStatusResponse) SetExposureRulesConfirmedAt(v string)`
+
+SetExposureRulesConfirmedAt sets ExposureRulesConfirmedAt field to given value.
+
+### HasExposureRulesConfirmedAt
+
+`func (o *HandlersDatabaseStatusResponse) HasExposureRulesConfirmedAt() bool`
+
+HasExposureRulesConfirmedAt returns a boolean if a field has been set.
 
 ### GetHaEnabled
 

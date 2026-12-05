@@ -6,12 +6,15 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**GetAdminAbuseReports**](AbuseAPI.md#GetAdminAbuseReports) | **Get** /admin/abuse/reports | List abuse-report queue items
 [**GetAdminAbuseReportsId**](AbuseAPI.md#GetAdminAbuseReportsId) | **Get** /admin/abuse/reports/{id} | Get one abuse-report queue item
+[**GetAdminAbuseSummary**](AbuseAPI.md#GetAdminAbuseSummary) | **Get** /admin/abuse/summary | Staff abuse queue summary
 [**GetSuspendedPage**](AbuseAPI.md#GetSuspendedPage) | **Get** /suspended-page | The suspended-app-address page
 [**PostAbuseReports**](AbuseAPI.md#PostAbuseReports) | **Post** /abuse/reports | Report an abusive application address
 [**PostAdminAbuseAddressesAddressRestore**](AbuseAPI.md#PostAdminAbuseAddressesAddressRestore) | **Post** /admin/abuse/addresses/{address}/restore | Restore a suspended app address
 [**PostAdminAbuseAddressesAddressSuspend**](AbuseAPI.md#PostAdminAbuseAddressesAddressSuspend) | **Post** /admin/abuse/addresses/{address}/suspend | Suspend an app address
 [**PostAdminAbuseOrgsOrgIdRestore**](AbuseAPI.md#PostAdminAbuseOrgsOrgIdRestore) | **Post** /admin/abuse/orgs/{org_id}/restore | Restore a suspended org&#39;s app addresses
 [**PostAdminAbuseOrgsOrgIdSuspend**](AbuseAPI.md#PostAdminAbuseOrgsOrgIdSuspend) | **Post** /admin/abuse/orgs/{org_id}/suspend | Suspend an org&#39;s app addresses
+[**PostAdminAbuseReportsIdCheck**](AbuseAPI.md#PostAdminAbuseReportsIdCheck) | **Post** /admin/abuse/reports/{id}/check | Check a report&#39;s evidence
+[**PostAdminAbuseReportsIdDismiss**](AbuseAPI.md#PostAdminAbuseReportsIdDismiss) | **Post** /admin/abuse/reports/{id}/dismiss | Dismiss a report
 
 
 
@@ -148,6 +151,67 @@ Name | Type | Description  | Notes
 ### Authorization
 
 [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetAdminAbuseSummary
+
+> HandlersAbuseQueueSummaryResponse GetAdminAbuseSummary(ctx).Execute()
+
+Staff abuse queue summary
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.GetAdminAbuseSummary(context.Background()).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.GetAdminAbuseSummary``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetAdminAbuseSummary`: HandlersAbuseQueueSummaryResponse
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.GetAdminAbuseSummary`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+This endpoint does not need any parameter.
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetAdminAbuseSummaryRequest struct via the builder pattern
+
+
+### Return type
+
+[**HandlersAbuseQueueSummaryResponse**](HandlersAbuseQueueSummaryResponse.md)
+
+### Authorization
+
+No authorization required
 
 ### HTTP request headers
 
@@ -564,6 +628,150 @@ Name | Type | Description  | Notes
 ### Return type
 
 **map[string]interface{}**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostAdminAbuseReportsIdCheck
+
+> ModelsAppAbuseReport PostAdminAbuseReportsIdCheck(ctx, id).Body(body).Execute()
+
+Check a report's evidence
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Abuse report id
+	body := map[string]interface{}{ ... } // map[string]interface{} | Ticket reference
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.PostAdminAbuseReportsIdCheck(context.Background(), id).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.PostAdminAbuseReportsIdCheck``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostAdminAbuseReportsIdCheck`: ModelsAppAbuseReport
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.PostAdminAbuseReportsIdCheck`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Abuse report id | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostAdminAbuseReportsIdCheckRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | **map[string]interface{}** | Ticket reference | 
+
+### Return type
+
+[**ModelsAppAbuseReport**](ModelsAppAbuseReport.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostAdminAbuseReportsIdDismiss
+
+> ModelsAppAbuseReport PostAdminAbuseReportsIdDismiss(ctx, id).Body(body).Execute()
+
+Dismiss a report
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Abuse report id
+	body := map[string]interface{}{ ... } // map[string]interface{} | Decision note
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AbuseAPI.PostAdminAbuseReportsIdDismiss(context.Background(), id).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AbuseAPI.PostAdminAbuseReportsIdDismiss``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostAdminAbuseReportsIdDismiss`: ModelsAppAbuseReport
+	fmt.Fprintf(os.Stdout, "Response from `AbuseAPI.PostAdminAbuseReportsIdDismiss`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Abuse report id | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostAdminAbuseReportsIdDismissRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | **map[string]interface{}** | Decision note | 
+
+### Return type
+
+[**ModelsAppAbuseReport**](ModelsAppAbuseReport.md)
 
 ### Authorization
 

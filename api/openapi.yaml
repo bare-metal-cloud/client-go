@@ -443,6 +443,142 @@ paths:
       summary: Get one abuse-report queue item
       tags:
       - abuse
+  /admin/abuse/reports/{id}/check:
+    post:
+      description: "Records WHAT was checked (the ticket reference) and WHEN, and\
+        \ moves an open report to reviewing. A check never closes a report: a reviewing\
+        \ report stays reviewing (a re-check re-stamps). Requires the abuse:write\
+        \ scope and sudo mode."
+      operationId: PostAdminAbuseReportsIdCheck
+      parameters:
+      - description: Abuse report id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: Ticket reference
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.AppAbuseReport'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Check a report's evidence
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/reports/{id}/dismiss:
+    post:
+      description: "Closes an open or reviewing report as dismissed, recording the\
+        \ decision note and the deciding staff user. Requires the abuse:write scope\
+        \ and sudo mode."
+      operationId: PostAdminAbuseReportsIdDismiss
+      parameters:
+      - description: Abuse report id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: Decision note
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.AppAbuseReport'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Dismiss a report
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/summary:
+    get:
+      description: "One honest read of the queue's numbers: open reports (open + reviewing),\
+        \ active address suspensions, active org suspensions, and the automated-checks\
+        \ state. The single source for the queue's counts. Requires the abuse:read\
+        \ scope."
+      operationId: GetAdminAbuseSummary
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.abuseQueueSummaryResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      summary: Staff abuse queue summary
+      tags:
+      - abuse
   /admin/cloudflare/capacity:
     get:
       description: "One honest read of the ONE platform Cloudflare account's capacity:\
@@ -44225,6 +44361,38 @@ components:
             names no port (ports_to_open stays empty — nothing was dialed).
           type: string
       type: object
+    handlers.abuseChecksState:
+      example:
+        paused: true
+        paused_reason: paused_reason
+        enabled: true
+      properties:
+        enabled:
+          type: boolean
+        paused:
+          type: boolean
+        paused_reason:
+          type: string
+      type: object
+    handlers.abuseQueueSummaryResponse:
+      example:
+        suspended_addresses: 6
+        checks:
+          paused: true
+          paused_reason: paused_reason
+          enabled: true
+        open_count: 0
+        suspended_orgs: 1
+      properties:
+        checks:
+          $ref: '#/components/schemas/handlers.abuseChecksState'
+        open_count:
+          type: integer
+        suspended_addresses:
+          type: integer
+        suspended_orgs:
+          type: integer
+      type: object
     handlers.abuseReportBody:
       properties:
         address:
@@ -44247,9 +44415,11 @@ components:
         reports:
         - address: address
           staff_user_id: 1
+          ticket: ticket
           created_at: created_at
           source: source
           evidence_url: evidence_url
+          evidence_checked_at: evidence_checked_at
           updated_at: updated_at
           org_id: 6
           reporter_email: reporter_email
@@ -44260,9 +44430,11 @@ components:
           status: status
         - address: address
           staff_user_id: 1
+          ticket: ticket
           created_at: created_at
           source: source
           evidence_url: evidence_url
+          evidence_checked_at: evidence_checked_at
           updated_at: updated_at
           org_id: 6
           reporter_email: reporter_email
@@ -45341,6 +45513,7 @@ components:
         updated_at: updated_at
         project_id: 7
         cpu_limit: cpu_limit
+        exposure_rules_confirmed_at: exposure_rules_confirmed_at
         replica_count: 9
         ha_enabled: true
         id: 5
@@ -45466,6 +45639,20 @@ components:
             (BeforeSave clears them with the port).
           type: string
         exposure_probe_tls:
+          type: string
+        exposure_rules_confirmed_at:
+          description: |-
+            ExposureRulesConfirmedAt (BAR-8374, Rocky's 5 Dec ruling, BAR-9801):
+            the rules-confirmed fact a listed door's probe line needs. The proof
+            of a listed door is two facts together: every machine confirmed the
+            rules for this door's port, AND the platform's outside-in check did
+            not get through. This field carries the first fact — set when the
+            converge that precedes the probe returned success on EVERY live
+            machine (the deploy's publish leg and the PATCH tx, on converge
+            success), cleared when a converge fails, when the list changes
+            without a converge, and on the private lifecycle reset. NULL = the
+            rules are not confirmed (or unknown): a listed door then never
+            renders the passing line, whatever the check saw.
           type: string
         ha_enabled:
           description: High availability
@@ -47883,9 +48070,11 @@ components:
       example:
         address: address
         staff_user_id: 1
+        ticket: ticket
         created_at: created_at
         source: source
         evidence_url: evidence_url
+        evidence_checked_at: evidence_checked_at
         updated_at: updated_at
         org_id: 6
         reporter_email: reporter_email
@@ -47916,6 +48105,11 @@ components:
             Details is the reporter's free-text account (length-capped at the
             handler).
           type: string
+        evidence_checked_at:
+          description: |-
+            EvidenceCheckedAt is stamped when a staff evidence check moves the
+            report open -> reviewing (nil while unchecked).
+          type: string
         evidence_url:
           description: EvidenceURL is the optional reporter-supplied evidence link.
           type: string
@@ -47942,6 +48136,11 @@ components:
           type: integer
         status:
           description: Status is the queue state (see the status vocabulary).
+          type: string
+        ticket:
+          description: |-
+            Ticket is the optional tracking reference recorded with the staff
+            evidence check (BAR-8409 staff writes).
           type: string
         updated_at:
           type: string
@@ -48896,6 +49095,7 @@ components:
         updated_at: updated_at
         project_id: 2
         cpu_limit: cpu_limit
+        exposure_rules_confirmed_at: exposure_rules_confirmed_at
         replica_count: 7
         ha_enabled: true
         id: 5
@@ -49019,6 +49219,20 @@ components:
             (BeforeSave clears them with the port).
           type: string
         exposure_probe_tls:
+          type: string
+        exposure_rules_confirmed_at:
+          description: |-
+            ExposureRulesConfirmedAt (BAR-8374, Rocky's 5 Dec ruling, BAR-9801):
+            the rules-confirmed fact a listed door's probe line needs. The proof
+            of a listed door is two facts together: every machine confirmed the
+            rules for this door's port, AND the platform's outside-in check did
+            not get through. This field carries the first fact — set when the
+            converge that precedes the probe returned success on EVERY live
+            machine (the deploy's publish leg and the PATCH tx, on converge
+            success), cleared when a converge fails, when the list changes
+            without a converge, and on the private lifecycle reset. NULL = the
+            rules are not confirmed (or unknown): a listed door then never
+            renders the passing line, whatever the check saw.
           type: string
         ha_enabled:
           description: High availability

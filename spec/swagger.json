@@ -543,6 +543,167 @@
         "operationId": "GetAdminAbuseReportsId"
       }
     },
+    "/admin/abuse/reports/{id}/check": {
+      "post": {
+        "description": "Records WHAT was checked (the ticket reference) and WHEN, and moves an open report to reviewing. A check never closes a report: a reviewing report stays reviewing (a re-check re-stamps). Requires the abuse:write scope and sudo mode.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Check a report's evidence",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Abuse report id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Ticket reference",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/models.AppAbuseReport"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseReportsIdCheck"
+      }
+    },
+    "/admin/abuse/reports/{id}/dismiss": {
+      "post": {
+        "description": "Closes an open or reviewing report as dismissed, recording the decision note and the deciding staff user. Requires the abuse:write scope and sudo mode.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Dismiss a report",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Abuse report id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Decision note",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/models.AppAbuseReport"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseReportsIdDismiss"
+      }
+    },
+    "/admin/abuse/summary": {
+      "get": {
+        "description": "One honest read of the queue's numbers: open reports (open + reviewing), active address suspensions, active org suspensions, and the automated-checks state. The single source for the queue's counts. Requires the abuse:read scope.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Staff abuse queue summary",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.abuseQueueSummaryResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetAdminAbuseSummary"
+      }
+    },
     "/admin/cloudflare/capacity": {
       "get": {
         "security": [
@@ -50120,6 +50281,37 @@
         }
       }
     },
+    "handlers.abuseChecksState": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "paused_reason": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.abuseQueueSummaryResponse": {
+      "type": "object",
+      "properties": {
+        "checks": {
+          "$ref": "#/definitions/handlers.abuseChecksState"
+        },
+        "open_count": {
+          "type": "integer"
+        },
+        "suspended_addresses": {
+          "type": "integer"
+        },
+        "suspended_orgs": {
+          "type": "integer"
+        }
+      }
+    },
     "handlers.abuseReportBody": {
       "type": "object",
       "properties": {
@@ -50948,6 +51140,10 @@
           "type": "string"
         },
         "exposure_probe_tls": {
+          "type": "string"
+        },
+        "exposure_rules_confirmed_at": {
+          "description": "ExposureRulesConfirmedAt (BAR-8374, Rocky's 5 Dec ruling, BAR-9801):\nthe rules-confirmed fact a listed door's probe line needs. The proof\nof a listed door is two facts together: every machine confirmed the\nrules for this door's port, AND the platform's outside-in check did\nnot get through. This field carries the first fact \u2014 set when the\nconverge that precedes the probe returned success on EVERY live\nmachine (the deploy's publish leg and the PATCH tx, on converge\nsuccess), cleared when a converge fails, when the list changes\nwithout a converge, and on the private lifecycle reset. NULL = the\nrules are not confirmed (or unknown): a listed door then never\nrenders the passing line, whatever the check saw.",
           "type": "string"
         },
         "ha_enabled": {
@@ -53191,6 +53387,10 @@
           "description": "Details is the reporter's free-text account (length-capped at the\nhandler).",
           "type": "string"
         },
+        "evidence_checked_at": {
+          "description": "EvidenceCheckedAt is stamped when a staff evidence check moves the\nreport open -> reviewing (nil while unchecked).",
+          "type": "string"
+        },
         "evidence_url": {
           "description": "EvidenceURL is the optional reporter-supplied evidence link.",
           "type": "string"
@@ -53216,6 +53416,10 @@
         },
         "status": {
           "description": "Status is the queue state (see the status vocabulary).",
+          "type": "string"
+        },
+        "ticket": {
+          "description": "Ticket is the optional tracking reference recorded with the staff\nevidence check (BAR-8409 staff writes).",
           "type": "string"
         },
         "updated_at": {
@@ -53905,6 +54109,10 @@
           "type": "string"
         },
         "exposure_probe_tls": {
+          "type": "string"
+        },
+        "exposure_rules_confirmed_at": {
+          "description": "ExposureRulesConfirmedAt (BAR-8374, Rocky's 5 Dec ruling, BAR-9801):\nthe rules-confirmed fact a listed door's probe line needs. The proof\nof a listed door is two facts together: every machine confirmed the\nrules for this door's port, AND the platform's outside-in check did\nnot get through. This field carries the first fact \u2014 set when the\nconverge that precedes the probe returned success on EVERY live\nmachine (the deploy's publish leg and the PATCH tx, on converge\nsuccess), cleared when a converge fails, when the list changes\nwithout a converge, and on the private lifecycle reset. NULL = the\nrules are not confirmed (or unknown): a listed door then never\nrenders the passing line, whatever the check saw.",
           "type": "string"
         },
         "ha_enabled": {
