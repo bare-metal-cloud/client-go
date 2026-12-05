@@ -9,6 +9,7 @@ Name | Type | Description | Notes
 **CreatedAt** | Pointer to **string** | CreatedAt is the report stamp (the queue reads newest first). | [optional] 
 **DecisionReason** | Pointer to **string** | DecisionReason is the staff decision note (set when the report is dismissed or actioned). | [optional] 
 **Details** | Pointer to **string** | Details is the reporter&#39;s free-text account (length-capped at the handler). | [optional] 
+**EvidenceCheckedAt** | Pointer to **string** | EvidenceCheckedAt is stamped when a staff evidence check moves the report open -&gt; reviewing (nil while unchecked). | [optional] 
 **EvidenceUrl** | Pointer to **string** | EvidenceURL is the optional reporter-supplied evidence link. | [optional] 
 **Id** | Pointer to **int32** |  | [optional] 
 **OrgId** | Pointer to **int32** | OrgID is the owning org of the reported application (best-effort lookup from the address; nil when no live app maps to it — the reporter may report an address that no longer resolves). | [optional] 
@@ -16,6 +17,7 @@ Name | Type | Description | Notes
 **Source** | Pointer to **string** | Source is where the report arrived (see the source vocabulary). | [optional] 
 **StaffUserId** | Pointer to **int32** | StaffUserID is the staff user who last decided the report (nil while open/reviewing). | [optional] 
 **Status** | Pointer to **string** | Status is the queue state (see the status vocabulary). | [optional] 
+**Ticket** | Pointer to **string** | Ticket is the optional tracking reference recorded with the staff evidence check (BAR-8409 staff writes). | [optional] 
 **UpdatedAt** | Pointer to **string** |  | [optional] 
 
 ## Methods
@@ -161,6 +163,31 @@ SetDetails sets Details field to given value.
 `func (o *ModelsAppAbuseReport) HasDetails() bool`
 
 HasDetails returns a boolean if a field has been set.
+
+### GetEvidenceCheckedAt
+
+`func (o *ModelsAppAbuseReport) GetEvidenceCheckedAt() string`
+
+GetEvidenceCheckedAt returns the EvidenceCheckedAt field if non-nil, zero value otherwise.
+
+### GetEvidenceCheckedAtOk
+
+`func (o *ModelsAppAbuseReport) GetEvidenceCheckedAtOk() (*string, bool)`
+
+GetEvidenceCheckedAtOk returns a tuple with the EvidenceCheckedAt field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetEvidenceCheckedAt
+
+`func (o *ModelsAppAbuseReport) SetEvidenceCheckedAt(v string)`
+
+SetEvidenceCheckedAt sets EvidenceCheckedAt field to given value.
+
+### HasEvidenceCheckedAt
+
+`func (o *ModelsAppAbuseReport) HasEvidenceCheckedAt() bool`
+
+HasEvidenceCheckedAt returns a boolean if a field has been set.
 
 ### GetEvidenceUrl
 
@@ -336,6 +363,31 @@ SetStatus sets Status field to given value.
 `func (o *ModelsAppAbuseReport) HasStatus() bool`
 
 HasStatus returns a boolean if a field has been set.
+
+### GetTicket
+
+`func (o *ModelsAppAbuseReport) GetTicket() string`
+
+GetTicket returns the Ticket field if non-nil, zero value otherwise.
+
+### GetTicketOk
+
+`func (o *ModelsAppAbuseReport) GetTicketOk() (*string, bool)`
+
+GetTicketOk returns a tuple with the Ticket field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetTicket
+
+`func (o *ModelsAppAbuseReport) SetTicket(v string)`
+
+SetTicket sets Ticket field to given value.
+
+### HasTicket
+
+`func (o *ModelsAppAbuseReport) HasTicket() bool`
+
+HasTicket returns a boolean if a field has been set.
 
 ### GetUpdatedAt
 

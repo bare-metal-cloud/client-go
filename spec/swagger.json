@@ -543,6 +543,167 @@
         "operationId": "GetAdminAbuseReportsId"
       }
     },
+    "/admin/abuse/reports/{id}/check": {
+      "post": {
+        "description": "Records WHAT was checked (the ticket reference) and WHEN, and moves an open report to reviewing. A check never closes a report: a reviewing report stays reviewing (a re-check re-stamps). Requires the abuse:write scope and sudo mode.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Check a report's evidence",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Abuse report id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Ticket reference",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/models.AppAbuseReport"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseReportsIdCheck"
+      }
+    },
+    "/admin/abuse/reports/{id}/dismiss": {
+      "post": {
+        "description": "Closes an open or reviewing report as dismissed, recording the decision note and the deciding staff user. Requires the abuse:write scope and sudo mode.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Dismiss a report",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Abuse report id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Decision note",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/models.AppAbuseReport"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseReportsIdDismiss"
+      }
+    },
+    "/admin/abuse/summary": {
+      "get": {
+        "description": "One honest read of the queue's numbers: open reports (open + reviewing), active address suspensions, active org suspensions, and the automated-checks state. The single source for the queue's counts. Requires the abuse:read scope.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Staff abuse queue summary",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.abuseQueueSummaryResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetAdminAbuseSummary"
+      }
+    },
     "/admin/cloudflare/capacity": {
       "get": {
         "security": [
@@ -37350,6 +37511,42 @@
         "operationId": "DeleteSsh-keysId"
       }
     },
+    "/suspended-page": {
+      "get": {
+        "description": "The HTML page the bmc-suspended Worker serves (HTTP 451) for an app address under suspension: the reason the staff gave, the appeal path, and the acceptable-use terms. Language follows the request's Accept-Language primary tag, bounded to the console's language vocabulary (anything else renders in English). A hostname not under an active suspension answers 404 (the Worker fails closed on that).",
+        "produces": [
+          "text/html"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "The suspended-app-address page",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "the suspended app address",
+            "name": "hostname",
+            "in": "query",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "the page HTML",
+            "schema": {
+              "type": "string"
+            }
+          },
+          "404": {
+            "description": "not under suspension",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "operationId": "GetSuspended-page"
+      }
+    },
     "/user/profile": {
       "put": {
         "description": "Updates the user's name",
@@ -50084,6 +50281,37 @@
         }
       }
     },
+    "handlers.abuseChecksState": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "paused": {
+          "type": "boolean"
+        },
+        "paused_reason": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.abuseQueueSummaryResponse": {
+      "type": "object",
+      "properties": {
+        "checks": {
+          "$ref": "#/definitions/handlers.abuseChecksState"
+        },
+        "open_count": {
+          "type": "integer"
+        },
+        "suspended_addresses": {
+          "type": "integer"
+        },
+        "suspended_orgs": {
+          "type": "integer"
+        }
+      }
+    },
     "handlers.abuseReportBody": {
       "type": "object",
       "properties": {
@@ -53155,6 +53383,10 @@
           "description": "Details is the reporter's free-text account (length-capped at the\nhandler).",
           "type": "string"
         },
+        "evidence_checked_at": {
+          "description": "EvidenceCheckedAt is stamped when a staff evidence check moves the\nreport open -> reviewing (nil while unchecked).",
+          "type": "string"
+        },
         "evidence_url": {
           "description": "EvidenceURL is the optional reporter-supplied evidence link.",
           "type": "string"
@@ -53180,6 +53412,10 @@
         },
         "status": {
           "description": "Status is the queue state (see the status vocabulary).",
+          "type": "string"
+        },
+        "ticket": {
+          "description": "Ticket is the optional tracking reference recorded with the staff\nevidence check (BAR-8409 staff writes).",
           "type": "string"
         },
         "updated_at": {
