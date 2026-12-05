@@ -48,6 +48,18 @@ func Test_bmc_AbuseAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test AbuseAPIService GetAdminAbuseSummary", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.AbuseAPI.GetAdminAbuseSummary(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test AbuseAPIService GetSuspendedPage", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -121,6 +133,34 @@ func Test_bmc_AbuseAPIService(t *testing.T) {
 		var orgId int32
 
 		resp, httpRes, err := apiClient.AbuseAPI.PostAdminAbuseOrgsOrgIdSuspend(context.Background(), orgId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test AbuseAPIService PostAdminAbuseReportsIdCheck", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.AbuseAPI.PostAdminAbuseReportsIdCheck(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test AbuseAPIService PostAdminAbuseReportsIdDismiss", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.AbuseAPI.PostAdminAbuseReportsIdDismiss(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
