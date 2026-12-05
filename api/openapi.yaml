@@ -31052,6 +31052,38 @@ paths:
       summary: Get an SSH key by ID
       tags:
       - ssh-keys
+  /suspended-page:
+    get:
+      description: "The HTML page the bmc-suspended Worker serves (HTTP 451) for an\
+        \ app address under suspension: the reason the staff gave, the appeal path,\
+        \ and the acceptable-use terms. Language follows the request's Accept-Language\
+        \ primary tag, bounded to the console's language vocabulary (anything else\
+        \ renders in English). A hostname not under an active suspension answers 404\
+        \ (the Worker fails closed on that)."
+      operationId: GetSuspended-page
+      parameters:
+      - description: the suspended app address
+        in: query
+        name: hostname
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            text/html:
+              schema:
+                type: string
+          description: the page HTML
+        "404":
+          content:
+            text/html:
+              schema:
+                type: string
+          description: not under suspension
+      summary: The suspended-app-address page
+      tags:
+      - abuse
   /user/profile:
     put:
       description: Updates the user's name
