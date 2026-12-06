@@ -8026,6 +8026,7 @@ paths:
           description: Conflict
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Download one completed install dump export
       tags:
       - deploykit-apps
@@ -29793,6 +29794,7 @@ paths:
           description: Destination or engine/status gate refusal
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Dump (export) ONE managed database out for download
       tags:
       - databases
@@ -29851,6 +29853,7 @@ paths:
           description: The job's outcome carries no export handle
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Download one completed database dump export
       tags:
       - databases
@@ -30014,6 +30017,7 @@ paths:
             \ refusal"
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Import a customer dump file into ONE managed database
       tags:
       - databases
@@ -31702,6 +31706,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Not Found
+        "410":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Released credential already consumed
         "429":
           content:
             application/json:
@@ -32922,6 +32933,57 @@ paths:
       security:
       - CookieAuth: []
       summary: Preflight the consequences of deleting a VM
+      tags:
+      - virtual-machines
+  /virtual-machines/{id}/guard-mandates:
+    get:
+      description: "Returns the machine's live standing mandates (setup, maintenance,\
+        \ infra) with kind, lane, forward pin and expiry — the customer's mandate\
+        \ view. An expired mandate no longer appears; renew/re-mint it from the cluster\
+        \ page."
+      operationId: GetVirtual-machinesIdGuard-mandates
+      parameters:
+      - description: VM ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Bad Request
+        "403":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: List the VM's live standing mandates
       tags:
       - virtual-machines
   /virtual-machines/{id}/guard-mandates/{opId}/revoke:
@@ -39150,6 +39212,21 @@ components:
           type: string
         expiry_unix:
           type: integer
+        fwd_address:
+          type: string
+        fwd_network:
+          description: |-
+            The infra transport lanes' forward pin (BAR-9816, infra class only,
+            required for StreamForward, refused for StreamScript — see
+            models.OpToken.Validate): the kube API address the import path pins —
+            the SAME address K8sClientFactory prefers for that topology
+            (services/k8s_client_factory.go: imported clusters dial
+            kubernetes.default.svc:443, created clusters localhost:6443; each has
+            the other as its fallback, and a fallback dial pin-mismatches into a
+            tokenless dispatch — the honest refusal — since one lane holds one
+            pin). Stored verbatim; the relay consult re-checks it and the agent's
+            gate enforces byte-equality.
+          type: string
         kind:
           type: string
         machine_id:
@@ -40260,10 +40337,20 @@ components:
         created_at: created_at
         op_name: op_name
         machine_id: machine_id
+        fwd_address: fwd_address
+        fwd_network: fwd_network
       properties:
         created_at:
           type: string
         expires_at:
+          type: string
+        fwd_address:
+          type: string
+        fwd_network:
+          description: |-
+            The renewal ask's forward pin (BAR-9816): the approve of a pinned
+            infra lane's renewal re-mints with THESE bytes — empty on every other
+            ask.
           type: string
         machine_id:
           type: string
@@ -40289,6 +40376,8 @@ components:
           created_at: created_at
           op_name: op_name
           machine_id: machine_id
+          fwd_address: fwd_address
+          fwd_network: fwd_network
         - reason: reason
           expires_at: expires_at
           reapproval_id: reapproval_id
@@ -40296,6 +40385,8 @@ components:
           created_at: created_at
           op_name: op_name
           machine_id: machine_id
+          fwd_address: fwd_address
+          fwd_network: fwd_network
       properties:
         asks:
           items:
@@ -49532,6 +49623,7 @@ components:
       - 2592000000000000
       - 2592000000000000
       - 2592000000000000
+      - 2592000000000000
       format: int64
       type: integer
       x-enum-comments:
@@ -49560,6 +49652,7 @@ components:
       - ""
       - "agent_update: per-version pin, superseded by the next version"
       - ""
+      - ""
       - "maintenance: long-TTL, renewable monthly (§8 proposed cadence)"
       - "rotation: the pin validity bound (the dual-key window is at most one mandate\
         \ cycle)"
@@ -49580,6 +49673,7 @@ components:
       - SecretShareMaxLifetime
       - AgentUpdateMaxTTL
       - DelegationMaxTTL
+      - InfraMaxTTL
       - MaintenanceMaxTTL
       - RotationMaxTTL
     models.GitConnection:

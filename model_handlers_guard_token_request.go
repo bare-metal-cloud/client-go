@@ -22,6 +22,9 @@ var _ MappedNullable = &HandlersGuardTokenRequest{}
 type HandlersGuardTokenRequest struct {
 	BinarySha256 *string `json:"binary_sha256,omitempty"`
 	ExpiryUnix *int32 `json:"expiry_unix,omitempty"`
+	FwdAddress *string `json:"fwd_address,omitempty"`
+	// The infra transport lanes' forward pin (BAR-9816, infra class only, required for StreamForward, refused for StreamScript — see models.OpToken.Validate): the kube API address the import path pins — the SAME address K8sClientFactory prefers for that topology (services/k8s_client_factory.go: imported clusters dial kubernetes.default.svc:443, created clusters localhost:6443; each has the other as its fallback, and a fallback dial pin-mismatches into a tokenless dispatch — the honest refusal — since one lane holds one pin). Stored verbatim; the relay consult re-checks it and the agent's gate enforces byte-equality.
+	FwdNetwork *string `json:"fwd_network,omitempty"`
 	Kind *string `json:"kind,omitempty"`
 	MachineId *string `json:"machine_id,omitempty"`
 	Nonce *string `json:"nonce,omitempty"`
@@ -116,6 +119,70 @@ func (o *HandlersGuardTokenRequest) HasExpiryUnix() bool {
 // SetExpiryUnix gets a reference to the given int32 and assigns it to the ExpiryUnix field.
 func (o *HandlersGuardTokenRequest) SetExpiryUnix(v int32) {
 	o.ExpiryUnix = &v
+}
+
+// GetFwdAddress returns the FwdAddress field value if set, zero value otherwise.
+func (o *HandlersGuardTokenRequest) GetFwdAddress() string {
+	if o == nil || IsNil(o.FwdAddress) {
+		var ret string
+		return ret
+	}
+	return *o.FwdAddress
+}
+
+// GetFwdAddressOk returns a tuple with the FwdAddress field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGuardTokenRequest) GetFwdAddressOk() (*string, bool) {
+	if o == nil || IsNil(o.FwdAddress) {
+		return nil, false
+	}
+	return o.FwdAddress, true
+}
+
+// HasFwdAddress returns a boolean if a field has been set.
+func (o *HandlersGuardTokenRequest) HasFwdAddress() bool {
+	if o != nil && !IsNil(o.FwdAddress) {
+		return true
+	}
+
+	return false
+}
+
+// SetFwdAddress gets a reference to the given string and assigns it to the FwdAddress field.
+func (o *HandlersGuardTokenRequest) SetFwdAddress(v string) {
+	o.FwdAddress = &v
+}
+
+// GetFwdNetwork returns the FwdNetwork field value if set, zero value otherwise.
+func (o *HandlersGuardTokenRequest) GetFwdNetwork() string {
+	if o == nil || IsNil(o.FwdNetwork) {
+		var ret string
+		return ret
+	}
+	return *o.FwdNetwork
+}
+
+// GetFwdNetworkOk returns a tuple with the FwdNetwork field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGuardTokenRequest) GetFwdNetworkOk() (*string, bool) {
+	if o == nil || IsNil(o.FwdNetwork) {
+		return nil, false
+	}
+	return o.FwdNetwork, true
+}
+
+// HasFwdNetwork returns a boolean if a field has been set.
+func (o *HandlersGuardTokenRequest) HasFwdNetwork() bool {
+	if o != nil && !IsNil(o.FwdNetwork) {
+		return true
+	}
+
+	return false
+}
+
+// SetFwdNetwork gets a reference to the given string and assigns it to the FwdNetwork field.
+func (o *HandlersGuardTokenRequest) SetFwdNetwork(v string) {
+	o.FwdNetwork = &v
 }
 
 // GetKind returns the Kind field value if set, zero value otherwise.
@@ -453,6 +520,12 @@ func (o HandlersGuardTokenRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ExpiryUnix) {
 		toSerialize["expiry_unix"] = o.ExpiryUnix
+	}
+	if !IsNil(o.FwdAddress) {
+		toSerialize["fwd_address"] = o.FwdAddress
+	}
+	if !IsNil(o.FwdNetwork) {
+		toSerialize["fwd_network"] = o.FwdNetwork
 	}
 	if !IsNil(o.Kind) {
 		toSerialize["kind"] = o.Kind

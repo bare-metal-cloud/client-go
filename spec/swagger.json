@@ -9811,6 +9811,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The install surface's windowed presigned GET (15 minutes,\none object) for a completed database:dump-export job's\noutcome handle. The job row is org+project+resource scoped\nto the caller and the path's cluster. Maintainer tier.",
@@ -35843,6 +35846,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The per-database data affordance (BAR-4907): dumps exactly\nONE database (slotseed's DumpCommand verbatim) into the\norg's own bucket over a windowed presigned PUT. Read-only\non the database \u2014 no confirm dialog; the answer carries the\ndump-scope disclosure (roles/cron/scheduled events do not\ntravel). The default object key lands under the reserved\nmanaged-db-dumps/ prefix. The download read issues a\nwindowed presigned GET once the job completes. Maintainer\ntier; legacy rows refuse.",
@@ -35918,6 +35924,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Issues a windowed presigned GET (15 minutes, one object)\nfor a completed database:dump-export job's outcome handle.\nThe job row is org+project+resource scoped to the caller\nand the path's database's cluster; the destination\nre-resolves through the vault's tenancy gate. Maintainer\ntier.",
@@ -36066,6 +36075,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The customer-supplied dump import (BAR-5730): the first\nPOST (no confirm) answers the 409 confirm dialog \u2014 the\nengine + installed major, the scope-law reset warning, the\ndump-scope disclosure \u2014 plus an `upload` handle: a windowed\npresigned PUT (60 minutes, one object) over a key under the\nreserved managed-db-dumps/imports/ prefix. The customer's\nbytes go browser\u2192bucket directly (they never transit the\ncontrol plane); the PUT must send no Content-Type. The\nconfirmed re-post (with the handle's object_key) refuses\nnamed while the uploaded dump is not visible on the\ndestination, then enqueues the database:dump-restore leg \u2014\nthe job's outcome carries the per-table completeness\nverdict and the optional digest is verified in-pod before\nanything touches the database. The dialog's object_size is\n0 by law (the server has not seen the dump yet); the\nconsole renders the picked file's own size. Maintainer\ntier; legacy rows refuse.",
@@ -38193,6 +38205,13 @@
               "additionalProperties": true
             }
           },
+          "410": {
+            "description": "Released credential already consumed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "429": {
             "description": "Rate limit exceeded",
             "schema": {
@@ -39688,6 +39707,63 @@
           }
         },
         "operationId": "GetVirtual-machinesIdDelete-impact"
+      }
+    },
+    "/virtual-machines/{id}/guard-mandates": {
+      "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Returns the machine's live standing mandates (setup, maintenance, infra) with kind, lane, forward pin and expiry \u2014 the customer's mandate view. An expired mandate no longer appears; renew/re-mint it from the cluster page.",
+        "tags": [
+          "virtual-machines"
+        ],
+        "summary": "List the VM's live standing mandates",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "VM ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          }
+        },
+        "operationId": "GetVirtual-machinesIdGuard-mandates"
       }
     },
     "/virtual-machines/{id}/guard-mandates/{opId}/revoke": {
@@ -45575,6 +45651,13 @@
         "expiry_unix": {
           "type": "integer"
         },
+        "fwd_address": {
+          "type": "string"
+        },
+        "fwd_network": {
+          "description": "The infra transport lanes' forward pin (BAR-9816, infra class only,\nrequired for StreamForward, refused for StreamScript \u2014 see\nmodels.OpToken.Validate): the kube API address the import path pins \u2014\nthe SAME address K8sClientFactory prefers for that topology\n(services/k8s_client_factory.go: imported clusters dial\nkubernetes.default.svc:443, created clusters localhost:6443; each has\nthe other as its fallback, and a fallback dial pin-mismatches into a\ntokenless dispatch \u2014 the honest refusal \u2014 since one lane holds one\npin). Stored verbatim; the relay consult re-checks it and the agent's\ngate enforces byte-equality.",
+          "type": "string"
+        },
         "kind": {
           "type": "string"
         },
@@ -46590,6 +46673,13 @@
           "type": "string"
         },
         "expires_at": {
+          "type": "string"
+        },
+        "fwd_address": {
+          "type": "string"
+        },
+        "fwd_network": {
+          "description": "The renewal ask's forward pin (BAR-9816): the approve of a pinned\ninfra lane's renewal re-mints with THESE bytes \u2014 empty on every other\nask.",
           "type": "string"
         },
         "machine_id": {
@@ -54390,6 +54480,7 @@
         2592000000000000,
         2592000000000000,
         2592000000000000,
+        2592000000000000,
         2592000000000000
       ],
       "x-enum-comments": {
@@ -54416,6 +54507,7 @@
         "",
         "agent_update: per-version pin, superseded by the next version",
         "",
+        "",
         "maintenance: long-TTL, renewable monthly (\u00a78 proposed cadence)",
         "rotation: the pin validity bound (the dual-key window is at most one mandate cycle)"
       ],
@@ -54436,6 +54528,7 @@
         "SecretShareMaxLifetime",
         "AgentUpdateMaxTTL",
         "DelegationMaxTTL",
+        "InfraMaxTTL",
         "MaintenanceMaxTTL",
         "RotationMaxTTL"
       ]

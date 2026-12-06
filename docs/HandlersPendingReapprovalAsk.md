@@ -6,6 +6,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **CreatedAt** | Pointer to **string** |  | [optional] 
 **ExpiresAt** | Pointer to **string** |  | [optional] 
+**FwdAddress** | Pointer to **string** |  | [optional] 
+**FwdNetwork** | Pointer to **string** | The renewal ask&#39;s forward pin (BAR-9816): the approve of a pinned infra lane&#39;s renewal re-mints with THESE bytes — empty on every other ask. | [optional] 
 **MachineId** | Pointer to **string** |  | [optional] 
 **OpName** | Pointer to **string** |  | [optional] 
 **ReapprovalId** | Pointer to **string** |  | [optional] 
@@ -80,6 +82,56 @@ SetExpiresAt sets ExpiresAt field to given value.
 `func (o *HandlersPendingReapprovalAsk) HasExpiresAt() bool`
 
 HasExpiresAt returns a boolean if a field has been set.
+
+### GetFwdAddress
+
+`func (o *HandlersPendingReapprovalAsk) GetFwdAddress() string`
+
+GetFwdAddress returns the FwdAddress field if non-nil, zero value otherwise.
+
+### GetFwdAddressOk
+
+`func (o *HandlersPendingReapprovalAsk) GetFwdAddressOk() (*string, bool)`
+
+GetFwdAddressOk returns a tuple with the FwdAddress field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFwdAddress
+
+`func (o *HandlersPendingReapprovalAsk) SetFwdAddress(v string)`
+
+SetFwdAddress sets FwdAddress field to given value.
+
+### HasFwdAddress
+
+`func (o *HandlersPendingReapprovalAsk) HasFwdAddress() bool`
+
+HasFwdAddress returns a boolean if a field has been set.
+
+### GetFwdNetwork
+
+`func (o *HandlersPendingReapprovalAsk) GetFwdNetwork() string`
+
+GetFwdNetwork returns the FwdNetwork field if non-nil, zero value otherwise.
+
+### GetFwdNetworkOk
+
+`func (o *HandlersPendingReapprovalAsk) GetFwdNetworkOk() (*string, bool)`
+
+GetFwdNetworkOk returns a tuple with the FwdNetwork field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFwdNetwork
+
+`func (o *HandlersPendingReapprovalAsk) SetFwdNetwork(v string)`
+
+SetFwdNetwork sets FwdNetwork field to given value.
+
+### HasFwdNetwork
+
+`func (o *HandlersPendingReapprovalAsk) HasFwdNetwork() bool`
+
+HasFwdNetwork returns a boolean if a field has been set.
 
 ### GetMachineId
 
