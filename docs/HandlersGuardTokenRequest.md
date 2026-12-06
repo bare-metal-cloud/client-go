@@ -6,6 +6,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **BinarySha256** | Pointer to **string** |  | [optional] 
 **ExpiryUnix** | Pointer to **int32** |  | [optional] 
+**FwdAddress** | Pointer to **string** |  | [optional] 
+**FwdNetwork** | Pointer to **string** | The infra transport lanes&#39; forward pin (BAR-9816, infra class only, required for StreamForward, refused for StreamScript — see models.OpToken.Validate): the kube API address the import path pins — the SAME address K8sClientFactory prefers for that topology (services/k8s_client_factory.go: imported clusters dial kubernetes.default.svc:443, created clusters localhost:6443; each has the other as its fallback, and a fallback dial pin-mismatches into a tokenless dispatch — the honest refusal — since one lane holds one pin). Stored verbatim; the relay consult re-checks it and the agent&#39;s gate enforces byte-equality. | [optional] 
 **Kind** | Pointer to **string** |  | [optional] 
 **MachineId** | Pointer to **string** |  | [optional] 
 **Nonce** | Pointer to **string** |  | [optional] 
@@ -85,6 +87,56 @@ SetExpiryUnix sets ExpiryUnix field to given value.
 `func (o *HandlersGuardTokenRequest) HasExpiryUnix() bool`
 
 HasExpiryUnix returns a boolean if a field has been set.
+
+### GetFwdAddress
+
+`func (o *HandlersGuardTokenRequest) GetFwdAddress() string`
+
+GetFwdAddress returns the FwdAddress field if non-nil, zero value otherwise.
+
+### GetFwdAddressOk
+
+`func (o *HandlersGuardTokenRequest) GetFwdAddressOk() (*string, bool)`
+
+GetFwdAddressOk returns a tuple with the FwdAddress field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFwdAddress
+
+`func (o *HandlersGuardTokenRequest) SetFwdAddress(v string)`
+
+SetFwdAddress sets FwdAddress field to given value.
+
+### HasFwdAddress
+
+`func (o *HandlersGuardTokenRequest) HasFwdAddress() bool`
+
+HasFwdAddress returns a boolean if a field has been set.
+
+### GetFwdNetwork
+
+`func (o *HandlersGuardTokenRequest) GetFwdNetwork() string`
+
+GetFwdNetwork returns the FwdNetwork field if non-nil, zero value otherwise.
+
+### GetFwdNetworkOk
+
+`func (o *HandlersGuardTokenRequest) GetFwdNetworkOk() (*string, bool)`
+
+GetFwdNetworkOk returns a tuple with the FwdNetwork field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetFwdNetwork
+
+`func (o *HandlersGuardTokenRequest) SetFwdNetwork(v string)`
+
+SetFwdNetwork sets FwdNetwork field to given value.
+
+### HasFwdNetwork
+
+`func (o *HandlersGuardTokenRequest) HasFwdNetwork() bool`
+
+HasFwdNetwork returns a boolean if a field has been set.
 
 ### GetKind
 

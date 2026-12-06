@@ -14,6 +14,7 @@ Method | HTTP request | Description
 [**GetVirtualMachinesIdContextTransitions**](VirtualMachinesAPI.md#GetVirtualMachinesIdContextTransitions) | **Get** /virtual-machines/{id}/context-transitions | Get a VM&#39;s workload-context transition history
 [**GetVirtualMachinesIdContexts**](VirtualMachinesAPI.md#GetVirtualMachinesIdContexts) | **Get** /virtual-machines/{id}/contexts | Get a VM&#39;s current workload contexts
 [**GetVirtualMachinesIdDeleteImpact**](VirtualMachinesAPI.md#GetVirtualMachinesIdDeleteImpact) | **Get** /virtual-machines/{id}/delete-impact | Preflight the consequences of deleting a VM
+[**GetVirtualMachinesIdGuardMandates**](VirtualMachinesAPI.md#GetVirtualMachinesIdGuardMandates) | **Get** /virtual-machines/{id}/guard-mandates | List the VM&#39;s live standing mandates
 [**GetVirtualMachinesIdTransitions**](VirtualMachinesAPI.md#GetVirtualMachinesIdTransitions) | **Get** /virtual-machines/{id}/transitions | Get a VM&#39;s liveness transition history
 [**GetVirtualMachinesIdUptime**](VirtualMachinesAPI.md#GetVirtualMachinesIdUptime) | **Get** /virtual-machines/{id}/uptime | Get a VM&#39;s computed availability over a window
 [**GetVirtualMachinesJobs**](VirtualMachinesAPI.md#GetVirtualMachinesJobs) | **Get** /virtual-machines/jobs | List VM operations
@@ -716,6 +717,76 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetVirtualMachinesIdGuardMandates
+
+> map[string]interface{} GetVirtualMachinesIdGuardMandates(ctx, id).Execute()
+
+List the VM's live standing mandates
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | VM ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.VirtualMachinesAPI.GetVirtualMachinesIdGuardMandates(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `VirtualMachinesAPI.GetVirtualMachinesIdGuardMandates``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetVirtualMachinesIdGuardMandates`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `VirtualMachinesAPI.GetVirtualMachinesIdGuardMandates`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | VM ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetVirtualMachinesIdGuardMandatesRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: */*
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)

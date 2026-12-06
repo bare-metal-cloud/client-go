@@ -22,6 +22,9 @@ var _ MappedNullable = &HandlersPendingReapprovalAsk{}
 type HandlersPendingReapprovalAsk struct {
 	CreatedAt *string `json:"created_at,omitempty"`
 	ExpiresAt *string `json:"expires_at,omitempty"`
+	FwdAddress *string `json:"fwd_address,omitempty"`
+	// The renewal ask's forward pin (BAR-9816): the approve of a pinned infra lane's renewal re-mints with THESE bytes — empty on every other ask.
+	FwdNetwork *string `json:"fwd_network,omitempty"`
 	MachineId *string `json:"machine_id,omitempty"`
 	OpName *string `json:"op_name,omitempty"`
 	ReapprovalId *string `json:"reapproval_id,omitempty"`
@@ -109,6 +112,70 @@ func (o *HandlersPendingReapprovalAsk) HasExpiresAt() bool {
 // SetExpiresAt gets a reference to the given string and assigns it to the ExpiresAt field.
 func (o *HandlersPendingReapprovalAsk) SetExpiresAt(v string) {
 	o.ExpiresAt = &v
+}
+
+// GetFwdAddress returns the FwdAddress field value if set, zero value otherwise.
+func (o *HandlersPendingReapprovalAsk) GetFwdAddress() string {
+	if o == nil || IsNil(o.FwdAddress) {
+		var ret string
+		return ret
+	}
+	return *o.FwdAddress
+}
+
+// GetFwdAddressOk returns a tuple with the FwdAddress field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersPendingReapprovalAsk) GetFwdAddressOk() (*string, bool) {
+	if o == nil || IsNil(o.FwdAddress) {
+		return nil, false
+	}
+	return o.FwdAddress, true
+}
+
+// HasFwdAddress returns a boolean if a field has been set.
+func (o *HandlersPendingReapprovalAsk) HasFwdAddress() bool {
+	if o != nil && !IsNil(o.FwdAddress) {
+		return true
+	}
+
+	return false
+}
+
+// SetFwdAddress gets a reference to the given string and assigns it to the FwdAddress field.
+func (o *HandlersPendingReapprovalAsk) SetFwdAddress(v string) {
+	o.FwdAddress = &v
+}
+
+// GetFwdNetwork returns the FwdNetwork field value if set, zero value otherwise.
+func (o *HandlersPendingReapprovalAsk) GetFwdNetwork() string {
+	if o == nil || IsNil(o.FwdNetwork) {
+		var ret string
+		return ret
+	}
+	return *o.FwdNetwork
+}
+
+// GetFwdNetworkOk returns a tuple with the FwdNetwork field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersPendingReapprovalAsk) GetFwdNetworkOk() (*string, bool) {
+	if o == nil || IsNil(o.FwdNetwork) {
+		return nil, false
+	}
+	return o.FwdNetwork, true
+}
+
+// HasFwdNetwork returns a boolean if a field has been set.
+func (o *HandlersPendingReapprovalAsk) HasFwdNetwork() bool {
+	if o != nil && !IsNil(o.FwdNetwork) {
+		return true
+	}
+
+	return false
+}
+
+// SetFwdNetwork gets a reference to the given string and assigns it to the FwdNetwork field.
+func (o *HandlersPendingReapprovalAsk) SetFwdNetwork(v string) {
+	o.FwdNetwork = &v
 }
 
 // GetMachineId returns the MachineId field value if set, zero value otherwise.
@@ -286,6 +353,12 @@ func (o HandlersPendingReapprovalAsk) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expires_at"] = o.ExpiresAt
+	}
+	if !IsNil(o.FwdAddress) {
+		toSerialize["fwd_address"] = o.FwdAddress
+	}
+	if !IsNil(o.FwdNetwork) {
+		toSerialize["fwd_network"] = o.FwdNetwork
 	}
 	if !IsNil(o.MachineId) {
 		toSerialize["machine_id"] = o.MachineId

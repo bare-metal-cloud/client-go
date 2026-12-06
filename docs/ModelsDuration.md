@@ -35,6 +35,8 @@
 
 * `DelegationMaxTTL` (value: `2592000000000000`)
 
+* `InfraMaxTTL` (value: `2592000000000000`)
+
 * `MaintenanceMaxTTL` (value: `2592000000000000`)
 
 * `RotationMaxTTL` (value: `2592000000000000`)
