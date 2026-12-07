@@ -40,7 +40,7 @@ permissions:
 
 jobs:
   watch-dev-release:
-    runs-on: namespace-profile-bmc
+    runs-on: namespace-profile-bmc-batch
     steps:
       - uses: actions/checkout@v4
 
