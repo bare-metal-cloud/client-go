@@ -345,7 +345,7 @@ func (a *AuthAPIService) DeleteAuthSessionsExecute(r ApiDeleteAuthSessionsReques
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -453,7 +453,7 @@ func (a *AuthAPIService) GetApiV1AuthLoginEmailLinkExecute(r ApiGetApiV1AuthLogi
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 302 {
 			var v string
@@ -567,7 +567,7 @@ func (a *AuthAPIService) GetAuthMeExecute(r ApiGetAuthMeRequest) (*ModelsUser, *
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -680,7 +680,7 @@ func (a *AuthAPIService) GetAuthMeLocalEchoExecute(r ApiGetAuthMeLocalEchoReques
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]string
@@ -803,7 +803,7 @@ func (a *AuthAPIService) GetAuthMeUiModeExecute(r ApiGetAuthMeUiModeRequest) (ma
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]string
@@ -912,7 +912,7 @@ func (a *AuthAPIService) GetAuthOauthDiagnosticsExecute(r ApiGetAuthOauthDiagnos
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -1023,7 +1023,7 @@ func (a *AuthAPIService) PostApiV1AuthLoginMfaExecute(r ApiPostApiV1AuthLoginMfa
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -1177,7 +1177,7 @@ func (a *AuthAPIService) PostApiV1AuthMfaEmailLinkExecute(r ApiPostApiV1AuthMfaE
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -1342,7 +1342,7 @@ func (a *AuthAPIService) PostApiV1AuthMfaRecoverExecute(r ApiPostApiV1AuthMfaRec
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -1507,7 +1507,7 @@ func (a *AuthAPIService) PostAuthSessionsExecute(r ApiPostAuthSessionsRequest) (
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]interface{}
@@ -1652,7 +1652,7 @@ func (a *AuthAPIService) PostAuthTokenExecute(r ApiPostAuthTokenRequest) (map[st
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]interface{}
@@ -1773,7 +1773,7 @@ func (a *AuthAPIService) PostAuthTokenRefreshExecute(r ApiPostAuthTokenRefreshRe
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]interface{}
@@ -1916,7 +1916,7 @@ func (a *AuthAPIService) PostAuthUsersExecute(r ApiPostAuthUsersRequest) (map[st
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]interface{}
@@ -2037,7 +2037,7 @@ func (a *AuthAPIService) PostAuthVerifyExecute(r ApiPostAuthVerifyRequest) (map[
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]interface{}
@@ -2183,7 +2183,7 @@ func (a *AuthAPIService) PutAuthMeLocalEchoExecute(r ApiPutAuthMeLocalEchoReques
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -2329,7 +2329,7 @@ func (a *AuthAPIService) PutAuthMePasswordExecute(r ApiPutAuthMePasswordRequest)
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -2508,7 +2508,7 @@ func (a *AuthAPIService) PutAuthMeUiModeExecute(r ApiPutAuthMeUiModeRequest) (ma
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string

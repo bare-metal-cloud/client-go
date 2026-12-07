@@ -190,7 +190,7 @@ func (a *ExploreAPIService) PostAdminCustomersExploreExecute(r ApiPostAdminCusto
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -335,7 +335,7 @@ func (a *ExploreAPIService) PostExploreDeElevateExecute(r ApiPostExploreDeElevat
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -481,7 +481,7 @@ func (a *ExploreAPIService) PostExploreElevateExecute(r ApiPostExploreElevateReq
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -626,7 +626,7 @@ func (a *ExploreAPIService) PostExploreExitExecute(r ApiPostExploreExitRequest) 
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}

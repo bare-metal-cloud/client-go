@@ -151,7 +151,7 @@ func (a *ConsoleAPIService) PostVmsIdConsoleDevModeExecute(r ApiPostVmsIdConsole
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]interface{}

@@ -399,7 +399,7 @@ func (a *RunnerAPIService) DeleteRunnerProjectsProjectIdAssignmentsAgentIdExecut
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -534,7 +534,7 @@ func (a *RunnerAPIService) DeleteRunnerRuntimeApisPipelinesWorkflowsRunIdArtifac
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]string
@@ -658,7 +658,7 @@ func (a *RunnerAPIService) GetRunnerJobsJobIdExecute(r ApiGetRunnerJobsJobIdRequ
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]string
@@ -771,7 +771,7 @@ func (a *RunnerAPIService) GetRunnerPanelProjectsProjectIdSectionExecute(r ApiGe
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -895,7 +895,7 @@ func (a *RunnerAPIService) GetRunnerProjectsProjectIdAssignmentsExecute(r ApiGet
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -1008,7 +1008,7 @@ func (a *RunnerAPIService) GetRunnerRuntimeApisPipelinesWorkflowsRunIdArtifactsE
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]string
@@ -1125,7 +1125,7 @@ func (a *RunnerAPIService) GetRunnerRuntimeApisPipelinesWorkflowsRunIdArtifactsN
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]string
@@ -1256,7 +1256,7 @@ func (a *RunnerAPIService) GetRunnerRuntimeRunnerBlobExecute(r ApiGetRunnerRunti
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]string
@@ -1387,7 +1387,7 @@ func (a *RunnerAPIService) GetRunnerRuntimeRunnerFilesExecute(r ApiGetRunnerRunt
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]string
@@ -1529,7 +1529,7 @@ func (a *RunnerAPIService) PatchRunnerRuntimeRunnerBlobExecute(r ApiPatchRunnerR
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -1694,7 +1694,7 @@ func (a *RunnerAPIService) PostRunnerBuildsCompletionExecute(r ApiPostRunnerBuil
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v HandlersRunnerBuildCompletionRefusal
@@ -1848,7 +1848,7 @@ func (a *RunnerAPIService) PostRunnerCompletionsExecute(r ApiPostRunnerCompletio
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -1980,7 +1980,7 @@ func (a *RunnerAPIService) PostRunnerJobsExecute(r ApiPostRunnerJobsRequest) (*H
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -2135,7 +2135,7 @@ func (a *RunnerAPIService) PostRunnerJobsJobIdHeartbeatExecute(r ApiPostRunnerJo
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]string
@@ -2257,7 +2257,7 @@ func (a *RunnerAPIService) PostRunnerJobsJobIdKillExecute(r ApiPostRunnerJobsJob
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -2393,7 +2393,7 @@ func (a *RunnerAPIService) PostRunnerProjectsProjectIdAssignmentsExecute(r ApiPo
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -2540,7 +2540,7 @@ func (a *RunnerAPIService) PostRunnerProjectsProjectIdBuildsDispatchExecute(r Ap
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -2698,7 +2698,7 @@ func (a *RunnerAPIService) PostRunnerRuntimeApisPipelinesWorkflowsRunIdArtifacts
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -2833,7 +2833,7 @@ func (a *RunnerAPIService) PutRunnerRuntimeApisPipelinesWorkflowsRunIdArtifactsE
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string

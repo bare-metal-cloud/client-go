@@ -173,7 +173,7 @@ func (a *AgentsAPIService) GetAgentsClusterIdHealthExecute(r ApiGetAgentsCluster
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v HandlersErrorResponse
@@ -319,7 +319,7 @@ func (a *AgentsAPIService) GetAgentsClusterIdInfoExecute(r ApiGetAgentsClusterId
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v HandlersErrorResponse
@@ -476,7 +476,7 @@ func (a *AgentsAPIService) GetAgentsClusterIdQueryExecute(r ApiGetAgentsClusterI
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 501 {
 			var v HandlersErrorResponse
@@ -589,7 +589,7 @@ func (a *AgentsAPIService) GetAgentsClusterIdStatsExecute(r ApiGetAgentsClusterI
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v HandlersErrorResponse

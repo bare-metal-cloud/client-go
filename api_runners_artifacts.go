@@ -245,7 +245,7 @@ func (a *RunnersArtifactsAPIService) DeleteOrgsOrgIdArtifactsArtifactIdExecute(r
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -435,7 +435,7 @@ func (a *RunnersArtifactsAPIService) GetOrgsOrgIdArtifactsExecute(r ApiGetOrgsOr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -575,7 +575,7 @@ func (a *RunnersArtifactsAPIService) GetOrgsOrgIdArtifactsArtifactIdDownloadExec
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -735,7 +735,7 @@ func (a *RunnersArtifactsAPIService) GetOrgsOrgIdArtifactsSettingsExecute(r ApiG
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -863,7 +863,7 @@ func (a *RunnersArtifactsAPIService) GetOrgsOrgIdArtifactsStorageExecute(r ApiGe
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -1006,7 +1006,7 @@ func (a *RunnersArtifactsAPIService) PutOrgsOrgIdArtifactsArtifactIdRetentionExe
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -1167,7 +1167,7 @@ func (a *RunnersArtifactsAPIService) PutOrgsOrgIdArtifactsSettingsExecute(r ApiP
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string

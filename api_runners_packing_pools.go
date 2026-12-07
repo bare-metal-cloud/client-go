@@ -199,7 +199,7 @@ func (a *RunnersPackingPoolsAPIService) GetOrgsOrgIdRunnersPackingPoolsExecute(r
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -330,7 +330,7 @@ func (a *RunnersPackingPoolsAPIService) GetOrgsOrgIdRunnersPackingPoolsPoolIdSet
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -473,7 +473,7 @@ func (a *RunnersPackingPoolsAPIService) GetOrgsOrgIdRunnersPackingPoolsPoolIdSli
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -617,7 +617,7 @@ func (a *RunnersPackingPoolsAPIService) PutOrgsOrgIdRunnersPackingPoolsPoolIdSet
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string

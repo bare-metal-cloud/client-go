@@ -277,7 +277,7 @@ func (a *EngineAPIService) GetClustersIdEngineExecute(r ApiGetClustersIdEngineRe
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody
@@ -415,7 +415,7 @@ func (a *EngineAPIService) GetClustersIdEngineInterruptedExecute(r ApiGetCluster
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody
@@ -553,7 +553,7 @@ func (a *EngineAPIService) GetClustersIdEngineMigrationExecute(r ApiGetClustersI
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody
@@ -701,7 +701,7 @@ func (a *EngineAPIService) GetClustersIdEnginePipelineRunsExecute(r ApiGetCluste
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody
@@ -851,7 +851,7 @@ func (a *EngineAPIService) PostClustersIdEngineDispatchExecute(r ApiPostClusters
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody
@@ -1012,7 +1012,7 @@ func (a *EngineAPIService) PostClustersIdEngineMigrationExecute(r ApiPostCluster
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody
@@ -1172,7 +1172,7 @@ func (a *EngineAPIService) PostClustersIdEngineMigrationAbortExecute(r ApiPostCl
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody
@@ -1321,7 +1321,7 @@ func (a *EngineAPIService) PostClustersIdEngineMigrationCutoverExecute(r ApiPost
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody
@@ -1493,7 +1493,7 @@ func (a *EngineAPIService) PostClustersIdEngineNamespacesExecute(r ApiPostCluste
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody
@@ -1642,7 +1642,7 @@ func (a *EngineAPIService) PostClustersIdEngineRevertExecute(r ApiPostClustersId
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v FeaturegatesRefusalBody

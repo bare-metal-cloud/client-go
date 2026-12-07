@@ -288,7 +288,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError400Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]interface{}
@@ -386,7 +386,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError401Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]interface{}
@@ -484,7 +484,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError403Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -582,7 +582,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError404Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}
@@ -680,7 +680,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError405Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 405 {
 			var v map[string]interface{}
@@ -778,7 +778,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError408Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 408 {
 			var v map[string]interface{}
@@ -876,7 +876,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError409Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
 			var v map[string]interface{}
@@ -974,7 +974,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError413Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 413 {
 			var v map[string]interface{}
@@ -1072,7 +1072,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError422Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}
@@ -1170,7 +1170,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError429Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 429 {
 			var v map[string]interface{}
@@ -1268,7 +1268,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError500Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
 			var v map[string]interface{}
@@ -1366,7 +1366,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError502Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 502 {
 			var v map[string]interface{}
@@ -1464,7 +1464,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError503Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]interface{}
@@ -1562,7 +1562,7 @@ func (a *TestErrorPreviewAPIService) GetApiTestError504Execute(r ApiGetApiTestEr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 504 {
 			var v map[string]interface{}

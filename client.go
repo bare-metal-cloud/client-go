@@ -935,3 +935,36 @@ func errorTextFromBody(v interface{}) string {
 	}
 	return ""
 }
+
+// foldErrorStatus is the constructor error for statuses the API spec does
+// not declare for a route (BAR-10550 patch,
+// scripts/patch_undocumented_error_status.py — run by generate.sh after
+// every regeneration): the generated Execute has no decode branch for such
+// a status (e.g. a 409 gate refusal the swagger declares as 422), so there
+// is no decoded model to format — only the raw response body. Error() must
+// still carry the words the API answered with, not the bare status.
+func foldErrorStatus(status string, body []byte) string {
+	if msg := errorWordsFromRawBody(body); msg != "" {
+		return strings.TrimSpace(fmt.Sprintf("%s: %s", status, msg))
+	}
+	return status
+}
+
+// errorWordsFromRawBody extracts the error words from a raw JSON response
+// body ({"error": "..."} or {"message": "..."}). The backend's errmap tier
+// owns the client-safe wording (BAR-8878); anything that is not JSON with
+// one of those keys (a proxy's HTML error page, an empty body) surfaces as
+// the bare status, exactly as before this patch.
+func errorWordsFromRawBody(body []byte) string {
+	var m map[string]interface{}
+	if err := json.Unmarshal(body, &m); err != nil {
+		return ""
+	}
+	if s, _ := m["error"].(string); s != "" {
+		return s
+	}
+	if s, _ := m["message"].(string); s != "" {
+		return s
+	}
+	return ""
+}

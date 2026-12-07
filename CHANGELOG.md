@@ -4,6 +4,8 @@ Written for the product owner and customers.
 
 ## Unreleased
 
+- The Go SDK now shows the API's refusal words on an error status the API docs do not declare for a route: a dump export on a database that is not running used to surface as a bare `409 Conflict` with the API's typed reason dropped; it now reads like `409 Conflict: the target database is not running — …`, so the customer sees why the export was refused. Try it: call `PostServicesDatabasesIdExportDump` on a stopped database and read the reason from the error.
+
 - The Go SDK and the API docs now accept a personal access token on the four single-database dump routes (import a dump, export a dump, and their two download links). Try it: create a personal access token, then call `PostServicesDatabasesIdExportDump` in client-go with it. The export starts without a browser session.
 
 ## v0.2.8 (2026-11-29)
