@@ -212,7 +212,7 @@ func (a *DelegationAPIService) GetAiAgentsMandatesExecute(r ApiGetAiAgentsMandat
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v HandlersErrorResponse
@@ -323,7 +323,7 @@ func (a *DelegationAPIService) GetAiAgentsToolCatalogExecute(r ApiGetAiAgentsToo
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v HandlersErrorResponse
@@ -448,7 +448,7 @@ func (a *DelegationAPIService) PostAiAgentsMandatesExecute(r ApiPostAiAgentsMand
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v HandlersErrorResponse
@@ -586,7 +586,7 @@ func (a *DelegationAPIService) PostAiAgentsMandatesMidRevokeExecute(r ApiPostAiA
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v HandlersErrorResponse
@@ -725,7 +725,7 @@ func (a *DelegationAPIService) PostVirtualMachinesIdDelegationActionsExecute(r A
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v HandlersErrorResponse
@@ -864,7 +864,7 @@ func (a *DelegationAPIService) PostVirtualMachinesIdDelegationProposalsExecute(r
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v HandlersErrorResponse

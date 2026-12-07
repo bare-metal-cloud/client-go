@@ -203,7 +203,7 @@ func (a *AgentServiceAPIService) GetAgentEnrollmentStatusExecute(r ApiGetAgentEn
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v map[string]string
@@ -323,7 +323,7 @@ func (a *AgentServiceAPIService) GetAgentServiceHealthExecute(r ApiGetAgentServi
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -434,7 +434,7 @@ func (a *AgentServiceAPIService) PostAgentExchangeTokenExecute(r ApiPostAgentExc
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -566,7 +566,7 @@ func (a *AgentServiceAPIService) PostAgentShutdownExecute(r ApiPostAgentShutdown
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -729,7 +729,7 @@ func (a *AgentServiceAPIService) PostAgentSupportBundlesExecute(r ApiPostAgentSu
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -971,7 +971,7 @@ func (a *AgentServiceAPIService) PostAgentUpdatesEventsExecute(r ApiPostAgentUpd
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string

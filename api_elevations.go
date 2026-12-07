@@ -236,7 +236,7 @@ func (a *ElevationsAPIService) DeleteApiV1OrgsOrgIdElevationApproversUserIdExecu
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -349,7 +349,7 @@ func (a *ElevationsAPIService) GetApiV1OrgsOrgIdElevationApproversExecute(r ApiG
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -480,7 +480,7 @@ func (a *ElevationsAPIService) GetApiV1OrgsOrgIdElevationsExecute(r ApiGetApiV1O
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -591,7 +591,7 @@ func (a *ElevationsAPIService) GetApiV1OrgsOrgIdElevationsCurrentExecute(r ApiGe
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -706,7 +706,7 @@ func (a *ElevationsAPIService) PostApiV1OrgsOrgIdElevationsExecute(r ApiPostApiV
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]interface{}
@@ -843,7 +843,7 @@ func (a *ElevationsAPIService) PostApiV1OrgsOrgIdElevationsIdApproveExecute(r Ap
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -978,7 +978,7 @@ func (a *ElevationsAPIService) PostApiV1OrgsOrgIdElevationsIdDenyExecute(r ApiPo
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -1104,7 +1104,7 @@ func (a *ElevationsAPIService) PostApiV1OrgsOrgIdElevationsIdEndExecute(r ApiPos
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -1230,7 +1230,7 @@ func (a *ElevationsAPIService) PutApiV1OrgsOrgIdElevationApproversUserIdExecute(
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}

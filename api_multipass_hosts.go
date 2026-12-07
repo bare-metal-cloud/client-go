@@ -182,7 +182,7 @@ func (a *MultipassHostsAPIService) DeleteMultipassHostsIdExecute(r ApiDeleteMult
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}
@@ -307,7 +307,7 @@ func (a *MultipassHostsAPIService) GetMultipassHostsExecute(r ApiGetMultipassHos
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
 			var v map[string]interface{}
@@ -434,7 +434,7 @@ func (a *MultipassHostsAPIService) GetMultipassHostsIdExecute(r ApiGetMultipassH
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}
@@ -569,7 +569,7 @@ func (a *MultipassHostsAPIService) PostMultipassHostsExecute(r ApiPostMultipassH
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]interface{}

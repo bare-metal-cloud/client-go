@@ -207,7 +207,7 @@ func (a *RunnersCloudKeysAPIService) DeleteOrgsOrgIdRunnersCloudKeysKeyIdExecute
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]string
@@ -347,7 +347,7 @@ func (a *RunnersCloudKeysAPIService) DeleteOrgsOrgIdRunnersCloudKeysKeyIdAttachE
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]string
@@ -472,7 +472,7 @@ func (a *RunnersCloudKeysAPIService) GetOrgsOrgIdRunnersCloudKeysExecute(r ApiGe
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]string
@@ -612,7 +612,7 @@ func (a *RunnersCloudKeysAPIService) PostOrgsOrgIdRunnersCloudKeysExecute(r ApiP
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
 			var v map[string]string
@@ -753,7 +753,7 @@ func (a *RunnersCloudKeysAPIService) PostOrgsOrgIdRunnersCloudKeysKeyIdAttachExe
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]string

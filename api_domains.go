@@ -400,7 +400,7 @@ func (a *DomainsAPIService) DeleteOrgsOrgIdArrivalsInstanceExecute(r ApiDeleteOr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}
@@ -553,7 +553,7 @@ func (a *DomainsAPIService) DeleteOrgsOrgIdDomainsMigrationConsentsIdExecute(r A
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -705,7 +705,7 @@ func (a *DomainsAPIService) DeleteOrgsOrgIdDomainsZonesIdExecute(r ApiDeleteOrgs
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}
@@ -854,7 +854,7 @@ func (a *DomainsAPIService) GetOrgsOrgIdArrivalsExecute(r ApiGetOrgsOrgIdArrival
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -975,7 +975,7 @@ func (a *DomainsAPIService) GetOrgsOrgIdArrivalsInstanceReservedDomainsExecute(r
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -1128,7 +1128,7 @@ func (a *DomainsAPIService) GetOrgsOrgIdArrivalsInstanceStrandedRecordsExecute(r
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}
@@ -1275,7 +1275,7 @@ func (a *DomainsAPIService) GetOrgsOrgIdDomainsMigrationConsentsExecute(r ApiGet
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -1422,7 +1422,7 @@ func (a *DomainsAPIService) GetOrgsOrgIdDomainsZonesExecute(r ApiGetOrgsOrgIdDom
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -1554,7 +1554,7 @@ func (a *DomainsAPIService) GetOrgsOrgIdDomainsZonesIdAvailabilityExecute(r ApiG
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}
@@ -1693,7 +1693,7 @@ func (a *DomainsAPIService) PostOrgsOrgIdArrivalsExecute(r ApiPostOrgsOrgIdArriv
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}
@@ -1836,7 +1836,7 @@ func (a *DomainsAPIService) PostOrgsOrgIdArrivalsInstanceRotateExecute(r ApiPost
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}
@@ -1979,7 +1979,7 @@ func (a *DomainsAPIService) PostOrgsOrgIdArrivalsInstanceStrandedRecordsRetarget
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -2151,7 +2151,7 @@ func (a *DomainsAPIService) PostOrgsOrgIdDomainsMigrationConsentsExecute(r ApiPo
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -2312,7 +2312,7 @@ func (a *DomainsAPIService) PostOrgsOrgIdDomainsValidateExecute(r ApiPostOrgsOrg
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}
@@ -2451,7 +2451,7 @@ func (a *DomainsAPIService) PostOrgsOrgIdDomainsZonesExecute(r ApiPostOrgsOrgIdD
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}
@@ -2594,7 +2594,7 @@ func (a *DomainsAPIService) PostOrgsOrgIdDomainsZonesIdRotateExecute(r ApiPostOr
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
 			var v map[string]interface{}

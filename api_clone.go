@@ -230,7 +230,7 @@ func (a *CloneAPIService) GetClustersIdClonePlansPlanIdExecute(r ApiGetClustersI
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -356,7 +356,7 @@ func (a *CloneAPIService) GetClustersIdClonePlansPlanIdStatusExecute(r ApiGetClu
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -492,7 +492,7 @@ func (a *CloneAPIService) PostClustersIdClonePlansExecute(r ApiPostClustersIdClo
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
@@ -643,7 +643,7 @@ func (a *CloneAPIService) PostClustersIdClonePlansPlanIdExecuteExecute(r ApiPost
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
 			var v map[string]interface{}
@@ -800,7 +800,7 @@ func (a *CloneAPIService) PutClustersIdClonePlansPlanIdReviewExecute(r ApiPutClu
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
 			var v map[string]interface{}

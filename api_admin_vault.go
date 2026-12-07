@@ -136,7 +136,7 @@ func (a *AdminVaultAPIService) GetApiV1AdminVaultRotationHealthExecute(r ApiGetA
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]string
@@ -245,7 +245,7 @@ func (a *AdminVaultAPIService) GetApiV1AdminVaultRotationStatusExecute(r ApiGetA
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]string

@@ -144,7 +144,7 @@ func (a *MetricsAPIService) GetVirtualMachinesIdMetricsExecute(r ApiGetVirtualMa
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v HandlersErrorResponse
@@ -319,7 +319,7 @@ func (a *MetricsAPIService) GetVirtualMachinesIdMetricsHistoryExecute(r ApiGetVi
 	if localVarHTTPResponse.StatusCode >= 300 {
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
-			error: localVarHTTPResponse.Status,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v HandlersErrorResponse

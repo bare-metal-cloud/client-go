@@ -71,6 +71,17 @@ grep -rl "GIT_USER_ID/GIT_REPO_ID" --include="*.go" --include="go.mod" . 2>/dev/
 # silently.
 python3 scripts/patch_error_message.py client.go
 
+# BAR-10550: the generator emits no decode branch for a status the spec does
+# not declare for a route, so an undocumented error status (the dump-export
+# status gate answers 409 while the swagger declares the refusal as 422)
+# surfaces through Error() as the bare status, with the typed words the API
+# answered with dropped. Fold the body's {"error": ...} words into the
+# undocumented-status constructor in every api_*.go (and add the helper funcs
+# to client.go) after every regeneration; the script fails loudly if the
+# generator's template drifts (image bump), so the patch never goes stale
+# silently.
+python3 scripts/patch_undocumented_error_status.py api_*.go --client client.go
+
 # Generated tests import testify; keep the module graph honest.
 go mod tidy
 
