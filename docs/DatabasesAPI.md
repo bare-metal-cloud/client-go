@@ -51,6 +51,7 @@ Method | HTTP request | Description
 [**PostServicesDatabasesIdStop**](DatabasesAPI.md#PostServicesDatabasesIdStop) | **Post** /services/databases/{id}/stop | Stop a database (hibernate the cluster, data kept)
 [**PostServicesDatabasesIdUpgrade**](DatabasesAPI.md#PostServicesDatabasesIdUpgrade) | **Post** /services/databases/{id}/upgrade | Upgrade a database (deploykit engine)
 [**PutServicesDatabasesIdAdminParametersName**](DatabasesAPI.md#PutServicesDatabasesIdAdminParametersName) | **Put** /services/databases/{id}/admin/parameters/{name} | Edit one engine parameter on a database service
+[**PutServicesDatabasesIdImportDumpUpload**](DatabasesAPI.md#PutServicesDatabasesIdImportDumpUpload) | **Put** /services/databases/{id}/import-dump/upload | Upload a dump file onto its import staging key
 
 
 
@@ -1094,7 +1095,7 @@ Name | Type | Description  | Notes
 
 ## GetServicesDatabasesIdExportDumpJobDownload
 
-> map[string]interface{} GetServicesDatabasesIdExportDumpJobDownload(ctx, id, job).Execute()
+> *os.File GetServicesDatabasesIdExportDumpJobDownload(ctx, id, job).Execute()
 
 Download one completed database dump export
 
@@ -1123,7 +1124,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.GetServicesDatabasesIdExportDumpJobDownload``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `GetServicesDatabasesIdExportDumpJobDownload`: map[string]interface{}
+	// response from `GetServicesDatabasesIdExportDumpJobDownload`: *os.File
 	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.GetServicesDatabasesIdExportDumpJobDownload`: %v\n", resp)
 }
 ```
@@ -1149,7 +1150,7 @@ Name | Type | Description  | Notes
 
 ### Return type
 
-**map[string]interface{}**
+[***os.File**](*os.File.md)
 
 ### Authorization
 
@@ -1158,7 +1159,7 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
-- **Accept**: application/json
+- **Accept**: application/octet-stream
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
@@ -3363,6 +3364,80 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PutServicesDatabasesIdImportDumpUpload
+
+> map[string]interface{} PutServicesDatabasesIdImportDumpUpload(ctx, id).DestinationRef(destinationRef).ObjectKey(objectKey).Execute()
+
+Upload a dump file onto its import staging key
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := "id_example" // string | Database ID
+	destinationRef := "destinationRef_example" // string | The upload handle's destination ref
+	objectKey := "objectKey_example" // string | The upload handle's staging key
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.PutServicesDatabasesIdImportDumpUpload(context.Background(), id).DestinationRef(destinationRef).ObjectKey(objectKey).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.PutServicesDatabasesIdImportDumpUpload``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PutServicesDatabasesIdImportDumpUpload`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.PutServicesDatabasesIdImportDumpUpload`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPutServicesDatabasesIdImportDumpUploadRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **destinationRef** | **string** | The upload handle&#39;s destination ref | 
+ **objectKey** | **string** | The upload handle&#39;s staging key | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)

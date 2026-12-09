@@ -24,6 +24,41 @@ import (
 type GuardAPI interface {
 
 	/*
+	GetClustersIdGuardMandates List an imported cluster's live standing mandates
+
+	Returns the imported cluster's in-pod agents' live standing
+mandates (setup, maintenance, infra) with kind, lane,
+forward pin and expiry. An expired mandate no longer
+appears; re-mint it from the cluster page.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Cluster ID
+	@return ApiGetClustersIdGuardMandatesRequest
+	*/
+	GetClustersIdGuardMandates(ctx context.Context, id int32) ApiGetClustersIdGuardMandatesRequest
+
+	// GetClustersIdGuardMandatesExecute executes the request
+	//  @return map[string]interface{}
+	GetClustersIdGuardMandatesExecute(r ApiGetClustersIdGuardMandatesRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	GetClustersIdReapprovals List an imported cluster's pending re-approval asks
+
+	Returns the stranded operation's still-answerable asks for
+the cluster's in-pod agent (the WS request frames' durable
+half) so a freshly-loaded cluster page can prompt for them.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Cluster ID
+	@return ApiGetClustersIdReapprovalsRequest
+	*/
+	GetClustersIdReapprovals(ctx context.Context, id int32) ApiGetClustersIdReapprovalsRequest
+
+	// GetClustersIdReapprovalsExecute executes the request
+	//  @return HandlersPendingReapprovalsResponse
+	GetClustersIdReapprovalsExecute(r ApiGetClustersIdReapprovalsRequest) (*HandlersPendingReapprovalsResponse, *http.Response, error)
+
+	/*
 	GetVirtualMachinesIdReapprovals List the VM's pending re-approval asks
 
 	Returns the stranded operation's still-answerable asks (the
@@ -39,6 +74,61 @@ prompt for them.
 	// GetVirtualMachinesIdReapprovalsExecute executes the request
 	//  @return HandlersPendingReapprovalsResponse
 	GetVirtualMachinesIdReapprovalsExecute(r ApiGetVirtualMachinesIdReapprovalsRequest) (*HandlersPendingReapprovalsResponse, *http.Response, error)
+
+	/*
+	PostClustersIdGuardMandatesOpIdRevoke Revoke a standing guard mandate on an imported cluster
+
+	Withdraws a live standing mandate of the cluster's in-pod
+agent (maintenance, setup or infra class) before expiry; the
+lane's next dispatch strands into re-approval. Op and
+rotation tokens are not revocable (they die by
+consumption/expiry).
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Cluster ID
+	@param opId The mandate's op_id
+	@return ApiPostClustersIdGuardMandatesOpIdRevokeRequest
+	*/
+	PostClustersIdGuardMandatesOpIdRevoke(ctx context.Context, id int32, opId string) ApiPostClustersIdGuardMandatesOpIdRevokeRequest
+
+	// PostClustersIdGuardMandatesOpIdRevokeExecute executes the request
+	//  @return map[string]string
+	PostClustersIdGuardMandatesOpIdRevokeExecute(r ApiPostClustersIdGuardMandatesOpIdRevokeRequest) (map[string]string, *http.Response, error)
+
+	/*
+	PostClustersIdGuardTokens Store browser-minted guard op tokens for an imported cluster
+
+	Persists user-minted operation tokens for the imported
+cluster's in-pod agent (the browser signs; the backend
+relays). Closes a re-approval ask when the mint answers one.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Cluster ID
+	@return ApiPostClustersIdGuardTokensRequest
+	*/
+	PostClustersIdGuardTokens(ctx context.Context, id int32) ApiPostClustersIdGuardTokensRequest
+
+	// PostClustersIdGuardTokensExecute executes the request
+	//  @return HandlersStoreGuardTokensResponse
+	PostClustersIdGuardTokensExecute(r ApiPostClustersIdGuardTokensRequest) (*HandlersStoreGuardTokensResponse, *http.Response, error)
+
+	/*
+	PostClustersIdReapprovalsRidDismiss Dismiss a re-approval ask on an imported cluster
+
+	Closes the stranded operation's ask as dismissed (the user
+declined); the resolved frame tells the other tabs to stop
+prompting.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Cluster ID
+	@param rid Re-approval ask id
+	@return ApiPostClustersIdReapprovalsRidDismissRequest
+	*/
+	PostClustersIdReapprovalsRidDismiss(ctx context.Context, id int32, rid string) ApiPostClustersIdReapprovalsRidDismissRequest
+
+	// PostClustersIdReapprovalsRidDismissExecute executes the request
+	//  @return map[string]string
+	PostClustersIdReapprovalsRidDismissExecute(r ApiPostClustersIdReapprovalsRidDismissRequest) (map[string]string, *http.Response, error)
 
 	/*
 	PostVirtualMachinesIdGuardMandatesOpIdRevoke Revoke a standing guard mandate
@@ -99,6 +189,295 @@ prompting.
 // GuardAPIService GuardAPI service
 type GuardAPIService service
 
+type ApiGetClustersIdGuardMandatesRequest struct {
+	ctx context.Context
+	ApiService GuardAPI
+	id int32
+}
+
+func (r ApiGetClustersIdGuardMandatesRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.GetClustersIdGuardMandatesExecute(r)
+}
+
+/*
+GetClustersIdGuardMandates List an imported cluster's live standing mandates
+
+Returns the imported cluster's in-pod agents' live standing
+mandates (setup, maintenance, infra) with kind, lane,
+forward pin and expiry. An expired mandate no longer
+appears; re-mint it from the cluster page.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Cluster ID
+ @return ApiGetClustersIdGuardMandatesRequest
+*/
+func (a *GuardAPIService) GetClustersIdGuardMandates(ctx context.Context, id int32) ApiGetClustersIdGuardMandatesRequest {
+	return ApiGetClustersIdGuardMandatesRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *GuardAPIService) GetClustersIdGuardMandatesExecute(r ApiGetClustersIdGuardMandatesRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "GuardAPIService.GetClustersIdGuardMandates")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{id}/guard-mandates"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetClustersIdReapprovalsRequest struct {
+	ctx context.Context
+	ApiService GuardAPI
+	id int32
+}
+
+func (r ApiGetClustersIdReapprovalsRequest) Execute() (*HandlersPendingReapprovalsResponse, *http.Response, error) {
+	return r.ApiService.GetClustersIdReapprovalsExecute(r)
+}
+
+/*
+GetClustersIdReapprovals List an imported cluster's pending re-approval asks
+
+Returns the stranded operation's still-answerable asks for
+the cluster's in-pod agent (the WS request frames' durable
+half) so a freshly-loaded cluster page can prompt for them.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Cluster ID
+ @return ApiGetClustersIdReapprovalsRequest
+*/
+func (a *GuardAPIService) GetClustersIdReapprovals(ctx context.Context, id int32) ApiGetClustersIdReapprovalsRequest {
+	return ApiGetClustersIdReapprovalsRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersPendingReapprovalsResponse
+func (a *GuardAPIService) GetClustersIdReapprovalsExecute(r ApiGetClustersIdReapprovalsRequest) (*HandlersPendingReapprovalsResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersPendingReapprovalsResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "GuardAPIService.GetClustersIdReapprovals")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{id}/reapprovals"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
 type ApiGetVirtualMachinesIdReapprovalsRequest struct {
 	ctx context.Context
 	ApiService GuardAPI
@@ -145,6 +524,428 @@ func (a *GuardAPIService) GetVirtualMachinesIdReapprovalsExecute(r ApiGetVirtual
 
 	localVarPath := localBasePath + "/virtual-machines/{id}/reapprovals"
 	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostClustersIdGuardMandatesOpIdRevokeRequest struct {
+	ctx context.Context
+	ApiService GuardAPI
+	id int32
+	opId string
+}
+
+func (r ApiPostClustersIdGuardMandatesOpIdRevokeRequest) Execute() (map[string]string, *http.Response, error) {
+	return r.ApiService.PostClustersIdGuardMandatesOpIdRevokeExecute(r)
+}
+
+/*
+PostClustersIdGuardMandatesOpIdRevoke Revoke a standing guard mandate on an imported cluster
+
+Withdraws a live standing mandate of the cluster's in-pod
+agent (maintenance, setup or infra class) before expiry; the
+lane's next dispatch strands into re-approval. Op and
+rotation tokens are not revocable (they die by
+consumption/expiry).
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Cluster ID
+ @param opId The mandate's op_id
+ @return ApiPostClustersIdGuardMandatesOpIdRevokeRequest
+*/
+func (a *GuardAPIService) PostClustersIdGuardMandatesOpIdRevoke(ctx context.Context, id int32, opId string) ApiPostClustersIdGuardMandatesOpIdRevokeRequest {
+	return ApiPostClustersIdGuardMandatesOpIdRevokeRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+		opId: opId,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]string
+func (a *GuardAPIService) PostClustersIdGuardMandatesOpIdRevokeExecute(r ApiPostClustersIdGuardMandatesOpIdRevokeRequest) (map[string]string, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]string
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "GuardAPIService.PostClustersIdGuardMandatesOpIdRevoke")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{id}/guard-mandates/{opId}/revoke"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"opId"+"}", url.PathEscape(parameterValueToString(r.opId, "opId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostClustersIdGuardTokensRequest struct {
+	ctx context.Context
+	ApiService GuardAPI
+	id int32
+	body *HandlersStoreGuardTokensRequest
+}
+
+// The minted tokens
+func (r ApiPostClustersIdGuardTokensRequest) Body(body HandlersStoreGuardTokensRequest) ApiPostClustersIdGuardTokensRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiPostClustersIdGuardTokensRequest) Execute() (*HandlersStoreGuardTokensResponse, *http.Response, error) {
+	return r.ApiService.PostClustersIdGuardTokensExecute(r)
+}
+
+/*
+PostClustersIdGuardTokens Store browser-minted guard op tokens for an imported cluster
+
+Persists user-minted operation tokens for the imported
+cluster's in-pod agent (the browser signs; the backend
+relays). Closes a re-approval ask when the mint answers one.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Cluster ID
+ @return ApiPostClustersIdGuardTokensRequest
+*/
+func (a *GuardAPIService) PostClustersIdGuardTokens(ctx context.Context, id int32) ApiPostClustersIdGuardTokensRequest {
+	return ApiPostClustersIdGuardTokensRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersStoreGuardTokensResponse
+func (a *GuardAPIService) PostClustersIdGuardTokensExecute(r ApiPostClustersIdGuardTokensRequest) (*HandlersStoreGuardTokensResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersStoreGuardTokensResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "GuardAPIService.PostClustersIdGuardTokens")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{id}/guard-tokens"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostClustersIdReapprovalsRidDismissRequest struct {
+	ctx context.Context
+	ApiService GuardAPI
+	id int32
+	rid string
+}
+
+func (r ApiPostClustersIdReapprovalsRidDismissRequest) Execute() (map[string]string, *http.Response, error) {
+	return r.ApiService.PostClustersIdReapprovalsRidDismissExecute(r)
+}
+
+/*
+PostClustersIdReapprovalsRidDismiss Dismiss a re-approval ask on an imported cluster
+
+Closes the stranded operation's ask as dismissed (the user
+declined); the resolved frame tells the other tabs to stop
+prompting.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Cluster ID
+ @param rid Re-approval ask id
+ @return ApiPostClustersIdReapprovalsRidDismissRequest
+*/
+func (a *GuardAPIService) PostClustersIdReapprovalsRidDismiss(ctx context.Context, id int32, rid string) ApiPostClustersIdReapprovalsRidDismissRequest {
+	return ApiPostClustersIdReapprovalsRidDismissRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+		rid: rid,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]string
+func (a *GuardAPIService) PostClustersIdReapprovalsRidDismissExecute(r ApiPostClustersIdReapprovalsRidDismissRequest) (map[string]string, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]string
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "GuardAPIService.PostClustersIdReapprovalsRidDismiss")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{id}/reapprovals/{rid}/dismiss"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"rid"+"}", url.PathEscape(parameterValueToString(r.rid, "rid")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

@@ -18,6 +18,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"os"
 )
 
 
@@ -216,9 +217,11 @@ rows with dates), and the computed badge state. Read-only.
 	/*
 	GetClustersIdAppsInstallExportDumpJobDownload Download one completed install dump export
 
-	The install surface's windowed presigned GET (15 minutes,
-one object) for a completed database:dump-export job's
-outcome handle. The job row is org+project+resource scoped
+	The install surface's streamed download (BAR-10499): the
+completed database:dump-export job's dump object streams
+through the platform — octet-stream bytes, Content-
+filename* for non-ASCII names), the outcome's sha256 in
+X-Dump-Sha256. The job row is org+project+resource scoped
 to the caller and the path's cluster. Maintainer tier.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -230,8 +233,8 @@ to the caller and the path's cluster. Maintainer tier.
 	GetClustersIdAppsInstallExportDumpJobDownload(ctx context.Context, id string, install string, job string) ApiGetClustersIdAppsInstallExportDumpJobDownloadRequest
 
 	// GetClustersIdAppsInstallExportDumpJobDownloadExecute executes the request
-	//  @return map[string]interface{}
-	GetClustersIdAppsInstallExportDumpJobDownloadExecute(r ApiGetClustersIdAppsInstallExportDumpJobDownloadRequest) (map[string]interface{}, *http.Response, error)
+	//  @return *os.File
+	GetClustersIdAppsInstallExportDumpJobDownloadExecute(r ApiGetClustersIdAppsInstallExportDumpJobDownloadRequest) (*os.File, *http.Response, error)
 
 	/*
 	GetClustersIdAppsInstallForm Render the deploy form (FormSpec) for an install's bundle
@@ -406,7 +409,7 @@ range) re-arms a fresh hint.
 
 	The per-database export on the cluster surface (BAR-4907):
 exactly ONE database, slotseed's DumpCommand verbatim, into
-the org's own bucket over a windowed presigned PUT.
+the org's own bucket (the worker PUTs it server-side).
 Read-only — no confirm dialog; the disclosure rides the
 answer. Maintainer tier.
 
@@ -2032,16 +2035,18 @@ type ApiGetClustersIdAppsInstallExportDumpJobDownloadRequest struct {
 	job string
 }
 
-func (r ApiGetClustersIdAppsInstallExportDumpJobDownloadRequest) Execute() (map[string]interface{}, *http.Response, error) {
+func (r ApiGetClustersIdAppsInstallExportDumpJobDownloadRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.GetClustersIdAppsInstallExportDumpJobDownloadExecute(r)
 }
 
 /*
 GetClustersIdAppsInstallExportDumpJobDownload Download one completed install dump export
 
-The install surface's windowed presigned GET (15 minutes,
-one object) for a completed database:dump-export job's
-outcome handle. The job row is org+project+resource scoped
+The install surface's streamed download (BAR-10499): the
+completed database:dump-export job's dump object streams
+through the platform — octet-stream bytes, Content-
+filename* for non-ASCII names), the outcome's sha256 in
+X-Dump-Sha256. The job row is org+project+resource scoped
 to the caller and the path's cluster. Maintainer tier.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -2061,13 +2066,13 @@ func (a *DeploykitAppsAPIService) GetClustersIdAppsInstallExportDumpJobDownload(
 }
 
 // Execute executes the request
-//  @return map[string]interface{}
-func (a *DeploykitAppsAPIService) GetClustersIdAppsInstallExportDumpJobDownloadExecute(r ApiGetClustersIdAppsInstallExportDumpJobDownloadRequest) (map[string]interface{}, *http.Response, error) {
+//  @return *os.File
+func (a *DeploykitAppsAPIService) GetClustersIdAppsInstallExportDumpJobDownloadExecute(r ApiGetClustersIdAppsInstallExportDumpJobDownloadRequest) (*os.File, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  map[string]interface{}
+		localVarReturnValue  *os.File
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DeploykitAppsAPIService.GetClustersIdAppsInstallExportDumpJobDownload")
@@ -2094,7 +2099,7 @@ func (a *DeploykitAppsAPIService) GetClustersIdAppsInstallExportDumpJobDownloadE
 	}
 
 	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
+	localVarHTTPHeaderAccepts := []string{"application/octet-stream"}
 
 	// set Accept header
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
@@ -2174,6 +2179,17 @@ func (a *DeploykitAppsAPIService) GetClustersIdAppsInstallExportDumpJobDownloadE
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -3611,7 +3627,7 @@ PostClustersIdAppsInstallExportDump Dump (export) ONE stack-member or engine-ins
 
 The per-database export on the cluster surface (BAR-4907):
 exactly ONE database, slotseed's DumpCommand verbatim, into
-the org's own bucket over a windowed presigned PUT.
+the org's own bucket (the worker PUTs it server-side).
 Read-only — no confirm dialog; the disclosure rides the
 answer. Maintainer tier.
 

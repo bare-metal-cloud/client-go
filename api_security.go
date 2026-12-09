@@ -35,6 +35,19 @@ type SecurityAPI interface {
 	// GetAuthCsrfTokenExecute executes the request
 	//  @return map[string]string
 	GetAuthCsrfTokenExecute(r ApiGetAuthCsrfTokenRequest) (map[string]string, *http.Response, error)
+
+	/*
+	PostSecurityCspReport Receive a CSP violation report
+
+	Browser-reported Content-Security-Policy violation (report-uri of the console's report-only policy). Anonymous; per-IP rate limited. Always answers 204 with an empty body — the report is logged (token-redacted, single quoted line), never echoed.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiPostSecurityCspReportRequest
+	*/
+	PostSecurityCspReport(ctx context.Context) ApiPostSecurityCspReportRequest
+
+	// PostSecurityCspReportExecute executes the request
+	PostSecurityCspReportExecute(r ApiPostSecurityCspReportRequest) (*http.Response, error)
 }
 
 // SecurityAPIService SecurityAPI service
@@ -172,4 +185,92 @@ func (a *SecurityAPIService) GetAuthCsrfTokenExecute(r ApiGetAuthCsrfTokenReques
 	}
 
 	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostSecurityCspReportRequest struct {
+	ctx context.Context
+	ApiService SecurityAPI
+}
+
+func (r ApiPostSecurityCspReportRequest) Execute() (*http.Response, error) {
+	return r.ApiService.PostSecurityCspReportExecute(r)
+}
+
+/*
+PostSecurityCspReport Receive a CSP violation report
+
+Browser-reported Content-Security-Policy violation (report-uri of the console's report-only policy). Anonymous; per-IP rate limited. Always answers 204 with an empty body — the report is logged (token-redacted, single quoted line), never echoed.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiPostSecurityCspReportRequest
+*/
+func (a *SecurityAPIService) PostSecurityCspReport(ctx context.Context) ApiPostSecurityCspReportRequest {
+	return ApiPostSecurityCspReportRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+func (a *SecurityAPIService) PostSecurityCspReportExecute(r ApiPostSecurityCspReportRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "SecurityAPIService.PostSecurityCspReport")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/security/csp-report"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
 }
