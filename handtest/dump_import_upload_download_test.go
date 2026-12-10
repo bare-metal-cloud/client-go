@@ -124,6 +124,9 @@ func TestImportDumpUploadRequiresBody(t *testing.T) {
 	if err == nil {
 		t.Fatal("the body-less upload must be an error")
 	}
+	if !strings.Contains(err.Error(), "body is required") {
+		t.Fatalf("Error() = %q, want the client-side refusal words %q", err.Error(), "body is required")
+	}
 }
 
 // TestExportDumpDownloadReturnsBytes — BAR-11151's second gap: since

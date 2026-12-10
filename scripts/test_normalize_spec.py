@@ -516,5 +516,87 @@ class NormalizeSpecReferenceIds(unittest.TestCase):
         self.assertIn("Usage:", log)
 
 
+OCTET_OP = {
+    "swagger": "2.0",
+    "basePath": "/api/v1",
+    "paths": {
+        "/things/{id}/raw": {
+            "post": {
+                "operationId": "PostThingsIdRaw",
+                "consumes": ["application/octet-stream"],
+                "summary": "Stream raw bytes",
+                "responses": {"200": {"description": "OK"}},
+            }
+        },
+    },
+}
+
+
+class NormalizeSpecOctetStreamBackfill(unittest.TestCase):
+    """Defect 6: an operation that consumes a byte stream but declares no
+    body parameter gets a required binary body (BAR-11151); everything
+    else is untouched."""
+
+    def body_params(self, op):
+        return [p for p in op.get("parameters", []) if p.get("in") == "body"]
+
+    def test_octet_stream_without_body_gets_required_binary_body(self):
+        normalized, log = run(json.loads(json.dumps(OCTET_OP)))
+        op = normalized["paths"]["/things/{id}/raw"]["post"]
+        bodies = self.body_params(op)
+        self.assertEqual(len(bodies), 1, f"want exactly one body param, got {bodies}")
+        self.assertTrue(bodies[0]["required"])
+        self.assertEqual(bodies[0]["schema"], {"type": "string", "format": "binary"})
+        self.assertIn("POST /things/{id}/raw (+body param, binary)", log)
+
+    def test_octet_stream_with_a_body_untouched(self):
+        spec = json.loads(json.dumps(OCTET_OP))
+        spec["paths"]["/things/{id}/raw"]["post"]["parameters"] = [
+            {
+                "name": "payload",
+                "in": "body",
+                "required": True,
+                "schema": {"type": "string", "format": "binary"},
+            }
+        ]
+        normalized, log = run(spec)
+        op = normalized["paths"]["/things/{id}/raw"]["post"]
+        bodies = self.body_params(op)
+        self.assertEqual(len(bodies), 1)
+        self.assertEqual(bodies[0]["name"], "payload", "the declared body must keep its name")
+        self.assertNotIn("(+body param, binary)", log)
+
+    def test_no_octet_stream_untouched(self):
+        spec = json.loads(json.dumps(OCTET_OP))
+        spec["paths"]["/things/{id}/raw"]["post"]["consumes"] = ["application/json"]
+        normalized, log = run(spec)
+        op = normalized["paths"]["/things/{id}/raw"]["post"]
+        self.assertEqual(self.body_params(op), [], "a JSON op with no body must not gain one")
+        self.assertNotIn("(+body param, binary)", log)
+
+    def test_the_four_known_routes_are_backfilled_in_the_committed_spec(self):
+        # The four swag defects this rule papers over, pinned on the spec
+        # the published client was built from, so losing any backfill
+        # (or gaining a fifth silent route) fails here first.
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "swagger.json")) as f:
+            spec = json.load(f)
+        for route, method in [
+            ("/services/databases/{id}/import-dump/upload", "put"),
+            ("/agent/support/bundles", "post"),
+            ("/git/edge/{org_id}/{project_id}/{repo_ref}/git-receive-pack", "post"),
+            ("/runner-runtime/runner-blob", "patch"),
+        ]:
+            op = spec["paths"][route][method]
+            self.assertIn("application/octet-stream", op.get("consumes", []), route)
+            bodies = [p for p in op.get("parameters", []) if p.get("in") == "body"]
+            self.assertEqual(
+                len(bodies),
+                1,
+                f"{method.upper()} {route}: want the backfilled required binary body",
+            )
+            self.assertTrue(bodies[0]["required"], route)
+            self.assertEqual(bodies[0]["schema"], {"type": "string", "format": "binary"}, route)
+
+
 if __name__ == "__main__":
     unittest.main()

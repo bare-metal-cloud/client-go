@@ -50,8 +50,11 @@ pipeline tolerates until the backend annotations are fixed:
 6. A raw-upload route declares `consumes: ["application/octet-stream"]`
    but no parameter to carry the bytes: swag drops a body when the handler
    annotation has `@Accept octet-stream` without a matching `@Param body`
-   (1 known case: PUT /services/databases/{id}/import-dump/upload,
-   BAR-11151 — the handler reads r.Body() directly). Without a body the
+   (4 known cases, BAR-11151 — each handler reads r.Body() directly:
+   PUT /services/databases/{id}/import-dump/upload, POST
+   /agent/support/bundles, POST
+   /git/edge/{org_id}/{project_id}/{repo_ref}/git-receive-pack, PATCH
+   /runner-runtime/runner-blob). Without a body the
    generator emits an upload method that sends no bytes at all. When an
    operation's consumes includes application/octet-stream and it declares
    no body/formData parameter, we backfill a required binary body param
