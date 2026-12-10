@@ -18,6 +18,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"os"
 )
 
 
@@ -265,12 +266,14 @@ cache did not report are null — never 0.
 	/*
 	GetServicesDatabasesIdExportDumpJobDownload Download one completed database dump export
 
-	Issues a windowed presigned GET (15 minutes, one object)
-for a completed database:dump-export job's outcome handle.
-The job row is org+project+resource scoped to the caller
-and the path's database's cluster; the destination
-re-resolves through the vault's tenancy gate. Maintainer
-tier.
+	Streams the completed database:dump-export job's dump
+object through the platform (BAR-10499): the answer IS the
+dump — octet-stream bytes, Content-Disposition attachment
+named after the dump (RFC 5987 filename* for non-ASCII
+names), the outcome's sha256 in X-Dump-Sha256. The job row
+is org+project+resource scoped to the caller and the
+path's database's cluster; the destination re-resolves
+through the vault's tenancy gate. Maintainer tier.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -280,8 +283,8 @@ tier.
 	GetServicesDatabasesIdExportDumpJobDownload(ctx context.Context, id string, job string) ApiGetServicesDatabasesIdExportDumpJobDownloadRequest
 
 	// GetServicesDatabasesIdExportDumpJobDownloadExecute executes the request
-	//  @return map[string]interface{}
-	GetServicesDatabasesIdExportDumpJobDownloadExecute(r ApiGetServicesDatabasesIdExportDumpJobDownloadRequest) (map[string]interface{}, *http.Response, error)
+	//  @return *os.File
+	GetServicesDatabasesIdExportDumpJobDownloadExecute(r ApiGetServicesDatabasesIdExportDumpJobDownloadRequest) (*os.File, *http.Response, error)
 
 	/*
 	GetServicesDatabasesIdExtensions List the Postgres extensions installed on a database
@@ -492,7 +495,7 @@ scope on schema, a non-member subject, an unknown or reserved scope) answer 422.
 
 	The Apply-and-restart confirm (ADR-103 D5): every staged (restart-required) parameter edit
 goes into the admin overlay in one change and the service restarts — a switchover that
-briefly drops connections. While the apply lane is stubbed the verdict stays honestly pending.
+briefly drops connections. The confirm never claims applied — the worker lane owns the terminal; the answer carries each staged change's own outcome (pending at confirm time) with its evidence, and the change log holds the eventual verdict.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -589,13 +592,13 @@ name again re-grants it with a fresh password.
 
 	The per-database data affordance (BAR-4907): dumps exactly
 ONE database (slotseed's DumpCommand verbatim) into the
-org's own bucket over a windowed presigned PUT. Read-only
+org's own bucket (the worker PUTs it server-side). Read-only
 on the database — no confirm dialog; the answer carries the
 dump-scope disclosure (roles/cron/scheduled events do not
 travel). The default object key lands under the reserved
-managed-db-dumps/ prefix. The download read issues a
-windowed presigned GET once the job completes. Maintainer
-tier; legacy rows refuse.
+managed-db-dumps/ prefix. The download read streams the
+object through the platform once the job completes.
+Maintainer tier; legacy rows refuse.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -614,19 +617,21 @@ tier; legacy rows refuse.
 POST (no confirm) answers the 409 confirm dialog — the
 engine + installed major, the scope-law reset warning, the
 dump-scope disclosure — plus an `upload` handle: a windowed
-presigned PUT (60 minutes, one object) over a key under the
-reserved managed-db-dumps/imports/ prefix. The customer's
-bytes go browser→bucket directly (they never transit the
-control plane); the PUT must send no Content-Type. The
-confirmed re-post (with the handle's object_key) refuses
-named while the uploaded dump is not visible on the
-destination, then enqueues the database:dump-restore leg —
-the job's outcome carries the per-table completeness
-verdict and the optional digest is verified in-pod before
-anything touches the database. The dialog's object_size is
-0 by law (the server has not seen the dump yet); the
-console renders the picked file's own size. Maintainer
-tier; legacy rows refuse.
+PUT (60 minutes, one object) over a key under the reserved
+managed-db-dumps/imports/ prefix. As of BAR-10451 the
+handle's URL is the platform's own upload door
+(`PUT /services/databases/{id}/import-dump/upload`), which
+streams the dump server-side to the destination — never a
+presigned PUT at the connection's raw endpoint (a
+plain-HTTP endpoint is mixed content for an HTTPS console,
+(with the handle's object_key) refuses named while the
+uploaded dump is not visible on the destination, then
+enqueues the database:dump-restore leg — the job's outcome
+carries the per-table completeness verdict and the optional
+digest is verified in-pod before anything touches the
+database. The dialog's object_size is 0 by law (the server
+has not seen the dump yet); the console renders the picked
+file's own size. Maintainer tier; legacy rows refuse.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -818,6 +823,36 @@ is recorded.
 	// PutServicesDatabasesIdAdminParametersNameExecute executes the request
 	//  @return map[string]interface{}
 	PutServicesDatabasesIdAdminParametersNameExecute(r ApiPutServicesDatabasesIdAdminParametersNameRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	PutServicesDatabasesIdImportDumpUpload Upload a dump file onto its import staging key
+
+	The import door's staging upload (BAR-10451): the console
+PUTs the picked dump file here — the URL the first POST's
+`upload` handle issued — and the platform streams the body
+server-side to the dump's destination connection
+(`destination_ref` + `object_key` ride the handle's query
+string). This is the plain-HTTP-destination fix: the bytes
+never need a presigned PUT at the connection's raw
+endpoint, which an HTTPS console cannot send (mixed
+content), and no bucket credentials ever reach the
+browser. Same law as every door: Maintainer tier, the
+destination resolves through the vault with its tenancy
+gate, the key must be a valid flat dump key, and the body
+streams under the platform's upload bound (over the bound
+answers 413 before/at stream time). This endpoint stores
+bytes ONLY — it never touches the database; the restore
+starts exclusively through the confirmed import-dump POST.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Database ID
+	@return ApiPutServicesDatabasesIdImportDumpUploadRequest
+	*/
+	PutServicesDatabasesIdImportDumpUpload(ctx context.Context, id string) ApiPutServicesDatabasesIdImportDumpUploadRequest
+
+	// PutServicesDatabasesIdImportDumpUploadExecute executes the request
+	//  @return map[string]interface{}
+	PutServicesDatabasesIdImportDumpUploadExecute(r ApiPutServicesDatabasesIdImportDumpUploadRequest) (map[string]interface{}, *http.Response, error)
 }
 
 // DatabasesAPIService DatabasesAPI service
@@ -3269,19 +3304,21 @@ type ApiGetServicesDatabasesIdExportDumpJobDownloadRequest struct {
 	job string
 }
 
-func (r ApiGetServicesDatabasesIdExportDumpJobDownloadRequest) Execute() (map[string]interface{}, *http.Response, error) {
+func (r ApiGetServicesDatabasesIdExportDumpJobDownloadRequest) Execute() (*os.File, *http.Response, error) {
 	return r.ApiService.GetServicesDatabasesIdExportDumpJobDownloadExecute(r)
 }
 
 /*
 GetServicesDatabasesIdExportDumpJobDownload Download one completed database dump export
 
-Issues a windowed presigned GET (15 minutes, one object)
-for a completed database:dump-export job's outcome handle.
-The job row is org+project+resource scoped to the caller
-and the path's database's cluster; the destination
-re-resolves through the vault's tenancy gate. Maintainer
-tier.
+Streams the completed database:dump-export job's dump
+object through the platform (BAR-10499): the answer IS the
+dump — octet-stream bytes, Content-Disposition attachment
+named after the dump (RFC 5987 filename* for non-ASCII
+names), the outcome's sha256 in X-Dump-Sha256. The job row
+is org+project+resource scoped to the caller and the
+path's database's cluster; the destination re-resolves
+through the vault's tenancy gate. Maintainer tier.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
@@ -3298,13 +3335,13 @@ func (a *DatabasesAPIService) GetServicesDatabasesIdExportDumpJobDownload(ctx co
 }
 
 // Execute executes the request
-//  @return map[string]interface{}
-func (a *DatabasesAPIService) GetServicesDatabasesIdExportDumpJobDownloadExecute(r ApiGetServicesDatabasesIdExportDumpJobDownloadRequest) (map[string]interface{}, *http.Response, error) {
+//  @return *os.File
+func (a *DatabasesAPIService) GetServicesDatabasesIdExportDumpJobDownloadExecute(r ApiGetServicesDatabasesIdExportDumpJobDownloadRequest) (*os.File, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  map[string]interface{}
+		localVarReturnValue  *os.File
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatabasesAPIService.GetServicesDatabasesIdExportDumpJobDownload")
@@ -3330,7 +3367,7 @@ func (a *DatabasesAPIService) GetServicesDatabasesIdExportDumpJobDownloadExecute
 	}
 
 	// to determine the Accept header
-	localVarHTTPHeaderAccepts := []string{"application/json"}
+	localVarHTTPHeaderAccepts := []string{"application/octet-stream"}
 
 	// set Accept header
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
@@ -3410,6 +3447,17 @@ func (a *DatabasesAPIService) GetServicesDatabasesIdExportDumpJobDownloadExecute
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -5696,7 +5744,7 @@ PostServicesDatabasesIdAdminParametersApplyRestart Apply the staged parameter ch
 
 The Apply-and-restart confirm (ADR-103 D5): every staged (restart-required) parameter edit
 goes into the admin overlay in one change and the service restarts — a switchover that
-briefly drops connections. While the apply lane is stubbed the verdict stays honestly pending.
+briefly drops connections. The confirm never claims applied — the worker lane owns the terminal; the answer carries each staged change's own outcome (pending at confirm time) with its evidence, and the change log holds the eventual verdict.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
@@ -6776,13 +6824,13 @@ PostServicesDatabasesIdExportDump Dump (export) ONE managed database out for dow
 
 The per-database data affordance (BAR-4907): dumps exactly
 ONE database (slotseed's DumpCommand verbatim) into the
-org's own bucket over a windowed presigned PUT. Read-only
+org's own bucket (the worker PUTs it server-side). Read-only
 on the database — no confirm dialog; the answer carries the
 dump-scope disclosure (roles/cron/scheduled events do not
 travel). The default object key lands under the reserved
-managed-db-dumps/ prefix. The download read issues a
-windowed presigned GET once the job completes. Maintainer
-tier; legacy rows refuse.
+managed-db-dumps/ prefix. The download read streams the
+object through the platform once the job completes.
+Maintainer tier; legacy rows refuse.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
@@ -6969,19 +7017,21 @@ The customer-supplied dump import (BAR-5730): the first
 POST (no confirm) answers the 409 confirm dialog — the
 engine + installed major, the scope-law reset warning, the
 dump-scope disclosure — plus an `upload` handle: a windowed
-presigned PUT (60 minutes, one object) over a key under the
-reserved managed-db-dumps/imports/ prefix. The customer's
-bytes go browser→bucket directly (they never transit the
-control plane); the PUT must send no Content-Type. The
-confirmed re-post (with the handle's object_key) refuses
-named while the uploaded dump is not visible on the
-destination, then enqueues the database:dump-restore leg —
-the job's outcome carries the per-table completeness
-verdict and the optional digest is verified in-pod before
-anything touches the database. The dialog's object_size is
-0 by law (the server has not seen the dump yet); the
-console renders the picked file's own size. Maintainer
-tier; legacy rows refuse.
+PUT (60 minutes, one object) over a key under the reserved
+managed-db-dumps/imports/ prefix. As of BAR-10451 the
+handle's URL is the platform's own upload door
+(`PUT /services/databases/{id}/import-dump/upload`), which
+streams the dump server-side to the destination — never a
+presigned PUT at the connection's raw endpoint (a
+plain-HTTP endpoint is mixed content for an HTTPS console,
+(with the handle's object_key) refuses named while the
+uploaded dump is not visible on the destination, then
+enqueues the database:dump-restore leg — the job's outcome
+carries the per-table completeness verdict and the optional
+digest is verified in-pod before anything touches the
+database. The dialog's object_size is 0 by law (the server
+has not seen the dump yet); the console renders the picked
+file's own size. Maintainer tier; legacy rows refuse.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
@@ -9123,6 +9173,228 @@ func (a *DatabasesAPIService) PutServicesDatabasesIdAdminParametersNameExecute(r
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPutServicesDatabasesIdImportDumpUploadRequest struct {
+	ctx context.Context
+	ApiService DatabasesAPI
+	id string
+	destinationRef *string
+	objectKey *string
+}
+
+// The upload handle&#39;s destination ref
+func (r ApiPutServicesDatabasesIdImportDumpUploadRequest) DestinationRef(destinationRef string) ApiPutServicesDatabasesIdImportDumpUploadRequest {
+	r.destinationRef = &destinationRef
+	return r
+}
+
+// The upload handle&#39;s staging key
+func (r ApiPutServicesDatabasesIdImportDumpUploadRequest) ObjectKey(objectKey string) ApiPutServicesDatabasesIdImportDumpUploadRequest {
+	r.objectKey = &objectKey
+	return r
+}
+
+func (r ApiPutServicesDatabasesIdImportDumpUploadRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.PutServicesDatabasesIdImportDumpUploadExecute(r)
+}
+
+/*
+PutServicesDatabasesIdImportDumpUpload Upload a dump file onto its import staging key
+
+The import door's staging upload (BAR-10451): the console
+PUTs the picked dump file here — the URL the first POST's
+`upload` handle issued — and the platform streams the body
+server-side to the dump's destination connection
+(`destination_ref` + `object_key` ride the handle's query
+string). This is the plain-HTTP-destination fix: the bytes
+never need a presigned PUT at the connection's raw
+endpoint, which an HTTPS console cannot send (mixed
+content), and no bucket credentials ever reach the
+browser. Same law as every door: Maintainer tier, the
+destination resolves through the vault with its tenancy
+gate, the key must be a valid flat dump key, and the body
+streams under the platform's upload bound (over the bound
+answers 413 before/at stream time). This endpoint stores
+bytes ONLY — it never touches the database; the restore
+starts exclusively through the confirmed import-dump POST.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Database ID
+ @return ApiPutServicesDatabasesIdImportDumpUploadRequest
+*/
+func (a *DatabasesAPIService) PutServicesDatabasesIdImportDumpUpload(ctx context.Context, id string) ApiPutServicesDatabasesIdImportDumpUploadRequest {
+	return ApiPutServicesDatabasesIdImportDumpUploadRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *DatabasesAPIService) PutServicesDatabasesIdImportDumpUploadExecute(r ApiPutServicesDatabasesIdImportDumpUploadRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPut
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatabasesAPIService.PutServicesDatabasesIdImportDumpUpload")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/services/databases/{id}/import-dump/upload"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.destinationRef == nil {
+		return localVarReturnValue, nil, reportError("destinationRef is required and must be specified")
+	}
+	if r.objectKey == nil {
+		return localVarReturnValue, nil, reportError("objectKey is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "destination_ref", r.destinationRef, "", "")
+	parameterAddToHeaderOrQuery(localVarQueryParams, "object_key", r.objectKey, "", "")
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 413 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 502 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

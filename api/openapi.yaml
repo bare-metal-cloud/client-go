@@ -1419,8 +1419,12 @@ paths:
       - virtual-machines
   /agent/registration-token:
     post:
-      description: "Generates a short, human-friendly registration token for agent\
-        \ installation. Requires authentication."
+      description: |-
+        Generates a short, human-friendly registration token for agent installation. Requires authentication.
+        For bare-metal/imported tokens the response also carries install_command: the install command for this token,
+        server-rendered with the sha256 of the tailored install script pinned in it (the command downloads the script,
+        verifies the digest and refuses to run it on a mismatch).
+        A refused render answers the script endpoint's typed error and mints no token.
       operationId: PostAgentRegistration-token
       requestBody:
         content:
@@ -1448,6 +1452,22 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.ErrorResponse'
           description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Service Unavailable
       summary: Generate GitHub-style registration token
       tags:
       - registration-tokens
@@ -7902,7 +7922,7 @@ paths:
       description: |-
         The per-database export on the cluster surface (BAR-4907):
         exactly ONE database, slotseed's DumpCommand verbatim, into
-        the org's own bucket over a windowed presigned PUT.
+        the org's own bucket (the worker PUTs it server-side).
         Read-only — no confirm dialog; the disclosure rides the
         answer. Maintainer tier.
       operationId: PostClustersIdAppsInstallExport-dump
@@ -7971,9 +7991,11 @@ paths:
   /clusters/{id}/apps/{install}/export-dump/{job}/download:
     get:
       description: |-
-        The install surface's windowed presigned GET (15 minutes,
-        one object) for a completed database:dump-export job's
-        outcome handle. The job row is org+project+resource scoped
+        The install surface's streamed download (BAR-10499): the
+        completed database:dump-export job's dump object streams
+        through the platform — octet-stream bytes, Content-
+        filename* for non-ASCII names), the outcome's sha256 in
+        X-Dump-Sha256. The job row is org+project+resource scoped
         to the caller and the path's cluster. Maintainer tier.
       operationId: GetClustersIdAppsInstallExport-dumpJobDownload
       parameters:
@@ -7998,32 +8020,45 @@ paths:
       responses:
         "200":
           content:
-            application/json:
+            application/octet-stream:
               schema:
-                additionalProperties: true
-                type: object
-          description: The windowed download URL + the outcome's bytes/sha256/disclosure
+                format: binary
+                type: string
+          description: The dump's bytes (attachment)
+          headers:
+            X-Dump-Sha256:
+              description: The export outcome's sha256
+              schema:
+                type: string
         "403":
           content:
-            application/json:
+            application/octet-stream:
               schema:
                 additionalProperties: true
                 type: object
           description: Forbidden
         "404":
           content:
-            application/json:
+            application/octet-stream:
               schema:
                 additionalProperties: true
                 type: object
-          description: Not Found
+          description: "No completed export job with that id, or the dump object is\
+            \ no longer on the destination"
         "409":
           content:
-            application/json:
+            application/octet-stream:
               schema:
                 additionalProperties: true
                 type: object
           description: Conflict
+        "503":
+          content:
+            application/octet-stream:
+              schema:
+                additionalProperties: true
+                type: object
+          description: The dump object could not be read on the destination
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -11521,6 +11556,160 @@ paths:
       tags:
       - gitops
       x-codegen-request-body-name: body
+  /clusters/{id}/guard-mandates:
+    get:
+      description: |-
+        Returns the imported cluster's in-pod agents' live standing
+        mandates (setup, maintenance, infra) with kind, lane,
+        forward pin and expiry. An expired mandate no longer
+        appears; re-mint it from the cluster page.
+      operationId: GetClustersIdGuard-mandates
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: List an imported cluster's live standing mandates
+      tags:
+      - guard
+  /clusters/{id}/guard-mandates/{opId}/revoke:
+    post:
+      description: |-
+        Withdraws a live standing mandate of the cluster's in-pod
+        agent (maintenance, setup or infra class) before expiry; the
+        lane's next dispatch strands into re-approval. Op and
+        rotation tokens are not revocable (they die by
+        consumption/expiry).
+      operationId: PostClustersIdGuard-mandatesOpIdRevoke
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      - description: The mandate's op_id
+        in: path
+        name: opId
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Not Found
+      summary: Revoke a standing guard mandate on an imported cluster
+      tags:
+      - guard
+  /clusters/{id}/guard-tokens:
+    post:
+      description: |-
+        Persists user-minted operation tokens for the imported
+        cluster's in-pod agent (the browser signs; the backend
+        relays). Closes a re-approval ask when the mint answers one.
+      operationId: PostClustersIdGuard-tokens
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.StoreGuardTokensRequest'
+        description: The minted tokens
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.StoreGuardTokensResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Not Found
+      summary: Store browser-minted guard op tokens for an imported cluster
+      tags:
+      - guard
+      x-codegen-request-body-name: body
   /clusters/{id}/helm/install:
     post:
       description: Install a Helm chart via the agent tunnel on a connected cluster
@@ -12526,6 +12715,86 @@ paths:
       summary: Stream pod logs via WebSocket
       tags:
       - Pods
+  /clusters/{id}/reapprovals:
+    get:
+      description: |-
+        Returns the stranded operation's still-answerable asks for
+        the cluster's in-pod agent (the WS request frames' durable
+        half) so a freshly-loaded cluster page can prompt for them.
+      operationId: GetClustersIdReapprovals
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.PendingReapprovalsResponse'
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Not Found
+      summary: List an imported cluster's pending re-approval asks
+      tags:
+      - guard
+  /clusters/{id}/reapprovals/{rid}/dismiss:
+    post:
+      description: |-
+        Closes the stranded operation's ask as dismissed (the user
+        declined); the resolved frame tells the other tabs to stop
+        prompting.
+      operationId: PostClustersIdReapprovalsRidDismiss
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      - description: Re-approval ask id
+        in: path
+        name: rid
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Not Found
+      summary: Dismiss a re-approval ask on an imported cluster
+      tags:
+      - guard
   /clusters/{id}/timeline:
     get:
       description: |-
@@ -27613,6 +27882,20 @@ paths:
       summary: Roll back secret to a prior version (copy-forward)
       tags:
       - secrets
+  /security/csp-report:
+    post:
+      description: "Browser-reported Content-Security-Policy violation (report-uri\
+        \ of the console's report-only policy). Anonymous; per-IP rate limited. Always\
+        \ answers 204 with an empty body — the report is logged (token-redacted, single\
+        \ quoted line), never echoed."
+      operationId: PostSecurityCsp-report
+      responses:
+        "204":
+          content: {}
+          description: No Content
+      summary: Receive a CSP violation report
+      tags:
+      - security
   /service-accounts/{sa_id}/access-grants:
     get:
       operationId: GetService-accountsSa_idAccess-grants
@@ -28678,7 +28961,7 @@ paths:
       description: |-
         The Apply-and-restart confirm (ADR-103 D5): every staged (restart-required) parameter edit
         goes into the admin overlay in one change and the service restarts — a switchover that
-        briefly drops connections. While the apply lane is stubbed the verdict stays honestly pending.
+        briefly drops connections. The confirm never claims applied — the worker lane owns the terminal; the answer carries each staged change's own outcome (pending at confirm time) with its evidence, and the change log holds the eventual verdict.
       operationId: PostServicesDatabasesIdAdminParametersApply-restart
       parameters:
       - description: Database ID
@@ -29733,13 +30016,13 @@ paths:
       description: |-
         The per-database data affordance (BAR-4907): dumps exactly
         ONE database (slotseed's DumpCommand verbatim) into the
-        org's own bucket over a windowed presigned PUT. Read-only
+        org's own bucket (the worker PUTs it server-side). Read-only
         on the database — no confirm dialog; the answer carries the
         dump-scope disclosure (roles/cron/scheduled events do not
         travel). The default object key lands under the reserved
-        managed-db-dumps/ prefix. The download read issues a
-        windowed presigned GET once the job completes. Maintainer
-        tier; legacy rows refuse.
+        managed-db-dumps/ prefix. The download read streams the
+        object through the platform once the job completes.
+        Maintainer tier; legacy rows refuse.
       operationId: PostServicesDatabasesIdExport-dump
       parameters:
       - description: Database ID
@@ -29802,12 +30085,14 @@ paths:
   /services/databases/{id}/export-dump/{job}/download:
     get:
       description: |-
-        Issues a windowed presigned GET (15 minutes, one object)
-        for a completed database:dump-export job's outcome handle.
-        The job row is org+project+resource scoped to the caller
-        and the path's database's cluster; the destination
-        re-resolves through the vault's tenancy gate. Maintainer
-        tier.
+        Streams the completed database:dump-export job's dump
+        object through the platform (BAR-10499): the answer IS the
+        dump — octet-stream bytes, Content-Disposition attachment
+        named after the dump (RFC 5987 filename* for non-ASCII
+        names), the outcome's sha256 in X-Dump-Sha256. The job row
+        is org+project+resource scoped to the caller and the
+        path's database's cluster; the destination re-resolves
+        through the vault's tenancy gate. Maintainer tier.
       operationId: GetServicesDatabasesIdExport-dumpJobDownload
       parameters:
       - description: Database ID
@@ -29825,32 +30110,45 @@ paths:
       responses:
         "200":
           content:
-            application/json:
+            application/octet-stream:
               schema:
-                additionalProperties: true
-                type: object
-          description: The windowed download URL + the outcome's bytes/sha256/disclosure
+                format: binary
+                type: string
+          description: The dump's bytes (attachment)
+          headers:
+            X-Dump-Sha256:
+              description: The export outcome's sha256
+              schema:
+                type: string
         "403":
           content:
-            application/json:
+            application/octet-stream:
               schema:
                 additionalProperties: true
                 type: object
           description: Forbidden
         "404":
           content:
-            application/json:
+            application/octet-stream:
               schema:
                 additionalProperties: true
                 type: object
-          description: No completed export job with that id
+          description: "No completed export job with that id, or the dump object is\
+            \ no longer on the destination"
         "409":
           content:
-            application/json:
+            application/octet-stream:
               schema:
                 additionalProperties: true
                 type: object
           description: The job's outcome carries no export handle
+        "503":
+          content:
+            application/octet-stream:
+              schema:
+                additionalProperties: true
+                type: object
+          description: The dump object could not be read on the destination
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -29941,19 +30239,21 @@ paths:
         POST (no confirm) answers the 409 confirm dialog — the
         engine + installed major, the scope-law reset warning, the
         dump-scope disclosure — plus an `upload` handle: a windowed
-        presigned PUT (60 minutes, one object) over a key under the
-        reserved managed-db-dumps/imports/ prefix. The customer's
-        bytes go browser→bucket directly (they never transit the
-        control plane); the PUT must send no Content-Type. The
-        confirmed re-post (with the handle's object_key) refuses
-        named while the uploaded dump is not visible on the
-        destination, then enqueues the database:dump-restore leg —
-        the job's outcome carries the per-table completeness
-        verdict and the optional digest is verified in-pod before
-        anything touches the database. The dialog's object_size is
-        0 by law (the server has not seen the dump yet); the
-        console renders the picked file's own size. Maintainer
-        tier; legacy rows refuse.
+        PUT (60 minutes, one object) over a key under the reserved
+        managed-db-dumps/imports/ prefix. As of BAR-10451 the
+        handle's URL is the platform's own upload door
+        (`PUT /services/databases/{id}/import-dump/upload`), which
+        streams the dump server-side to the destination — never a
+        presigned PUT at the connection's raw endpoint (a
+        plain-HTTP endpoint is mixed content for an HTTPS console,
+        (with the handle's object_key) refuses named while the
+        uploaded dump is not visible on the destination, then
+        enqueues the database:dump-restore leg — the job's outcome
+        carries the per-table completeness verdict and the optional
+        digest is verified in-pod before anything touches the
+        database. The dialog's object_size is 0 by law (the server
+        has not seen the dump yet); the console renders the picked
+        file's own size. Maintainer tier; legacy rows refuse.
       operationId: PostServicesDatabasesIdImport-dump
       parameters:
       - description: Database ID
@@ -30022,6 +30322,95 @@ paths:
       tags:
       - databases
       x-codegen-request-body-name: body
+  /services/databases/{id}/import-dump/upload:
+    put:
+      description: |-
+        The import door's staging upload (BAR-10451): the console
+        PUTs the picked dump file here — the URL the first POST's
+        `upload` handle issued — and the platform streams the body
+        server-side to the dump's destination connection
+        (`destination_ref` + `object_key` ride the handle's query
+        string). This is the plain-HTTP-destination fix: the bytes
+        never need a presigned PUT at the connection's raw
+        endpoint, which an HTTPS console cannot send (mixed
+        content), and no bucket credentials ever reach the
+        browser. Same law as every door: Maintainer tier, the
+        destination resolves through the vault with its tenancy
+        gate, the key must be a valid flat dump key, and the body
+        streams under the platform's upload bound (over the bound
+        answers 413 before/at stream time). This endpoint stores
+        bytes ONLY — it never touches the database; the restore
+        starts exclusively through the confirmed import-dump POST.
+      operationId: PutServicesDatabasesIdImport-dumpUpload
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - description: The upload handle's destination ref
+        in: query
+        name: destination_ref
+        required: true
+        schema:
+          type: string
+      - description: The upload handle's staging key
+        in: query
+        name: object_key
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Dump staged on the destination
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Missing or malformed handle params
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Foreign destination, role below maintainer, or caller cannot\
+            \ access the database's project (error_code: tenant_list_forbidden)"
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "413":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: The dump exceeds the platform upload bound
+        "502":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: The destination connection refused the write
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Upload a dump file onto its import staging key
+      tags:
+      - databases
   /services/databases/{id}/query:
     post:
       description: |-
@@ -31418,6 +31807,14 @@ paths:
                   type: string
                 type: object
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Service Unavailable
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -32937,10 +33334,9 @@ paths:
       - virtual-machines
   /virtual-machines/{id}/guard-mandates:
     get:
-      description: "Returns the machine's live standing mandates (setup, maintenance,\
-        \ infra) with kind, lane, forward pin and expiry — the customer's mandate\
-        \ view. An expired mandate no longer appears; renew/re-mint it from the cluster\
-        \ page."
+      description: |-
+        Returns the machine's live standing mandates (setup, maintenance, infra) with kind, lane, forward pin and expiry.
+        The customer's mandate view: an expired mandate no longer appears; renew/re-mint it from the cluster page.
       operationId: GetVirtual-machinesIdGuard-mandates
       parameters:
       - description: VM ID
@@ -39070,6 +39466,7 @@ components:
         vm_id: vm_id
         expires_at: expires_at
         provider: provider
+        install_command: install_command
         cluster_type: cluster_type
         message: message
         region: region
@@ -39083,6 +39480,15 @@ components:
         cluster_type:
           type: string
         expires_at:
+          type: string
+        install_command:
+          description: |-
+            InstallCommand is set for bare-metal/imported tokens (backend#5495):
+            the console's install command for THIS token, server-rendered with the
+            sha256 of the tailored script GET /agent/install.sh?token=<token>
+            serves. It downloads the script to a private temporary directory,
+            checks the digest and refuses to run it on a mismatch. Empty for
+            kubernetes tokens (that flow installs through the manifest URL).
           type: string
         message:
           type: string
@@ -45681,8 +46087,11 @@ components:
             engine and the API answered "redis_standalone" for a postgres row).
             The migration backfills the pre-existing redis rows to
             redis_standalone, so every redis row keeps its meaning; non-redis
-            rows store "" and answer "" on the wire (a non-redis create
-            carrying a cache_type is refused, the config gate). "" on a redis
+            rows store "" and OMIT the field on the wire (BAR-10549: the field
+            is omitempty — cache_type is a redis-only value and client-go's
+            generated CacheType enum refuses "" on decode, so an empty variant
+            must never ride a relational row; a non-redis create carrying a
+            cache_type is still refused, the config gate). "" on a redis
             row reads as standalone at every consumer: BeforeCreate normalizes
             it, the bundle router only switches on redis_cluster, and the day-2
             stop/start arm patches the cluster's StatefulSet instead of a
@@ -49261,8 +49670,11 @@ components:
             engine and the API answered "redis_standalone" for a postgres row).
             The migration backfills the pre-existing redis rows to
             redis_standalone, so every redis row keeps its meaning; non-redis
-            rows store "" and answer "" on the wire (a non-redis create
-            carrying a cache_type is refused, the config gate). "" on a redis
+            rows store "" and OMIT the field on the wire (BAR-10549: the field
+            is omitempty — cache_type is a redis-only value and client-go's
+            generated CacheType enum refuses "" on decode, so an empty variant
+            must never ride a relational row; a non-redis create carrying a
+            cache_type is still refused, the config gate). "" on a redis
             row reads as standalone at every consumer: BeforeCreate normalizes
             it, the bundle router only switches on redis_cluster, and the day-2
             stop/start arm patches the cluster's StatefulSet instead of a
@@ -49929,6 +50341,8 @@ components:
           description: |-
             Temporal domain key (e.g. "provision-cluster-42").
             Set when the job triggers a Temporal workflow; nil for Asynq-only jobs.
+            The cluster-install dispatch site writes the server-1 setup id here
+            (BAR-11056) — the orphan sweeper's liveness evidence.
           type: string
       type: object
     models.JobMetadataStatus:

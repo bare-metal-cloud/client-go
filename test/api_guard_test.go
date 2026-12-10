@@ -22,6 +22,34 @@ func Test_bmc_GuardAPIService(t *testing.T) {
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
 
+	t.Run("Test GuardAPIService GetClustersIdGuardMandates", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.GuardAPI.GetClustersIdGuardMandates(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test GuardAPIService GetClustersIdReapprovals", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.GuardAPI.GetClustersIdReapprovals(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test GuardAPIService GetVirtualMachinesIdReapprovals", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -29,6 +57,50 @@ func Test_bmc_GuardAPIService(t *testing.T) {
 		var id int32
 
 		resp, httpRes, err := apiClient.GuardAPI.GetVirtualMachinesIdReapprovals(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test GuardAPIService PostClustersIdGuardMandatesOpIdRevoke", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+		var opId string
+
+		resp, httpRes, err := apiClient.GuardAPI.PostClustersIdGuardMandatesOpIdRevoke(context.Background(), id, opId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test GuardAPIService PostClustersIdGuardTokens", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.GuardAPI.PostClustersIdGuardTokens(context.Background(), id).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test GuardAPIService PostClustersIdReapprovalsRidDismiss", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+		var rid string
+
+		resp, httpRes, err := apiClient.GuardAPI.PostClustersIdReapprovalsRidDismiss(context.Background(), id, rid).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

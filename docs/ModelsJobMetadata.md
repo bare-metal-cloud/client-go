@@ -27,7 +27,7 @@ Name | Type | Description | Notes
 **TimeoutSeconds** | Pointer to **int32** |  | [optional] 
 **UpdatedAt** | Pointer to **string** |  | [optional] 
 **WorkerId** | Pointer to **string** |  | [optional] 
-**WorkflowId** | Pointer to **string** | Temporal domain key (e.g. \&quot;provision-cluster-42\&quot;). Set when the job triggers a Temporal workflow; nil for Asynq-only jobs. | [optional] 
+**WorkflowId** | Pointer to **string** | Temporal domain key (e.g. \&quot;provision-cluster-42\&quot;). Set when the job triggers a Temporal workflow; nil for Asynq-only jobs. The cluster-install dispatch site writes the server-1 setup id here (BAR-11056) — the orphan sweeper&#39;s liveness evidence. | [optional] 
 
 ## Methods
 

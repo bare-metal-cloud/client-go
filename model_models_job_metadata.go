@@ -49,7 +49,7 @@ type ModelsJobMetadata struct {
 	TimeoutSeconds *int32 `json:"timeout_seconds,omitempty"`
 	UpdatedAt *string `json:"updated_at,omitempty"`
 	WorkerId *string `json:"worker_id,omitempty"`
-	// Temporal domain key (e.g. \"provision-cluster-42\"). Set when the job triggers a Temporal workflow; nil for Asynq-only jobs.
+	// Temporal domain key (e.g. \"provision-cluster-42\"). Set when the job triggers a Temporal workflow; nil for Asynq-only jobs. The cluster-install dispatch site writes the server-1 setup id here (BAR-11056) — the orphan sweeper's liveness evidence.
 	WorkflowId *string `json:"workflow_id,omitempty"`
 }
 
