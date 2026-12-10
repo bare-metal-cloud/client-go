@@ -4,6 +4,8 @@ Written for the product owner and customers.
 
 ## Unreleased
 
+## v0.2.19 (2026-12-10)
+
 - The Go SDK can now run a whole dump import from start to finish: the staging upload that streams your dump file to the platform's upload door was missing from the SDK, so the second step of every import had to leave the SDK. It is now a method that streams the file as-is (`*os.File`, octet-stream) — try it: open the import dialog with `PostServicesDatabasesIdImportDump` (no confirm), then stream the file with `PutServicesDatabasesIdImportDumpUpload(...).Body(f)` using the dialog's destination ref and staging key, then confirm with a second `PostServicesDatabasesIdImportDump` carrying `Confirm` and that key.
 - Downloading a finished dump export now returns the dump's own bytes as a file you can hash against the job's digest, instead of decoding a presigned-URL envelope the API no longer sends. Try it: call `GetServicesDatabasesIdExportDumpJobDownload` on a finished export job, read the returned file, and compare its sha256 with the job's digest.
 - The README's dump-import example no longer panics at the dialog step (the import dialog error is a `*GenericOpenAPIError`, and the example now treats a 409 without an upload handle as the refusal it is), and the download example says the dump is read whole into memory, not streamed, and removes the returned temp file. Try it: copy either example from the README and run it — the import flow runs dialog → upload → confirm without touching the SDK's internals.
