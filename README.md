@@ -55,6 +55,92 @@ func main() {
 }
 ```
 
+## Databases: import a dump
+
+An import runs in three calls: open the confirm dialog, stream the dump
+file to the staging door, confirm. Calls that address a database by id
+carry the tenancy headers — set them once per client
+(`cfg.DefaultHeader["X-Org-ID"]`, `cfg.DefaultHeader["X-Project-Id"]`).
+
+```go
+ref := "7/my-bucket" // destination_ref: <connectionId>[/<bucket>]
+
+// 1) Ask for the import. The first call (no confirm) is refused with 409
+//    and its body carries the dialog: what gets emptied, plus the upload
+//    handle (method, URL, staging object_key, minutes the door stays open).
+//    The SDK returns refusal errors as *GenericOpenAPIError — a pointer.
+_, _, err := client.DatabasesAPI.
+	PostServicesDatabasesIdImportDump(ctx, "34").
+	Body(bmc.HandlersDumpRestoreRequest{DestinationRef: bmc.PtrString(ref)}).
+	Execute()
+var dialog map[string]interface{}
+if apiErr, ok := err.(*bmc.GenericOpenAPIError); ok {
+	dialog, _ = apiErr.Model().(map[string]interface{})
+}
+upload, ok := dialog["upload"].(map[string]interface{})
+if !ok {
+	// A 409 without a dialog is a refusal, not the upload door (e.g. the
+	// database is not in a state that accepts an import) — err carries the
+	// API's words.
+	panic(err)
+}
+objectKey, _ := upload["object_key"].(string) // the staging door's key
+
+// 2) Stream the dump file to the staging door (octet-stream; the file is
+//    streamed, never buffered whole in memory).
+f, err := os.Open("backup.dump")
+if err != nil {
+	panic(err)
+}
+defer f.Close()
+_, _, err = client.DatabasesAPI.
+	PutServicesDatabasesIdImportDumpUpload(ctx, "34").
+	DestinationRef(ref).
+	ObjectKey(objectKey).
+	Body(f).
+	Execute()
+if err != nil {
+	panic(err)
+}
+
+// 3) Confirm: empties this database and restores it from the uploaded
+//    dump. The confirm needs the dialog's object_key.
+_, _, err = client.DatabasesAPI.
+	PostServicesDatabasesIdImportDump(ctx, "34").
+	Body(bmc.HandlersDumpRestoreRequest{
+		DestinationRef: bmc.PtrString(ref),
+		ObjectKey:      bmc.PtrString(objectKey),
+		Confirm:        bmc.PtrString("yes"),
+	}).
+	Execute()
+if err != nil {
+	panic(err)
+}
+```
+
+## Databases: download an exported dump
+
+A finished export job's download answers with the dump's raw bytes; the
+SDK returns them as a file you can hash against the job's reported
+digest. The download is not streamed: the SDK reads the whole dump into
+memory before it writes the temp file, so size your RAM for the dump.
+`Execute` writes the bytes to a temp file that is yours to remove:
+
+```go
+file, _, err := client.DatabasesAPI.
+	GetServicesDatabasesIdExportDumpJobDownload(ctx, "34", "job-123").
+	Execute()
+if err != nil {
+	panic(err)
+}
+defer file.Close()
+defer os.Remove(file.Name()) // the temp file is yours to remove
+
+h := sha256.New()
+io.Copy(h, file)
+fmt.Println(hex.EncodeToString(h.Sum(nil))) // compare with the job's digest
+```
+
 ## How this repository works
 
 - `spec/swagger.json` is the normalized snapshot of the API (Swagger 2.0)
@@ -118,17 +204,27 @@ future pass (the generation pipeline would drop non-public paths).
 
 ## Known spec quirks handled by the pipeline
 
-`scripts/normalize-spec.py` papers over three swag (backend annotation
+`scripts/normalize-spec.py` papers over swag (backend annotation
 generator) defects; each becomes a no-op once the backend annotations are
-fixed upstream:
+fixed upstream. The current list lives in the script's own docstring;
+the highlights:
 
-1. Eight operations ship no `responses` section — backfilled as untyped 200.
-2. The k8s-watch wildcard route declares `{proxyPath}` without defining it —
-   backfilled as a required string path parameter.
+1. Operations with no `responses` section — backfilled as untyped 200.
+2. Wildcard routes declaring a `{param}` without defining it — backfilled
+   as a required string path parameter.
 3. No operation carries an `operationId` — all are assigned deterministic
-   names (`postOrgsOrg_idVaultRotatePassword`-style), and the two operations
-   tagged `vault` **and** `org` are trimmed to their first tag so types are
-   not emitted twice.
+   names, pinned to the committed spec so a published SDK method never
+   renames (BAR-9634), and multi-tag operations are trimmed to their
+   first tag so types are not emitted twice.
+4. `additionalProperties: {}` (a Go `map[string]any`) — rewritten to the
+   schema-equivalent `true` so the generator emits `map[string]interface{}`.
+5. Route keys still carrying the `basePath` prefix — re-keyed base-relative
+   (BAR-9440).
+6. Raw-upload routes that declare `consumes: ["application/octet-stream"]`
+   but no body parameter (swag drops the body when the annotation has
+   `@Accept octet-stream` without `@Param body`) — a required binary body
+   is backfilled so the generated method actually sends the bytes
+   (BAR-11151).
 
 ## License
 

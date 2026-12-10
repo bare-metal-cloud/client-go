@@ -34,4 +34,15 @@ func Test_bmc_SecurityAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test SecurityAPIService PostSecurityCspReport", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		httpRes, err := apiClient.SecurityAPI.PostSecurityCspReport(context.Background()).Execute()
+
+		require.Nil(t, err)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 }

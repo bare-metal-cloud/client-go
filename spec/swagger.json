@@ -1761,7 +1761,7 @@
     },
     "/agent/registration-token": {
       "post": {
-        "description": "Generates a short, human-friendly registration token for agent installation. Requires authentication.",
+        "description": "Generates a short, human-friendly registration token for agent installation. Requires authentication.\nFor bare-metal/imported tokens the response also carries install_command: the install command for this token,\nserver-rendered with the sha256 of the tailored install script pinned in it (the command downloads the script,\nverifies the digest and refuses to run it on a mismatch).\nA refused render answers the script endpoint's typed error and mints no token.",
         "consumes": [
           "application/json"
         ],
@@ -1800,6 +1800,24 @@
             "description": "Unauthorized",
             "schema": {
               "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           }
         },
@@ -1900,6 +1918,16 @@
             "description": "Optional operator note (masked upstream by the CLI)",
             "name": "X-BMC-Bundle-Note",
             "in": "header"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
           }
         ],
         "responses": {
@@ -9731,7 +9759,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "The per-database export on the cluster surface (BAR-4907):\nexactly ONE database, slotseed's DumpCommand verbatim, into\nthe org's own bucket over a windowed presigned PUT.\nRead-only \u2014 no confirm dialog; the disclosure rides the\nanswer. Maintainer tier.",
+        "description": "The per-database export on the cluster surface (BAR-4907):\nexactly ONE database, slotseed's DumpCommand verbatim, into\nthe org's own bucket (the worker PUTs it server-side).\nRead-only \u2014 no confirm dialog; the disclosure rides the\nanswer. Maintainer tier.",
         "consumes": [
           "application/json"
         ],
@@ -9816,9 +9844,9 @@
             "BearerAuth": []
           }
         ],
-        "description": "The install surface's windowed presigned GET (15 minutes,\none object) for a completed database:dump-export job's\noutcome handle. The job row is org+project+resource scoped\nto the caller and the path's cluster. Maintainer tier.",
+        "description": "The install surface's streamed download (BAR-10499): the\ncompleted database:dump-export job's dump object streams\nthrough the platform \u2014 octet-stream bytes, Content-\nfilename* for non-ASCII names), the outcome's sha256 in\nX-Dump-Sha256. The job row is org+project+resource scoped\nto the caller and the path's cluster. Maintainer tier.",
         "produces": [
-          "application/json"
+          "application/octet-stream"
         ],
         "tags": [
           "deploykit-apps"
@@ -9849,10 +9877,15 @@
         ],
         "responses": {
           "200": {
-            "description": "The windowed download URL + the outcome's bytes/sha256/disclosure",
+            "description": "The dump's bytes (attachment)",
             "schema": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "file"
+            },
+            "headers": {
+              "X-Dump-Sha256": {
+                "type": "string",
+                "description": "The export outcome's sha256"
+              }
             }
           },
           "403": {
@@ -9863,7 +9896,7 @@
             }
           },
           "404": {
-            "description": "Not Found",
+            "description": "No completed export job with that id, or the dump object is no longer on the destination",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -9871,6 +9904,13 @@
           },
           "409": {
             "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "The dump object could not be read on the destination",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -13994,6 +14034,184 @@
         "operationId": "PostClustersIdGitopsDetect"
       }
     },
+    "/clusters/{id}/guard-mandates": {
+      "get": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Returns the imported cluster's in-pod agents' live standing\nmandates (setup, maintenance, infra) with kind, lane,\nforward pin and expiry. An expired mandate no longer\nappears; re-mint it from the cluster page.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "guard"
+        ],
+        "summary": "List an imported cluster's live standing mandates",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          }
+        },
+        "operationId": "GetClustersIdGuard-mandates"
+      }
+    },
+    "/clusters/{id}/guard-mandates/{opId}/revoke": {
+      "post": {
+        "description": "Withdraws a live standing mandate of the cluster's in-pod\nagent (maintenance, setup or infra class) before expiry; the\nlane's next dispatch strands into re-approval. Op and\nrotation tokens are not revocable (they die by\nconsumption/expiry).",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "guard"
+        ],
+        "summary": "Revoke a standing guard mandate on an imported cluster",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "The mandate's op_id",
+            "name": "opId",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          }
+        },
+        "operationId": "PostClustersIdGuard-mandatesOpIdRevoke"
+      }
+    },
+    "/clusters/{id}/guard-tokens": {
+      "post": {
+        "description": "Persists user-minted operation tokens for the imported\ncluster's in-pod agent (the browser signs; the backend\nrelays). Closes a re-approval ask when the mint answers one.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "guard"
+        ],
+        "summary": "Store browser-minted guard op tokens for an imported cluster",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The minted tokens",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.StoreGuardTokensRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.StoreGuardTokensResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          }
+        },
+        "operationId": "PostClustersIdGuard-tokens"
+      }
+    },
     "/clusters/{id}/helm/install": {
       "post": {
         "description": "Install a Helm chart via the agent tunnel on a connected cluster",
@@ -15250,6 +15468,100 @@
           }
         },
         "operationId": "GetClustersIdPodsNamespacePodLogs"
+      }
+    },
+    "/clusters/{id}/reapprovals": {
+      "get": {
+        "description": "Returns the stranded operation's still-answerable asks for\nthe cluster's in-pod agent (the WS request frames' durable\nhalf) so a freshly-loaded cluster page can prompt for them.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "guard"
+        ],
+        "summary": "List an imported cluster's pending re-approval asks",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.PendingReapprovalsResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          }
+        },
+        "operationId": "GetClustersIdReapprovals"
+      }
+    },
+    "/clusters/{id}/reapprovals/{rid}/dismiss": {
+      "post": {
+        "description": "Closes the stranded operation's ask as dismissed (the user\ndeclined); the resolved frame tells the other tabs to stop\nprompting.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "guard"
+        ],
+        "summary": "Dismiss a re-approval ask on an imported cluster",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Re-approval ask id",
+            "name": "rid",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          }
+        },
+        "operationId": "PostClustersIdReapprovalsRidDismiss"
       }
     },
     "/clusters/{id}/timeline": {
@@ -16618,6 +16930,16 @@
             "description": "The pushing identity (the v1 metadata grammar; clamped to 64)",
             "name": "X-BMC-Pusher",
             "in": "header"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
           }
         ],
         "responses": {
@@ -30408,6 +30730,16 @@
             "name": "chunk",
             "in": "query",
             "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
           }
         ],
         "responses": {
@@ -33447,6 +33779,21 @@
         "operationId": "PostSecretsTypeIdVersionsVersion_numberRollback"
       }
     },
+    "/security/csp-report": {
+      "post": {
+        "description": "Browser-reported Content-Security-Policy violation (report-uri of the console's report-only policy). Anonymous; per-IP rate limited. Always answers 204 with an empty body \u2014 the report is logged (token-redacted, single quoted line), never echoed.",
+        "tags": [
+          "security"
+        ],
+        "summary": "Receive a CSP violation report",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "operationId": "PostSecurityCsp-report"
+      }
+    },
     "/service-accounts/{sa_id}/access-grants": {
       "get": {
         "security": [
@@ -34702,7 +35049,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "The Apply-and-restart confirm (ADR-103 D5): every staged (restart-required) parameter edit\ngoes into the admin overlay in one change and the service restarts \u2014 a switchover that\nbriefly drops connections. While the apply lane is stubbed the verdict stays honestly pending.",
+        "description": "The Apply-and-restart confirm (ADR-103 D5): every staged (restart-required) parameter edit\ngoes into the admin overlay in one change and the service restarts \u2014 a switchover that\nbriefly drops connections. The confirm never claims applied \u2014 the worker lane owns the terminal; the answer carries each staged change's own outcome (pending at confirm time) with its evidence, and the change log holds the eventual verdict.",
         "tags": [
           "databases"
         ],
@@ -35851,7 +36198,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "The per-database data affordance (BAR-4907): dumps exactly\nONE database (slotseed's DumpCommand verbatim) into the\norg's own bucket over a windowed presigned PUT. Read-only\non the database \u2014 no confirm dialog; the answer carries the\ndump-scope disclosure (roles/cron/scheduled events do not\ntravel). The default object key lands under the reserved\nmanaged-db-dumps/ prefix. The download read issues a\nwindowed presigned GET once the job completes. Maintainer\ntier; legacy rows refuse.",
+        "description": "The per-database data affordance (BAR-4907): dumps exactly\nONE database (slotseed's DumpCommand verbatim) into the\norg's own bucket (the worker PUTs it server-side). Read-only\non the database \u2014 no confirm dialog; the answer carries the\ndump-scope disclosure (roles/cron/scheduled events do not\ntravel). The default object key lands under the reserved\nmanaged-db-dumps/ prefix. The download read streams the\nobject through the platform once the job completes.\nMaintainer tier; legacy rows refuse.",
         "consumes": [
           "application/json"
         ],
@@ -35929,9 +36276,9 @@
             "BearerAuth": []
           }
         ],
-        "description": "Issues a windowed presigned GET (15 minutes, one object)\nfor a completed database:dump-export job's outcome handle.\nThe job row is org+project+resource scoped to the caller\nand the path's database's cluster; the destination\nre-resolves through the vault's tenancy gate. Maintainer\ntier.",
+        "description": "Streams the completed database:dump-export job's dump\nobject through the platform (BAR-10499): the answer IS the\ndump \u2014 octet-stream bytes, Content-Disposition attachment\nnamed after the dump (RFC 5987 filename* for non-ASCII\nnames), the outcome's sha256 in X-Dump-Sha256. The job row\nis org+project+resource scoped to the caller and the\npath's database's cluster; the destination re-resolves\nthrough the vault's tenancy gate. Maintainer tier.",
         "produces": [
-          "application/json"
+          "application/octet-stream"
         ],
         "tags": [
           "databases"
@@ -35955,10 +36302,15 @@
         ],
         "responses": {
           "200": {
-            "description": "The windowed download URL + the outcome's bytes/sha256/disclosure",
+            "description": "The dump's bytes (attachment)",
             "schema": {
-              "type": "object",
-              "additionalProperties": true
+              "type": "file"
+            },
+            "headers": {
+              "X-Dump-Sha256": {
+                "type": "string",
+                "description": "The export outcome's sha256"
+              }
             }
           },
           "403": {
@@ -35969,7 +36321,7 @@
             }
           },
           "404": {
-            "description": "No completed export job with that id",
+            "description": "No completed export job with that id, or the dump object is no longer on the destination",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35977,6 +36329,13 @@
           },
           "409": {
             "description": "The job's outcome carries no export handle",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "The dump object could not be read on the destination",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -36080,7 +36439,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "The customer-supplied dump import (BAR-5730): the first\nPOST (no confirm) answers the 409 confirm dialog \u2014 the\nengine + installed major, the scope-law reset warning, the\ndump-scope disclosure \u2014 plus an `upload` handle: a windowed\npresigned PUT (60 minutes, one object) over a key under the\nreserved managed-db-dumps/imports/ prefix. The customer's\nbytes go browser\u2192bucket directly (they never transit the\ncontrol plane); the PUT must send no Content-Type. The\nconfirmed re-post (with the handle's object_key) refuses\nnamed while the uploaded dump is not visible on the\ndestination, then enqueues the database:dump-restore leg \u2014\nthe job's outcome carries the per-table completeness\nverdict and the optional digest is verified in-pod before\nanything touches the database. The dialog's object_size is\n0 by law (the server has not seen the dump yet); the\nconsole renders the picked file's own size. Maintainer\ntier; legacy rows refuse.",
+        "description": "The customer-supplied dump import (BAR-5730): the first\nPOST (no confirm) answers the 409 confirm dialog \u2014 the\nengine + installed major, the scope-law reset warning, the\ndump-scope disclosure \u2014 plus an `upload` handle: a windowed\nPUT (60 minutes, one object) over a key under the reserved\nmanaged-db-dumps/imports/ prefix. As of BAR-10451 the\nhandle's URL is the platform's own upload door\n(`PUT /services/databases/{id}/import-dump/upload`), which\nstreams the dump server-side to the destination \u2014 never a\npresigned PUT at the connection's raw endpoint (a\nplain-HTTP endpoint is mixed content for an HTTPS console,\n(with the handle's object_key) refuses named while the\nuploaded dump is not visible on the destination, then\nenqueues the database:dump-restore leg \u2014 the job's outcome\ncarries the per-table completeness verdict and the optional\ndigest is verified in-pod before anything touches the\ndatabase. The dialog's object_size is 0 by law (the server\nhas not seen the dump yet); the console renders the picked\nfile's own size. Maintainer tier; legacy rows refuse.",
         "consumes": [
           "application/json"
         ],
@@ -36154,6 +36513,107 @@
           }
         },
         "operationId": "PostServicesDatabasesIdImport-dump"
+      }
+    },
+    "/services/databases/{id}/import-dump/upload": {
+      "put": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The import door's staging upload (BAR-10451): the console\nPUTs the picked dump file here \u2014 the URL the first POST's\n`upload` handle issued \u2014 and the platform streams the body\nserver-side to the dump's destination connection\n(`destination_ref` + `object_key` ride the handle's query\nstring). This is the plain-HTTP-destination fix: the bytes\nnever need a presigned PUT at the connection's raw\nendpoint, which an HTTPS console cannot send (mixed\ncontent), and no bucket credentials ever reach the\nbrowser. Same law as every door: Maintainer tier, the\ndestination resolves through the vault with its tenancy\ngate, the key must be a valid flat dump key, and the body\nstreams under the platform's upload bound (over the bound\nanswers 413 before/at stream time). This endpoint stores\nbytes ONLY \u2014 it never touches the database; the restore\nstarts exclusively through the confirmed import-dump POST.",
+        "consumes": [
+          "application/octet-stream"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Upload a dump file onto its import staging key",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "The upload handle's destination ref",
+            "name": "destination_ref",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "The upload handle's staging key",
+            "name": "object_key",
+            "in": "query",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dump staged on the destination",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Missing or malformed handle params",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Foreign destination, role below maintainer, or caller cannot access the database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "413": {
+            "description": "The dump exceeds the platform upload bound",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "502": {
+            "description": "The destination connection refused the write",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PutServicesDatabasesIdImport-dumpUpload"
       }
     },
     "/services/databases/{id}/query": {
@@ -37820,6 +38280,15 @@
           },
           "500": {
             "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "schema": {
               "type": "object",
               "additionalProperties": {
@@ -39716,7 +40185,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Returns the machine's live standing mandates (setup, maintenance, infra) with kind, lane, forward pin and expiry \u2014 the customer's mandate view. An expired mandate no longer appears; renew/re-mint it from the cluster page.",
+        "description": "Returns the machine's live standing mandates (setup, maintenance, infra) with kind, lane, forward pin and expiry.\nThe customer's mandate view: an expired mandate no longer appears; renew/re-mint it from the cluster page.",
         "tags": [
           "virtual-machines"
         ],
@@ -45515,6 +45984,10 @@
         "expires_at": {
           "type": "string"
         },
+        "install_command": {
+          "description": "InstallCommand is set for bare-metal/imported tokens (backend#5495):\nthe console's install command for THIS token, server-rendered with the\nsha256 of the tailored script GET /agent/install.sh?token=<token>\nserves. It downloads the script to a private temporary directory,\nchecks the digest and refuses to run it on a mismatch. Empty for\nkubernetes tokens (that flow installs through the manifest URL).",
+          "type": "string"
+        },
         "message": {
           "type": "string"
         },
@@ -51181,7 +51654,7 @@
           }
         },
         "cache_type": {
-          "description": "CacheType carries the cache offer's variant (BAR-2024 story pass,\nFR-D-13 ruling 6 + Cluster at launch): redis rows are\nredis_standalone (the BAR-5321 single-instance bundle) or\nredis_cluster (the 6-node sharded bundle the catalog publishes as\n\"redis-cluster\"). The column's STORED default is the empty string:\na redis-flavored column default would stamp postgres and mariadb\nrows on insert too (review r1 \u2014 GORM omits a zero-valued field that\ncarries a default tag, so the column default landed under every\nengine and the API answered \"redis_standalone\" for a postgres row).\nThe migration backfills the pre-existing redis rows to\nredis_standalone, so every redis row keeps its meaning; non-redis\nrows store \"\" and answer \"\" on the wire (a non-redis create\ncarrying a cache_type is refused, the config gate). \"\" on a redis\nrow reads as standalone at every consumer: BeforeCreate normalizes\nit, the bundle router only switches on redis_cluster, and the day-2\nstop/start arm patches the cluster's StatefulSet instead of a\nDeployment (dbops).",
+          "description": "CacheType carries the cache offer's variant (BAR-2024 story pass,\nFR-D-13 ruling 6 + Cluster at launch): redis rows are\nredis_standalone (the BAR-5321 single-instance bundle) or\nredis_cluster (the 6-node sharded bundle the catalog publishes as\n\"redis-cluster\"). The column's STORED default is the empty string:\na redis-flavored column default would stamp postgres and mariadb\nrows on insert too (review r1 \u2014 GORM omits a zero-valued field that\ncarries a default tag, so the column default landed under every\nengine and the API answered \"redis_standalone\" for a postgres row).\nThe migration backfills the pre-existing redis rows to\nredis_standalone, so every redis row keeps its meaning; non-redis\nrows store \"\" and OMIT the field on the wire (BAR-10549: the field\nis omitempty \u2014 cache_type is a redis-only value and client-go's\ngenerated CacheType enum refuses \"\" on decode, so an empty variant\nmust never ride a relational row; a non-redis create carrying a\ncache_type is still refused, the config gate). \"\" on a redis\nrow reads as standalone at every consumer: BeforeCreate normalizes\nit, the bundle router only switches on redis_cluster, and the day-2\nstop/start arm patches the cluster's StatefulSet instead of a\nDeployment (dbops).",
           "allOf": [
             {
               "$ref": "#/definitions/models.CacheType"
@@ -54150,7 +54623,7 @@
           }
         },
         "cache_type": {
-          "description": "CacheType carries the cache offer's variant (BAR-2024 story pass,\nFR-D-13 ruling 6 + Cluster at launch): redis rows are\nredis_standalone (the BAR-5321 single-instance bundle) or\nredis_cluster (the 6-node sharded bundle the catalog publishes as\n\"redis-cluster\"). The column's STORED default is the empty string:\na redis-flavored column default would stamp postgres and mariadb\nrows on insert too (review r1 \u2014 GORM omits a zero-valued field that\ncarries a default tag, so the column default landed under every\nengine and the API answered \"redis_standalone\" for a postgres row).\nThe migration backfills the pre-existing redis rows to\nredis_standalone, so every redis row keeps its meaning; non-redis\nrows store \"\" and answer \"\" on the wire (a non-redis create\ncarrying a cache_type is refused, the config gate). \"\" on a redis\nrow reads as standalone at every consumer: BeforeCreate normalizes\nit, the bundle router only switches on redis_cluster, and the day-2\nstop/start arm patches the cluster's StatefulSet instead of a\nDeployment (dbops).",
+          "description": "CacheType carries the cache offer's variant (BAR-2024 story pass,\nFR-D-13 ruling 6 + Cluster at launch): redis rows are\nredis_standalone (the BAR-5321 single-instance bundle) or\nredis_cluster (the 6-node sharded bundle the catalog publishes as\n\"redis-cluster\"). The column's STORED default is the empty string:\na redis-flavored column default would stamp postgres and mariadb\nrows on insert too (review r1 \u2014 GORM omits a zero-valued field that\ncarries a default tag, so the column default landed under every\nengine and the API answered \"redis_standalone\" for a postgres row).\nThe migration backfills the pre-existing redis rows to\nredis_standalone, so every redis row keeps its meaning; non-redis\nrows store \"\" and OMIT the field on the wire (BAR-10549: the field\nis omitempty \u2014 cache_type is a redis-only value and client-go's\ngenerated CacheType enum refuses \"\" on decode, so an empty variant\nmust never ride a relational row; a non-redis create carrying a\ncache_type is still refused, the config gate). \"\" on a redis\nrow reads as standalone at every consumer: BeforeCreate normalizes\nit, the bundle router only switches on redis_cluster, and the day-2\nstop/start arm patches the cluster's StatefulSet instead of a\nDeployment (dbops).",
           "allOf": [
             {
               "$ref": "#/definitions/models.CacheType"
