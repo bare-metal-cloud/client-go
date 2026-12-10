@@ -47,6 +47,21 @@ pipeline tolerates until the backend annotations are fixed:
    deriving from the pre-strip key cannot see a key that was already
    stripped upstream.
 
+6. A raw-upload route declares `consumes: ["application/octet-stream"]`
+   but no parameter to carry the bytes: swag drops a body when the handler
+   annotation has `@Accept octet-stream` without a matching `@Param body`
+   (4 known cases, BAR-11151 — each handler reads r.Body() directly:
+   PUT /services/databases/{id}/import-dump/upload, POST
+   /agent/support/bundles, POST
+   /git/edge/{org_id}/{project_id}/{repo_ref}/git-receive-pack, PATCH
+   /runner-runtime/runner-blob). Without a body the
+   generator emits an upload method that sends no bytes at all. When an
+   operation's consumes includes application/octet-stream and it declares
+   no body/formData parameter, we backfill a required binary body param
+   (`type: string, format: binary`) named `body`. Once the backend
+   annotation gains the `@Param body`, swag emits the parameter itself and
+   the backfill is a no-op.
+
 Usage: normalize-spec.py spec/swagger.json [reference-spec.json]
    (rewrites the first file in place; exit 2 without rewriting on a basePath
    collision or an unreadable reference)
@@ -244,6 +259,30 @@ def main() -> int:
             if not op.get("responses"):
                 op["responses"] = {"200": {"description": "OK"}}
                 fixes.append(f"{method.upper()} {route} (+responses)")
+
+            ins = {
+                p.get("in")
+                for p in op.get("parameters", [])
+                if isinstance(p, dict)
+            }
+            if (
+                "application/octet-stream" in (op.get("consumes") or [])
+                and not ins & {"body", "formData"}
+            ):
+                op.setdefault("parameters", []).append(
+                    {
+                        "name": "body",
+                        "in": "body",
+                        "required": True,
+                        "description": (
+                            "The raw bytes (backfilled by normalize-spec: the "
+                            "operation declares it consumes a byte stream but "
+                            "declares no body parameter)"
+                        ),
+                        "schema": {"type": "string", "format": "binary"},
+                    }
+                )
+                fixes.append(f"{method.upper()} {route} (+body param, binary)")
 
             op_paths = {
                 p.get("name")

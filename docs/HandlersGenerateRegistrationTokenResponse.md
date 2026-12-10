@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **ClusterName** | Pointer to **string** |  | [optional] 
 **ClusterType** | Pointer to **string** |  | [optional] 
 **ExpiresAt** | Pointer to **string** |  | [optional] 
+**InstallCommand** | Pointer to **string** | InstallCommand is set for bare-metal/imported tokens (backend#5495): the console&#39;s install command for THIS token, server-rendered with the sha256 of the tailored script GET /agent/install.sh?token&#x3D;&lt;token&gt; serves. It downloads the script to a private temporary directory, checks the digest and refuses to run it on a mismatch. Empty for kubernetes tokens (that flow installs through the manifest URL). | [optional] 
 **Message** | Pointer to **string** |  | [optional] 
 **Provider** | Pointer to **string** |  | [optional] 
 **Region** | Pointer to **string** |  | [optional] 
@@ -133,6 +134,31 @@ SetExpiresAt sets ExpiresAt field to given value.
 `func (o *HandlersGenerateRegistrationTokenResponse) HasExpiresAt() bool`
 
 HasExpiresAt returns a boolean if a field has been set.
+
+### GetInstallCommand
+
+`func (o *HandlersGenerateRegistrationTokenResponse) GetInstallCommand() string`
+
+GetInstallCommand returns the InstallCommand field if non-nil, zero value otherwise.
+
+### GetInstallCommandOk
+
+`func (o *HandlersGenerateRegistrationTokenResponse) GetInstallCommandOk() (*string, bool)`
+
+GetInstallCommandOk returns a tuple with the InstallCommand field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetInstallCommand
+
+`func (o *HandlersGenerateRegistrationTokenResponse) SetInstallCommand(v string)`
+
+SetInstallCommand sets InstallCommand field to given value.
+
+### HasInstallCommand
+
+`func (o *HandlersGenerateRegistrationTokenResponse) HasInstallCommand() bool`
+
+HasInstallCommand returns a boolean if a field has been set.
 
 ### GetMessage
 

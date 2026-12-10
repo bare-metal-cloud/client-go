@@ -201,7 +201,8 @@ request may carry for execute-time re-verification).
 	/*
 	GetVirtualMachinesIdGuardMandates List the VM's live standing mandates
 
-	Returns the machine's live standing mandates (setup, maintenance, infra) with kind, lane, forward pin and expiry — the customer's mandate view. An expired mandate no longer appears; renew/re-mint it from the cluster page.
+	Returns the machine's live standing mandates (setup, maintenance, infra) with kind, lane, forward pin and expiry.
+The customer's mandate view: an expired mandate no longer appears; renew/re-mint it from the cluster page.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id VM ID
@@ -2073,7 +2074,8 @@ func (r ApiGetVirtualMachinesIdGuardMandatesRequest) Execute() (map[string]inter
 /*
 GetVirtualMachinesIdGuardMandates List the VM's live standing mandates
 
-Returns the machine's live standing mandates (setup, maintenance, infra) with kind, lane, forward pin and expiry — the customer's mandate view. An expired mandate no longer appears; renew/re-mint it from the cluster page.
+Returns the machine's live standing mandates (setup, maintenance, infra) with kind, lane, forward pin and expiry.
+The customer's mandate view: an expired mandate no longer appears; renew/re-mint it from the cluster page.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id VM ID
@@ -4223,6 +4225,17 @@ func (a *VirtualMachinesAPIService) PostVirtualMachinesImportExecute(r ApiPostVi
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]string
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

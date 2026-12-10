@@ -1,7 +1,7 @@
 {
   "source_repo": "bare-metal-cloud/backend",
-  "source_ref": "farhad/bar-10177-dump-bearerauth",
-  "source_sha": "26bf99ba66cd893f4a83c92d3f945398ba051188",
+  "source_ref": "dev-release",
+  "source_sha": "68bcfe7505c670e0a42345ceb1e33137762a9910",
   "spec_path": "web/backend/docs/swagger.json",
-  "raw_spec_sha256": "583cef1fad1e11c09f7893f2c2ae151b884db432f9d7afe53e3ff4e7896cf4b5"
+  "raw_spec_sha256": "26c9a4e460acafb754047cc71ec17c2e44c872a95cf92fc5d7e836186805a369"
 }

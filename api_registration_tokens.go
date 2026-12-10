@@ -26,6 +26,10 @@ type RegistrationTokensAPI interface {
 	PostAgentRegistrationToken Generate GitHub-style registration token
 
 	Generates a short, human-friendly registration token for agent installation. Requires authentication.
+For bare-metal/imported tokens the response also carries install_command: the install command for this token,
+server-rendered with the sha256 of the tailored install script pinned in it (the command downloads the script,
+verifies the digest and refuses to run it on a mismatch).
+A refused render answers the script endpoint's typed error and mints no token.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostAgentRegistrationTokenRequest
@@ -60,6 +64,10 @@ func (r ApiPostAgentRegistrationTokenRequest) Execute() (*HandlersGenerateRegist
 PostAgentRegistrationToken Generate GitHub-style registration token
 
 Generates a short, human-friendly registration token for agent installation. Requires authentication.
+For bare-metal/imported tokens the response also carries install_command: the install command for this token,
+server-rendered with the sha256 of the tailored install script pinned in it (the command downloads the script,
+verifies the digest and refuses to run it on a mismatch).
+A refused render answers the script endpoint's typed error and mints no token.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiPostAgentRegistrationTokenRequest
@@ -149,6 +157,28 @@ func (a *RegistrationTokensAPIService) PostAgentRegistrationTokenExecute(r ApiPo
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
 			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]string
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

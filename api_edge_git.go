@@ -382,9 +382,16 @@ type ApiPostGitEdgeOrgIdProjectIdRepoRefGitReceivePackRequest struct {
 	orgId int32
 	projectId int32
 	repoRef string
+	body *os.File
 	xBMCBranch *string
 	xBMCCommit *string
 	xBMCPusher *string
+}
+
+// The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)
+func (r ApiPostGitEdgeOrgIdProjectIdRepoRefGitReceivePackRequest) Body(body *os.File) ApiPostGitEdgeOrgIdProjectIdRepoRefGitReceivePackRequest {
+	r.body = body
+	return r
 }
 
 // The pushed branch (the v1 metadata grammar; clamped to 255)
@@ -453,9 +460,12 @@ func (a *EdgeGitAPIService) PostGitEdgeOrgIdProjectIdRepoRefGitReceivePackExecut
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
 
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
+	localVarHTTPContentTypes := []string{"application/octet-stream"}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -480,6 +490,8 @@ func (a *EdgeGitAPIService) PostGitEdgeOrgIdProjectIdRepoRefGitReceivePackExecut
 	if r.xBMCPusher != nil {
 		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-BMC-Pusher", r.xBMCPusher, "", "")
 	}
+	// body params
+	localVarPostBody = r.body
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

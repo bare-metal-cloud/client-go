@@ -24,6 +24,8 @@ type HandlersGenerateRegistrationTokenResponse struct {
 	ClusterName *string `json:"cluster_name,omitempty"`
 	ClusterType *string `json:"cluster_type,omitempty"`
 	ExpiresAt *string `json:"expires_at,omitempty"`
+	// InstallCommand is set for bare-metal/imported tokens (backend#5495): the console's install command for THIS token, server-rendered with the sha256 of the tailored script GET /agent/install.sh?token=<token> serves. It downloads the script to a private temporary directory, checks the digest and refuses to run it on a mismatch. Empty for kubernetes tokens (that flow installs through the manifest URL).
+	InstallCommand *string `json:"install_command,omitempty"`
 	Message *string `json:"message,omitempty"`
 	Provider *string `json:"provider,omitempty"`
 	Region *string `json:"region,omitempty"`
@@ -175,6 +177,38 @@ func (o *HandlersGenerateRegistrationTokenResponse) HasExpiresAt() bool {
 // SetExpiresAt gets a reference to the given string and assigns it to the ExpiresAt field.
 func (o *HandlersGenerateRegistrationTokenResponse) SetExpiresAt(v string) {
 	o.ExpiresAt = &v
+}
+
+// GetInstallCommand returns the InstallCommand field value if set, zero value otherwise.
+func (o *HandlersGenerateRegistrationTokenResponse) GetInstallCommand() string {
+	if o == nil || IsNil(o.InstallCommand) {
+		var ret string
+		return ret
+	}
+	return *o.InstallCommand
+}
+
+// GetInstallCommandOk returns a tuple with the InstallCommand field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGenerateRegistrationTokenResponse) GetInstallCommandOk() (*string, bool) {
+	if o == nil || IsNil(o.InstallCommand) {
+		return nil, false
+	}
+	return o.InstallCommand, true
+}
+
+// HasInstallCommand returns a boolean if a field has been set.
+func (o *HandlersGenerateRegistrationTokenResponse) HasInstallCommand() bool {
+	if o != nil && !IsNil(o.InstallCommand) {
+		return true
+	}
+
+	return false
+}
+
+// SetInstallCommand gets a reference to the given string and assigns it to the InstallCommand field.
+func (o *HandlersGenerateRegistrationTokenResponse) SetInstallCommand(v string) {
+	o.InstallCommand = &v
 }
 
 // GetMessage returns the Message field value if set, zero value otherwise.
@@ -390,6 +424,9 @@ func (o HandlersGenerateRegistrationTokenResponse) ToMap() (map[string]interface
 	}
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expires_at"] = o.ExpiresAt
+	}
+	if !IsNil(o.InstallCommand) {
+		toSerialize["install_command"] = o.InstallCommand
 	}
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
