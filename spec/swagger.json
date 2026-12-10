@@ -1918,6 +1918,16 @@
             "description": "Optional operator note (masked upstream by the CLI)",
             "name": "X-BMC-Bundle-Note",
             "in": "header"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
           }
         ],
         "responses": {
@@ -16920,6 +16930,16 @@
             "description": "The pushing identity (the v1 metadata grammar; clamped to 64)",
             "name": "X-BMC-Pusher",
             "in": "header"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
           }
         ],
         "responses": {
@@ -30710,6 +30730,16 @@
             "name": "chunk",
             "in": "query",
             "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
           }
         ],
         "responses": {
@@ -36527,6 +36557,16 @@
             "name": "object_key",
             "in": "query",
             "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)",
+            "schema": {
+              "type": "string",
+              "format": "binary"
+            }
           }
         ],
         "responses": {

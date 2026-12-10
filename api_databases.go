@@ -9203,6 +9203,7 @@ type ApiPutServicesDatabasesIdImportDumpUploadRequest struct {
 	id string
 	destinationRef *string
 	objectKey *string
+	body *os.File
 }
 
 // The upload handle&#39;s destination ref
@@ -9214,6 +9215,12 @@ func (r ApiPutServicesDatabasesIdImportDumpUploadRequest) DestinationRef(destina
 // The upload handle&#39;s staging key
 func (r ApiPutServicesDatabasesIdImportDumpUploadRequest) ObjectKey(objectKey string) ApiPutServicesDatabasesIdImportDumpUploadRequest {
 	r.objectKey = &objectKey
+	return r
+}
+
+// The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)
+func (r ApiPutServicesDatabasesIdImportDumpUploadRequest) Body(body *os.File) ApiPutServicesDatabasesIdImportDumpUploadRequest {
+	r.body = body
 	return r
 }
 
@@ -9280,11 +9287,14 @@ func (a *DatabasesAPIService) PutServicesDatabasesIdImportDumpUploadExecute(r Ap
 	if r.objectKey == nil {
 		return localVarReturnValue, nil, reportError("objectKey is required and must be specified")
 	}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
 
 	parameterAddToHeaderOrQuery(localVarQueryParams, "destination_ref", r.destinationRef, "", "")
 	parameterAddToHeaderOrQuery(localVarQueryParams, "object_key", r.objectKey, "", "")
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
+	localVarHTTPContentTypes := []string{"application/octet-stream"}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -9300,6 +9310,8 @@ func (a *DatabasesAPIService) PutServicesDatabasesIdImportDumpUploadExecute(r Ap
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
+	// body params
+	localVarPostBody = r.body
 	if r.ctx != nil {
 		// API Key Authentication
 		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {

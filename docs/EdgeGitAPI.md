@@ -166,7 +166,7 @@ No authorization required
 
 ## PostGitEdgeOrgIdProjectIdRepoRefGitReceivePack
 
-> map[string]interface{} PostGitEdgeOrgIdProjectIdRepoRefGitReceivePack(ctx, orgId, projectId, repoRef).XBMCBranch(xBMCBranch).XBMCCommit(xBMCCommit).XBMCPusher(xBMCPusher).Execute()
+> map[string]interface{} PostGitEdgeOrgIdProjectIdRepoRefGitReceivePack(ctx, orgId, projectId, repoRef).Body(body).XBMCBranch(xBMCBranch).XBMCCommit(xBMCCommit).XBMCPusher(xBMCPusher).Execute()
 
 Edge git receive-pack (BMC-hosted git push)
 
@@ -188,13 +188,14 @@ func main() {
 	orgId := int32(56) // int32 | The org id
 	projectId := int32(56) // int32 | The project id
 	repoRef := "repoRef_example" // string | The repository reference
+	body := os.NewFile(1234, "some_file") // *os.File | The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)
 	xBMCBranch := "xBMCBranch_example" // string | The pushed branch (the v1 metadata grammar; clamped to 255) (optional)
 	xBMCCommit := "xBMCCommit_example" // string | The pushed commit SHA (the v1 metadata grammar; clamped to 64) (optional)
 	xBMCPusher := "xBMCPusher_example" // string | The pushing identity (the v1 metadata grammar; clamped to 64) (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.EdgeGitAPI.PostGitEdgeOrgIdProjectIdRepoRefGitReceivePack(context.Background(), orgId, projectId, repoRef).XBMCBranch(xBMCBranch).XBMCCommit(xBMCCommit).XBMCPusher(xBMCPusher).Execute()
+	resp, r, err := apiClient.EdgeGitAPI.PostGitEdgeOrgIdProjectIdRepoRefGitReceivePack(context.Background(), orgId, projectId, repoRef).Body(body).XBMCBranch(xBMCBranch).XBMCCommit(xBMCCommit).XBMCPusher(xBMCPusher).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `EdgeGitAPI.PostGitEdgeOrgIdProjectIdRepoRefGitReceivePack``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -224,6 +225,7 @@ Name | Type | Description  | Notes
 
 
 
+ **body** | ***os.File** | The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter) | 
  **xBMCBranch** | **string** | The pushed branch (the v1 metadata grammar; clamped to 255) | 
  **xBMCCommit** | **string** | The pushed commit SHA (the v1 metadata grammar; clamped to 64) | 
  **xBMCPusher** | **string** | The pushing identity (the v1 metadata grammar; clamped to 64) | 
@@ -238,7 +240,7 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
+- **Content-Type**: application/octet-stream
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

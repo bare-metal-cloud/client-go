@@ -17,6 +17,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"os"
 )
 
 
@@ -600,6 +601,7 @@ type ApiPostAgentSupportBundlesRequest struct {
 	xBMCTs *string
 	xBMCNonce *string
 	xBMCSig *string
+	body *os.File
 	xBMCBundleNote *string
 }
 
@@ -624,6 +626,12 @@ func (r ApiPostAgentSupportBundlesRequest) XBMCNonce(xBMCNonce string) ApiPostAg
 // Hex Ed25519 signature over agent_id|ts|nonce
 func (r ApiPostAgentSupportBundlesRequest) XBMCSig(xBMCSig string) ApiPostAgentSupportBundlesRequest {
 	r.xBMCSig = &xBMCSig
+	return r
+}
+
+// The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)
+func (r ApiPostAgentSupportBundlesRequest) Body(body *os.File) ApiPostAgentSupportBundlesRequest {
+	r.body = body
 	return r
 }
 
@@ -684,9 +692,12 @@ func (a *AgentServiceAPIService) PostAgentSupportBundlesExecute(r ApiPostAgentSu
 	if r.xBMCSig == nil {
 		return localVarReturnValue, nil, reportError("xBMCSig is required and must be specified")
 	}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
 
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
+	localVarHTTPContentTypes := []string{"application/octet-stream"}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -709,6 +720,8 @@ func (a *AgentServiceAPIService) PostAgentSupportBundlesExecute(r ApiPostAgentSu
 	if r.xBMCBundleNote != nil {
 		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-BMC-Bundle-Note", r.xBMCBundleNote, "", "")
 	}
+	// body params
+	localVarPostBody = r.body
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

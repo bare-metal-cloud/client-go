@@ -658,7 +658,7 @@ No authorization required
 
 ## PatchRunnerRuntimeRunnerBlob
 
-> map[string]string PatchRunnerRuntimeRunnerBlob(ctx).Sig(sig).Chunk(chunk).Execute()
+> map[string]string PatchRunnerRuntimeRunnerBlob(ctx).Sig(sig).Chunk(chunk).Body(body).Execute()
 
 Upload one artifact chunk through the signed blob URL
 
@@ -679,10 +679,11 @@ import (
 func main() {
 	sig := "sig_example" // string | The signed blob URL's signature
 	chunk := int32(56) // int32 | The chunk's sequential index (0-based, strictly increasing)
+	body := os.NewFile(1234, "some_file") // *os.File | The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.RunnerAPI.PatchRunnerRuntimeRunnerBlob(context.Background()).Sig(sig).Chunk(chunk).Execute()
+	resp, r, err := apiClient.RunnerAPI.PatchRunnerRuntimeRunnerBlob(context.Background()).Sig(sig).Chunk(chunk).Body(body).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `RunnerAPI.PatchRunnerRuntimeRunnerBlob``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -705,6 +706,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **sig** | **string** | The signed blob URL&#39;s signature | 
  **chunk** | **int32** | The chunk&#39;s sequential index (0-based, strictly increasing) | 
+ **body** | ***os.File** | The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter) | 
 
 ### Return type
 
@@ -716,7 +718,7 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
+- **Content-Type**: application/octet-stream
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

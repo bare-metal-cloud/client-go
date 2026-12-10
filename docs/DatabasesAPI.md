@@ -3372,7 +3372,7 @@ Name | Type | Description  | Notes
 
 ## PutServicesDatabasesIdImportDumpUpload
 
-> map[string]interface{} PutServicesDatabasesIdImportDumpUpload(ctx, id).DestinationRef(destinationRef).ObjectKey(objectKey).Execute()
+> map[string]interface{} PutServicesDatabasesIdImportDumpUpload(ctx, id).DestinationRef(destinationRef).ObjectKey(objectKey).Body(body).Execute()
 
 Upload a dump file onto its import staging key
 
@@ -3394,10 +3394,11 @@ func main() {
 	id := "id_example" // string | Database ID
 	destinationRef := "destinationRef_example" // string | The upload handle's destination ref
 	objectKey := "objectKey_example" // string | The upload handle's staging key
+	body := os.NewFile(1234, "some_file") // *os.File | The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.DatabasesAPI.PutServicesDatabasesIdImportDumpUpload(context.Background(), id).DestinationRef(destinationRef).ObjectKey(objectKey).Execute()
+	resp, r, err := apiClient.DatabasesAPI.PutServicesDatabasesIdImportDumpUpload(context.Background(), id).DestinationRef(destinationRef).ObjectKey(objectKey).Body(body).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.PutServicesDatabasesIdImportDumpUpload``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -3425,6 +3426,7 @@ Name | Type | Description  | Notes
 
  **destinationRef** | **string** | The upload handle&#39;s destination ref | 
  **objectKey** | **string** | The upload handle&#39;s staging key | 
+ **body** | ***os.File** | The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter) | 
 
 ### Return type
 
@@ -3436,7 +3438,7 @@ Name | Type | Description  | Notes
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
+- **Content-Type**: application/octet-stream
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

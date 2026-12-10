@@ -1430,6 +1430,7 @@ type ApiPatchRunnerRuntimeRunnerBlobRequest struct {
 	ApiService RunnerAPI
 	sig *string
 	chunk *int32
+	body *os.File
 }
 
 // The signed blob URL&#39;s signature
@@ -1441,6 +1442,12 @@ func (r ApiPatchRunnerRuntimeRunnerBlobRequest) Sig(sig string) ApiPatchRunnerRu
 // The chunk&#39;s sequential index (0-based, strictly increasing)
 func (r ApiPatchRunnerRuntimeRunnerBlobRequest) Chunk(chunk int32) ApiPatchRunnerRuntimeRunnerBlobRequest {
 	r.chunk = &chunk
+	return r
+}
+
+// The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)
+func (r ApiPatchRunnerRuntimeRunnerBlobRequest) Body(body *os.File) ApiPatchRunnerRuntimeRunnerBlobRequest {
+	r.body = body
 	return r
 }
 
@@ -1489,11 +1496,14 @@ func (a *RunnerAPIService) PatchRunnerRuntimeRunnerBlobExecute(r ApiPatchRunnerR
 	if r.chunk == nil {
 		return localVarReturnValue, nil, reportError("chunk is required and must be specified")
 	}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
 
 	parameterAddToHeaderOrQuery(localVarQueryParams, "sig", r.sig, "", "")
 	parameterAddToHeaderOrQuery(localVarQueryParams, "chunk", r.chunk, "", "")
 	// to determine the Content-Type header
-	localVarHTTPContentTypes := []string{}
+	localVarHTTPContentTypes := []string{"application/octet-stream"}
 
 	// set Content-Type header
 	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
@@ -1509,6 +1519,8 @@ func (a *RunnerAPIService) PatchRunnerRuntimeRunnerBlobExecute(r ApiPatchRunnerR
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
 	}
+	// body params
+	localVarPostBody = r.body
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err

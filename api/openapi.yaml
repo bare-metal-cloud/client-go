@@ -1542,6 +1542,15 @@ paths:
         name: X-BMC-Bundle-Note
         schema:
           type: string
+      requestBody:
+        content:
+          application/octet-stream:
+            schema:
+              format: binary
+              type: string
+        description: "The raw bytes (backfilled by normalize-spec: the operation declares\
+          \ it consumes a byte stream but declares no body parameter)"
+        required: true
       responses:
         "200":
           content:
@@ -1617,6 +1626,7 @@ paths:
       summary: Upload an agent support bundle
       tags:
       - agent-service
+      x-codegen-request-body-name: body
   /agent/tokens/validate:
     post:
       description: Validates a JWT token and returns the associated claims
@@ -13939,6 +13949,15 @@ paths:
         name: X-BMC-Pusher
         schema:
           type: string
+      requestBody:
+        content:
+          application/octet-stream:
+            schema:
+              format: binary
+              type: string
+        description: "The raw bytes (backfilled by normalize-spec: the operation declares\
+          \ it consumes a byte stream but declares no body parameter)"
+        required: true
       responses:
         "202":
           content:
@@ -13982,6 +14001,7 @@ paths:
       summary: Edge git receive-pack (BMC-hosted git push)
       tags:
       - edge-git
+      x-codegen-request-body-name: body
   /git/edge/{org_id}/{project_id}/{repo_ref}/packs/{push_ref}:
     get:
       description: Redeem the single-use fetch token (Bearer) for the push's
@@ -25346,6 +25366,15 @@ paths:
         required: true
         schema:
           type: integer
+      requestBody:
+        content:
+          application/octet-stream:
+            schema:
+              format: binary
+              type: string
+        description: "The raw bytes (backfilled by normalize-spec: the operation declares\
+          \ it consumes a byte stream but declares no body parameter)"
+        required: true
       responses:
         "200":
           content:
@@ -25398,6 +25427,7 @@ paths:
       summary: Upload one artifact chunk through the signed blob URL
       tags:
       - runner
+      x-codegen-request-body-name: body
   /runner-runtime/runner-files:
     get:
       description: "The artifact's files, each with a fresh signed download URL (v1:\
@@ -30361,6 +30391,15 @@ paths:
         required: true
         schema:
           type: string
+      requestBody:
+        content:
+          application/octet-stream:
+            schema:
+              format: binary
+              type: string
+        description: "The raw bytes (backfilled by normalize-spec: the operation declares\
+          \ it consumes a byte stream but declares no body parameter)"
+        required: true
       responses:
         "200":
           content:
@@ -30411,6 +30450,7 @@ paths:
       summary: Upload a dump file onto its import staging key
       tags:
       - databases
+      x-codegen-request-body-name: body
   /services/databases/{id}/query:
     post:
       description: |-

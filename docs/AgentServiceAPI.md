@@ -274,7 +274,7 @@ No authorization required
 
 ## PostAgentSupportBundles
 
-> AgentSupportBundleUploadResponse PostAgentSupportBundles(ctx).XBMCAgentID(xBMCAgentID).XBMCTs(xBMCTs).XBMCNonce(xBMCNonce).XBMCSig(xBMCSig).XBMCBundleNote(xBMCBundleNote).Execute()
+> AgentSupportBundleUploadResponse PostAgentSupportBundles(ctx).XBMCAgentID(xBMCAgentID).XBMCTs(xBMCTs).XBMCNonce(xBMCNonce).XBMCSig(xBMCSig).Body(body).XBMCBundleNote(xBMCBundleNote).Execute()
 
 Upload an agent support bundle
 
@@ -297,11 +297,12 @@ func main() {
 	xBMCTs := "xBMCTs_example" // string | Unix timestamp (±60s skew window)
 	xBMCNonce := "xBMCNonce_example" // string | Single-use hex nonce (replay window)
 	xBMCSig := "xBMCSig_example" // string | Hex Ed25519 signature over agent_id|ts|nonce
+	body := os.NewFile(1234, "some_file") // *os.File | The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter)
 	xBMCBundleNote := "xBMCBundleNote_example" // string | Optional operator note (masked upstream by the CLI) (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.AgentServiceAPI.PostAgentSupportBundles(context.Background()).XBMCAgentID(xBMCAgentID).XBMCTs(xBMCTs).XBMCNonce(xBMCNonce).XBMCSig(xBMCSig).XBMCBundleNote(xBMCBundleNote).Execute()
+	resp, r, err := apiClient.AgentServiceAPI.PostAgentSupportBundles(context.Background()).XBMCAgentID(xBMCAgentID).XBMCTs(xBMCTs).XBMCNonce(xBMCNonce).XBMCSig(xBMCSig).Body(body).XBMCBundleNote(xBMCBundleNote).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `AgentServiceAPI.PostAgentSupportBundles``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -326,6 +327,7 @@ Name | Type | Description  | Notes
  **xBMCTs** | **string** | Unix timestamp (±60s skew window) | 
  **xBMCNonce** | **string** | Single-use hex nonce (replay window) | 
  **xBMCSig** | **string** | Hex Ed25519 signature over agent_id|ts|nonce | 
+ **body** | ***os.File** | The raw bytes (backfilled by normalize-spec: the operation declares it consumes a byte stream but declares no body parameter) | 
  **xBMCBundleNote** | **string** | Optional operator note (masked upstream by the CLI) | 
 
 ### Return type
@@ -338,7 +340,7 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
+- **Content-Type**: application/octet-stream
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
