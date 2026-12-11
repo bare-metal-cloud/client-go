@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 **ImageDigest** | Pointer to **string** | ImageDigest is the produced image&#39;s digest (\&quot;sha256:&lt;64 hex&gt;\&quot; — the publish shape discipline the revision registry adopts from gitops publish.go). RegistryRef is the registry repository reference the digest was verified in (host/repository). Together they render the pinned reference: RegistryRef + \&quot;@\&quot; + ImageDigest. | [optional] 
 **OrgId** | Pointer to **int32** | Tenant scope (ADR-062): the revision lives inside one org and one project. Every read binds org+project — a cross-org read is a miss, never a wildcard. Both halves ride the identity unique index (mirroring migration 000122&#39;s six-column form). | [optional] 
 **Outcome** | Pointer to **string** | Outcome is the verified completion&#39;s outcome. A revision row exists only for a verified publish (publish-before-pin, D7), so today the only value is \&quot;succeeded\&quot;; the column is the D8 payload&#39;s outcome field, carried for the schema&#39;s completeness. | [optional] 
-**Plan** | Pointer to **[]int32** | Plan is the resolved build block (the Session-32 grammar as compiled) — the JSON the plan was built from, stored verbatim so a pruned image can be re-built from the plan + commit (design §12 question 2&#39;s answer). | [optional] 
+**Plan** | Pointer to **map[string]interface{}** | Plan is the resolved build block (the Session-32 grammar as compiled) — the JSON the plan was built from, stored verbatim so a pruned image can be re-built from the plan + commit (design §12 question 2&#39;s answer). | [optional] 
 **ProjectId** | Pointer to **int32** |  | [optional] 
 **RegistryRef** | Pointer to **string** |  | [optional] 
 **Revision** | Pointer to **int32** | Revision is the monotonic per-identity number (1, 2, 3, ... — assigned by the repository layer, never a caller&#39;s claim). | [optional] 
@@ -296,20 +296,20 @@ HasOutcome returns a boolean if a field has been set.
 
 ### GetPlan
 
-`func (o *ModelsBuildRevision) GetPlan() []int32`
+`func (o *ModelsBuildRevision) GetPlan() map[string]interface{}`
 
 GetPlan returns the Plan field if non-nil, zero value otherwise.
 
 ### GetPlanOk
 
-`func (o *ModelsBuildRevision) GetPlanOk() (*[]int32, bool)`
+`func (o *ModelsBuildRevision) GetPlanOk() (*map[string]interface{}, bool)`
 
 GetPlanOk returns a tuple with the Plan field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetPlan
 
-`func (o *ModelsBuildRevision) SetPlan(v []int32)`
+`func (o *ModelsBuildRevision) SetPlan(v map[string]interface{})`
 
 SetPlan sets Plan field to given value.
 

@@ -55,7 +55,7 @@ type TokensAPI interface {
 	/*
 	PostMeTokens Create a personal access token
 
-	Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry, absent = 90 days) — expires_at is response-only.
+	Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry, absent = 90 days) — expires_at is response-only. Scopes use the ADR-096 closed grammar: "builds:read", "builds:write", "shares:read", "shares:write", "apps:read", "apps:write", "databases:read", "databases:write", or "*" (full trust); absent = "*".
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostMeTokensRequest
@@ -411,7 +411,7 @@ func (r ApiPostMeTokensRequest) Execute() (*HandlersPatCreatedResponse, *http.Re
 /*
 PostMeTokens Create a personal access token
 
-Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry, absent = 90 days) — expires_at is response-only.
+Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry, absent = 90 days) — expires_at is response-only. Scopes use the ADR-096 closed grammar: "builds:read", "builds:write", "shares:read", "shares:write", "apps:read", "apps:write", "databases:read", "databases:write", or "*" (full trust); absent = "*".
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiPostMeTokensRequest

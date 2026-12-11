@@ -12,7 +12,7 @@ Name | Type | Description | Notes
 **JobId** | Pointer to **string** |  | [optional] 
 **JobType** | Pointer to **string** | vm:install, cluster:install, database:deploy, … | [optional] 
 **MaxRetries** | Pointer to **int32** |  | [optional] 
-**Metadata** | Pointer to **[]int32** |  | [optional] 
+**Metadata** | Pointer to **map[string]interface{}** |  | [optional] 
 **Notice** | Pointer to **string** | BAR-8364: customer-facing notice in plain words, shown with the job, plus the stable machine-readable reason code for it. Nil when nothing applies (a v4 or dual-stack intake carries neither). | [optional] 
 **OrgId** | Pointer to **int32** |  | [optional] 
 **Priority** | Pointer to **int32** | 1&#x3D;highest, 5&#x3D;lowest | [optional] 
@@ -27,7 +27,7 @@ Name | Type | Description | Notes
 **TimeoutSeconds** | Pointer to **int32** |  | [optional] 
 **UpdatedAt** | Pointer to **string** |  | [optional] 
 **WorkerId** | Pointer to **string** |  | [optional] 
-**WorkflowId** | Pointer to **string** | Temporal domain key (e.g. \&quot;provision-cluster-42\&quot;). Set when the job triggers a Temporal workflow; nil for Asynq-only jobs. | [optional] 
+**WorkflowId** | Pointer to **string** | Temporal domain key (e.g. \&quot;provision-cluster-42\&quot;). Set when the job triggers a Temporal workflow; nil for Asynq-only jobs. The cluster-install dispatch site writes the server-1 setup id here (BAR-11056) — the orphan sweeper&#39;s liveness evidence. | [optional] 
 
 ## Methods
 
@@ -250,20 +250,20 @@ HasMaxRetries returns a boolean if a field has been set.
 
 ### GetMetadata
 
-`func (o *ModelsJobMetadata) GetMetadata() []int32`
+`func (o *ModelsJobMetadata) GetMetadata() map[string]interface{}`
 
 GetMetadata returns the Metadata field if non-nil, zero value otherwise.
 
 ### GetMetadataOk
 
-`func (o *ModelsJobMetadata) GetMetadataOk() (*[]int32, bool)`
+`func (o *ModelsJobMetadata) GetMetadataOk() (*map[string]interface{}, bool)`
 
 GetMetadataOk returns a tuple with the Metadata field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetMetadata
 
-`func (o *ModelsJobMetadata) SetMetadata(v []int32)`
+`func (o *ModelsJobMetadata) SetMetadata(v map[string]interface{})`
 
 SetMetadata sets Metadata field to given value.
 

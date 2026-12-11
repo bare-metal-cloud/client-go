@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **ClusterId** | Pointer to **string** | The deploy identity: the InstallRef triple&#39;s cluster + stack plus the service inside it — the service whose traffic this gate owns for the run&#39;s duration (the one-operation-at-a-time scope). | [optional] 
 **CreatedAt** | Pointer to **string** |  | [optional] 
 **DurationMs** | Pointer to **int32** |  | [optional] 
-**Evidence** | Pointer to **[]int32** | Evidence is the probe&#39;s output, VERBATIM ([]string as JSON) — the pass lines on proven, the failure lines on blocked, the leg&#39;s named reason on failed. Never a paraphrase, never an invented checkmark. | [optional] 
+**Evidence** | Pointer to **[]string** | Evidence is the probe&#39;s output, VERBATIM ([]string as JSON) — the pass lines on proven, the failure lines on blocked, the leg&#39;s named reason on failed. Never a paraphrase, never an invented checkmark. | [optional] 
 **FinishedAt** | Pointer to **string** |  | [optional] 
 **Id** | Pointer to **int32** |  | [optional] 
 **ImageDigest** | Pointer to **string** |  | [optional] 
@@ -170,20 +170,20 @@ HasDurationMs returns a boolean if a field has been set.
 
 ### GetEvidence
 
-`func (o *ModelsBuildHealthGate) GetEvidence() []int32`
+`func (o *ModelsBuildHealthGate) GetEvidence() []string`
 
 GetEvidence returns the Evidence field if non-nil, zero value otherwise.
 
 ### GetEvidenceOk
 
-`func (o *ModelsBuildHealthGate) GetEvidenceOk() (*[]int32, bool)`
+`func (o *ModelsBuildHealthGate) GetEvidenceOk() (*[]string, bool)`
 
 GetEvidenceOk returns a tuple with the Evidence field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetEvidence
 
-`func (o *ModelsBuildHealthGate) SetEvidence(v []int32)`
+`func (o *ModelsBuildHealthGate) SetEvidence(v []string)`
 
 SetEvidence sets Evidence field to given value.
 

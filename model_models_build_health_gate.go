@@ -28,7 +28,7 @@ type ModelsBuildHealthGate struct {
 	CreatedAt *string `json:"created_at,omitempty"`
 	DurationMs *int32 `json:"duration_ms,omitempty"`
 	// Evidence is the probe's output, VERBATIM ([]string as JSON) — the pass lines on proven, the failure lines on blocked, the leg's named reason on failed. Never a paraphrase, never an invented checkmark.
-	Evidence []int32 `json:"evidence,omitempty"`
+	Evidence []string `json:"evidence,omitempty"`
 	FinishedAt *string `json:"finished_at,omitempty"`
 	Id *int32 `json:"id,omitempty"`
 	ImageDigest *string `json:"image_digest,omitempty"`
@@ -227,9 +227,9 @@ func (o *ModelsBuildHealthGate) SetDurationMs(v int32) {
 }
 
 // GetEvidence returns the Evidence field value if set, zero value otherwise.
-func (o *ModelsBuildHealthGate) GetEvidence() []int32 {
+func (o *ModelsBuildHealthGate) GetEvidence() []string {
 	if o == nil || IsNil(o.Evidence) {
-		var ret []int32
+		var ret []string
 		return ret
 	}
 	return o.Evidence
@@ -237,7 +237,7 @@ func (o *ModelsBuildHealthGate) GetEvidence() []int32 {
 
 // GetEvidenceOk returns a tuple with the Evidence field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ModelsBuildHealthGate) GetEvidenceOk() ([]int32, bool) {
+func (o *ModelsBuildHealthGate) GetEvidenceOk() ([]string, bool) {
 	if o == nil || IsNil(o.Evidence) {
 		return nil, false
 	}
@@ -253,8 +253,8 @@ func (o *ModelsBuildHealthGate) HasEvidence() bool {
 	return false
 }
 
-// SetEvidence gets a reference to the given []int32 and assigns it to the Evidence field.
-func (o *ModelsBuildHealthGate) SetEvidence(v []int32) {
+// SetEvidence gets a reference to the given []string and assigns it to the Evidence field.
+func (o *ModelsBuildHealthGate) SetEvidence(v []string) {
 	o.Evidence = v
 }
 

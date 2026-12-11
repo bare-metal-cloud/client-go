@@ -29,7 +29,7 @@ type ModelsJobMetadata struct {
 	// vm:install, cluster:install, database:deploy, …
 	JobType *string `json:"job_type,omitempty"`
 	MaxRetries *int32 `json:"max_retries,omitempty"`
-	Metadata []int32 `json:"metadata,omitempty"`
+	Metadata map[string]interface{} `json:"metadata,omitempty"`
 	// BAR-8364: customer-facing notice in plain words, shown with the job, plus the stable machine-readable reason code for it. Nil when nothing applies (a v4 or dual-stack intake carries neither).
 	Notice *string `json:"notice,omitempty"`
 	OrgId *int32 `json:"org_id,omitempty"`
@@ -49,7 +49,7 @@ type ModelsJobMetadata struct {
 	TimeoutSeconds *int32 `json:"timeout_seconds,omitempty"`
 	UpdatedAt *string `json:"updated_at,omitempty"`
 	WorkerId *string `json:"worker_id,omitempty"`
-	// Temporal domain key (e.g. \"provision-cluster-42\"). Set when the job triggers a Temporal workflow; nil for Asynq-only jobs.
+	// Temporal domain key (e.g. \"provision-cluster-42\"). Set when the job triggers a Temporal workflow; nil for Asynq-only jobs. The cluster-install dispatch site writes the server-1 setup id here (BAR-11056) — the orphan sweeper's liveness evidence.
 	WorkflowId *string `json:"workflow_id,omitempty"`
 }
 
@@ -327,9 +327,9 @@ func (o *ModelsJobMetadata) SetMaxRetries(v int32) {
 }
 
 // GetMetadata returns the Metadata field value if set, zero value otherwise.
-func (o *ModelsJobMetadata) GetMetadata() []int32 {
+func (o *ModelsJobMetadata) GetMetadata() map[string]interface{} {
 	if o == nil || IsNil(o.Metadata) {
-		var ret []int32
+		var ret map[string]interface{}
 		return ret
 	}
 	return o.Metadata
@@ -337,9 +337,9 @@ func (o *ModelsJobMetadata) GetMetadata() []int32 {
 
 // GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ModelsJobMetadata) GetMetadataOk() ([]int32, bool) {
+func (o *ModelsJobMetadata) GetMetadataOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Metadata) {
-		return nil, false
+		return map[string]interface{}{}, false
 	}
 	return o.Metadata, true
 }
@@ -353,8 +353,8 @@ func (o *ModelsJobMetadata) HasMetadata() bool {
 	return false
 }
 
-// SetMetadata gets a reference to the given []int32 and assigns it to the Metadata field.
-func (o *ModelsJobMetadata) SetMetadata(v []int32) {
+// SetMetadata gets a reference to the given map[string]interface{} and assigns it to the Metadata field.
+func (o *ModelsJobMetadata) SetMetadata(v map[string]interface{}) {
 	o.Metadata = v
 }
 
