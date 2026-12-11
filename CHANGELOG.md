@@ -4,6 +4,8 @@ Written for the product owner and customers.
 
 ## Unreleased
 
+## v0.2.21 (2026-12-11)
+
 - A customer with a personal access token can now drive every database operation from the Go SDK, and read jobs back: all 48 `/services/databases` operations accept a personal access token (they were documented as browser-session-only, so a generated client never attached one), a database query sends its SQL as a typed request body (the v0.2.20 query method had no body parameter at all, so the body could not be sent through the SDK), and a job's metadata decodes into a real object instead of a list of numbers. Try it: mint a personal access token with the `databases:read` and `databases:write` scopes, put it on the context with `bmc.ContextAPIKeys` under `"BearerAuth"` with `Prefix: "Bearer"` (copy-paste snippet in the README's Authentication section), then `PostServicesDatabases` → `GetServicesDatabasesId` → `PostServicesDatabasesIdQuery(...).Request(*bmc.NewHandlersDatabaseQueryRequest("SELECT 1"))` → `JobsAPI.GetJobsJobId` and read `Job.Metadata` as a map.
 
 ## v0.2.20 (2026-12-10)
