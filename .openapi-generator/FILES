@@ -350,6 +350,7 @@ docs/HandlersCustomPortRule.md
 docs/HandlersDatabaseDashboardResponse.md
 docs/HandlersDatabaseExposureCheckResponse.md
 docs/HandlersDatabaseExtensionsResponse.md
+docs/HandlersDatabaseQueryRequest.md
 docs/HandlersDatabaseStatusResponse.md
 docs/HandlersDelegatedActionRequest.md
 docs/HandlersDelegationMandateRequest.md
@@ -1075,6 +1076,7 @@ model_handlers_custom_port_rule.go
 model_handlers_database_dashboard_response.go
 model_handlers_database_exposure_check_response.go
 model_handlers_database_extensions_response.go
+model_handlers_database_query_request.go
 model_handlers_database_status_response.go
 model_handlers_delegated_action_request.go
 model_handlers_delegation_mandate_request.go

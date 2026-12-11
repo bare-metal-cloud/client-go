@@ -43,9 +43,12 @@ func main() {
 	}
 	client := bmc.NewAPIClient(cfg)
 
-	// Authenticate per request with a platform API token.
+	// Authenticate per request with a personal access token (PAT).
+	// See "Authentication" below — CookieAuth for a browser session,
+	// BearerAuth for a PAT with the route's scopes.
 	auth := context.WithValue(context.Background(),
-		bmc.ContextAccessToken, "YOUR_API_TOKEN")
+		bmc.ContextAPIKeys,
+		map[string]bmc.APIKey{"BearerAuth": {Key: "YOUR_PAT", Prefix: "Bearer"}})
 
 	// Example call — see docs/ for the full endpoint list.
 	// resp, r, err := client.DefaultAPI.SomeEndpoint(auth).Execute()
@@ -53,6 +56,34 @@ func main() {
 	_ = client
 	fmt.Println("see docs/ for available endpoints")
 }
+```
+
+## Authentication
+
+The API accepts two auth schemes and the SDK sends whichever you put on
+the request context — nothing is attached unless you do.
+
+### CookieAuth
+
+A browser-session cookie (what the web console uses). Attach it by
+setting the cookie on the client's underlying `http.Client` or by
+copying it into `cfg.DefaultHeader["Cookie"]`.
+
+### BearerAuth
+
+A personal access token (PAT). Put it on the context with the
+`BearerAuth` key — the `Prefix` matters, the API wants
+`Authorization: Bearer <token>`:
+
+```go
+ctx := context.WithValue(context.Background(),
+	bmc.ContextAPIKeys,
+	map[string]bmc.APIKey{"BearerAuth": {Key: pat, Prefix: "Bearer"}})
+
+// Every /services/databases operation, the dump routes and the PAT-scoped
+// backup/alert routes accept it. Mint the PAT with the scopes the route
+// needs, e.g. databases:read + databases:write for the database calls.
+_, _, err := client.DatabasesAPI.GetServicesDatabasesId(ctx, "42").Execute()
 ```
 
 ## Databases: import a dump
