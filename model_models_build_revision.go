@@ -39,7 +39,7 @@ type ModelsBuildRevision struct {
 	// Outcome is the verified completion's outcome. A revision row exists only for a verified publish (publish-before-pin, D7), so today the only value is \"succeeded\"; the column is the D8 payload's outcome field, carried for the schema's completeness.
 	Outcome *string `json:"outcome,omitempty"`
 	// Plan is the resolved build block (the Session-32 grammar as compiled) — the JSON the plan was built from, stored verbatim so a pruned image can be re-built from the plan + commit (design §12 question 2's answer).
-	Plan []int32 `json:"plan,omitempty"`
+	Plan map[string]interface{} `json:"plan,omitempty"`
 	ProjectId *int32 `json:"project_id,omitempty"`
 	RegistryRef *string `json:"registry_ref,omitempty"`
 	// Revision is the monotonic per-identity number (1, 2, 3, ... — assigned by the repository layer, never a caller's claim).
@@ -393,9 +393,9 @@ func (o *ModelsBuildRevision) SetOutcome(v string) {
 }
 
 // GetPlan returns the Plan field value if set, zero value otherwise.
-func (o *ModelsBuildRevision) GetPlan() []int32 {
+func (o *ModelsBuildRevision) GetPlan() map[string]interface{} {
 	if o == nil || IsNil(o.Plan) {
-		var ret []int32
+		var ret map[string]interface{}
 		return ret
 	}
 	return o.Plan
@@ -403,9 +403,9 @@ func (o *ModelsBuildRevision) GetPlan() []int32 {
 
 // GetPlanOk returns a tuple with the Plan field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ModelsBuildRevision) GetPlanOk() ([]int32, bool) {
+func (o *ModelsBuildRevision) GetPlanOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Plan) {
-		return nil, false
+		return map[string]interface{}{}, false
 	}
 	return o.Plan, true
 }
@@ -419,8 +419,8 @@ func (o *ModelsBuildRevision) HasPlan() bool {
 	return false
 }
 
-// SetPlan gets a reference to the given []int32 and assigns it to the Plan field.
-func (o *ModelsBuildRevision) SetPlan(v []int32) {
+// SetPlan gets a reference to the given map[string]interface{} and assigns it to the Plan field.
+func (o *ModelsBuildRevision) SetPlan(v map[string]interface{}) {
 	o.Plan = v
 }
 

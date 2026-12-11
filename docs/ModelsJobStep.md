@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **CreatedAt** | Pointer to **string** |  | [optional] 
 **JobId** | Pointer to **string** |  | [optional] 
 **LastAttemptAt** | Pointer to **string** | Story 18.4.1: When we last tried this step | [optional] 
-**Metadata** | Pointer to **[]int32** | Error messages, progress, etc. | [optional] 
+**Metadata** | Pointer to **map[string]interface{}** | Error messages, progress, etc. | [optional] 
 **ResourceId** | Pointer to **int32** | ADR-060 V6: the row id of ResourceType | [optional] 
 **ResourceType** | Pointer to **string** | ADR-060 V6: &#39;cluster&#39; | &#39;network_node&#39; | &#39;vm&#39; | ... | [optional] 
 **RetryCount** | Pointer to **int32** | Story 18.4.1: Total retry attempts (0-indexed) | [optional] 
@@ -138,20 +138,20 @@ HasLastAttemptAt returns a boolean if a field has been set.
 
 ### GetMetadata
 
-`func (o *ModelsJobStep) GetMetadata() []int32`
+`func (o *ModelsJobStep) GetMetadata() map[string]interface{}`
 
 GetMetadata returns the Metadata field if non-nil, zero value otherwise.
 
 ### GetMetadataOk
 
-`func (o *ModelsJobStep) GetMetadataOk() (*[]int32, bool)`
+`func (o *ModelsJobStep) GetMetadataOk() (*map[string]interface{}, bool)`
 
 GetMetadataOk returns a tuple with the Metadata field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetMetadata
 
-`func (o *ModelsJobStep) SetMetadata(v []int32)`
+`func (o *ModelsJobStep) SetMetadata(v map[string]interface{})`
 
 SetMetadata sets Metadata field to given value.
 

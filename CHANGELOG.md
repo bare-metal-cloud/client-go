@@ -4,6 +4,8 @@ Written for the product owner and customers.
 
 ## Unreleased
 
+- A customer with a personal access token can now drive every database operation from the Go SDK, and read jobs back: all 48 `/services/databases` operations accept a personal access token (they were documented as browser-session-only, so a generated client never attached one), a database query sends its SQL as a typed request body instead of a hand-written JSON blob, and a job's metadata decodes into a real object instead of a list of numbers. Try it: mint a personal access token with the `databases:read` and `databases:write` scopes, configure it on the client's context, then `PostServicesDatabases` → `GetServicesDatabasesId` → `PostServicesDatabasesIdQuery(...).Request(...)` → `GetJobsId` and read `Job.Metadata` as a map.
+
 ## v0.2.20 (2026-12-10)
 
 - The Go SDK can now run a whole dump import from start to finish: the staging upload that streams your dump file to the platform's upload door was missing from the SDK, so the second step of every import had to leave the SDK. It is now a method that streams the file as-is (`*os.File`, octet-stream) — try it: open the import dialog with `PostServicesDatabasesIdImportDump` (no confirm), then stream the file with `PutServicesDatabasesIdImportDumpUpload(...).Body(f)` using the dialog's destination ref and staging key, then confirm with a second `PostServicesDatabasesIdImportDump` carrying `Confirm` and that key.

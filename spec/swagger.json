@@ -9757,6 +9757,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The per-database export on the cluster surface (BAR-4907):\nexactly ONE database, slotseed's DumpCommand verbatim, into\nthe org's own bucket (the worker PUTs it server-side).\nRead-only \u2014 no confirm dialog; the disclosure rides the\nanswer. Maintainer tier.",
@@ -18476,7 +18479,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry, absent = 90 days) \u2014 expires_at is response-only.",
+        "description": "Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry, absent = 90 days) \u2014 expires_at is response-only. Scopes use the ADR-096 closed grammar: \"builds:read\", \"builds:write\", \"shares:read\", \"shares:write\", \"apps:read\", \"apps:write\", \"databases:read\", \"databases:write\", or \"*\" (full trust); absent = \"*\".",
         "consumes": [
           "application/json"
         ],
@@ -34078,6 +34081,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "produces": [
@@ -34098,6 +34104,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Creating a database also ENQUEUES its database:deploy job (BAR-3876):\nthe row provisions immediately \u2014 the create is a deploy request.\nThe 201 body is the Database row; the job id is in the server log line.",
@@ -34159,6 +34168,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "produces": [
@@ -34197,6 +34209,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "consumes": [
@@ -34251,6 +34266,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "produces": [
@@ -34291,6 +34309,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "tags": [
@@ -34360,6 +34381,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The install's append-only admin change log (FR-T-4/FR-T-6): every databases and parameters\nchange, oldest first, each with its before/after detail, operator and verdict with evidence.",
@@ -34431,6 +34455,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The database admin panel's database list (FR-T-1): the bundle-owned install-time database\n(read-only) plus the panel-created overlay databases, each with engine-default owner/charset\nand its apply verdict. Engine-neutral (FR-T-3).",
@@ -34500,6 +34527,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Adds one database to the install's admin overlay (FR-T-1). The change is recorded with a\nverdict and evidence; until the overlay apply lane ships, the verdict is honestly pending.\nNames follow the overlay law (lowercase letters, digits, underscores, max 57).",
@@ -34568,6 +34598,13 @@
               "additionalProperties": true
             }
           },
+          "422": {
+            "description": "The engine takes no panel-created databases \u2014 the panel cannot record this change on it (error_code: unsupported_engine)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "schema": {
@@ -34584,6 +34621,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Deletes one panel-created database (FR-T-1, BAR-8265): the overlay entry becomes a hidden\ntombstone and the live Database CR is pruned on the next apply. The change is recorded with a\nverdict and evidence. A database that still has present panel users scoped to it refuses \u2014\ndelete those users first.",
@@ -34650,6 +34690,13 @@
               "additionalProperties": true
             }
           },
+          "422": {
+            "description": "The engine takes no panel-created databases \u2014 the panel cannot record this change on it (error_code: unsupported_engine)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "schema": {
@@ -34666,6 +34713,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The grants surface's read (FR-T-2): every current org member with their\nbaseline (org admins and the owner carry the read-only baseline without a\ngrant) and their granted axes \u2014 level \u00d7 kind \u00d7 scope \u2014 in plain language.\nMembers with neither baseline nor grants appear as not permitted. Engine-neutral;\nno grant syntax, no credentials.",
@@ -34735,6 +34785,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Records one member's grant (FR-T-2): level (read, read_write) \u00d7 kind (data,\nschema, add_only) \u00d7 scope (one panel-created database, optionally one table\nfor data and add_only grants). The grant is effective immediately \u2014 panel\naccess, no apply lane, no revision. Invalid shapes (read+add_only, a table\nscope on schema, a non-member subject, an unknown or reserved scope) answer 422.",
@@ -34819,6 +34872,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Removes one grant (the row is deleted; the change log keeps the history with a\nverdict). Effective immediately.",
@@ -34885,6 +34941,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Changes a grant's axes or scope (the before/after lands in the change log with\na verdict). The grant is effective immediately; the same verdict law as the\ncreate. Invalid shapes answer 422.",
@@ -34969,6 +35028,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The database admin panel's parameters list (FR-T-4): every engine setting with its current\nvalue, unit, default, restart-required flag and read-only laws (operator-managed, engine-fixed),\nread live from the engine; panel-edited parameters carry their desired value and apply state.\nEngine-neutral line (FR-T-3); PostgreSQL fills it.",
@@ -35047,6 +35109,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The Apply-and-restart confirm (ADR-103 D5): every staged (restart-required) parameter edit\ngoes into the admin overlay in one change and the service restarts \u2014 a switchover that\nbriefly drops connections. The confirm never claims applied \u2014 the worker lane owns the terminal; the answer carries each staged change's own outcome (pending at confirm time) with its evidence, and the change log holds the eventual verdict.",
@@ -35129,6 +35194,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Records one parameter edit (FR-T-4/FR-T-6, ADR-103 D5): hot parameters go straight into the\nadmin overlay, restart-required (postmaster) parameters are staged until Apply and restart.\nThe change is logged with before and after values; until the overlay apply lane ships the\nverdict is honestly pending. Invalid values are refused with a named error before anything\nis recorded.",
@@ -35234,6 +35302,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The database admin panel's user list (FR-T-2): the bundle-owned install-time login\n(read-only) plus the panel-created overlay users, each with its target database,\nplain-language role and apply verdict. Revoked users stay listed (absent); deleted\nones leave the list. Engine-neutral (FR-T-3); no grant syntax, no credentials.",
@@ -35303,6 +35374,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Adds one user to the install's admin overlay (FR-T-2), scoped to ONE panel-created\ndatabase with one of the four roles (read, write, read_write, schema_change). The\npassword is generated server-side and sealed in the install escrow \u2014 it never\nappears in the response, the overlay, the rows or any log. The change is recorded\nwith a verdict; until the overlay apply lane ships, the verdict is honestly pending.",
@@ -35371,6 +35445,13 @@
               "additionalProperties": true
             }
           },
+          "422": {
+            "description": "The engine has no roles \u2014 the panel cannot record this change on it (error_code: unsupported_engine)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "schema": {
@@ -35394,6 +35475,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Deletes a panel user: the role drops on the next apply, the entry becomes a hidden\ntombstone, and the sealed escrow entry is purged after that apply passes (ADR-103\nD6). Creating the same name again starts a fresh user.",
@@ -35453,6 +35537,13 @@
               "additionalProperties": true
             }
           },
+          "422": {
+            "description": "The engine has no roles \u2014 the panel cannot record this change on it (error_code: unsupported_engine)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "schema": {
@@ -35467,6 +35558,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Changes a panel user's role to one of the four plain-language roles (FR-T-2). The\nchange is recorded with a verdict and before/after evidence; until the overlay\napply lane ships, the verdict is honestly pending.",
@@ -35542,6 +35636,13 @@
               "additionalProperties": true
             }
           },
+          "422": {
+            "description": "The engine has no roles \u2014 the panel cannot record this change on it (error_code: unsupported_engine)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "500": {
             "description": "Internal Server Error",
             "schema": {
@@ -35558,6 +35659,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Drops a panel user's login (the role and its grants die with it on the next apply).\nThe entry and its sealed password stay \u2014 the reversible shape: creating the same\nname again re-grants it with a fresh password.",
@@ -35612,6 +35716,13 @@
           },
           "409": {
             "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "The engine has no roles \u2014 the panel cannot record this change on it (error_code: unsupported_engine)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35919,6 +36030,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Returns connection credentials and connection strings for a deployed database",
@@ -35975,6 +36089,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Generates a new password for the database. Engine-managed databases rotate through the engine escrow: the fresh password is recorded before the route answers, and the keep-data re-apply (async) lands it \u2014 the answer carries the apply's job_id, and the row shows \"new password pending\" until the apply finishes. The apply changes the password in place, without restarting the database (BAR-9455: no engine restarts on this path). Until the apply finishes the current password keeps working; a failed apply names its reason on the row and the current password still connects. A family with no proven rotation mechanism answers 422 naming the reason; a deployed shape with no rotatable password answers 409; both change nothing. The route needs the maintainer role (a viewer gets 403 naming the missing role).",
@@ -36140,6 +36257,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "tags": [
@@ -36350,6 +36470,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The extensions inventory read from pg_extension through the\nagent tunnel. Absence is named, not fabricated: a database\nthat is not running or is not Postgres answers 200 with\navailable=false and a reason.",
@@ -36621,6 +36744,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Runs one customer SELECT against the database through the read-only\nrunner: a server-set 10-second statement timeout, a 2000-row cap, a\n2 MiB result envelope, and a permanent audit line for every attempt\n(including refusals). Owner and org admins only. PostgreSQL, running\ndatabases only \u2014 other engines answer the named refusal.",
@@ -36641,6 +36767,15 @@
             "name": "id",
             "in": "path",
             "required": true
+          },
+          {
+            "description": "The read-only SQL statement",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.DatabaseQueryRequest"
+            }
           }
         ],
         "responses": {
@@ -36708,6 +36843,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Force-closes an install's backup lane stranded in backing_up (the backup succeeded but the terminal status restore failed, or the anti-strand restore never ran): the record CASes to error, restoring and uninstalling become legal again. Requires the explicit confirm field, refuses any record not in backing_up, and writes the recovery's audit row to the schedule events log.",
@@ -36792,6 +36930,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "tags": [
@@ -37034,6 +37175,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "tags": [
@@ -37082,6 +37226,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Grow the database's volume. Grow-only: equal/smaller sizes\nare refused 400; a storage class without volume expansion is\nrefused 400 naming the class; a mid-flight expansion is\nrefused 409. The 200 response reports the honest pending\nstate: volume_status \"expanding\" (patch accepted, capacity\ncatches up asynchronously) or \"unverified\" (the cluster's\nPVC read was not permitted \u2014 the cluster owns the truth).",
@@ -37145,6 +37292,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The schema browser's tree: the schemas the read-only role can use\nand, inside each, the relations it can read (privilege-filtered \u2014\nthe server's own words, one fixed catalog read). Owner and org\nadmins only. PostgreSQL, running databases only.",
@@ -37223,6 +37373,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The schema browser's relation detail for one relation, in one fixed\ncatalog read: its columns (position order, the engine's own type\nnames), its indexes (the engine's own CREATE INDEX statements) and\nits constraints (kind-labelled, the engine's own definitions). Owner\nand org admins only. PostgreSQL, running databases only.",
@@ -37322,6 +37475,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "tags": [
@@ -37345,8 +37501,22 @@
               "additionalProperties": true
             }
           },
+          "202": {
+            "description": "An errored first create that never reached a stable revision re-deploys (BAR-11135): 202 with the deploy job id, row flips to provisioning",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "403": {
             "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "The database is running (error_code: database_running), or its install record is upgrade_failed (error_code: install_upgrade_failed \u2014 restore is the way out)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -37361,6 +37531,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "The database row (StatusMessage redacted in-handler) plus\nmax_replica_lag_seconds \u2014 the worst replica's lag, null when\nthere is no source (\"not reported\", never zero).",
@@ -37431,6 +37604,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "tags": [
@@ -37493,6 +37669,9 @@
         "security": [
           {
             "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
           }
         ],
         "description": "Enqueues the upgrade verb for a database deployed through the deploykit engine. Refuses legacy databases (409) and upgrades only from running (\u00a78.1). Empty target_version upgrades to the catalog's latest.",
@@ -45599,6 +45778,18 @@
         "protocol": {
           "description": "\"tcp\" or \"udp\"",
           "type": "string"
+        }
+      }
+    },
+    "handlers.DatabaseQueryRequest": {
+      "type": "object",
+      "required": [
+        "sql"
+      ],
+      "properties": {
+        "sql": {
+          "type": "string",
+          "example": "SELECT * FROM information_schema.tables"
         }
       }
     },
@@ -54125,7 +54316,7 @@
           "description": "Evidence is the probe's output, VERBATIM ([]string as JSON) \u2014 the\npass lines on proven, the failure lines on blocked, the leg's\nnamed reason on failed. Never a paraphrase, never an invented\ncheckmark.",
           "type": "array",
           "items": {
-            "type": "integer"
+            "type": "string"
           }
         },
         "finished_at": {
@@ -54217,10 +54408,7 @@
         },
         "plan": {
           "description": "Plan is the resolved build block (the Session-32 grammar as\ncompiled) \u2014 the JSON the plan was built from, stored verbatim so\na pruned image can be re-built from the plan + commit (design \u00a712\nquestion 2's answer).",
-          "type": "array",
-          "items": {
-            "type": "integer"
-          }
+          "type": "object"
         },
         "project_id": {
           "type": "integer"
@@ -55154,10 +55342,7 @@
           "type": "integer"
         },
         "metadata": {
-          "type": "array",
-          "items": {
-            "type": "integer"
-          }
+          "type": "object"
         },
         "notice": {
           "description": "BAR-8364: customer-facing notice in plain words, shown with the job,\nplus the stable machine-readable reason code for it. Nil when nothing\napplies (a v4 or dual-stack intake carries neither).",
@@ -55211,7 +55396,7 @@
           "type": "string"
         },
         "workflow_id": {
-          "description": "Temporal domain key (e.g. \"provision-cluster-42\").\nSet when the job triggers a Temporal workflow; nil for Asynq-only jobs.",
+          "description": "Temporal domain key (e.g. \"provision-cluster-42\").\nSet when the job triggers a Temporal workflow; nil for Asynq-only jobs.\nThe cluster-install dispatch site writes the server-1 setup id here\n(BAR-11056) \u2014 the orphan sweeper's liveness evidence.",
           "type": "string"
         }
       }
@@ -55252,10 +55437,7 @@
         },
         "metadata": {
           "description": "Error messages, progress, etc.",
-          "type": "array",
-          "items": {
-            "type": "integer"
-          }
+          "type": "object"
         },
         "resource_id": {
           "description": "ADR-060 V6: the row id of ResourceType",

@@ -7994,6 +7994,7 @@ paths:
           description: Unprocessable Entity
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Dump (export) ONE stack-member or engine-install database
       tags:
       - deploykit-apps
@@ -15184,7 +15185,10 @@ paths:
         \ is returned once, in this response, and never again. Sudo-gated: the caller\
         \ needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are\
         \ rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry,\
-        \ absent = 90 days) — expires_at is response-only."
+        \ absent = 90 days) — expires_at is response-only. Scopes use the ADR-096\
+        \ closed grammar: \"builds:read\", \"builds:write\", \"shares:read\", \"shares:write\"\
+        , \"apps:read\", \"apps:write\", \"databases:read\", \"databases:write\",\
+        \ or \"*\" (full trust); absent = \"*\"."
       operationId: PostMeTokens
       requestBody:
         content:
@@ -28148,6 +28152,7 @@ paths:
           description: OK
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: List all databases
       tags:
       - databases
@@ -28195,6 +28200,7 @@ paths:
             the versions offered; nothing is provisioned)
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Create database configuration
       tags:
       - databases
@@ -28221,6 +28227,7 @@ paths:
           description: OK
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Get database configuration schema
       tags:
       - databases
@@ -28259,6 +28266,7 @@ paths:
             the versions offered)
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Validate database configuration
       tags:
       - databases
@@ -28321,6 +28329,7 @@ paths:
             \ unchanged (error_code: cluster_unreachable)"
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Delete a database
       tags:
       - databases
@@ -28352,6 +28361,7 @@ paths:
             \ tenant_list_forbidden)"
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Get database details
       tags:
       - databases
@@ -28414,6 +28424,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: List the database service's admin change log
       tags:
       - databases
@@ -28477,6 +28488,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: List the databases on a database service
       tags:
       - databases
@@ -28544,6 +28556,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Conflict
+        "422":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The engine takes no panel-created databases — the panel cannot\
+            \ record this change on it (error_code: unsupported_engine)"
         "500":
           content:
             '*/*':
@@ -28553,6 +28573,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Create a database on a database service
       tags:
       - databases
@@ -28622,6 +28643,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Conflict
+        "422":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The engine takes no panel-created databases — the panel cannot\
+            \ record this change on it (error_code: unsupported_engine)"
         "500":
           content:
             '*/*':
@@ -28631,6 +28660,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Delete a database on a database service
       tags:
       - databases
@@ -28696,6 +28726,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: See who can do what on a database service
       tags:
       - databases
@@ -28774,6 +28805,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Grant a member access to a database service
       tags:
       - databases
@@ -28836,6 +28868,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Revoke a member's grant
       tags:
       - databases
@@ -28911,6 +28944,7 @@ paths:
           description: Unprocessable Entity
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Edit a member's grant
       tags:
       - databases
@@ -28983,6 +29017,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: List the engine parameters on a database service
       tags:
       - databases
@@ -29060,6 +29095,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Apply the staged parameter changes and restart
       tags:
       - databases
@@ -29159,6 +29195,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Edit one engine parameter on a database service
       tags:
       - databases
@@ -29224,6 +29261,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: List the users on a database service
       tags:
       - databases
@@ -29293,6 +29331,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Conflict
+        "422":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The engine has no roles — the panel cannot record this change\
+            \ on it (error_code: unsupported_engine)"
         "500":
           content:
             '*/*':
@@ -29309,6 +29355,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Create a user on a database service
       tags:
       - databases
@@ -29370,6 +29417,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Conflict
+        "422":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The engine has no roles — the panel cannot record this change\
+            \ on it (error_code: unsupported_engine)"
         "500":
           content:
             '*/*':
@@ -29379,6 +29434,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Delete a user
       tags:
       - databases
@@ -29452,6 +29508,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Conflict
+        "422":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The engine has no roles — the panel cannot record this change\
+            \ on it (error_code: unsupported_engine)"
         "500":
           content:
             '*/*':
@@ -29461,6 +29525,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Edit a user's role
       tags:
       - databases
@@ -29522,6 +29587,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Conflict
+        "422":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The engine has no roles — the panel cannot record this change\
+            \ on it (error_code: unsupported_engine)"
         "500":
           content:
             '*/*':
@@ -29531,6 +29604,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Revoke a user's login
       tags:
       - databases
@@ -29836,6 +29910,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Get database connection info
       tags:
       - databases
@@ -29914,6 +29989,7 @@ paths:
             \ cluster_unreachable)"
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Reset database password
       tags:
       - databases
@@ -30038,6 +30114,7 @@ paths:
           description: Not Found
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Deploy a database (first deploy or re-deploy after error/stop)
       tags:
       - databases
@@ -30259,6 +30336,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: List the Postgres extensions installed on a database
       tags:
       - databases
@@ -30467,6 +30545,13 @@ paths:
         required: true
         schema:
           type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.DatabaseQueryRequest'
+        description: The read-only SQL statement
+        required: true
       responses:
         "200":
           content:
@@ -30525,9 +30610,11 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Run one read-only query on a database
       tags:
       - databases
+      x-codegen-request-body-name: request
   /services/databases/{id}/recover-lane:
     post:
       description: "Force-closes an install's backup lane stranded in backing_up (the\
@@ -30604,6 +30691,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Recover a stranded backup lane (admin)
       tags:
       - databases
@@ -30664,6 +30752,7 @@ paths:
           description: "Cluster lane did not answer (error_code: cluster_unreachable)"
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Restart a database (graceful rolling restart)
       tags:
       - databases
@@ -30864,6 +30953,7 @@ paths:
             \ tenant_list_forbidden)"
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Scale database CPU/memory resources
       tags:
       - databases
@@ -30925,6 +31015,7 @@ paths:
           description: Conflict
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Scale database storage (increase only)
       tags:
       - databases
@@ -30996,6 +31087,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Browse a database's schema
       tags:
       - databases
@@ -31086,6 +31178,7 @@ paths:
           description: Service Unavailable
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: "Describe one relation: columns, indexes and constraints"
       tags:
       - databases
@@ -31107,6 +31200,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: OK
+        "202":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "An errored first create that never reached a stable revision\
+            \ re-deploys (BAR-11135): 202 with the deploy job id, row flips to provisioning"
         "403":
           content:
             '*/*':
@@ -31115,8 +31216,18 @@ paths:
                 type: object
           description: "Caller cannot access this database's project (error_code:\
             \ tenant_list_forbidden)"
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The database is running (error_code: database_running), or\
+            \ its install record is upgrade_failed (error_code: install_upgrade_failed\
+            \ — restore is the way out)"
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Start a stopped database (unhibernate the cluster)
       tags:
       - databases
@@ -31179,6 +31290,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Get database deployment status
       tags:
       - databases
@@ -31232,6 +31344,7 @@ paths:
             \ cluster_unreachable)"
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: "Stop a database (hibernate the cluster, data kept)"
       tags:
       - databases
@@ -31317,6 +31430,7 @@ paths:
           description: Internal Server Error
       security:
       - CookieAuth: []
+      - BearerAuth: []
       summary: Upgrade a database (deploykit engine)
       tags:
       - databases
@@ -39160,6 +39274,14 @@ components:
           description: '"tcp" or "udp"'
           type: string
       type: object
+    handlers.DatabaseQueryRequest:
+      properties:
+        sql:
+          example: SELECT * FROM information_schema.tables
+          type: string
+      required:
+      - sql
+      type: object
     handlers.DelegatedActionRequest:
       properties:
         cost_cents:
@@ -39871,9 +39993,7 @@ components:
         metadata:
           error_message: error_message
           job_type: job_type
-          metadata:
-          - 1
-          - 1
+          metadata: "{}"
           workflow_id: workflow_id
           max_retries: 6
           resource_type: resource_type
@@ -39884,43 +40004,39 @@ components:
           reason_code: reason_code
           completed_at: completed_at
           updated_at: updated_at
-          project_id: 7
+          project_id: 2
           job_id: job_id
-          org_id: 5
-          retry_count: 3
-          progress: 2
-          resource_id: 9
+          org_id: 1
+          retry_count: 9
+          progress: 5
+          resource_id: 7
           started_at: started_at
-          timeout_seconds: 2
+          timeout_seconds: 3
           current_step: current_step
           notice: notice
           status: "{}"
         steps:
-        - cluster_id: 4
-          metadata:
-          - 7
-          - 7
+        - cluster_id: 2
+          metadata: "{}"
           job_id: job_id
           step_name: step_name
-          retry_count: 1
+          retry_count: 7
           resource_type: resource_type
           created_at: created_at
           last_attempt_at: last_attempt_at
-          resource_id: 1
+          resource_id: 4
           time: time
           status: pending
           worker_id: worker_id
-        - cluster_id: 4
-          metadata:
-          - 7
-          - 7
+        - cluster_id: 2
+          metadata: "{}"
           job_id: job_id
           step_name: step_name
-          retry_count: 1
+          retry_count: 7
           resource_type: resource_type
           created_at: created_at
           last_attempt_at: last_attempt_at
-          resource_id: 1
+          resource_id: 4
           time: time
           status: pending
           worker_id: worker_id
@@ -48863,7 +48979,7 @@ components:
             named reason on failed. Never a paraphrase, never an invented
             checkmark.
           items:
-            type: integer
+            type: string
           type: array
         finished_at:
           type: string
@@ -48973,9 +49089,8 @@ components:
             compiled) — the JSON the plan was built from, stored verbatim so
             a pruned image can be re-built from the plan + commit (design §12
             question 2's answer).
-          items:
-            type: integer
-          type: array
+          properties: {}
+          type: object
         project_id:
           type: integer
         registry_ref:
@@ -50285,9 +50400,7 @@ components:
       example:
         error_message: error_message
         job_type: job_type
-        metadata:
-        - 1
-        - 1
+        metadata: "{}"
         workflow_id: workflow_id
         max_retries: 6
         resource_type: resource_type
@@ -50298,14 +50411,14 @@ components:
         reason_code: reason_code
         completed_at: completed_at
         updated_at: updated_at
-        project_id: 7
+        project_id: 2
         job_id: job_id
-        org_id: 5
-        retry_count: 3
-        progress: 2
-        resource_id: 9
+        org_id: 1
+        retry_count: 9
+        progress: 5
+        resource_id: 7
         started_at: started_at
-        timeout_seconds: 2
+        timeout_seconds: 3
         current_step: current_step
         notice: notice
         status: "{}"
@@ -50328,9 +50441,8 @@ components:
         max_retries:
           type: integer
         metadata:
-          items:
-            type: integer
-          type: array
+          properties: {}
+          type: object
         notice:
           description: |-
             BAR-8364: customer-facing notice in plain words, shown with the job,
@@ -50381,6 +50493,8 @@ components:
           description: |-
             Temporal domain key (e.g. "provision-cluster-42").
             Set when the job triggers a Temporal workflow; nil for Asynq-only jobs.
+            The cluster-install dispatch site writes the server-1 setup id here
+            (BAR-11056) — the orphan sweeper's liveness evidence.
           type: string
       type: object
     models.JobMetadataStatus:
@@ -50399,17 +50513,15 @@ components:
       - JobMetadataStatusCancelled
     models.JobStep:
       example:
-        cluster_id: 4
-        metadata:
-        - 7
-        - 7
+        cluster_id: 2
+        metadata: "{}"
         job_id: job_id
         step_name: step_name
-        retry_count: 1
+        retry_count: 7
         resource_type: resource_type
         created_at: created_at
         last_attempt_at: last_attempt_at
-        resource_id: 1
+        resource_id: 4
         time: time
         status: pending
         worker_id: worker_id
@@ -50427,9 +50539,8 @@ components:
           type: string
         metadata:
           description: "Error messages, progress, etc."
-          items:
-            type: integer
-          type: array
+          properties: {}
+          type: object
         resource_id:
           description: "ADR-060 V6: the row id of ResourceType"
           type: integer

@@ -27,7 +27,7 @@ type ModelsJobStep struct {
 	// Story 18.4.1: When we last tried this step
 	LastAttemptAt *string `json:"last_attempt_at,omitempty"`
 	// Error messages, progress, etc.
-	Metadata []int32 `json:"metadata,omitempty"`
+	Metadata map[string]interface{} `json:"metadata,omitempty"`
 	// ADR-060 V6: the row id of ResourceType
 	ResourceId *int32 `json:"resource_id,omitempty"`
 	// ADR-060 V6: 'cluster' | 'network_node' | 'vm' | ...
@@ -186,9 +186,9 @@ func (o *ModelsJobStep) SetLastAttemptAt(v string) {
 }
 
 // GetMetadata returns the Metadata field value if set, zero value otherwise.
-func (o *ModelsJobStep) GetMetadata() []int32 {
+func (o *ModelsJobStep) GetMetadata() map[string]interface{} {
 	if o == nil || IsNil(o.Metadata) {
-		var ret []int32
+		var ret map[string]interface{}
 		return ret
 	}
 	return o.Metadata
@@ -196,9 +196,9 @@ func (o *ModelsJobStep) GetMetadata() []int32 {
 
 // GetMetadataOk returns a tuple with the Metadata field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *ModelsJobStep) GetMetadataOk() ([]int32, bool) {
+func (o *ModelsJobStep) GetMetadataOk() (map[string]interface{}, bool) {
 	if o == nil || IsNil(o.Metadata) {
-		return nil, false
+		return map[string]interface{}{}, false
 	}
 	return o.Metadata, true
 }
@@ -212,8 +212,8 @@ func (o *ModelsJobStep) HasMetadata() bool {
 	return false
 }
 
-// SetMetadata gets a reference to the given []int32 and assigns it to the Metadata field.
-func (o *ModelsJobStep) SetMetadata(v []int32) {
+// SetMetadata gets a reference to the given map[string]interface{} and assigns it to the Metadata field.
+func (o *ModelsJobStep) SetMetadata(v map[string]interface{}) {
 	o.Metadata = v
 }
 
