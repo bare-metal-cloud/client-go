@@ -57261,8 +57261,16 @@
           "type": "string"
         },
         "password": {
-          "description": "Masked: \"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\"",
+          "description": "Password is ALWAYS \"\" (BAR-11613): no value and no mask placeholder\never rides this field \u2014 the mask read as a credential was the\nBAR-11333 walk's 1045-forever failure. Where the real password\nlives is password_source below.",
           "type": "string"
+        },
+        "password_source": {
+          "description": "PasswordSource (BAR-11613) points at the Secret+key a client reads\nthe real password from. Omitted when the row carries only the\nvault escrow pointer.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/services.DatabasePasswordSource"
+            }
+          ]
         },
         "port": {
           "description": "5432, 27017, 3306",
@@ -57306,6 +57314,24 @@
           "type": "string"
         },
         "username": {
+          "type": "string"
+        }
+      }
+    },
+    "services.DatabasePasswordSource": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "always \"secret\"",
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
           "type": "string"
         }
       }

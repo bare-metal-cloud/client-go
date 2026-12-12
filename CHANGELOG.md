@@ -4,6 +4,8 @@ Written for the product owner and customers.
 
 ## Unreleased
 
+- The database connection read no longer carries a password at all: `Password` is always `""` (it used to hold a 16-bullet mask that customers read as a real credential and lost hours to failed logins), and the new `PasswordSource` object names where the real one lives — the Secret and the key inside it that actually authenticates (`{kind, name, key, namespace}`). Try it: read `ServicesDatabaseConnectionInfo.PasswordSource.Name`/`.Key`, then fetch that Secret from the database's namespace — `Password` itself never carries a value again.
+
 ## v0.2.22 (2026-12-12)
 
 - A database query's result cells decode whatever the server returned, including plain values like `SELECT 1`. Try it: `qr, _, _ := client.DatabasesAPI.PostServicesDatabasesIdQuery(ctx, "42").Request(*bmc.NewHandlersDatabaseQueryRequest("SELECT 1")).Execute()`, then read `qr.Rows[0][0]` — a number (a `float64`; compare with `float64(1)`).

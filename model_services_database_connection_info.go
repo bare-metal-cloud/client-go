@@ -38,8 +38,10 @@ type ServicesDatabaseConnectionInfo struct {
 	Host *string `json:"host,omitempty"`
 	// Metadata
 	Namespace *string `json:"namespace,omitempty"`
-	// Masked: \"••••••••\"
+	// Password is ALWAYS \"\" (BAR-11613): no value and no mask placeholder ever rides this field — the mask read as a credential was the BAR-11333 walk's 1045-forever failure. Where the real password lives is password_source below.
 	Password *string `json:"password,omitempty"`
+	// PasswordSource (BAR-11613) points at the Secret+key a client reads the real password from. Omitted when the row carries only the vault escrow pointer.
+	PasswordSource *ServicesDatabasePasswordSource `json:"password_source,omitempty"`
 	// 5432, 27017, 3306
 	Port *int32 `json:"port,omitempty"`
 	PrimaryHost *string `json:"primary_host,omitempty"`
@@ -424,6 +426,38 @@ func (o *ServicesDatabaseConnectionInfo) HasPassword() bool {
 // SetPassword gets a reference to the given string and assigns it to the Password field.
 func (o *ServicesDatabaseConnectionInfo) SetPassword(v string) {
 	o.Password = &v
+}
+
+// GetPasswordSource returns the PasswordSource field value if set, zero value otherwise.
+func (o *ServicesDatabaseConnectionInfo) GetPasswordSource() ServicesDatabasePasswordSource {
+	if o == nil || IsNil(o.PasswordSource) {
+		var ret ServicesDatabasePasswordSource
+		return ret
+	}
+	return *o.PasswordSource
+}
+
+// GetPasswordSourceOk returns a tuple with the PasswordSource field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ServicesDatabaseConnectionInfo) GetPasswordSourceOk() (*ServicesDatabasePasswordSource, bool) {
+	if o == nil || IsNil(o.PasswordSource) {
+		return nil, false
+	}
+	return o.PasswordSource, true
+}
+
+// HasPasswordSource returns a boolean if a field has been set.
+func (o *ServicesDatabaseConnectionInfo) HasPasswordSource() bool {
+	if o != nil && !IsNil(o.PasswordSource) {
+		return true
+	}
+
+	return false
+}
+
+// SetPasswordSource gets a reference to the given ServicesDatabasePasswordSource and assigns it to the PasswordSource field.
+func (o *ServicesDatabaseConnectionInfo) SetPasswordSource(v ServicesDatabasePasswordSource) {
+	o.PasswordSource = &v
 }
 
 // GetPort returns the Port field value if set, zero value otherwise.
@@ -884,6 +918,9 @@ func (o ServicesDatabaseConnectionInfo) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.Password) {
 		toSerialize["password"] = o.Password
+	}
+	if !IsNil(o.PasswordSource) {
+		toSerialize["password_source"] = o.PasswordSource
 	}
 	if !IsNil(o.Port) {
 		toSerialize["port"] = o.Port

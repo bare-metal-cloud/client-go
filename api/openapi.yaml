@@ -53501,38 +53501,39 @@ components:
       type: object
     services.DatabaseConnectionInfo:
       example:
-        replica_hosts:
-        - replica_hosts
-        - replica_hosts
         connection_strings:
           key: connection_strings
-        database_name: database_name
-        public_host: public_host
         probe_line: probe_line
         allowed_addresses_phrase: allowed_addresses_phrase
         public_port: 6
-        service_endpoint: service_endpoint
         probe_checked_at: probe_checked_at
-        probe_tls: probe_tls
         probe_status: probe_status
         password: password
         secret_name: secret_name
-        exposure: exposure
         primary_host: primary_host
-        port: 0
         probe_reason: probe_reason
+        ha_enabled: true
+        host: host
+        allowed_addresses:
+        - allowed_addresses
+        - allowed_addresses
+        replica_hosts:
+        - replica_hosts
+        - replica_hosts
+        database_name: database_name
+        public_host: public_host
+        service_endpoint: service_endpoint
+        probe_tls: probe_tls
+        exposure: exposure
+        port: 0
         binding_env:
         - coordinate: coordinate
           env: env
         - coordinate: coordinate
           env: env
         exposure_note: exposure_note
-        ha_enabled: true
-        host: host
         namespace: namespace
-        allowed_addresses:
-        - allowed_addresses
-        - allowed_addresses
+        password_source: "{}"
         username: username
       properties:
         allowed_addresses:
@@ -53589,8 +53590,20 @@ components:
           description: Metadata
           type: string
         password:
-          description: "Masked: \"••••••••\""
+          description: |-
+            Password is ALWAYS "" (BAR-11613): no value and no mask placeholder
+            ever rides this field — the mask read as a credential was the
+            BAR-11333 walk's 1045-forever failure. Where the real password
+            lives is password_source below.
           type: string
+        password_source:
+          allOf:
+          - $ref: '#/components/schemas/services.DatabasePasswordSource'
+          description: |-
+            PasswordSource (BAR-11613) points at the Secret+key a client reads
+            the real password from. Omitted when the row carries only the
+            vault escrow pointer.
+          type: object
         port:
           description: "5432, 27017, 3306"
           type: integer
@@ -53628,6 +53641,18 @@ components:
         service_endpoint:
           type: string
         username:
+          type: string
+      type: object
+    services.DatabasePasswordSource:
+      properties:
+        key:
+          type: string
+        kind:
+          description: always "secret"
+          type: string
+        name:
+          type: string
+        namespace:
           type: string
       type: object
     services.ImpactAction:
