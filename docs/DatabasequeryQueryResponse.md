@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **Message** | Pointer to **string** |  | [optional] 
 **Outcome** | Pointer to [**DatabasequeryOutcome**](DatabasequeryOutcome.md) |  | [optional] 
 **RowCount** | Pointer to **int32** |  | [optional] 
-**Rows** | Pointer to **[][]map[string]interface{}** |  | [optional] 
+**Rows** | Pointer to **[][]interface{}** |  | [optional] 
 **Truncated** | Pointer to **bool** |  | [optional] 
 **TruncatedBy** | Pointer to **string** |  | [optional] 
 
@@ -159,20 +159,20 @@ HasRowCount returns a boolean if a field has been set.
 
 ### GetRows
 
-`func (o *DatabasequeryQueryResponse) GetRows() [][]map[string]interface{}`
+`func (o *DatabasequeryQueryResponse) GetRows() [][]interface{}`
 
 GetRows returns the Rows field if non-nil, zero value otherwise.
 
 ### GetRowsOk
 
-`func (o *DatabasequeryQueryResponse) GetRowsOk() (*[][]map[string]interface{}, bool)`
+`func (o *DatabasequeryQueryResponse) GetRowsOk() (*[][]interface{}, bool)`
 
 GetRowsOk returns a tuple with the Rows field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetRows
 
-`func (o *DatabasequeryQueryResponse) SetRows(v [][]map[string]interface{})`
+`func (o *DatabasequeryQueryResponse) SetRows(v [][]interface{})`
 
 SetRows sets Rows field to given value.
 

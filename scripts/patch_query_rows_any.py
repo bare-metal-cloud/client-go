@@ -28,6 +28,11 @@ Failure modes are loud on purpose:
 
 Handtest coverage: handtest/databases_pat_query_job_test.go pins a scalar
 query cell end to end (red without this patch: decode error; green with).
+
+The model doc (docs/DatabasequeryQueryResponse.md) is regenerated from the
+same spec on every run and renders the same type in its markdown table, so
+the script rewrites both the .go model and that one doc cell. Either going
+missing or already carrying a different type fails loudly (exit 1).
 """
 
 import pathlib
@@ -35,35 +40,61 @@ import sys
 
 UNPATCHED = "[][]map[string]interface{}"
 PATCHED = "[][]interface{}"
+# The generated model doc (docs/DatabasequeryQueryResponse.md) renders the
+# same type in its markdown table cell AND in the GetRows/GetRowsOk/SetRows
+# signature lines the generator emits below the table. The model rewrite
+# alone leaves the published doc contradicting the type this patch ships,
+# on every regeneration — rewrite both or neither.
+DOC_UNPATCHED = "[][]map[string]interface{}"
+DOC_PATCHED = "[][]interface{}"
 
 
-def main() -> int:
-    if len(sys.argv) != 2:
-        print("usage: patch_query_rows_any.py <model_databasequery_query_response.go>", file=sys.stderr)
-        return 2
-    path = pathlib.Path(sys.argv[1])
+def patch_file(path: pathlib.Path, unpatched: str, patched: str, drift_hint: str) -> int:
     try:
         text = path.read_text()
     except FileNotFoundError:
         print(f"patch_query_rows_any: {path}: not found (regen layout changed?)", file=sys.stderr)
         return 1
 
-    if UNPATCHED not in text:
-        if PATCHED in text:
-            print(f"patch_query_rows_any: {path.name}: already [][]interface{{}} (no-op)")
-            return 0
+    if unpatched in text:
+        count = text.count(unpatched)
+        path.write_text(text.replace(unpatched, patched))
+        print(f"patch_query_rows_any: {path.name}: {count}x {unpatched} -> {patched}")
+        return 0
+
+    if patched in text:
+        print(f"patch_query_rows_any: {path.name}: already {patched} (no-op)")
+        return 0
+
+    print(
+        f"patch_query_rows_any: {path.name}: neither {unpatched} nor {patched} found — "
+        f"{drift_hint}; re-cut this patch",
+        file=sys.stderr,
+    )
+    return 1
+
+
+def main() -> int:
+    if len(sys.argv) != 3:
         print(
-            f"patch_query_rows_any: {path.name}: neither {UNPATCHED} nor {PATCHED} found — "
-            "the generator's model for the query response changed; re-cut this patch",
+            "usage: patch_query_rows_any.py <model_databasequery_query_response.go> "
+            "<docs/DatabasequeryQueryResponse.md>",
             file=sys.stderr,
         )
-        return 1
-
-    count = text.count(UNPATCHED)
-    text = text.replace(UNPATCHED, PATCHED)
-    path.write_text(text)
-    print(f"patch_query_rows_any: {path.name}: {count}x {UNPATCHED} -> {PATCHED}")
-    return 0
+        return 2
+    rc_model = patch_file(
+        pathlib.Path(sys.argv[1]),
+        UNPATCHED,
+        PATCHED,
+        "the generator's model for the query response changed",
+    )
+    rc_doc = patch_file(
+        pathlib.Path(sys.argv[2]),
+        DOC_UNPATCHED,
+        DOC_PATCHED,
+        "the generated docs table for the query response changed",
+    )
+    return rc_model or rc_doc
 
 
 if __name__ == "__main__":
