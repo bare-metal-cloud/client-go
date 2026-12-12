@@ -4,6 +4,8 @@ Written for the product owner and customers.
 
 ## Unreleased
 
+- The database connection read no longer carries a password at all: `Password` is always `""` (it used to hold a row of dots that looked like a password; customers read it as a real credential and lost hours to logins refused with MySQL error 1045), and the new `PasswordSource` object names where the real one lives — the Secret and the key inside it that actually authenticates (`{kind, name, key, namespace}`). Try it: when `ServicesDatabaseConnectionInfo.PasswordSource` is not nil, read its `Name` and `Key`, then fetch that Secret from the database's namespace — `Password` itself never carries a value again.
+
 ## v0.2.22 (2026-12-12)
 
 - A database query's result cells decode whatever the server returned, including plain values like `SELECT 1`. Try it: `qr, _, _ := client.DatabasesAPI.PostServicesDatabasesIdQuery(ctx, "42").Request(*bmc.NewHandlersDatabaseQueryRequest("SELECT 1")).Execute()`, then read `qr.Rows[0][0]` — a number (a `float64`; compare with `float64(1)`).

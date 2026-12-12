@@ -797,6 +797,7 @@ docs/ServicesCatalogListResult.md
 docs/ServicesClusterLatencyDashboard.md
 docs/ServicesConsequence.md
 docs/ServicesDatabaseConnectionInfo.md
+docs/ServicesDatabasePasswordSource.md
 docs/ServicesImpactAction.md
 docs/ServicesImpactResponse.md
 docs/ServicesImpactSubject.md
@@ -1484,6 +1485,7 @@ model_services_catalog_list_result.go
 model_services_cluster_latency_dashboard.go
 model_services_consequence.go
 model_services_database_connection_info.go
+model_services_database_password_source.go
 model_services_impact_action.go
 model_services_impact_response.go
 model_services_impact_subject.go

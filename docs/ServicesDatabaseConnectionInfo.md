@@ -14,7 +14,8 @@ Name | Type | Description | Notes
 **HaEnabled** | Pointer to **bool** | HA info (if enabled) | [optional] 
 **Host** | Pointer to **string** | Internal K8s service DNS | [optional] 
 **Namespace** | Pointer to **string** | Metadata | [optional] 
-**Password** | Pointer to **string** | Masked: \&quot;••••••••\&quot; | [optional] 
+**Password** | Pointer to **string** | Password is ALWAYS \&quot;\&quot; (BAR-11613): no value and no mask placeholder ever rides this field — the mask read as a credential was the BAR-11333 walk&#39;s 1045-forever failure. Where the real password lives is password_source below. | [optional] 
+**PasswordSource** | Pointer to [**ServicesDatabasePasswordSource**](ServicesDatabasePasswordSource.md) | PasswordSource (BAR-11613) points at the Secret+key a client reads the real password from. Omitted when the row carries only the vault escrow pointer. | [optional] 
 **Port** | Pointer to **int32** | 5432, 27017, 3306 | [optional] 
 **PrimaryHost** | Pointer to **string** |  | [optional] 
 **ProbeCheckedAt** | Pointer to **string** |  | [optional] 
@@ -322,6 +323,31 @@ SetPassword sets Password field to given value.
 `func (o *ServicesDatabaseConnectionInfo) HasPassword() bool`
 
 HasPassword returns a boolean if a field has been set.
+
+### GetPasswordSource
+
+`func (o *ServicesDatabaseConnectionInfo) GetPasswordSource() ServicesDatabasePasswordSource`
+
+GetPasswordSource returns the PasswordSource field if non-nil, zero value otherwise.
+
+### GetPasswordSourceOk
+
+`func (o *ServicesDatabaseConnectionInfo) GetPasswordSourceOk() (*ServicesDatabasePasswordSource, bool)`
+
+GetPasswordSourceOk returns a tuple with the PasswordSource field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPasswordSource
+
+`func (o *ServicesDatabaseConnectionInfo) SetPasswordSource(v ServicesDatabasePasswordSource)`
+
+SetPasswordSource sets PasswordSource field to given value.
+
+### HasPasswordSource
+
+`func (o *ServicesDatabaseConnectionInfo) HasPasswordSource() bool`
+
+HasPasswordSource returns a boolean if a field has been set.
 
 ### GetPort
 
