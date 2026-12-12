@@ -25,7 +25,7 @@ type DatabasequeryQueryResponse struct {
 	Message *string `json:"message,omitempty"`
 	Outcome *DatabasequeryOutcome `json:"outcome,omitempty"`
 	RowCount *int32 `json:"rowCount,omitempty"`
-	Rows [][]map[string]interface{} `json:"rows,omitempty"`
+	Rows [][]interface{} `json:"rows,omitempty"`
 	Truncated *bool `json:"truncated,omitempty"`
 	TruncatedBy *string `json:"truncatedBy,omitempty"`
 }
@@ -208,9 +208,9 @@ func (o *DatabasequeryQueryResponse) SetRowCount(v int32) {
 }
 
 // GetRows returns the Rows field value if set, zero value otherwise.
-func (o *DatabasequeryQueryResponse) GetRows() [][]map[string]interface{} {
+func (o *DatabasequeryQueryResponse) GetRows() [][]interface{} {
 	if o == nil || IsNil(o.Rows) {
-		var ret [][]map[string]interface{}
+		var ret [][]interface{}
 		return ret
 	}
 	return o.Rows
@@ -218,7 +218,7 @@ func (o *DatabasequeryQueryResponse) GetRows() [][]map[string]interface{} {
 
 // GetRowsOk returns a tuple with the Rows field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *DatabasequeryQueryResponse) GetRowsOk() ([][]map[string]interface{}, bool) {
+func (o *DatabasequeryQueryResponse) GetRowsOk() ([][]interface{}, bool) {
 	if o == nil || IsNil(o.Rows) {
 		return nil, false
 	}
@@ -234,8 +234,8 @@ func (o *DatabasequeryQueryResponse) HasRows() bool {
 	return false
 }
 
-// SetRows gets a reference to the given [][]map[string]interface{} and assigns it to the Rows field.
-func (o *DatabasequeryQueryResponse) SetRows(v [][]map[string]interface{}) {
+// SetRows gets a reference to the given [][]interface{} and assigns it to the Rows field.
+func (o *DatabasequeryQueryResponse) SetRows(v [][]interface{}) {
 	o.Rows = v
 }
 
