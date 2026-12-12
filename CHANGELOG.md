@@ -4,6 +4,8 @@ Written for the product owner and customers.
 
 ## Unreleased
 
+## v0.2.22 (2026-12-12)
+
 - A database query's result cells decode whatever the server returned, including plain values like `SELECT 1`. Try it: `qr, _, _ := client.DatabasesAPI.PostServicesDatabasesIdQuery(ctx, "42").Request(*bmc.NewHandlersDatabaseQueryRequest("SELECT 1")).Execute()`, then read `qr.Rows[0][0]` — a number (a `float64`; compare with `float64(1)`).
   For engineers: `rows` is now `[][]interface{}`, matching the API's own contract (the backend answers `[][]any`); the generated type demanded objects, so the simplest query failed to decode. `GetRows()` changes its return type, so code written against v0.2.21's map type must change.
 
