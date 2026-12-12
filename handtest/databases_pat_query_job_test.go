@@ -4,7 +4,9 @@ package handtest
 // regen contract against a later regeneration that would silently undo it
 // (check-regen.py compares operations, not types or auth wiring):
 //   1. a PAT on the context reaches the database query route as a Bearer
-//      header, and the query body is the typed HandlersDatabaseQueryRequest;
+//      header, the query body is the typed HandlersDatabaseQueryRequest, and
+//      the reply's SCALAR cells (rows:[[1]]) decode (Rows [][]interface{},
+//      BAR-11468; the generator's [][]map[string]interface{} could not);
 //   2. create / get / delete (one op of each verb) send the Bearer header,
 //      so BearerAuth on all 48 /services/databases ops is not decorative;
 //   3. no token on the context: no Authorization header is invented;
@@ -51,10 +53,15 @@ func patCtx(token string) context.Context {
 	})
 }
 
-// 1. A personal access token on the context reaches the database query route as a Bearer header.
+// 1. A personal access token on the context reaches the database query route
+//    as a Bearer header. The stubbed reply carries a SCALAR cell (rows:[[1]],
+//    what SELECT 1 returns): the pre-BAR-11468 type
+//    [][]map[string]interface{} could not decode that (the BAR-11151 proof
+//    died on it), so this pins Rows as [][]interface{} against a later
+//    regeneration silently undoing the patch script.
 func TestDatabaseQuerySendsBearerAndTypedBody(t *testing.T) {
-	srv, s := patStub(t, `{"columns":["a"],"rows":[[{"v":1}]]}`)
-	_, _, err := patClient(srv.URL).DatabasesAPI.PostServicesDatabasesIdQuery(patCtx("pat_test"), "42").
+	srv, s := patStub(t, `{"columns":["a"],"rows":[[1]],"row_count":1,"outcome":"ok"}`)
+	qr, _, err := patClient(srv.URL).DatabasesAPI.PostServicesDatabasesIdQuery(patCtx("pat_test"), "42").
 		Request(*openapiclient.NewHandlersDatabaseQueryRequest("SELECT 1")).Execute()
 	if err != nil {
 		t.Fatalf("query: %v", err)
@@ -68,6 +75,10 @@ func TestDatabaseQuerySendsBearerAndTypedBody(t *testing.T) {
 	var got map[string]interface{}
 	if err := json.Unmarshal([]byte(s.body), &got); err != nil || got["sql"] != "SELECT 1" || len(got) != 1 {
 		t.Errorf("body = %q, want {\"sql\":\"SELECT 1\"}", s.body)
+	}
+	// scalar cell: the wire is rows:[[1]] (backend Rows [][]any), the SDK type must decode it
+	if len(qr.Rows) != 1 || len(qr.Rows[0]) != 1 || qr.Rows[0][0] != float64(1) {
+		t.Errorf("rows = %#v, want [[1]]", qr.Rows)
 	}
 }
 

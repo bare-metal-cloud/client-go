@@ -82,6 +82,14 @@ python3 scripts/patch_error_message.py client.go
 # silently.
 python3 scripts/patch_undocumented_error_status.py api_*.go --client client.go
 
+# BAR-11468: swag writes the query response's [][]any cells as an empty
+# items schema, and the generator (Swagger 2.0 input) turns that into
+# [][]map[string]interface{} — scalar cells (SELECT 1) then fail to decode.
+# Rewrite the one type after every regeneration, in the model AND in the
+# regenerated docs table cell; the script fails loudly if the generator's
+# model or doc layout changes.
+python3 scripts/patch_query_rows_any.py model_databasequery_query_response.go docs/DatabasequeryQueryResponse.md
+
 # Generated tests import testify; keep the module graph honest.
 go mod tidy
 
