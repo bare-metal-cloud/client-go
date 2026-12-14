@@ -5,7 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **DatabaseId** | Pointer to **int32** | DatabaseID echoes the service the backup was asked for. | [optional] 
-**JobId** | Pointer to **string** | JobID is the on-demand backup&#39;s job reference (the same id the job-updates WebSocket streams progress under). | [optional] 
+**JobId** | Pointer to **string** | JobID is the on-demand backup&#39;s job reference — the id GET /jobs/:job_id answers under, minted in the caller&#39;s org/project. | [optional] 
 **Message** | Pointer to **string** | Message is the enqueue confirmation for the customer. | [optional] 
 
 ## Methods

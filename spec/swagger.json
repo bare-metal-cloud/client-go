@@ -52216,7 +52216,7 @@
           "type": "integer"
         },
         "job_id": {
-          "description": "JobID is the on-demand backup's job reference (the same id the\njob-updates WebSocket streams progress under).",
+          "description": "JobID is the on-demand backup's job reference \u2014 the id GET\n/jobs/:job_id answers under, minted in the caller's org/project.",
           "type": "string"
         },
         "message": {
@@ -52247,7 +52247,7 @@
           "type": "boolean"
         },
         "size_bytes": {
-          "description": "SizeBytes carries format:\"int64\": without it the spec says bare\n\"integer\" and the generated SDK model decodes it into an int32 \u2014\nany archive over 2 GiB breaks the whole list call (BAR-12266).",
+          "description": "SizeBytes is the archive's size in bytes.",
           "type": "integer",
           "format": "int64"
         },

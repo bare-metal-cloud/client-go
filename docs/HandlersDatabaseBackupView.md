@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **Kind** | Pointer to **string** | Kind is the backup kind in the customer&#39;s vocabulary: scheduled, pre-upgrade, post-upgrade, on-demand. The ledger stores the engine&#39;s reason tag; \&quot;manual\&quot; renders as on-demand. | [optional] 
 **ObjectKey** | Pointer to **string** |  | [optional] 
 **Restorable** | Pointer to **bool** | Restorable is the ledger&#39;s PRESENCE law (review r1 nit): the purge deletes the ledger row when the archive leaves storage, so an entry PRESENT here means the archive exists at the install&#39;s configured destination and is restorable by the restore door — restorable tracks presence, not an independent probe. | [optional] 
-**SizeBytes** | Pointer to **int64** | SizeBytes carries format:\&quot;int64\&quot;: without it the spec says bare \&quot;integer\&quot; and the generated SDK model decodes it into an int32 — any archive over 2 GiB breaks the whole list call (BAR-12266). | [optional] 
+**SizeBytes** | Pointer to **int64** | SizeBytes is the archive&#39;s size in bytes. | [optional] 
 **TakenAt** | Pointer to **string** | TakenAt is the backup&#39;s park stamp (its created-at). | [optional] 
 **VerifiedAt** | Pointer to **string** | VerifiedAt is when a restore or verification last exercised this archive (nil until the first exercise). | [optional] 
 **Version** | Pointer to **string** | Version is the install version the archive belongs to (empty for rows recorded before the fact existed). | [optional] 

@@ -22,7 +22,7 @@ var _ MappedNullable = &HandlersDatabaseBackupStartedResponse{}
 type HandlersDatabaseBackupStartedResponse struct {
 	// DatabaseID echoes the service the backup was asked for.
 	DatabaseId *int32 `json:"database_id,omitempty"`
-	// JobID is the on-demand backup's job reference (the same id the job-updates WebSocket streams progress under).
+	// JobID is the on-demand backup's job reference — the id GET /jobs/:job_id answers under, minted in the caller's org/project.
 	JobId *string `json:"job_id,omitempty"`
 	// Message is the enqueue confirmation for the customer.
 	Message *string `json:"message,omitempty"`

@@ -46510,8 +46510,8 @@ components:
           type: integer
         job_id:
           description: |-
-            JobID is the on-demand backup's job reference (the same id the
-            job-updates WebSocket streams progress under).
+            JobID is the on-demand backup's job reference — the id GET
+            /jobs/:job_id answers under, minted in the caller's org/project.
           type: string
         message:
           description: Message is the enqueue confirmation for the customer.
@@ -46553,10 +46553,7 @@ components:
             tracks presence, not an independent probe.
           type: boolean
         size_bytes:
-          description: |-
-            SizeBytes carries format:"int64": without it the spec says bare
-            "integer" and the generated SDK model decodes it into an int32 —
-            any archive over 2 GiB breaks the whole list call (BAR-12266).
+          description: SizeBytes is the archive's size in bytes.
           format: int64
           type: integer
         taken_at:

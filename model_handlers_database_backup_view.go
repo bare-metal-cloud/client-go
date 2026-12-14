@@ -28,7 +28,7 @@ type HandlersDatabaseBackupView struct {
 	ObjectKey *string `json:"object_key,omitempty"`
 	// Restorable is the ledger's PRESENCE law (review r1 nit): the purge deletes the ledger row when the archive leaves storage, so an entry PRESENT here means the archive exists at the install's configured destination and is restorable by the restore door — restorable tracks presence, not an independent probe.
 	Restorable *bool `json:"restorable,omitempty"`
-	// SizeBytes carries format:\"int64\": without it the spec says bare \"integer\" and the generated SDK model decodes it into an int32 — any archive over 2 GiB breaks the whole list call (BAR-12266).
+	// SizeBytes is the archive's size in bytes.
 	SizeBytes *int64 `json:"size_bytes,omitempty"`
 	// TakenAt is the backup's park stamp (its created-at).
 	TakenAt *string `json:"taken_at,omitempty"`
