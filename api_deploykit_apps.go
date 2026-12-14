@@ -340,9 +340,10 @@ instead of the lie of absence — when that task archived.
 	/*
 	GetClustersIdAppsInstallVerifyDb Verify an install component's database answers
 
-	Read-only proof: one SELECT 1 exec'd inside the component's pod
-through the agent tunnel (the engine probe's transport).
-Returns the psql outcome (stdout/stderr/exit code), the pod
+	Read-only proof: the bundle's declared probe (its query,
+per engine — postgres psql, mysql/mariadb CLI, redis-cli)
+exec'd inside the component's pod through the agent tunnel.
+Returns the probe outcome (stdout/stderr/exit code), the pod
 that answered, and the latency. Non-zero exit is a result —
 the database's own refusal — not a failed request.
 
@@ -3013,9 +3014,10 @@ func (r ApiGetClustersIdAppsInstallVerifyDbRequest) Execute() (*EngineportsVerif
 /*
 GetClustersIdAppsInstallVerifyDb Verify an install component's database answers
 
-Read-only proof: one SELECT 1 exec'd inside the component's pod
-through the agent tunnel (the engine probe's transport).
-Returns the psql outcome (stdout/stderr/exit code), the pod
+Read-only proof: the bundle's declared probe (its query,
+per engine — postgres psql, mysql/mariadb CLI, redis-cli)
+exec'd inside the component's pod through the agent tunnel.
+Returns the probe outcome (stdout/stderr/exit code), the pod
 that answered, and the latency. Non-zero exit is a result —
 the database's own refusal — not a failed request.
 

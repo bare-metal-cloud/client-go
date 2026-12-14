@@ -23,7 +23,7 @@ type HandlersGuardTokenRequest struct {
 	BinarySha256 *string `json:"binary_sha256,omitempty"`
 	ExpiryUnix *int32 `json:"expiry_unix,omitempty"`
 	FwdAddress *string `json:"fwd_address,omitempty"`
-	// The infra transport lanes' forward pin (BAR-9816, infra class only, required for StreamForward, refused for StreamScript — see models.OpToken.Validate): the kube API address the import path pins — the SAME address K8sClientFactory prefers for that topology (services/k8s_client_factory.go: imported clusters dial kubernetes.default.svc:443, created clusters localhost:6443; each has the other as its fallback, and a fallback dial pin-mismatches into a tokenless dispatch — the honest refusal — since one lane holds one pin). Stored verbatim; the relay consult re-checks it and the agent's gate enforces byte-equality.
+	// The infra transport lanes' forward pin (BAR-9816, infra class only, required for StreamForward, refused for StreamScript — see models.OpToken.Validate): the kube API address the import path pins — the SAME address K8sClientFactory prefers for the agent's transport (services/k8s_client_factory.go, BAR-11657: the target comes from the CONNECTED agent's transport hint, not the cluster row's origin — a VM agent on the host network dials localhost:6443 (created and imported+byov alike), an in-pod cluster agent dials kubernetes.default.svc:443; each has the other as its dial-closure fallback, and a fallback dial pin-mismatches into a tokenless dispatch — the honest refusal — since one lane holds one pin). Stored verbatim; the relay consult re-checks it and the agent's gate enforces byte-equality.
 	FwdNetwork *string `json:"fwd_network,omitempty"`
 	Kind *string `json:"kind,omitempty"`
 	MachineId *string `json:"machine_id,omitempty"`

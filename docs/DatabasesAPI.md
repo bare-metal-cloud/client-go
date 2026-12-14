@@ -16,14 +16,17 @@ Method | HTTP request | Description
 [**GetServicesDatabasesIdAdminGrants**](DatabasesAPI.md#GetServicesDatabasesIdAdminGrants) | **Get** /services/databases/{id}/admin/grants | See who can do what on a database service
 [**GetServicesDatabasesIdAdminParameters**](DatabasesAPI.md#GetServicesDatabasesIdAdminParameters) | **Get** /services/databases/{id}/admin/parameters | List the engine parameters on a database service
 [**GetServicesDatabasesIdAdminUsers**](DatabasesAPI.md#GetServicesDatabasesIdAdminUsers) | **Get** /services/databases/{id}/admin/users | List the users on a database service
+[**GetServicesDatabasesIdBackups**](DatabasesAPI.md#GetServicesDatabasesIdBackups) | **Get** /services/databases/{id}/backups | List a database&#39;s backups (deploykit engine)
 [**GetServicesDatabasesIdBindingEnv**](DatabasesAPI.md#GetServicesDatabasesIdBindingEnv) | **Get** /services/databases/{id}/binding-env | Get a database&#39;s app-binding env-var contract
 [**GetServicesDatabasesIdConnection**](DatabasesAPI.md#GetServicesDatabasesIdConnection) | **Get** /services/databases/{id}/connection | Get database connection info
 [**GetServicesDatabasesIdDashboard**](DatabasesAPI.md#GetServicesDatabasesIdDashboard) | **Get** /services/databases/{id}/dashboard | Get a database&#39;s Redis dashboard
 [**GetServicesDatabasesIdExportDumpJobDownload**](DatabasesAPI.md#GetServicesDatabasesIdExportDumpJobDownload) | **Get** /services/databases/{id}/export-dump/{job}/download | Download one completed database dump export
 [**GetServicesDatabasesIdExtensions**](DatabasesAPI.md#GetServicesDatabasesIdExtensions) | **Get** /services/databases/{id}/extensions | List the Postgres extensions installed on a database
+[**GetServicesDatabasesIdJobs**](DatabasesAPI.md#GetServicesDatabasesIdJobs) | **Get** /services/databases/{id}/jobs | List ONE database&#39;s dump jobs (export and import), newest first
 [**GetServicesDatabasesIdSchema**](DatabasesAPI.md#GetServicesDatabasesIdSchema) | **Get** /services/databases/{id}/schema | Browse a database&#39;s schema
 [**GetServicesDatabasesIdSchemaSchemaTablesTableColumns**](DatabasesAPI.md#GetServicesDatabasesIdSchemaSchemaTablesTableColumns) | **Get** /services/databases/{id}/schema/{schema}/tables/{table}/columns | Describe one relation: columns, indexes and constraints
 [**GetServicesDatabasesIdStatus**](DatabasesAPI.md#GetServicesDatabasesIdStatus) | **Get** /services/databases/{id}/status | Get database deployment status
+[**GetServicesDatabasesJobsJob**](DatabasesAPI.md#GetServicesDatabasesJobsJob) | **Get** /services/databases/jobs/{job} | Read ONE database dump job&#39;s state (export or import)
 [**PatchServicesDatabasesIdAdminGrantsGrantId**](DatabasesAPI.md#PatchServicesDatabasesIdAdminGrantsGrantId) | **Patch** /services/databases/{id}/admin/grants/{grantId} | Edit a member&#39;s grant
 [**PatchServicesDatabasesIdAdminUsersName**](DatabasesAPI.md#PatchServicesDatabasesIdAdminUsersName) | **Patch** /services/databases/{id}/admin/users/{name} | Edit a user&#39;s role
 [**PatchServicesDatabasesIdAllowedAddresses**](DatabasesAPI.md#PatchServicesDatabasesIdAllowedAddresses) | **Patch** /services/databases/{id}/allowed-addresses | Update a database&#39;s allowed addresses
@@ -35,6 +38,7 @@ Method | HTTP request | Description
 [**PostServicesDatabasesIdAdminParametersApplyRestart**](DatabasesAPI.md#PostServicesDatabasesIdAdminParametersApplyRestart) | **Post** /services/databases/{id}/admin/parameters/apply-restart | Apply the staged parameter changes and restart
 [**PostServicesDatabasesIdAdminUsers**](DatabasesAPI.md#PostServicesDatabasesIdAdminUsers) | **Post** /services/databases/{id}/admin/users | Create a user on a database service
 [**PostServicesDatabasesIdAdminUsersNameRevoke**](DatabasesAPI.md#PostServicesDatabasesIdAdminUsersNameRevoke) | **Post** /services/databases/{id}/admin/users/{name}/revoke | Revoke a user&#39;s login
+[**PostServicesDatabasesIdBackups**](DatabasesAPI.md#PostServicesDatabasesIdBackups) | **Post** /services/databases/{id}/backups | Trigger an on-demand backup of a database (deploykit engine)
 [**PostServicesDatabasesIdCheck**](DatabasesAPI.md#PostServicesDatabasesIdCheck) | **Post** /services/databases/{id}/check | Check database public reachability
 [**PostServicesDatabasesIdConnectionResetPassword**](DatabasesAPI.md#PostServicesDatabasesIdConnectionResetPassword) | **Post** /services/databases/{id}/connection/reset-password | Reset database password
 [**PostServicesDatabasesIdDeploy**](DatabasesAPI.md#PostServicesDatabasesIdDeploy) | **Post** /services/databases/{id}/deploy | Deploy a database (first deploy or re-deploy after error/stop)
@@ -42,12 +46,13 @@ Method | HTTP request | Description
 [**PostServicesDatabasesIdImportDump**](DatabasesAPI.md#PostServicesDatabasesIdImportDump) | **Post** /services/databases/{id}/import-dump | Import a customer dump file into ONE managed database
 [**PostServicesDatabasesIdQuery**](DatabasesAPI.md#PostServicesDatabasesIdQuery) | **Post** /services/databases/{id}/query | Run one read-only query on a database
 [**PostServicesDatabasesIdRecoverLane**](DatabasesAPI.md#PostServicesDatabasesIdRecoverLane) | **Post** /services/databases/{id}/recover-lane | Recover a stranded backup lane (admin)
+[**PostServicesDatabasesIdRepair**](DatabasesAPI.md#PostServicesDatabasesIdRepair) | **Post** /services/databases/{id}/repair | Repair a service parked at upgrade_failed
 [**PostServicesDatabasesIdRestart**](DatabasesAPI.md#PostServicesDatabasesIdRestart) | **Post** /services/databases/{id}/restart | Restart a database (graceful rolling restart)
 [**PostServicesDatabasesIdRestore**](DatabasesAPI.md#PostServicesDatabasesIdRestore) | **Post** /services/databases/{id}/restore | Restore a database from a backup archive (deploykit engine)
 [**PostServicesDatabasesIdRestoreDump**](DatabasesAPI.md#PostServicesDatabasesIdRestoreDump) | **Post** /services/databases/{id}/restore-dump | Restore ONE managed database from a raw dump file
 [**PostServicesDatabasesIdScaleResources**](DatabasesAPI.md#PostServicesDatabasesIdScaleResources) | **Post** /services/databases/{id}/scale-resources | Scale database CPU/memory resources
 [**PostServicesDatabasesIdScaleStorage**](DatabasesAPI.md#PostServicesDatabasesIdScaleStorage) | **Post** /services/databases/{id}/scale-storage | Scale database storage (increase only)
-[**PostServicesDatabasesIdStart**](DatabasesAPI.md#PostServicesDatabasesIdStart) | **Post** /services/databases/{id}/start | Start a stopped database (unhibernate the cluster)
+[**PostServicesDatabasesIdStart**](DatabasesAPI.md#PostServicesDatabasesIdStart) | **Post** /services/databases/{id}/start | Start a database (dispatches a gated re-deploy)
 [**PostServicesDatabasesIdStop**](DatabasesAPI.md#PostServicesDatabasesIdStop) | **Post** /services/databases/{id}/stop | Stop a database (hibernate the cluster, data kept)
 [**PostServicesDatabasesIdUpgrade**](DatabasesAPI.md#PostServicesDatabasesIdUpgrade) | **Post** /services/databases/{id}/upgrade | Upgrade a database (deploykit engine)
 [**PutServicesDatabasesIdAdminParametersName**](DatabasesAPI.md#PutServicesDatabasesIdAdminParametersName) | **Put** /services/databases/{id}/admin/parameters/{name} | Edit one engine parameter on a database service
@@ -883,6 +888,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## GetServicesDatabasesIdBackups
+
+> map[string]interface{} GetServicesDatabasesIdBackups(ctx, id).Execute()
+
+List a database's backups (deploykit engine)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := "id_example" // string | Database ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.GetServicesDatabasesIdBackups(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.GetServicesDatabasesIdBackups``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetServicesDatabasesIdBackups`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.GetServicesDatabasesIdBackups`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetServicesDatabasesIdBackupsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetServicesDatabasesIdBindingEnv
 
 > map[string]interface{} GetServicesDatabasesIdBindingEnv(ctx, id).Execute()
@@ -1236,6 +1311,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## GetServicesDatabasesIdJobs
+
+> map[string]interface{} GetServicesDatabasesIdJobs(ctx, id).Execute()
+
+List ONE database's dump jobs (export and import), newest first
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := "id_example" // string | Database ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.GetServicesDatabasesIdJobs(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.GetServicesDatabasesIdJobs``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetServicesDatabasesIdJobs`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.GetServicesDatabasesIdJobs`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetServicesDatabasesIdJobsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## GetServicesDatabasesIdSchema
 
 > map[string]interface{} GetServicesDatabasesIdSchema(ctx, id).Execute()
@@ -1437,6 +1582,76 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**HandlersDatabaseStatusResponse**](HandlersDatabaseStatusResponse.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetServicesDatabasesJobsJob
+
+> HandlersDatabaseDumpJobView GetServicesDatabasesJobsJob(ctx, job).Execute()
+
+Read ONE database dump job's state (export or import)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	job := "job_example" // string | Dump job ID (the 202 answer's job_id)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.GetServicesDatabasesJobsJob(context.Background(), job).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.GetServicesDatabasesJobsJob``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetServicesDatabasesJobsJob`: HandlersDatabaseDumpJobView
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.GetServicesDatabasesJobsJob`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**job** | **string** | Dump job ID (the 202 answer&#39;s job_id) | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetServicesDatabasesJobsJobRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**HandlersDatabaseDumpJobView**](HandlersDatabaseDumpJobView.md)
 
 ### Authorization
 
@@ -2235,6 +2450,76 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## PostServicesDatabasesIdBackups
+
+> map[string]interface{} PostServicesDatabasesIdBackups(ctx, id).Execute()
+
+Trigger an on-demand backup of a database (deploykit engine)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := "id_example" // string | Database ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.PostServicesDatabasesIdBackups(context.Background(), id).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.PostServicesDatabasesIdBackups``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostServicesDatabasesIdBackups`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.PostServicesDatabasesIdBackups`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostServicesDatabasesIdBackupsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## PostServicesDatabasesIdCheck
 
 > HandlersDatabaseExposureCheckResponse PostServicesDatabasesIdCheck(ctx, id).Execute()
@@ -2731,6 +3016,78 @@ Name | Type | Description  | Notes
 [[Back to README]](../README.md)
 
 
+## PostServicesDatabasesIdRepair
+
+> map[string]interface{} PostServicesDatabasesIdRepair(ctx, id).Request(request).Execute()
+
+Repair a service parked at upgrade_failed
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := "id_example" // string | Database ID
+	request := *openapiclient.NewHandlersRepairDatabaseRequest() // HandlersRepairDatabaseRequest | Explicit confirmation (confirm must be true)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.PostServicesDatabasesIdRepair(context.Background(), id).Request(request).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.PostServicesDatabasesIdRepair``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostServicesDatabasesIdRepair`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.PostServicesDatabasesIdRepair`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostServicesDatabasesIdRepairRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **request** | [**HandlersRepairDatabaseRequest**](HandlersRepairDatabaseRequest.md) | Explicit confirmation (confirm must be true) | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
 ## PostServicesDatabasesIdRestart
 
 > map[string]interface{} PostServicesDatabasesIdRestart(ctx, id).Request(request).Execute()
@@ -3091,7 +3448,7 @@ Name | Type | Description  | Notes
 
 > map[string]interface{} PostServicesDatabasesIdStart(ctx, id).Execute()
 
-Start a stopped database (unhibernate the cluster)
+Start a database (dispatches a gated re-deploy)
 
 ### Example
 

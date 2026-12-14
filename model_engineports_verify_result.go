@@ -22,7 +22,7 @@ var _ MappedNullable = &EngineportsVerifyResult{}
 type EngineportsVerifyResult struct {
 	Container *string `json:"container,omitempty"`
 	ExitCode *int32 `json:"exit_code,omitempty"`
-	// LatencyMS is the round trip's milliseconds — the exec's dispatch, the query, and the stream's assembly (the wire form; the handler serializes this struct verbatim).
+	// LatencyMS is the round trip's milliseconds — the exec's dispatch, the probe, and the stream's assembly (the wire form; the handler serializes this struct verbatim).
 	LatencyMs *int32 `json:"latency_ms,omitempty"`
 	Pod *string `json:"pod,omitempty"`
 	Selector *string `json:"selector,omitempty"`

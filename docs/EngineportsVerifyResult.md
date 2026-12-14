@@ -6,7 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Container** | Pointer to **string** |  | [optional] 
 **ExitCode** | Pointer to **int32** |  | [optional] 
-**LatencyMs** | Pointer to **int32** | LatencyMS is the round trip&#39;s milliseconds — the exec&#39;s dispatch, the query, and the stream&#39;s assembly (the wire form; the handler serializes this struct verbatim). | [optional] 
+**LatencyMs** | Pointer to **int32** | LatencyMS is the round trip&#39;s milliseconds — the exec&#39;s dispatch, the probe, and the stream&#39;s assembly (the wire form; the handler serializes this struct verbatim). | [optional] 
 **Pod** | Pointer to **string** |  | [optional] 
 **Selector** | Pointer to **string** |  | [optional] 
 **Stderr** | Pointer to **string** |  | [optional] 
