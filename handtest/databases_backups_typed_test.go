@@ -55,7 +55,7 @@ func TestBackupsListDecodesTypedView(t *testing.T) {
 		"digest":"sha256:abc",
 		"kind":"pre-upgrade",
 		"version":"16.3",
-		"size_bytes":1048576,
+		"size_bytes":3221225472,
 		"restorable":true}]}`)
 	client := patClient(srv.URL)
 
@@ -79,8 +79,12 @@ func TestBackupsListDecodesTypedView(t *testing.T) {
 	require.NotNil(t, row.VerifiedAt)
 	require.NotNil(t, row.Version)
 	require.Equal(t, "16.3", *row.Version)
+	// size_bytes is 3 GiB — over 2^31 on purpose: the model must carry it
+	// as int64 (the spec's format:"int64"), or the decode of the WHOLE list
+	// fails ("cannot unmarshal number 3221225472 ... of type int32",
+	// BAR-12266) and a customer cannot list a single backup.
 	require.NotNil(t, row.SizeBytes)
-	require.Equal(t, int32(1048576), *row.SizeBytes)
+	require.Equal(t, int64(3221225472), *row.SizeBytes)
 	require.NotNil(t, row.Restorable)
 	require.True(t, *row.Restorable)
 	require.NotNil(t, row.DestinationRef)

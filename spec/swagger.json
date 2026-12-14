@@ -52247,7 +52247,9 @@
           "type": "boolean"
         },
         "size_bytes": {
-          "type": "integer"
+          "description": "SizeBytes carries format:\"int64\": without it the spec says bare\n\"integer\" and the generated SDK model decodes it into an int32 \u2014\nany archive over 2 GiB breaks the whole list call (BAR-12266).",
+          "type": "integer",
+          "format": "int64"
         },
         "taken_at": {
           "description": "TakenAt is the backup's park stamp (its created-at).",

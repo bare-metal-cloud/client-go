@@ -46553,6 +46553,11 @@ components:
             tracks presence, not an independent probe.
           type: boolean
         size_bytes:
+          description: |-
+            SizeBytes carries format:"int64": without it the spec says bare
+            "integer" and the generated SDK model decodes it into an int32 —
+            any archive over 2 GiB breaks the whole list call (BAR-12266).
+          format: int64
           type: integer
         taken_at:
           description: TakenAt is the backup's park stamp (its created-at).

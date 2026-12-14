@@ -28,7 +28,8 @@ type HandlersDatabaseBackupView struct {
 	ObjectKey *string `json:"object_key,omitempty"`
 	// Restorable is the ledger's PRESENCE law (review r1 nit): the purge deletes the ledger row when the archive leaves storage, so an entry PRESENT here means the archive exists at the install's configured destination and is restorable by the restore door — restorable tracks presence, not an independent probe.
 	Restorable *bool `json:"restorable,omitempty"`
-	SizeBytes *int32 `json:"size_bytes,omitempty"`
+	// SizeBytes carries format:\"int64\": without it the spec says bare \"integer\" and the generated SDK model decodes it into an int32 — any archive over 2 GiB breaks the whole list call (BAR-12266).
+	SizeBytes *int64 `json:"size_bytes,omitempty"`
 	// TakenAt is the backup's park stamp (its created-at).
 	TakenAt *string `json:"taken_at,omitempty"`
 	// VerifiedAt is when a restore or verification last exercised this archive (nil until the first exercise).
@@ -215,9 +216,9 @@ func (o *HandlersDatabaseBackupView) SetRestorable(v bool) {
 }
 
 // GetSizeBytes returns the SizeBytes field value if set, zero value otherwise.
-func (o *HandlersDatabaseBackupView) GetSizeBytes() int32 {
+func (o *HandlersDatabaseBackupView) GetSizeBytes() int64 {
 	if o == nil || IsNil(o.SizeBytes) {
-		var ret int32
+		var ret int64
 		return ret
 	}
 	return *o.SizeBytes
@@ -225,7 +226,7 @@ func (o *HandlersDatabaseBackupView) GetSizeBytes() int32 {
 
 // GetSizeBytesOk returns a tuple with the SizeBytes field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *HandlersDatabaseBackupView) GetSizeBytesOk() (*int32, bool) {
+func (o *HandlersDatabaseBackupView) GetSizeBytesOk() (*int64, bool) {
 	if o == nil || IsNil(o.SizeBytes) {
 		return nil, false
 	}
@@ -241,8 +242,8 @@ func (o *HandlersDatabaseBackupView) HasSizeBytes() bool {
 	return false
 }
 
-// SetSizeBytes gets a reference to the given int32 and assigns it to the SizeBytes field.
-func (o *HandlersDatabaseBackupView) SetSizeBytes(v int32) {
+// SetSizeBytes gets a reference to the given int64 and assigns it to the SizeBytes field.
+func (o *HandlersDatabaseBackupView) SetSizeBytes(v int64) {
 	o.SizeBytes = &v
 }
 
