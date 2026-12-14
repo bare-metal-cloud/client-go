@@ -1192,6 +1192,50 @@ paths:
       tags:
       - agent-service
       x-codegen-request-body-name: request
+  /agent/guard-enrollment:
+    post:
+      description: |-
+        The console panels that compose a guard-bearing VM install or re-enroll
+        command report the derived guard PUBLIC key; the server fingerprints it
+        server-side and records it on the org's vault key row — the column the
+        guard ask gate (strandForEnrolledOrg) reads to decide the org has a
+        mint path. Advisory to the command flow: a failure here never blocks
+        the composed command.
+      operationId: PostAgentGuard-enrollment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.guardEnrollmentRequest'
+        description: "The derived guard public key (base64-std, 32 bytes)"
+        required: true
+      responses:
+        "204":
+          content: {}
+          description: Recorded (or the org has no vault row — logged no-op)
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: malformed pubkey or no active organization
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: the record write failed
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Record a guard key enrollment
+      tags:
+      - virtual-machines
+      x-codegen-request-body-name: body
   /agent/install.sh:
     get:
       description: Returns a dynamically generated bash script for installing the
@@ -9932,9 +9976,10 @@ paths:
   /clusters/{id}/apps/{install}/verify-db:
     get:
       description: |-
-        Read-only proof: one SELECT 1 exec'd inside the component's pod
-        through the agent tunnel (the engine probe's transport).
-        Returns the psql outcome (stdout/stderr/exit code), the pod
+        Read-only proof: the bundle's declared probe (its query,
+        per engine — postgres psql, mysql/mariadb CLI, redis-cli)
+        exec'd inside the component's pod through the agent tunnel.
+        Returns the probe outcome (stdout/stderr/exit code), the pod
         that answered, and the latency. Non-zero exit is a result —
         the database's own refusal — not a failed request.
       operationId: GetClustersIdAppsInstallVerify-db
@@ -28271,6 +28316,54 @@ paths:
       tags:
       - databases
       x-codegen-request-body-name: request
+  /services/databases/jobs/{job}:
+    get:
+      description: |-
+        The dump job read (BAR-11367): answers one dump job's
+        state and result — pending/running (progress + current
+        step), failed (the typed failure_code beside the redacted
+        error_message), completed (the outcome: verb, destination
+        ref, object key, sha256, disclosure, bytes). Scoped to the
+        caller's org AND project and to the dump job types only;
+        a foreign org's job, an unknown id and a non-dump job type
+        answer the same 404. Extends the job-ledger read approach
+        (GET /api/v1/jobs/:job_id) into the databases family.
+      operationId: GetServicesDatabasesJobsJob
+      parameters:
+      - description: Dump job ID (the 202 answer's job_id)
+        in: path
+        name: job
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.databaseDumpJobView'
+          description: The dump job's state
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Foreign org, unknown id or non-dump job type (same words —\
+            \ no existence leak)"
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Read ONE database dump job's state (export or import)
+      tags:
+      - databases
   /services/databases/{id}:
     delete:
       operationId: DeleteServicesDatabasesId
@@ -28318,7 +28411,10 @@ paths:
                 additionalProperties: true
                 type: object
           description: "Cluster agent unreachable — teardown cannot run; row retained\
-            \ (error_code: cluster_agent_unreachable)"
+            \ (error_code: cluster_agent_unreachable); or the verb's dispatch was\
+            \ refused for want of an approved mandate while an infra request is pending\
+            \ on the cluster (error_code: guard_approval_needed) — approve it on the\
+            \ cluster's page"
         "503":
           content:
             '*/*':
@@ -29695,6 +29791,147 @@ paths:
       tags:
       - databases
       x-codegen-request-body-name: request
+  /services/databases/{id}/backups:
+    get:
+      description: |-
+        Lists every backup archive for a database deployed through the deploykit engine: when it was
+        taken, its kind (scheduled, pre-upgrade, post-upgrade, on-demand), the version it belongs to,
+        its size, and whether it can still be restored. A database with no backups answers an empty
+        list, not an error. Refuses legacy databases (409).
+      operationId: GetServicesDatabasesIdBackups
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.databaseBackupsListResponse'
+          description: The backups list (empty when the database has no backups)
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
+        "404":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "500":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: List a database's backups (deploykit engine)
+      tags:
+      - databases
+    post:
+      description: |-
+        Enqueues an on-demand backup — the same engine backup workflow the scheduled firings run.
+        Legal from running and stopped (a stopped dump is the safest shape); every other status
+        refuses (409). Legacy databases are refused (409). The completed archive appears in this
+        database's backups list.
+      operationId: PostServicesDatabasesIdBackups
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "202":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.databaseBackupStartedResponse'
+          description: Backup enqueued
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this database's project (error_code:\
+            \ tenant_list_forbidden)"
+        "404":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "500":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Trigger an on-demand backup of a database (deploykit engine)
+      tags:
+      - databases
   /services/databases/{id}/binding-env:
     get:
       description: "FR-L-4: the env-var NAMES an application bound to this database\
@@ -30529,6 +30766,59 @@ paths:
       tags:
       - databases
       x-codegen-request-body-name: body
+  /services/databases/{id}/jobs:
+    get:
+      description: |-
+        The by-database dump job read (BAR-11367): resolves the
+        path's database row (the family's own loader — legacy rows
+        refuse) and lists that database's dump export/import jobs
+        newest first (the ledger's resource_id carries the cluster
+        id the enqueuers mint — BAR-5140). Each entry is the same
+        view the by-id read answers. Scoped to the caller's org AND
+        project; capped at the last 50.
+      operationId: GetServicesDatabasesIdJobs
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "{\\\"jobs\\\": [...]}"
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Database not found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Legacy database row
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: "List ONE database's dump jobs (export and import), newest first"
+      tags:
+      - databases
   /services/databases/{id}/query:
     post:
       description: |-
@@ -30696,6 +30986,104 @@ paths:
       tags:
       - databases
       x-codegen-request-body-name: request
+  /services/databases/{id}/repair:
+    post:
+      description: |-
+        Proves the parked database answers with one read-only health
+        check (the install's declared probe through the agent
+        tunnel), then re-aligns the paperwork with what runs there:
+        the install record's upgrade_failed and the service row's
+        upgrade_failed CAS to running. The database's data is never
+        written; the failed change's history stays. Refusals: a
+        running service answers the 200 no-op (code repair_no_op);
+        another non-upgrade_failed status the 409 (code
+        repair_not_applicable) naming the status; an unhealthy
+        database the 409 carrying the probe's evidence and naming
+        restore; an install with no runnable probe — or one whose
+        probe's exit code cannot carry the verdict (redis:
+        redis-cli exits 0 on every reply) — the 409 (code
+        repair_no_probe); a record held by another verb, or a
+        legacy install, the 409; a probe transport failure the 502.
+        Requires the explicit confirm field.
+      operationId: PostServicesDatabasesIdRepair
+      parameters:
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              $ref: '#/components/schemas/handlers.RepairDatabaseRequest'
+        description: Explicit confirmation (confirm must be true)
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Aligned, or the typed no-op for a running service (code repair_no_op)"
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "500":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+        "502":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Gateway
+        "503":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Service Unavailable
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Repair a service parked at upgrade_failed
+      tags:
+      - databases
+      x-codegen-request-body-name: request
   /services/databases/{id}/restart:
     post:
       operationId: PostServicesDatabasesIdRestart
@@ -30742,7 +31130,10 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "The row is not running (error_code: database_not_running)"
+          description: "The row is not running (error_code: database_not_running);\
+            \ or the verb's dispatch was refused for want of an approved mandate while\
+            \ an infra request is pending on the cluster (error_code: guard_approval_needed)\
+            \ — approve it on the cluster's page"
         "503":
           content:
             '*/*':
@@ -30951,6 +31342,15 @@ paths:
                 type: object
           description: "Caller cannot access this database's project (error_code:\
             \ tenant_list_forbidden)"
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The verb's dispatch was refused for want of an approved mandate\
+            \ while an infra request is pending on the cluster (error_code: guard_approval_needed)\
+            \ — approve it on the cluster's page"
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -31012,7 +31412,10 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Conflict
+          description: "A storage expansion is already in progress (the previous expansion\
+            \ must finish first); or the verb's dispatch was refused for want of an\
+            \ approved mandate while an infra request is pending on the cluster (error_code:\
+            \ guard_approval_needed) — approve it on the cluster's page"
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -31193,21 +31596,23 @@ paths:
         schema:
           type: string
       responses:
-        "200":
-          content:
-            '*/*':
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
         "202":
           content:
             '*/*':
               schema:
                 additionalProperties: true
                 type: object
-          description: "An errored first create that never reached a stable revision\
-            \ re-deploys (BAR-11135): 202 with the deploy job id, row flips to provisioning"
+          description: "Start dispatches a database:deploy job (BAR-11333): 202 with\
+            \ the job id, row flips to provisioning; the row reads running only after\
+            \ the engine's probe verdict (members ONLINE + every provisioned user\
+            \ authenticating through the router) passes - never earlier"
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Cluster is not connected. Please ensure the agent is running.
         "403":
           content:
             '*/*':
@@ -31222,13 +31627,23 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "The database is running (error_code: database_running), or\
-            \ its install record is upgrade_failed (error_code: install_upgrade_failed\
-            \ — restore is the way out)"
+          description: "The database is running (error_code: database_running), the\
+            \ install is parked at upgrade_failed (error_code: install_upgrade_failed\
+            \ - restore is the way out), the cluster credential cannot apply operator\
+            \ CRDs, or the verb's dispatch was refused for want of an approved mandate\
+            \ while an infra request is pending on the cluster (error_code: guard_approval_needed)\
+            \ - approve it on the cluster's page"
+        "500":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Dispatch/enqueue failure - the row reverts to error
       security:
       - CookieAuth: []
       - BearerAuth: []
-      summary: Start a stopped database (unhibernate the cluster)
+      summary: Start a database (dispatches a gated re-deploy)
       tags:
       - databases
   /services/databases/{id}/status:
@@ -31334,6 +31749,15 @@ paths:
                 type: object
           description: "Caller cannot access this database's project (error_code:\
             \ tenant_list_forbidden)"
+        "409":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The verb's dispatch was refused for want of an approved mandate\
+            \ while an infra request is pending on the cluster (error_code: guard_approval_needed)\
+            \ — approve it on the cluster's page"
         "503":
           content:
             '*/*':
@@ -37834,7 +38258,7 @@ components:
         latency_ms:
           description: |-
             LatencyMS is the round trip's milliseconds — the exec's dispatch,
-            the query, and the stream's assembly (the wire form; the handler
+            the probe, and the stream's assembly (the wire form; the handler
             serializes this struct verbatim).
           type: integer
         pod:
@@ -39787,12 +40211,15 @@ components:
             The infra transport lanes' forward pin (BAR-9816, infra class only,
             required for StreamForward, refused for StreamScript — see
             models.OpToken.Validate): the kube API address the import path pins —
-            the SAME address K8sClientFactory prefers for that topology
-            (services/k8s_client_factory.go: imported clusters dial
-            kubernetes.default.svc:443, created clusters localhost:6443; each has
-            the other as its fallback, and a fallback dial pin-mismatches into a
-            tokenless dispatch — the honest refusal — since one lane holds one
-            pin). Stored verbatim; the relay consult re-checks it and the agent's
+            the SAME address K8sClientFactory prefers for the agent's transport
+            (services/k8s_client_factory.go, BAR-11657: the target comes from the
+            CONNECTED agent's transport hint, not the cluster row's origin — a VM
+            agent on the host network dials localhost:6443 (created and
+            imported+byov alike), an in-pod cluster agent dials
+            kubernetes.default.svc:443; each has the other as its dial-closure
+            fallback, and a fallback dial pin-mismatches into a tokenless
+            dispatch — the honest refusal — since one lane holds one pin).
+            Stored verbatim; the relay consult re-checks it and the agent's
             gate enforces byte-equality.
           type: string
         kind:
@@ -39921,6 +40348,8 @@ components:
         description:
           type: string
         name:
+          type: string
+        public_ip:
           type: string
         ssh_connection:
           $ref: '#/components/schemas/handlers.SSHConnectionRequest'
@@ -41154,6 +41583,11 @@ components:
           type: string
       required:
       - refresh_token
+      type: object
+    handlers.RepairDatabaseRequest:
+      properties:
+        confirm:
+          type: boolean
       type: object
     handlers.ResolveRequirementRequest:
       properties:
@@ -46065,6 +46499,105 @@ components:
         secret_type:
           type: string
       type: object
+    handlers.databaseBackupStartedResponse:
+      example:
+        database_id: 0
+        job_id: job_id
+        message: message
+      properties:
+        database_id:
+          description: DatabaseID echoes the service the backup was asked for.
+          type: integer
+        job_id:
+          description: |-
+            JobID is the on-demand backup's job reference (the same id the
+            job-updates WebSocket streams progress under).
+          type: string
+        message:
+          description: Message is the enqueue confirmation for the customer.
+          type: string
+      type: object
+    handlers.databaseBackupView:
+      example:
+        size_bytes: 0
+        destination_ref: destination_ref
+        object_key: object_key
+        taken_at: taken_at
+        verified_at: verified_at
+        kind: kind
+        digest: digest
+        restorable: true
+        version: version
+      properties:
+        destination_ref:
+          description: |-
+            DestinationRef/ObjectKey/Digest are the archive handle — the same
+            facts the restore door takes, so restore-by-name rides this list.
+          type: string
+        digest:
+          type: string
+        kind:
+          description: |-
+            Kind is the backup kind in the customer's vocabulary: scheduled,
+            pre-upgrade, post-upgrade, on-demand. The ledger stores the engine's
+            reason tag; "manual" renders as on-demand.
+          type: string
+        object_key:
+          type: string
+        restorable:
+          description: |-
+            Restorable is the ledger's PRESENCE law (review r1 nit): the purge
+            deletes the ledger row when the archive leaves storage, so an entry
+            PRESENT here means the archive exists at the install's configured
+            destination and is restorable by the restore door — restorable
+            tracks presence, not an independent probe.
+          type: boolean
+        size_bytes:
+          type: integer
+        taken_at:
+          description: TakenAt is the backup's park stamp (its created-at).
+          type: string
+        verified_at:
+          description: |-
+            VerifiedAt is when a restore or verification last exercised this
+            archive (nil until the first exercise).
+          type: string
+        version:
+          description: |-
+            Version is the install version the archive belongs to (empty for
+            rows recorded before the fact existed).
+          type: string
+      type: object
+    handlers.databaseBackupsListResponse:
+      example:
+        backups:
+        - size_bytes: 0
+          destination_ref: destination_ref
+          object_key: object_key
+          taken_at: taken_at
+          verified_at: verified_at
+          kind: kind
+          digest: digest
+          restorable: true
+          version: version
+        - size_bytes: 0
+          destination_ref: destination_ref
+          object_key: object_key
+          taken_at: taken_at
+          verified_at: verified_at
+          kind: kind
+          digest: digest
+          restorable: true
+          version: version
+      properties:
+        backups:
+          description: |-
+            Backups is the row list: an empty LIST when the database has no
+            backups (the empty law), never null.
+          items:
+            $ref: '#/components/schemas/handlers.databaseBackupView'
+          type: array
+      type: object
     handlers.databaseDashboardResponse:
       example:
         reason: reason
@@ -46094,6 +46627,59 @@ components:
         dashboard:
           $ref: '#/components/schemas/engineports.RedisDashboard'
         reason:
+          type: string
+      type: object
+    handlers.databaseDumpJobView:
+      example:
+        error_message: error_message
+        job_type: job_type
+        failure_code: failure_code
+        updated_at: updated_at
+        job_id: job_id
+        created_at: created_at
+        progress: 5
+        outcome:
+          digest_verified: true
+          disclosure:
+          - disclosure
+          - disclosure
+          destination_ref: destination_ref
+          object_key: object_key
+          sha256: sha256
+          bytes: 0
+          verdict:
+            disclosure: disclosure
+            per_table:
+            - expected: 6
+              restored: 1
+              table: table
+            - expected: 6
+              restored: 1
+              table: table
+            compared: true
+          verb: verb
+        current_step: current_step
+        status: status
+      properties:
+        created_at:
+          type: string
+        current_step:
+          type: string
+        error_message:
+          type: string
+        failure_code:
+          type: string
+        job_id:
+          type: string
+        job_type:
+          type: string
+        outcome:
+          $ref: '#/components/schemas/handlers.dumpJobOutcomeView'
+        progress:
+          type: integer
+        status:
+          type: string
+        updated_at:
           type: string
       type: object
     handlers.databaseExposureCheckResponse:
@@ -46918,12 +47504,87 @@ components:
         token:
           type: string
       type: object
+    handlers.dumpCompletenessTableCountView:
+      example:
+        expected: 6
+        restored: 1
+        table: table
+      properties:
+        expected:
+          type: integer
+        restored:
+          type: integer
+        table:
+          type: string
+      type: object
+    handlers.dumpCompletenessVerdictView:
+      example:
+        disclosure: disclosure
+        per_table:
+        - expected: 6
+          restored: 1
+          table: table
+        - expected: 6
+          restored: 1
+          table: table
+        compared: true
+      properties:
+        compared:
+          type: boolean
+        disclosure:
+          type: string
+        per_table:
+          items:
+            $ref: '#/components/schemas/handlers.dumpCompletenessTableCountView'
+          type: array
+      type: object
     handlers.dumpExportRequest:
       properties:
         destination_ref:
           type: string
         object_key:
           type: string
+      type: object
+    handlers.dumpJobOutcomeView:
+      example:
+        digest_verified: true
+        disclosure:
+        - disclosure
+        - disclosure
+        destination_ref: destination_ref
+        object_key: object_key
+        sha256: sha256
+        bytes: 0
+        verdict:
+          disclosure: disclosure
+          per_table:
+          - expected: 6
+            restored: 1
+            table: table
+          - expected: 6
+            restored: 1
+            table: table
+          compared: true
+        verb: verb
+      properties:
+        bytes:
+          type: integer
+        destination_ref:
+          type: string
+        digest_verified:
+          type: boolean
+        disclosure:
+          items:
+            type: string
+          type: array
+        object_key:
+          type: string
+        sha256:
+          type: string
+        verb:
+          type: string
+        verdict:
+          $ref: '#/components/schemas/handlers.dumpCompletenessVerdictView'
       type: object
     handlers.dumpRestoreRequest:
       properties:
@@ -47376,6 +48037,11 @@ components:
         status:
           type: string
         updated_at:
+          type: string
+      type: object
+    handlers.guardEnrollmentRequest:
+      properties:
+        guardPubkey:
           type: string
       type: object
     handlers.installBlueprintSelection:

@@ -20,6 +20,7 @@ Method | HTTP request | Description
 [**GetVirtualMachinesJobs**](VirtualMachinesAPI.md#GetVirtualMachinesJobs) | **Get** /virtual-machines/jobs | List VM operations
 [**GetVirtualMachinesJobsId**](VirtualMachinesAPI.md#GetVirtualMachinesJobsId) | **Get** /virtual-machines/jobs/{id} | Get VM operation
 [**GetVmsIdInstallStatus**](VirtualMachinesAPI.md#GetVmsIdInstallStatus) | **Get** /vms/{id}/install-status | Get the agent install status of a VM
+[**PostAgentGuardEnrollment**](VirtualMachinesAPI.md#PostAgentGuardEnrollment) | **Post** /agent/guard-enrollment | Record a guard key enrollment
 [**PostCloudProvidersAzureProvision**](VirtualMachinesAPI.md#PostCloudProvidersAzureProvision) | **Post** /cloud-providers/azure/provision | Provision an Azure VM
 [**PostVirtualMachines**](VirtualMachinesAPI.md#PostVirtualMachines) | **Post** /virtual-machines | Create a virtual machine
 [**PostVirtualMachinesIdAddressChangeExecute**](VirtualMachinesAPI.md#PostVirtualMachinesIdAddressChangeExecute) | **Post** /virtual-machines/{id}/address-change/execute | Confirm the machine&#39;s address change and act per custody
@@ -1131,6 +1132,70 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostAgentGuardEnrollment
+
+> PostAgentGuardEnrollment(ctx).Body(body).Execute()
+
+Record a guard key enrollment
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	body := *openapiclient.NewHandlersGuardEnrollmentRequest() // HandlersGuardEnrollmentRequest | The derived guard public key (base64-std, 32 bytes)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.VirtualMachinesAPI.PostAgentGuardEnrollment(context.Background()).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `VirtualMachinesAPI.PostAgentGuardEnrollment``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostAgentGuardEnrollmentRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **body** | [**HandlersGuardEnrollmentRequest**](HandlersGuardEnrollmentRequest.md) | The derived guard public key (base64-std, 32 bytes) | 
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

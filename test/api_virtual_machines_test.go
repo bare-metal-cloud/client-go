@@ -240,6 +240,17 @@ func Test_bmc_VirtualMachinesAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test VirtualMachinesAPIService PostAgentGuardEnrollment", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		httpRes, err := apiClient.VirtualMachinesAPI.PostAgentGuardEnrollment(context.Background()).Execute()
+
+		require.Nil(t, err)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test VirtualMachinesAPIService PostCloudProvidersAzureProvision", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test

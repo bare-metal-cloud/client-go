@@ -1498,6 +1498,64 @@
         "operationId": "PostAgentExchange-token"
       }
     },
+    "/agent/guard-enrollment": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The console panels that compose a guard-bearing VM install or re-enroll\ncommand report the derived guard PUBLIC key; the server fingerprints it\nserver-side and records it on the org's vault key row \u2014 the column the\nguard ask gate (strandForEnrolledOrg) reads to decide the org has a\nmint path. Advisory to the command flow: a failure here never blocks\nthe composed command.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "virtual-machines"
+        ],
+        "summary": "Record a guard key enrollment",
+        "parameters": [
+          {
+            "description": "The derived guard public key (base64-std, 32 bytes)",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.guardEnrollmentRequest"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Recorded (or the org has no vault row \u2014 logged no-op)"
+          },
+          "400": {
+            "description": "malformed pubkey or no active organization",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "the record write failed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostAgentGuard-enrollment"
+      }
+    },
     "/agent/install.sh": {
       "get": {
         "description": "Returns a dynamically generated bash script for installing the BMC agent. mode=guard-reenroll renders the guard-key re-enrollment for an already-installed machine (no token); without a token query the script prompts for the token at run time; with ?token= the token is validated (not consumed) and baked in.",
@@ -12078,7 +12136,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Read-only proof: one SELECT 1 exec'd inside the component's pod\nthrough the agent tunnel (the engine probe's transport).\nReturns the psql outcome (stdout/stderr/exit code), the pod\nthat answered, and the latency. Non-zero exit is a result \u2014\nthe database's own refusal \u2014 not a failed request.",
+        "description": "Read-only proof: the bundle's declared probe (its query,\nper engine \u2014 postgres psql, mysql/mariadb CLI, redis-cli)\nexec'd inside the component's pod through the agent tunnel.\nReturns the probe outcome (stdout/stderr/exit code), the pod\nthat answered, and the latency. Non-zero exit is a result \u2014\nthe database's own refusal \u2014 not a failed request.",
         "produces": [
           "application/json"
         ],
@@ -34261,6 +34319,61 @@
         "operationId": "PostServicesDatabasesConfigValidate"
       }
     },
+    "/services/databases/jobs/{job}": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The dump job read (BAR-11367): answers one dump job's\nstate and result \u2014 pending/running (progress + current\nstep), failed (the typed failure_code beside the redacted\nerror_message), completed (the outcome: verb, destination\nref, object key, sha256, disclosure, bytes). Scoped to the\ncaller's org AND project and to the dump job types only;\na foreign org's job, an unknown id and a non-dump job type\nanswer the same 404. Extends the job-ledger read approach\n(GET /api/v1/jobs/:job_id) into the databases family.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Read ONE database dump job's state (export or import)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Dump job ID (the 202 answer's job_id)",
+            "name": "job",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The dump job's state",
+            "schema": {
+              "$ref": "#/definitions/handlers.databaseDumpJobView"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Foreign org, unknown id or non-dump job type (same words \u2014 no existence leak)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetServicesDatabasesJobsJob"
+      }
+    },
     "/services/databases/{id}": {
       "get": {
         "security": [
@@ -34359,7 +34472,7 @@
             }
           },
           "409": {
-            "description": "Cluster agent unreachable \u2014 teardown cannot run; row retained (error_code: cluster_agent_unreachable)",
+            "description": "Cluster agent unreachable \u2014 teardown cannot run; row retained (error_code: cluster_agent_unreachable); or the verb's dispatch was refused for want of an approved mandate while an infra request is pending on the cluster (error_code: guard_approval_needed) \u2014 approve it on the cluster's page",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35830,6 +35943,158 @@
         "operationId": "PatchServicesDatabasesIdAllowed-addresses"
       }
     },
+    "/services/databases/{id}/backups": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Lists every backup archive for a database deployed through the deploykit engine: when it was\ntaken, its kind (scheduled, pre-upgrade, post-upgrade, on-demand), the version it belongs to,\nits size, and whether it can still be restored. A database with no backups answers an empty\nlist, not an error. Refuses legacy databases (409).",
+        "tags": [
+          "databases"
+        ],
+        "summary": "List a database's backups (deploykit engine)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The backups list (empty when the database has no backups)",
+            "schema": {
+              "$ref": "#/definitions/handlers.databaseBackupsListResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetServicesDatabasesIdBackups"
+      },
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Enqueues an on-demand backup \u2014 the same engine backup workflow the scheduled firings run.\nLegal from running and stopped (a stopped dump is the safest shape); every other status\nrefuses (409). Legacy databases are refused (409). The completed archive appears in this\ndatabase's backups list.",
+        "tags": [
+          "databases"
+        ],
+        "summary": "Trigger an on-demand backup of a database (deploykit engine)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Backup enqueued",
+            "schema": {
+              "$ref": "#/definitions/handlers.databaseBackupStartedResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostServicesDatabasesIdBackups"
+      }
+    },
     "/services/databases/{id}/binding-env": {
       "get": {
         "security": [
@@ -36739,6 +37004,69 @@
         "operationId": "PutServicesDatabasesIdImport-dumpUpload"
       }
     },
+    "/services/databases/{id}/jobs": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The by-database dump job read (BAR-11367): resolves the\npath's database row (the family's own loader \u2014 legacy rows\nrefuse) and lists that database's dump export/import jobs\nnewest first (the ledger's resource_id carries the cluster\nid the enqueuers mint \u2014 BAR-5140). Each entry is the same\nview the by-id read answers. Scoped to the caller's org AND\nproject; capped at the last 50.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "List ONE database's dump jobs (export and import), newest first",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{\\\"jobs\\\": [...]}",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Database not found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Legacy database row",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetServicesDatabasesIdJobs"
+      }
+    },
     "/services/databases/{id}/query": {
       "post": {
         "security": [
@@ -36925,6 +37253,100 @@
         "operationId": "PostServicesDatabasesIdRecover-lane"
       }
     },
+    "/services/databases/{id}/repair": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Proves the parked database answers with one read-only health\ncheck (the install's declared probe through the agent\ntunnel), then re-aligns the paperwork with what runs there:\nthe install record's upgrade_failed and the service row's\nupgrade_failed CAS to running. The database's data is never\nwritten; the failed change's history stays. Refusals: a\nrunning service answers the 200 no-op (code repair_no_op);\nanother non-upgrade_failed status the 409 (code\nrepair_not_applicable) naming the status; an unhealthy\ndatabase the 409 carrying the probe's evidence and naming\nrestore; an install with no runnable probe \u2014 or one whose\nprobe's exit code cannot carry the verdict (redis:\nredis-cli exits 0 on every reply) \u2014 the 409 (code\nrepair_no_probe); a record held by another verb, or a\nlegacy install, the 409; a probe transport failure the 502.\nRequires the explicit confirm field.",
+        "tags": [
+          "databases"
+        ],
+        "summary": "Repair a service parked at upgrade_failed",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Explicit confirmation (confirm must be true)",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.RepairDatabaseRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Aligned, or the typed no-op for a running service (code repair_no_op)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostServicesDatabasesIdRepair"
+      }
+    },
     "/services/databases/{id}/restart": {
       "post": {
         "security": [
@@ -36980,7 +37402,7 @@
             }
           },
           "409": {
-            "description": "The row is not running (error_code: database_not_running)",
+            "description": "The row is not running (error_code: database_not_running); or the verb's dispatch was refused for want of an approved mandate while an infra request is pending on the cluster (error_code: guard_approval_needed) \u2014 approve it on the cluster's page",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -37216,6 +37638,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "409": {
+            "description": "The verb's dispatch was refused for want of an approved mandate while an infra request is pending on the cluster (error_code: guard_approval_needed) \u2014 approve it on the cluster's page",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostServicesDatabasesIdScale-resources"
@@ -37277,7 +37706,7 @@
             }
           },
           "409": {
-            "description": "Conflict",
+            "description": "A storage expansion is already in progress (the previous expansion must finish first); or the verb's dispatch was refused for want of an approved mandate while an infra request is pending on the cluster (error_code: guard_approval_needed) \u2014 approve it on the cluster's page",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -37483,7 +37912,7 @@
         "tags": [
           "databases"
         ],
-        "summary": "Start a stopped database (unhibernate the cluster)",
+        "summary": "Start a database (dispatches a gated re-deploy)",
         "parameters": [
           {
             "type": "string",
@@ -37494,15 +37923,15 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK",
+          "202": {
+            "description": "Start dispatches a database:deploy job (BAR-11333): 202 with the job id, row flips to provisioning; the row reads running only after the engine's probe verdict (members ONLINE + every provisioned user authenticating through the router) passes - never earlier",
             "schema": {
               "type": "object",
               "additionalProperties": true
             }
           },
-          "202": {
-            "description": "An errored first create that never reached a stable revision re-deploys (BAR-11135): 202 with the deploy job id, row flips to provisioning",
+          "400": {
+            "description": "Cluster is not connected. Please ensure the agent is running.",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -37516,7 +37945,14 @@
             }
           },
           "409": {
-            "description": "The database is running (error_code: database_running), or its install record is upgrade_failed (error_code: install_upgrade_failed \u2014 restore is the way out)",
+            "description": "The database is running (error_code: database_running), the install is parked at upgrade_failed (error_code: install_upgrade_failed - restore is the way out), the cluster credential cannot apply operator CRDs, or the verb's dispatch was refused for want of an approved mandate while an infra request is pending on the cluster (error_code: guard_approval_needed) - approve it on the cluster's page",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Dispatch/enqueue failure - the row reverts to error",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -37648,6 +38084,13 @@
           },
           "403": {
             "description": "Caller cannot access this database's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "The verb's dispatch was refused for want of an approved mandate while an infra request is pending on the cluster (error_code: guard_approval_needed) \u2014 approve it on the cluster's page",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -44210,7 +44653,7 @@
           "type": "integer"
         },
         "latency_ms": {
-          "description": "LatencyMS is the round trip's milliseconds \u2014 the exec's dispatch,\nthe query, and the stream's assembly (the wire form; the handler\nserializes this struct verbatim).",
+          "description": "LatencyMS is the round trip's milliseconds \u2014 the exec's dispatch,\nthe probe, and the stream's assembly (the wire form; the handler\nserializes this struct verbatim).",
           "type": "integer"
         },
         "pod": {
@@ -46319,7 +46762,7 @@
           "type": "string"
         },
         "fwd_network": {
-          "description": "The infra transport lanes' forward pin (BAR-9816, infra class only,\nrequired for StreamForward, refused for StreamScript \u2014 see\nmodels.OpToken.Validate): the kube API address the import path pins \u2014\nthe SAME address K8sClientFactory prefers for that topology\n(services/k8s_client_factory.go: imported clusters dial\nkubernetes.default.svc:443, created clusters localhost:6443; each has\nthe other as its fallback, and a fallback dial pin-mismatches into a\ntokenless dispatch \u2014 the honest refusal \u2014 since one lane holds one\npin). Stored verbatim; the relay consult re-checks it and the agent's\ngate enforces byte-equality.",
+          "description": "The infra transport lanes' forward pin (BAR-9816, infra class only,\nrequired for StreamForward, refused for StreamScript \u2014 see\nmodels.OpToken.Validate): the kube API address the import path pins \u2014\nthe SAME address K8sClientFactory prefers for the agent's transport\n(services/k8s_client_factory.go, BAR-11657: the target comes from the\nCONNECTED agent's transport hint, not the cluster row's origin \u2014 a VM\nagent on the host network dials localhost:6443 (created and\nimported+byov alike), an in-pod cluster agent dials\nkubernetes.default.svc:443; each has the other as its dial-closure\nfallback, and a fallback dial pin-mismatches into a tokenless\ndispatch \u2014 the honest refusal \u2014 since one lane holds one pin).\nStored verbatim; the relay consult re-checks it and the agent's\ngate enforces byte-equality.",
           "type": "string"
         },
         "kind": {
@@ -46449,6 +46892,9 @@
           "type": "string"
         },
         "name": {
+          "type": "string"
+        },
+        "public_ip": {
           "type": "string"
         },
         "ssh_connection": {
@@ -47626,6 +48072,14 @@
       "properties": {
         "refresh_token": {
           "type": "string"
+        }
+      }
+    },
+    "handlers.RepairDatabaseRequest": {
+      "type": "object",
+      "properties": {
+        "confirm": {
+          "type": "boolean"
         }
       }
     },
@@ -51754,6 +52208,73 @@
         }
       }
     },
+    "handlers.databaseBackupStartedResponse": {
+      "type": "object",
+      "properties": {
+        "database_id": {
+          "description": "DatabaseID echoes the service the backup was asked for.",
+          "type": "integer"
+        },
+        "job_id": {
+          "description": "JobID is the on-demand backup's job reference (the same id the\njob-updates WebSocket streams progress under).",
+          "type": "string"
+        },
+        "message": {
+          "description": "Message is the enqueue confirmation for the customer.",
+          "type": "string"
+        }
+      }
+    },
+    "handlers.databaseBackupView": {
+      "type": "object",
+      "properties": {
+        "destination_ref": {
+          "description": "DestinationRef/ObjectKey/Digest are the archive handle \u2014 the same\nfacts the restore door takes, so restore-by-name rides this list.",
+          "type": "string"
+        },
+        "digest": {
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind is the backup kind in the customer's vocabulary: scheduled,\npre-upgrade, post-upgrade, on-demand. The ledger stores the engine's\nreason tag; \"manual\" renders as on-demand.",
+          "type": "string"
+        },
+        "object_key": {
+          "type": "string"
+        },
+        "restorable": {
+          "description": "Restorable is the ledger's PRESENCE law (review r1 nit): the purge\ndeletes the ledger row when the archive leaves storage, so an entry\nPRESENT here means the archive exists at the install's configured\ndestination and is restorable by the restore door \u2014 restorable\ntracks presence, not an independent probe.",
+          "type": "boolean"
+        },
+        "size_bytes": {
+          "type": "integer"
+        },
+        "taken_at": {
+          "description": "TakenAt is the backup's park stamp (its created-at).",
+          "type": "string"
+        },
+        "verified_at": {
+          "description": "VerifiedAt is when a restore or verification last exercised this\narchive (nil until the first exercise).",
+          "type": "string"
+        },
+        "version": {
+          "description": "Version is the install version the archive belongs to (empty for\nrows recorded before the fact existed).",
+          "type": "string"
+        }
+      }
+    },
+    "handlers.databaseBackupsListResponse": {
+      "type": "object",
+      "properties": {
+        "backups": {
+          "description": "Backups is the row list: an empty LIST when the database has no\nbackups (the empty law), never null.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/handlers.databaseBackupView"
+          }
+        }
+      }
+    },
     "handlers.databaseDashboardResponse": {
       "type": "object",
       "properties": {
@@ -51764,6 +52285,41 @@
           "$ref": "#/definitions/engineports.RedisDashboard"
         },
         "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.databaseDumpJobView": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "current_step": {
+          "type": "string"
+        },
+        "error_message": {
+          "type": "string"
+        },
+        "failure_code": {
+          "type": "string"
+        },
+        "job_id": {
+          "type": "string"
+        },
+        "job_type": {
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/definitions/handlers.dumpJobOutcomeView"
+        },
+        "progress": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        },
+        "updated_at": {
           "type": "string"
         }
       }
@@ -52395,6 +52951,37 @@
         }
       }
     },
+    "handlers.dumpCompletenessTableCountView": {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "type": "integer"
+        },
+        "restored": {
+          "type": "integer"
+        },
+        "table": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.dumpCompletenessVerdictView": {
+      "type": "object",
+      "properties": {
+        "compared": {
+          "type": "boolean"
+        },
+        "disclosure": {
+          "type": "string"
+        },
+        "per_table": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/handlers.dumpCompletenessTableCountView"
+          }
+        }
+      }
+    },
     "handlers.dumpExportRequest": {
       "type": "object",
       "properties": {
@@ -52403,6 +52990,38 @@
         },
         "object_key": {
           "type": "string"
+        }
+      }
+    },
+    "handlers.dumpJobOutcomeView": {
+      "type": "object",
+      "properties": {
+        "bytes": {
+          "type": "integer"
+        },
+        "destination_ref": {
+          "type": "string"
+        },
+        "digest_verified": {
+          "type": "boolean"
+        },
+        "disclosure": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "object_key": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "verb": {
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/definitions/handlers.dumpCompletenessVerdictView"
         }
       }
     },
@@ -52820,6 +53439,14 @@
           "type": "string"
         },
         "updated_at": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.guardEnrollmentRequest": {
+      "type": "object",
+      "properties": {
+        "guardPubkey": {
           "type": "string"
         }
       }

@@ -347,7 +347,11 @@ docs/HandlersCredentialBucketCatalogResponse.md
 docs/HandlersCredentialRegistryCatalogResponse.md
 docs/HandlersCurrentKeyState.md
 docs/HandlersCustomPortRule.md
+docs/HandlersDatabaseBackupStartedResponse.md
+docs/HandlersDatabaseBackupView.md
+docs/HandlersDatabaseBackupsListResponse.md
 docs/HandlersDatabaseDashboardResponse.md
+docs/HandlersDatabaseDumpJobView.md
 docs/HandlersDatabaseExposureCheckResponse.md
 docs/HandlersDatabaseExtensionsResponse.md
 docs/HandlersDatabaseQueryRequest.md
@@ -376,7 +380,10 @@ docs/HandlersDiscoveryConfig.md
 docs/HandlersDomainsRegisterRequest.md
 docs/HandlersDomainsRotateRequest.md
 docs/HandlersDomainsValidateRequest.md
+docs/HandlersDumpCompletenessTableCountView.md
+docs/HandlersDumpCompletenessVerdictView.md
 docs/HandlersDumpExportRequest.md
+docs/HandlersDumpJobOutcomeView.md
 docs/HandlersDumpRestoreRequest.md
 docs/HandlersDurabilityBadge.md
 docs/HandlersDurabilityPoint.md
@@ -401,6 +408,7 @@ docs/HandlersGitBuildTriggerBindResponse.md
 docs/HandlersGitBuildTriggerRow.md
 docs/HandlersGrantAccessRequest.md
 docs/HandlersGrantWithStatus.md
+docs/HandlersGuardEnrollmentRequest.md
 docs/HandlersGuardTokenRequest.md
 docs/HandlersHealthResponse.md
 docs/HandlersHeldSecret.md
@@ -482,6 +490,7 @@ docs/HandlersProvisionAzureVMRequest.md
 docs/HandlersProvisionGCPVMRequest.md
 docs/HandlersRecoverLaneRequest.md
 docs/HandlersRefreshTokenRequest.md
+docs/HandlersRepairDatabaseRequest.md
 docs/HandlersResolveRequirementRequest.md
 docs/HandlersResolveResponse.md
 docs/HandlersRestartDatabaseRequest.md
@@ -1074,7 +1083,11 @@ model_handlers_credential_bucket_catalog_response.go
 model_handlers_credential_registry_catalog_response.go
 model_handlers_current_key_state.go
 model_handlers_custom_port_rule.go
+model_handlers_database_backup_started_response.go
+model_handlers_database_backup_view.go
+model_handlers_database_backups_list_response.go
 model_handlers_database_dashboard_response.go
+model_handlers_database_dump_job_view.go
 model_handlers_database_exposure_check_response.go
 model_handlers_database_extensions_response.go
 model_handlers_database_query_request.go
@@ -1103,7 +1116,10 @@ model_handlers_discovery_config.go
 model_handlers_domains_register_request.go
 model_handlers_domains_rotate_request.go
 model_handlers_domains_validate_request.go
+model_handlers_dump_completeness_table_count_view.go
+model_handlers_dump_completeness_verdict_view.go
 model_handlers_dump_export_request.go
+model_handlers_dump_job_outcome_view.go
 model_handlers_dump_restore_request.go
 model_handlers_durability_badge.go
 model_handlers_durability_point.go
@@ -1128,6 +1144,7 @@ model_handlers_git_build_trigger_bind_response.go
 model_handlers_git_build_trigger_row.go
 model_handlers_grant_access_request.go
 model_handlers_grant_with_status.go
+model_handlers_guard_enrollment_request.go
 model_handlers_guard_token_request.go
 model_handlers_health_response.go
 model_handlers_held_secret.go
@@ -1209,6 +1226,7 @@ model_handlers_provision_azure_vm_request.go
 model_handlers_provision_gcpvm_request.go
 model_handlers_recover_lane_request.go
 model_handlers_refresh_token_request.go
+model_handlers_repair_database_request.go
 model_handlers_resolve_requirement_request.go
 model_handlers_resolve_response.go
 model_handlers_restart_database_request.go

@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Description** | Pointer to **string** |  | [optional] 
 **Name** | Pointer to **string** |  | [optional] 
+**PublicIp** | Pointer to **string** |  | [optional] 
 **SshConnection** | Pointer to [**HandlersSSHConnectionRequest**](HandlersSSHConnectionRequest.md) |  | [optional] 
 
 ## Methods
@@ -76,6 +77,31 @@ SetName sets Name field to given value.
 `func (o *HandlersImportVMRequest) HasName() bool`
 
 HasName returns a boolean if a field has been set.
+
+### GetPublicIp
+
+`func (o *HandlersImportVMRequest) GetPublicIp() string`
+
+GetPublicIp returns the PublicIp field if non-nil, zero value otherwise.
+
+### GetPublicIpOk
+
+`func (o *HandlersImportVMRequest) GetPublicIpOk() (*string, bool)`
+
+GetPublicIpOk returns a tuple with the PublicIp field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetPublicIp
+
+`func (o *HandlersImportVMRequest) SetPublicIp(v string)`
+
+SetPublicIp sets PublicIp field to given value.
+
+### HasPublicIp
+
+`func (o *HandlersImportVMRequest) HasPublicIp() bool`
+
+HasPublicIp returns a boolean if a field has been set.
 
 ### GetSshConnection
 
