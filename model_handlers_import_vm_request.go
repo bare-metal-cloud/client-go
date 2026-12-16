@@ -22,6 +22,7 @@ var _ MappedNullable = &HandlersImportVMRequest{}
 type HandlersImportVMRequest struct {
 	Description *string `json:"description,omitempty"`
 	Name *string `json:"name,omitempty"`
+	PublicIp *string `json:"public_ip,omitempty"`
 	SshConnection *HandlersSSHConnectionRequest `json:"ssh_connection,omitempty"`
 }
 
@@ -106,6 +107,38 @@ func (o *HandlersImportVMRequest) SetName(v string) {
 	o.Name = &v
 }
 
+// GetPublicIp returns the PublicIp field value if set, zero value otherwise.
+func (o *HandlersImportVMRequest) GetPublicIp() string {
+	if o == nil || IsNil(o.PublicIp) {
+		var ret string
+		return ret
+	}
+	return *o.PublicIp
+}
+
+// GetPublicIpOk returns a tuple with the PublicIp field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersImportVMRequest) GetPublicIpOk() (*string, bool) {
+	if o == nil || IsNil(o.PublicIp) {
+		return nil, false
+	}
+	return o.PublicIp, true
+}
+
+// HasPublicIp returns a boolean if a field has been set.
+func (o *HandlersImportVMRequest) HasPublicIp() bool {
+	if o != nil && !IsNil(o.PublicIp) {
+		return true
+	}
+
+	return false
+}
+
+// SetPublicIp gets a reference to the given string and assigns it to the PublicIp field.
+func (o *HandlersImportVMRequest) SetPublicIp(v string) {
+	o.PublicIp = &v
+}
+
 // GetSshConnection returns the SshConnection field value if set, zero value otherwise.
 func (o *HandlersImportVMRequest) GetSshConnection() HandlersSSHConnectionRequest {
 	if o == nil || IsNil(o.SshConnection) {
@@ -153,6 +186,9 @@ func (o HandlersImportVMRequest) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name
+	}
+	if !IsNil(o.PublicIp) {
+		toSerialize["public_ip"] = o.PublicIp
 	}
 	if !IsNil(o.SshConnection) {
 		toSerialize["ssh_connection"] = o.SshConnection

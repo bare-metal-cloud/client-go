@@ -293,6 +293,24 @@ fabricated (AC4). Tenant-scoped like the transitions feed.
 	GetVmsIdInstallStatusExecute(r ApiGetVmsIdInstallStatusRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
+	PostAgentGuardEnrollment Record a guard key enrollment
+
+	The console panels that compose a guard-bearing VM install or re-enroll
+command report the derived guard PUBLIC key; the server fingerprints it
+server-side and records it on the org's vault key row — the column the
+guard ask gate (strandForEnrolledOrg) reads to decide the org has a
+mint path. Advisory to the command flow: a failure here never blocks
+the composed command.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiPostAgentGuardEnrollmentRequest
+	*/
+	PostAgentGuardEnrollment(ctx context.Context) ApiPostAgentGuardEnrollmentRequest
+
+	// PostAgentGuardEnrollmentExecute executes the request
+	PostAgentGuardEnrollmentExecute(r ApiPostAgentGuardEnrollmentRequest) (*http.Response, error)
+
+	/*
 	PostCloudProvidersAzureProvision Provision an Azure VM
 
 	Provisions a new Azure VM using stored Azure credentials. Supports Simple mode (quick setup with defaults) and Advanced mode (full control). Rate limited: 10 requests/minute per user, 100 globally (Story 18-0a).
@@ -2965,6 +2983,160 @@ func (a *VirtualMachinesAPIService) GetVmsIdInstallStatusExecute(r ApiGetVmsIdIn
 	}
 
 	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostAgentGuardEnrollmentRequest struct {
+	ctx context.Context
+	ApiService VirtualMachinesAPI
+	body *HandlersGuardEnrollmentRequest
+}
+
+// The derived guard public key (base64-std, 32 bytes)
+func (r ApiPostAgentGuardEnrollmentRequest) Body(body HandlersGuardEnrollmentRequest) ApiPostAgentGuardEnrollmentRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiPostAgentGuardEnrollmentRequest) Execute() (*http.Response, error) {
+	return r.ApiService.PostAgentGuardEnrollmentExecute(r)
+}
+
+/*
+PostAgentGuardEnrollment Record a guard key enrollment
+
+The console panels that compose a guard-bearing VM install or re-enroll
+command report the derived guard PUBLIC key; the server fingerprints it
+server-side and records it on the org's vault key row — the column the
+guard ask gate (strandForEnrolledOrg) reads to decide the org has a
+mint path. Advisory to the command flow: a failure here never blocks
+the composed command.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiPostAgentGuardEnrollmentRequest
+*/
+func (a *VirtualMachinesAPIService) PostAgentGuardEnrollment(ctx context.Context) ApiPostAgentGuardEnrollmentRequest {
+	return ApiPostAgentGuardEnrollmentRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+func (a *VirtualMachinesAPIService) PostAgentGuardEnrollmentExecute(r ApiPostAgentGuardEnrollmentRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VirtualMachinesAPIService.PostAgentGuardEnrollment")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/agent/guard-enrollment"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
 }
 
 type ApiPostCloudProvidersAzureProvisionRequest struct {
