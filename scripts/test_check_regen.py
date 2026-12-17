@@ -352,5 +352,170 @@ class TestBasePathFold(unittest.TestCase):
         self.assert_refused(problems, "GET /api/v1/load-balancers: auth weakened")
 
 
+class TestAllowances(unittest.TestCase):
+    """BAR-12243: a removal recorded in spec/regen-allow-removals.json turns
+    its refusal into a notice; an entry that matches nothing is stale
+    (notice, never error); anything not covered by an entry refuses as
+    before. The mechanism must stay fail-closed: a typo'd entry can only
+    under-allow (the removal then still refuses), never over-allow."""
+
+    OP_ENTRY = {
+        "kind": "operation",
+        "method": "POST",
+        "route": "/clusters",
+        "reason": "route dead in code since P3 AG0; the stale annotations were removed with it",
+        "card": "BAR-12758",
+        "backend_pr": "bare-metal-cloud/backend#5932",
+    }
+
+    @staticmethod
+    def spec_without_clusters_post():
+        new = json.loads(json.dumps(BASE_SPEC))
+        del new["paths"]["/clusters"]["post"]
+        return new
+
+    def test_allowed_removal_passes_with_a_notice(self):
+        refusals, notices, stale = check_regen.allow(
+            run_check(self.spec_without_clusters_post(), BASE_SPEC),
+            [dict(self.OP_ENTRY)],
+        )
+        self.assertEqual(refusals, [])
+        self.assertEqual(stale, [])
+        self.assertEqual(len(notices), 1)
+        self.assertIn("POST /clusters removed", notices[0])
+        self.assertIn("BAR-12758", notices[0])
+        self.assertIn("route dead in code since P3 AG0", notices[0])
+
+    def test_other_response_code_removed_still_refused(self):
+        # The entry blesses the 200's removal; the 404's removal on the same
+        # operation is still a refusal (and the entry goes stale).
+        new = json.loads(json.dumps(BASE_SPEC))
+        del new["paths"]["/clusters/{id}"]["get"]["responses"]["404"]
+        entry = {
+            "kind": "response", "method": "GET", "route": "/clusters/{id}",
+            "code": "200", "reason": "unused success shape",
+            "card": "BAR-11788", "backend_pr": "backend#0",
+        }
+        refusals, notices, stale = check_regen.allow(run_check(new, BASE_SPEC), [entry])
+        self.assertTrue(
+            any("GET /clusters/{id}: response 404 removed" in p for p in refusals),
+            f"expected the 404 removal to refuse; got {refusals}",
+        )
+        self.assertEqual(notices, [])
+        self.assertEqual(len(stale), 1)
+
+    def test_removal_matching_no_entry_still_refused(self):
+        # A route no entry names refuses exactly as before.
+        refusals, notices, stale = check_regen.allow(
+            run_check(self.spec_without_clusters_post(), BASE_SPEC),
+            [{
+                "kind": "operation", "method": "DELETE", "route": "/clusters",
+                "reason": "n/a", "card": "BAR-0", "backend_pr": "backend#0",
+            }],
+        )
+        self.assertTrue(
+            any("POST /clusters removed" in p for p in refusals),
+            f"expected the POST removal to refuse; got {refusals}",
+        )
+        self.assertEqual(notices, [])
+        self.assertEqual(len(stale), 1)
+
+    def test_stale_entry_is_a_notice_not_an_error(self):
+        # Nothing removed at all: the entry matches nothing, is reported
+        # stale so the next person deletes it, and the spec still passes.
+        refusals, notices, stale = check_regen.allow(
+            run_check(json.loads(json.dumps(BASE_SPEC)), BASE_SPEC),
+            [dict(self.OP_ENTRY)],
+        )
+        self.assertEqual(refusals, [])
+        self.assertEqual(notices, [])
+        self.assertEqual(len(stale), 1)
+        self.assertIn("POST /clusters", stale[0])
+
+    def test_parameter_response_and_scheme_entries_match(self):
+        # Cookie is defined but required by nothing, so deleting it yields
+        # exactly the scheme problem (EncryptionKey is still required by the
+        # GET, so deleting THAT scheme is also an auth weakening — covered
+        # by test_auth_weakening_has_no_entry_kind_and_always_refuses).
+        new = json.loads(json.dumps(BASE_SPEC))
+        new["paths"]["/clusters/{id}"]["get"]["parameters"] = []
+        del new["paths"]["/clusters/{id}"]["get"]["responses"]["404"]
+        del new["securityDefinitions"]["Cookie"]
+        entries = [
+            {
+                "kind": "parameter", "method": "GET", "route": "/clusters/{id}",
+                "name": "verbose", "where": "query", "reason": "r",
+                "card": "BAR-1", "backend_pr": "b#1",
+            },
+            {
+                "kind": "response", "method": "GET", "route": "/clusters/{id}",
+                "code": "404", "reason": "r", "card": "BAR-2", "backend_pr": "b#2",
+            },
+            {
+                "kind": "scheme", "name": "Cookie", "reason": "r",
+                "card": "BAR-3", "backend_pr": "b#3",
+            },
+        ]
+        refusals, notices, stale = check_regen.allow(run_check(new, BASE_SPEC), entries)
+        self.assertEqual(refusals, [])
+        self.assertEqual(len(notices), 3)
+        self.assertEqual(stale, [])
+
+    def test_parameter_entry_without_where_matches_any_location(self):
+        new = json.loads(json.dumps(BASE_SPEC))
+        new["paths"]["/clusters/{id}"]["get"]["parameters"] = []
+        refusals, notices, stale = check_regen.allow(
+            run_check(new, BASE_SPEC),
+            [{
+                "kind": "parameter", "method": "GET", "route": "/clusters/{id}",
+                "name": "verbose", "reason": "r", "card": "BAR-4", "backend_pr": "b#4",
+            }],
+        )
+        self.assertEqual(refusals, [])
+        self.assertEqual(len(notices), 1)
+        self.assertEqual(stale, [])
+
+    def test_auth_weakening_has_no_entry_kind_and_always_refuses(self):
+        # Rocky's format covers operation/response/parameter/scheme/property;
+        # no kind blesses a weaker auth requirement, by design.
+        new = json.loads(json.dumps(BASE_SPEC))
+        new["paths"]["/clusters/{id}"]["get"]["security"] = [{"EncryptionKey": []}]
+        entries = [dict(self.OP_ENTRY)]
+        refusals, _, _ = check_regen.allow(run_check(new, BASE_SPEC), entries)
+        self.assertTrue(
+            any("auth weakened" in p for p in refusals),
+            f"expected the auth weakening to refuse; got {refusals}",
+        )
+
+    def test_allowance_file_loading(self):
+        with tempfile.TemporaryDirectory() as d:
+            missing = os.path.join(d, "absent.json")
+            self.assertEqual(check_regen.load_allowances(missing), [])
+
+            path = os.path.join(d, "allow.json")
+            with open(path, "w") as f:
+                json.dump({"entries": [self.OP_ENTRY]}, f)
+            self.assertEqual(check_regen.load_allowances(path), [self.OP_ENTRY])
+
+            with open(path, "w") as f:
+                f.write('{"entries": "broken"}')
+            with self.assertRaises(ValueError):
+                check_regen.load_allowances(path)
+
+    def test_repo_allowance_file_is_well_formed(self):
+        # The file this PR adds: exactly one entry, the agent install-commands
+        # operation removal (BAR-12758). Keeps the live file parseable.
+        entries = check_regen.load_allowances(
+            os.path.join(HERE, "..", "spec", "regen-allow-removals.json")
+        )
+        self.assertEqual(len(entries), 1)
+        e = entries[0]
+        self.assertEqual(e["kind"], "operation")
+        self.assertEqual(e["method"], "POST")
+        self.assertEqual(e["route"], "/api/v1/agent/install/commands")
+        self.assertEqual(e["card"], "BAR-12758")
+        self.assertTrue(e.get("reason"))
+
+
 if __name__ == "__main__":
     unittest.main()
