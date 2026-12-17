@@ -1,0 +1,14 @@
+{
+  "_format": 1,
+  "_doc": "Deliberate backward moves the regen guard may allow (BAR-12243). check-regen.py matches each entry against the exact removal it names; a matched removal is printed as a ::notice:: with this reason instead of failing the run. Fields: kind = operation | response | parameter | scheme | property; method = HTTP method, upper case (operation/response/parameter only); route = the FOLDED ABSOLUTE route, e.g. /api/v1/agent/install/commands (the guard folds basePath before comparing, so a base-relative route never matches); code = response status code as a string (response only); name = parameter name (parameter) or security scheme name (scheme) or schema property name (property); where = parameter location 'query'|'path'|'header'|'formData'|'body' (parameter, optional: blesses the name under any location); reason = one line, customer-and-engineer words; card = the Paperclip card that ruled the removal; backend_pr = the backend PR that made it. An entry that matches nothing is printed as a stale-entry notice — delete it then. A removal matching no entry still fails the guard; auth weakenings can never be allowed. This file is read from the repo checkout, so the same entries apply when ci.yml runs check-regen.py on a pull request's spec against the base branch's copy.",
+  "entries": [
+    {
+      "kind": "operation",
+      "method": "POST",
+      "route": "/api/v1/agent/install/commands",
+      "reason": "route dead in code since P3 AG0; the stale annotations were removed with it",
+      "card": "BAR-12758",
+      "backend_pr": "bare-metal-cloud/backend#5932"
+    }
+  ]
+}

@@ -33,14 +33,31 @@ count as a removal. Folding adds the basePath to every path key that does
 not already start with it (segment boundary: `/api/v1x` is not under
 `/api/v1`).
 
+Deliberate backward moves: spec/regen-allow-removals.json records each
+removal a card has ruled for (kind, method, folded absolute route, code or
+name, one-line reason, card, backend PR). A problem matching an entry is
+printed as a ::notice:: carrying that reason instead of failing the run;
+an entry matching nothing is a stale-entry notice so the next person
+deletes it — never an error. The mechanism is fail-closed: a typo'd entry
+can only under-allow (the removal then still refuses), never over-allow,
+and a structurally broken file exits 2. The same file applies when ci.yml
+runs this script on a pull request's spec against the base branch's copy,
+so a hand-edited spec cannot sneak a removal past review either (BAR-12243).
+
 Usage: check-regen.py <new-spec.json> <old-spec.json>
-Exit 0: additive or identical. Exit 1: regressions (each printed as a
-GitHub Actions ::error:: line). Exit 2: usage or parse error.
+Exit 0: additive or identical (allowed removals printed as ::notice::).
+Exit 1: regressions (each printed as a GitHub Actions ::error:: line).
+Exit 2: usage or parse error (including a broken allowance file).
 """
 import json
+import os
 import sys
 
 HTTP_METHODS = {"get", "post", "put", "patch", "delete", "head", "options", "trace"}
+
+DEFAULT_ALLOWANCES = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "..", "spec", "regen-allow-removals.json"
+)
 
 
 def fold_paths(spec):
@@ -170,6 +187,90 @@ def regressions(new_spec, old_spec):
     return problems
 
 
+def load_allowances(path=None):
+    """Entries from spec/regen-allow-removals.json ([] when absent).
+
+    Accepts a bare list or {"entries": [...]}. A structurally broken file
+    raises: it would sit next to real removals looking like it allows them.
+    A well-formed entry with a typo'd field is fine — it can only fail to
+    match, and a failed match still refuses.
+    """
+    if path is None:
+        path = DEFAULT_ALLOWANCES
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        data = json.load(f)
+    if isinstance(data, dict):
+        data = data.get("entries", [])
+    if not isinstance(data, list) or not all(isinstance(e, dict) for e in data):
+        raise ValueError(f"{path}: expected a list of objects (or {{'entries': [...]}})")
+    return data
+
+
+def problem_allowed(problem, entry):
+    """Whether one allowance entry blesses exactly this problem string."""
+    kind = entry.get("kind")
+    method = str(entry.get("method") or "").upper()
+    route = entry.get("route")
+    if kind == "operation":
+        return problem == f"operation {method} {route} removed"
+    if kind == "response":
+        return problem == f"{method} {route}: response {entry.get('code')} removed"
+    if kind == "parameter":
+        name = entry.get("name")
+        prefix = f"{method} {route}: parameter '{name}' ("
+        if entry.get("where"):
+            return problem == f"{prefix}{entry['where']}) removed"
+        # No location recorded: bless the name under any location.
+        return problem.startswith(prefix) and problem.endswith(") removed")
+    if kind == "scheme":
+        return problem == f"security scheme '{entry.get('name')}' removed"
+    # "property" (the shape BAR-11788 will file) and anything unknown: the
+    # guard does not report schema properties yet, so such an entry only
+    # ever goes stale.
+    return False
+
+
+def describe_entry(entry):
+    """Compact one-line rendering of an entry, for stale-entry notices."""
+    bits = [
+        str(entry.get(k) or "")
+        for k in ("kind", "method", "route", "code", "name", "where")
+    ]
+    return " ".join(b for b in bits if b)
+
+
+def allow(problems, entries):
+    """Split guard problems by the allowance entries.
+
+    Returns (refusals, notices, stale): refusals keep the problem wording
+    and fail the run as before; a problem an entry names becomes a notice
+    carrying the entry's reason and card; an entry that matched nothing is
+    stale. Each entry blesses at most one problem.
+    """
+    refusals, notices, stale = [], [], []
+    matched = set()
+    for problem in problems:
+        hit = next(
+            (i for i, e in enumerate(entries) if i not in matched and problem_allowed(problem, e)),
+            None,
+        )
+        if hit is None:
+            refusals.append(problem)
+            continue
+        matched.add(hit)
+        e = entries[hit]
+        card = e.get("card") or "no card"
+        pr = e.get("backend_pr") or "no backend PR"
+        reason = e.get("reason") or "no reason recorded"
+        notices.append(f"allowed removal ({card}, {pr}): {problem} — {reason}")
+    for i, e in enumerate(entries):
+        if i not in matched:
+            stale.append(f"{describe_entry(e)} ({e.get('card') or 'no card'})")
+    return refusals, notices, stale
+
+
 def main():
     if len(sys.argv) != 3:
         print(__doc__)
@@ -181,15 +282,29 @@ def main():
         print(f"::error::check-regen: cannot read or parse spec: {e}")
         return 2
 
-    problems = regressions(new_spec, old_spec)
-    if not problems:
-        print(f"check-regen: OK, no backward changes "
-              f"({len(operations(new_spec))} operations)")
+    try:
+        entries = load_allowances()
+    except (OSError, ValueError) as e:
+        print(f"::error::check-regen: cannot read or parse allowance file: {e}")
+        return 2
+
+    refusals, notices, stale = allow(regressions(new_spec, old_spec), entries)
+    for n in notices:
+        print(f"::notice::check-regen: {n}")
+    for s in stale:
+        print(f"::notice::check-regen: stale allowance entry (matches nothing; "
+              f"delete it from spec/regen-allow-removals.json): {s}")
+    if not refusals:
+        ok = "check-regen: OK, no backward changes " \
+             f"({len(operations(new_spec))} operations)"
+        if notices:
+            ok += f"; {len(notices)} allowed removal(s)"
+        print(ok)
         return 0
 
     print(f"::error::check-regen: refusing regeneration: the new spec removes "
-          f"{len(problems)} thing(s) the spec on main carries. Keeping the old branch.")
-    for p in problems:
+          f"{len(refusals)} thing(s) the spec on main carries. Keeping the old branch.")
+    for p in refusals:
         print(f"::error::  {p}")
     return 1
 

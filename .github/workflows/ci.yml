@@ -20,6 +20,20 @@ jobs:
       - name: Regen-guard script tests
         run: python3 scripts/test_check_regen.py
 
+      # BAR-12243: the regen guard also covers hand-edited specs. A pull
+      # request that removes an operation, parameter, response or security
+      # scheme from spec/swagger.json without an entry in
+      # spec/regen-allow-removals.json fails here, exactly as the generate
+      # job's Backward-regen guard refuses the same removal; entries in the
+      # PR's own copy of the allowance file apply (a stale entry is a
+      # notice, never an error).
+      - name: Backward-regen guard on the PR spec
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          git show "origin/$GITHUB_BASE_REF:spec/swagger.json" > /tmp/spec-base.json
+          python3 scripts/check-regen.py spec/swagger.json /tmp/spec-base.json
+
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
