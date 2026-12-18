@@ -21,6 +21,9 @@ var _ MappedNullable = &HandlersImportVMRequest{}
 // HandlersImportVMRequest struct for HandlersImportVMRequest
 type HandlersImportVMRequest struct {
 	Description *string `json:"description,omitempty"`
+	// Guard enrollment material (BAR-12758): the caller's vault-derived PUBLIC key (+ optional mint roster). Same vocabulary and validation as the manifest route's query params; the server never sees the guard key (BAR-6803) — a caller holding the vault key derives the pair on its own machine and passes the public half.
+	GuardPubkey *string `json:"guard_pubkey,omitempty"`
+	GuardRoster *string `json:"guard_roster,omitempty"`
 	Name *string `json:"name,omitempty"`
 	PublicIp *string `json:"public_ip,omitempty"`
 	SshConnection *HandlersSSHConnectionRequest `json:"ssh_connection,omitempty"`
@@ -73,6 +76,70 @@ func (o *HandlersImportVMRequest) HasDescription() bool {
 // SetDescription gets a reference to the given string and assigns it to the Description field.
 func (o *HandlersImportVMRequest) SetDescription(v string) {
 	o.Description = &v
+}
+
+// GetGuardPubkey returns the GuardPubkey field value if set, zero value otherwise.
+func (o *HandlersImportVMRequest) GetGuardPubkey() string {
+	if o == nil || IsNil(o.GuardPubkey) {
+		var ret string
+		return ret
+	}
+	return *o.GuardPubkey
+}
+
+// GetGuardPubkeyOk returns a tuple with the GuardPubkey field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersImportVMRequest) GetGuardPubkeyOk() (*string, bool) {
+	if o == nil || IsNil(o.GuardPubkey) {
+		return nil, false
+	}
+	return o.GuardPubkey, true
+}
+
+// HasGuardPubkey returns a boolean if a field has been set.
+func (o *HandlersImportVMRequest) HasGuardPubkey() bool {
+	if o != nil && !IsNil(o.GuardPubkey) {
+		return true
+	}
+
+	return false
+}
+
+// SetGuardPubkey gets a reference to the given string and assigns it to the GuardPubkey field.
+func (o *HandlersImportVMRequest) SetGuardPubkey(v string) {
+	o.GuardPubkey = &v
+}
+
+// GetGuardRoster returns the GuardRoster field value if set, zero value otherwise.
+func (o *HandlersImportVMRequest) GetGuardRoster() string {
+	if o == nil || IsNil(o.GuardRoster) {
+		var ret string
+		return ret
+	}
+	return *o.GuardRoster
+}
+
+// GetGuardRosterOk returns a tuple with the GuardRoster field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersImportVMRequest) GetGuardRosterOk() (*string, bool) {
+	if o == nil || IsNil(o.GuardRoster) {
+		return nil, false
+	}
+	return o.GuardRoster, true
+}
+
+// HasGuardRoster returns a boolean if a field has been set.
+func (o *HandlersImportVMRequest) HasGuardRoster() bool {
+	if o != nil && !IsNil(o.GuardRoster) {
+		return true
+	}
+
+	return false
+}
+
+// SetGuardRoster gets a reference to the given string and assigns it to the GuardRoster field.
+func (o *HandlersImportVMRequest) SetGuardRoster(v string) {
+	o.GuardRoster = &v
 }
 
 // GetName returns the Name field value if set, zero value otherwise.
@@ -183,6 +250,12 @@ func (o HandlersImportVMRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Description) {
 		toSerialize["description"] = o.Description
+	}
+	if !IsNil(o.GuardPubkey) {
+		toSerialize["guard_pubkey"] = o.GuardPubkey
+	}
+	if !IsNil(o.GuardRoster) {
+		toSerialize["guard_roster"] = o.GuardRoster
 	}
 	if !IsNil(o.Name) {
 		toSerialize["name"] = o.Name

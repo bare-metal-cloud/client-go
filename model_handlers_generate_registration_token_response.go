@@ -24,6 +24,8 @@ type HandlersGenerateRegistrationTokenResponse struct {
 	ClusterName *string `json:"cluster_name,omitempty"`
 	ClusterType *string `json:"cluster_type,omitempty"`
 	ExpiresAt *string `json:"expires_at,omitempty"`
+	// GuardEnrollment (BAR-12758): \"enrolled\" when InstallCommand above carries the guard env on its sudo segment (the caller passed a public key), \"absent\" when one was not passed — the agent boots unenrolled and guarded operations refuse until the machine re-enrolls. Empty for kubernetes tokens (no install command, nothing to answer about).
+	GuardEnrollment *string `json:"guard_enrollment,omitempty"`
 	// InstallCommand is set for bare-metal/imported tokens (backend#5495): the console's install command for THIS token, server-rendered with the sha256 of the tailored script GET /agent/install.sh?token=<token> serves. It downloads the script to a private temporary directory, checks the digest and refuses to run it on a mismatch. Empty for kubernetes tokens (that flow installs through the manifest URL).
 	InstallCommand *string `json:"install_command,omitempty"`
 	Message *string `json:"message,omitempty"`
@@ -177,6 +179,38 @@ func (o *HandlersGenerateRegistrationTokenResponse) HasExpiresAt() bool {
 // SetExpiresAt gets a reference to the given string and assigns it to the ExpiresAt field.
 func (o *HandlersGenerateRegistrationTokenResponse) SetExpiresAt(v string) {
 	o.ExpiresAt = &v
+}
+
+// GetGuardEnrollment returns the GuardEnrollment field value if set, zero value otherwise.
+func (o *HandlersGenerateRegistrationTokenResponse) GetGuardEnrollment() string {
+	if o == nil || IsNil(o.GuardEnrollment) {
+		var ret string
+		return ret
+	}
+	return *o.GuardEnrollment
+}
+
+// GetGuardEnrollmentOk returns a tuple with the GuardEnrollment field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGenerateRegistrationTokenResponse) GetGuardEnrollmentOk() (*string, bool) {
+	if o == nil || IsNil(o.GuardEnrollment) {
+		return nil, false
+	}
+	return o.GuardEnrollment, true
+}
+
+// HasGuardEnrollment returns a boolean if a field has been set.
+func (o *HandlersGenerateRegistrationTokenResponse) HasGuardEnrollment() bool {
+	if o != nil && !IsNil(o.GuardEnrollment) {
+		return true
+	}
+
+	return false
+}
+
+// SetGuardEnrollment gets a reference to the given string and assigns it to the GuardEnrollment field.
+func (o *HandlersGenerateRegistrationTokenResponse) SetGuardEnrollment(v string) {
+	o.GuardEnrollment = &v
 }
 
 // GetInstallCommand returns the InstallCommand field value if set, zero value otherwise.
@@ -424,6 +458,9 @@ func (o HandlersGenerateRegistrationTokenResponse) ToMap() (map[string]interface
 	}
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expires_at"] = o.ExpiresAt
+	}
+	if !IsNil(o.GuardEnrollment) {
+		toSerialize["guard_enrollment"] = o.GuardEnrollment
 	}
 	if !IsNil(o.InstallCommand) {
 		toSerialize["install_command"] = o.InstallCommand

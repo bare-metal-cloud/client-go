@@ -703,8 +703,7 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)
-		// The API answers 202 Accepted (BAR-11397): the start runs as a job.
-		assert.Equal(t, 202, httpRes.StatusCode)
+		assert.Equal(t, 200, httpRes.StatusCode)
 
 	})
 
@@ -744,6 +743,20 @@ func Test_bmc_DatabasesAPIService(t *testing.T) {
 		var name string
 
 		resp, httpRes, err := apiClient.DatabasesAPI.PutServicesDatabasesIdAdminParametersName(context.Background(), id, name).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test DatabasesAPIService PutServicesDatabasesIdDurability", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id int32
+
+		resp, httpRes, err := apiClient.DatabasesAPI.PutServicesDatabasesIdDurability(context.Background(), id).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

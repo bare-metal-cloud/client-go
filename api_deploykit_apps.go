@@ -215,6 +215,28 @@ rows with dates), and the computed badge state. Read-only.
 	GetClustersIdAppsInstallDurabilityExecute(r ApiGetClustersIdAppsInstallDurabilityRequest) (*HandlersDurabilitySection, *http.Response, error)
 
 	/*
+	GetClustersIdAppsInstallEnvironment Get an install's environment bindings
+
+	The install's bindable runtime variables — the backend's
+own binding policy for the installed stack (v1: the chat
+bundle's web service reads OPENAI_API_KEY). Each view
+names the member service, the env name, the escrow slot,
+whether a value is currently bound, and the keyring secret
+the binding points at (type + id, never a value). A
+non-stack install serves an empty bindings list. Read-only.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Cluster ID
+	@param install Install name
+	@return ApiGetClustersIdAppsInstallEnvironmentRequest
+	*/
+	GetClustersIdAppsInstallEnvironment(ctx context.Context, id string, install string) ApiGetClustersIdAppsInstallEnvironmentRequest
+
+	// GetClustersIdAppsInstallEnvironmentExecute executes the request
+	//  @return HandlersAppEnvironmentSection
+	GetClustersIdAppsInstallEnvironmentExecute(r ApiGetClustersIdAppsInstallEnvironmentRequest) (*HandlersAppEnvironmentSection, *http.Response, error)
+
+	/*
 	GetClustersIdAppsInstallExportDumpJobDownload Download one completed install dump export
 
 	The install surface's streamed download (BAR-10499): the
@@ -632,6 +654,30 @@ clock, ledger points, run ledger, badge). Maintainer+.
 	// PutClustersIdAppsInstallDurabilityExecute executes the request
 	//  @return HandlersDurabilitySection
 	PutClustersIdAppsInstallDurabilityExecute(r ApiPutClustersIdAppsInstallDurabilityRequest) (*HandlersDurabilitySection, *http.Response, error)
+
+	/*
+	PutClustersIdAppsInstallEnvironment Bind a keyring secret into the install's environment
+
+	Bind one organisation-keyring secret BY REFERENCE into the
+install's runtime environment (v1 policy: the chat bundle's
+web service reads OPENAI_API_KEY). The body names the
+keyring item (secret_type + secret_id); the secret VALUE
+travels only inside a vault rental — send the rental the
+keyring minted for operation app.environment.bind over
+target app_install:<id> via X-Vault-Rental-ID. The route
+escrows the value and enqueues the member redeploy; no
+value is stored in plan bytes, a log, or this response.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Cluster ID
+	@param install Install name
+	@return ApiPutClustersIdAppsInstallEnvironmentRequest
+	*/
+	PutClustersIdAppsInstallEnvironment(ctx context.Context, id string, install string) ApiPutClustersIdAppsInstallEnvironmentRequest
+
+	// PutClustersIdAppsInstallEnvironmentExecute executes the request
+	//  @return map[string]interface{}
+	PutClustersIdAppsInstallEnvironmentExecute(r ApiPutClustersIdAppsInstallEnvironmentRequest) (map[string]interface{}, *http.Response, error)
 }
 
 // DeploykitAppsAPIService DeploykitAppsAPI service
@@ -2004,6 +2050,210 @@ func (a *DeploykitAppsAPIService) GetClustersIdAppsInstallDurabilityExecute(r Ap
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetClustersIdAppsInstallEnvironmentRequest struct {
+	ctx context.Context
+	ApiService DeploykitAppsAPI
+	id string
+	install string
+	xOrgID *int32
+	xProjectId *string
+}
+
+// Organization selector (PAT callers; session callers resolve the org from the session)
+func (r ApiGetClustersIdAppsInstallEnvironmentRequest) XOrgID(xOrgID int32) ApiGetClustersIdAppsInstallEnvironmentRequest {
+	r.xOrgID = &xOrgID
+	return r
+}
+
+// Project selector (PAT callers; without it project 0 applies, lookup answers 404)
+func (r ApiGetClustersIdAppsInstallEnvironmentRequest) XProjectId(xProjectId string) ApiGetClustersIdAppsInstallEnvironmentRequest {
+	r.xProjectId = &xProjectId
+	return r
+}
+
+func (r ApiGetClustersIdAppsInstallEnvironmentRequest) Execute() (*HandlersAppEnvironmentSection, *http.Response, error) {
+	return r.ApiService.GetClustersIdAppsInstallEnvironmentExecute(r)
+}
+
+/*
+GetClustersIdAppsInstallEnvironment Get an install's environment bindings
+
+The install's bindable runtime variables — the backend's
+own binding policy for the installed stack (v1: the chat
+bundle's web service reads OPENAI_API_KEY). Each view
+names the member service, the env name, the escrow slot,
+whether a value is currently bound, and the keyring secret
+the binding points at (type + id, never a value). A
+non-stack install serves an empty bindings list. Read-only.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Cluster ID
+ @param install Install name
+ @return ApiGetClustersIdAppsInstallEnvironmentRequest
+*/
+func (a *DeploykitAppsAPIService) GetClustersIdAppsInstallEnvironment(ctx context.Context, id string, install string) ApiGetClustersIdAppsInstallEnvironmentRequest {
+	return ApiGetClustersIdAppsInstallEnvironmentRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+		install: install,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersAppEnvironmentSection
+func (a *DeploykitAppsAPIService) GetClustersIdAppsInstallEnvironmentExecute(r ApiGetClustersIdAppsInstallEnvironmentRequest) (*HandlersAppEnvironmentSection, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersAppEnvironmentSection
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DeploykitAppsAPIService.GetClustersIdAppsInstallEnvironment")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{id}/apps/{install}/environment"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"install"+"}", url.PathEscape(parameterValueToString(r.install, "install")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.xOrgID != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Org-ID", r.xOrgID, "", "")
+	}
+	if r.xProjectId != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Project-Id", r.xProjectId, "", "")
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -5673,6 +5923,279 @@ func (a *DeploykitAppsAPIService) PutClustersIdAppsInstallDurabilityExecute(r Ap
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPutClustersIdAppsInstallEnvironmentRequest struct {
+	ctx context.Context
+	ApiService DeploykitAppsAPI
+	xVaultRentalID *string
+	id string
+	install string
+	body *HandlersAppEnvironmentBindRequest
+	xOrgID *int32
+	xProjectId *string
+}
+
+// Vault rental id minted on the keyring for operation app.environment.bind
+func (r ApiPutClustersIdAppsInstallEnvironmentRequest) XVaultRentalID(xVaultRentalID string) ApiPutClustersIdAppsInstallEnvironmentRequest {
+	r.xVaultRentalID = &xVaultRentalID
+	return r
+}
+
+// The keyring item to bind
+func (r ApiPutClustersIdAppsInstallEnvironmentRequest) Body(body HandlersAppEnvironmentBindRequest) ApiPutClustersIdAppsInstallEnvironmentRequest {
+	r.body = &body
+	return r
+}
+
+// Organization selector (PAT callers; session callers resolve the org from the session)
+func (r ApiPutClustersIdAppsInstallEnvironmentRequest) XOrgID(xOrgID int32) ApiPutClustersIdAppsInstallEnvironmentRequest {
+	r.xOrgID = &xOrgID
+	return r
+}
+
+// Project selector: the project owning the cluster
+func (r ApiPutClustersIdAppsInstallEnvironmentRequest) XProjectId(xProjectId string) ApiPutClustersIdAppsInstallEnvironmentRequest {
+	r.xProjectId = &xProjectId
+	return r
+}
+
+func (r ApiPutClustersIdAppsInstallEnvironmentRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.PutClustersIdAppsInstallEnvironmentExecute(r)
+}
+
+/*
+PutClustersIdAppsInstallEnvironment Bind a keyring secret into the install's environment
+
+Bind one organisation-keyring secret BY REFERENCE into the
+install's runtime environment (v1 policy: the chat bundle's
+web service reads OPENAI_API_KEY). The body names the
+keyring item (secret_type + secret_id); the secret VALUE
+travels only inside a vault rental — send the rental the
+keyring minted for operation app.environment.bind over
+target app_install:<id> via X-Vault-Rental-ID. The route
+escrows the value and enqueues the member redeploy; no
+value is stored in plan bytes, a log, or this response.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Cluster ID
+ @param install Install name
+ @return ApiPutClustersIdAppsInstallEnvironmentRequest
+*/
+func (a *DeploykitAppsAPIService) PutClustersIdAppsInstallEnvironment(ctx context.Context, id string, install string) ApiPutClustersIdAppsInstallEnvironmentRequest {
+	return ApiPutClustersIdAppsInstallEnvironmentRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+		install: install,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *DeploykitAppsAPIService) PutClustersIdAppsInstallEnvironmentExecute(r ApiPutClustersIdAppsInstallEnvironmentRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPut
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DeploykitAppsAPIService.PutClustersIdAppsInstallEnvironment")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/clusters/{id}/apps/{install}/environment"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"install"+"}", url.PathEscape(parameterValueToString(r.install, "install")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.xVaultRentalID == nil {
+		return localVarReturnValue, nil, reportError("xVaultRentalID is required and must be specified")
+	}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.xOrgID != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Org-ID", r.xOrgID, "", "")
+	}
+	if r.xProjectId != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Project-Id", r.xProjectId, "", "")
+	}
+	parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Vault-Rental-ID", r.xVaultRentalID, "", "")
+	// body params
+	localVarPostBody = r.body
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 422 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
