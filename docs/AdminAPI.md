@@ -5,6 +5,7 @@ All URIs are relative to *http://localhost:3001/api/v1*
 Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**DeleteApiV1AdminClustersIdInstallsInstall**](AdminAPI.md#DeleteApiV1AdminClustersIdInstallsInstall) | **Delete** /admin/clusters/{id}/installs/{install} | Delete one install on a cluster (platform admin)
+[**GetAdminDeployTriageCauseRefsRef**](AdminAPI.md#GetAdminDeployTriageCauseRefsRef) | **Get** /admin/deploy-triage/cause-refs/{ref} | Resolve a sanitize cause ref to its raw cause (admin)
 [**GetAdminExplorerRequests**](AdminAPI.md#GetAdminExplorerRequests) | **Get** /admin/explorer/requests | List explorer access requests (BMC-admin queue)
 [**GetAdminExplorerViewas**](AdminAPI.md#GetAdminExplorerViewas) | **Get** /admin/explorer/viewas | View-as session status (BMC-admin)
 [**GetApiV1AdminAgents**](AdminAPI.md#GetApiV1AdminAgents) | **Get** /admin/agents | List the agent fleet (platform admin)
@@ -97,6 +98,76 @@ Name | Type | Description  | Notes
 
 
  **body** | [**HandlersAdminInstallDeleteBody**](HandlersAdminInstallDeleteBody.md) | Delete reason | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetAdminDeployTriageCauseRefsRef
+
+> map[string]interface{} GetAdminDeployTriageCauseRefsRef(ctx, ref).Execute()
+
+Resolve a sanitize cause ref to its raw cause (admin)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	ref := "ref_example" // string | 8-hex correlation ref, or a copied (ref: <hex>) suffix
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.AdminAPI.GetAdminDeployTriageCauseRefsRef(context.Background(), ref).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `AdminAPI.GetAdminDeployTriageCauseRefsRef``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetAdminDeployTriageCauseRefsRef`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `AdminAPI.GetAdminDeployTriageCauseRefsRef`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**ref** | **string** | 8-hex correlation ref, or a copied (ref: &lt;hex&gt;) suffix | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetAdminDeployTriageCauseRefsRefRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
 
 ### Return type
 

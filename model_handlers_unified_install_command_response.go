@@ -24,6 +24,8 @@ type HandlersUnifiedInstallCommandResponse struct {
 	Command *string `json:"command,omitempty"`
 	// Token expiration timestamp
 	ExpiresAt *string `json:"expires_at,omitempty"`
+	// GuardEnrollment (BAR-12758): \"enrolled\" when the command above carries the guard env on its sudo segment (the caller passed a public key), \"absent\" when it does not — the agent would boot unenrolled and guarded operations refuse. Omitted on kubernetes answers (no sudo segment to compose onto).
+	GuardEnrollment *string `json:"guard_enrollment,omitempty"`
 	// Helm install command (for kubernetes)
 	HelmCommand *string `json:"helm_command,omitempty"`
 	// \"kubernetes\" or \"bare-metal\"
@@ -113,6 +115,38 @@ func (o *HandlersUnifiedInstallCommandResponse) HasExpiresAt() bool {
 // SetExpiresAt gets a reference to the given string and assigns it to the ExpiresAt field.
 func (o *HandlersUnifiedInstallCommandResponse) SetExpiresAt(v string) {
 	o.ExpiresAt = &v
+}
+
+// GetGuardEnrollment returns the GuardEnrollment field value if set, zero value otherwise.
+func (o *HandlersUnifiedInstallCommandResponse) GetGuardEnrollment() string {
+	if o == nil || IsNil(o.GuardEnrollment) {
+		var ret string
+		return ret
+	}
+	return *o.GuardEnrollment
+}
+
+// GetGuardEnrollmentOk returns a tuple with the GuardEnrollment field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersUnifiedInstallCommandResponse) GetGuardEnrollmentOk() (*string, bool) {
+	if o == nil || IsNil(o.GuardEnrollment) {
+		return nil, false
+	}
+	return o.GuardEnrollment, true
+}
+
+// HasGuardEnrollment returns a boolean if a field has been set.
+func (o *HandlersUnifiedInstallCommandResponse) HasGuardEnrollment() bool {
+	if o != nil && !IsNil(o.GuardEnrollment) {
+		return true
+	}
+
+	return false
+}
+
+// SetGuardEnrollment gets a reference to the given string and assigns it to the GuardEnrollment field.
+func (o *HandlersUnifiedInstallCommandResponse) SetGuardEnrollment(v string) {
+	o.GuardEnrollment = &v
 }
 
 // GetHelmCommand returns the HelmCommand field value if set, zero value otherwise.
@@ -258,6 +292,9 @@ func (o HandlersUnifiedInstallCommandResponse) ToMap() (map[string]interface{}, 
 	}
 	if !IsNil(o.ExpiresAt) {
 		toSerialize["expires_at"] = o.ExpiresAt
+	}
+	if !IsNil(o.GuardEnrollment) {
+		toSerialize["guard_enrollment"] = o.GuardEnrollment
 	}
 	if !IsNil(o.HelmCommand) {
 		toSerialize["helm_command"] = o.HelmCommand

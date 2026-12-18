@@ -23,6 +23,8 @@ type HandlersDatabaseStatusResponse struct {
 	// AllowedAddresses (FR-L-3, BAR-8372, Rocky's 2 Dec ruling): the customer's CIDR list — NULL means \"no list\": a public row is reachable from the whole internet (BAR-8268, unchanged) and a private row is unreachable anyway. A non-nil list narrows a public row to exactly these networks; ValidateConfiguration refuses any list on a private row (the door is exposure, never the list). Stored entries are canonical: bare IPv4 -> /32, host bits refused, 0.0.0.0/0 refused, at most DatabaseAllowedAddressesMax entries.
 	AllowedAddresses []string `json:"allowed_addresses,omitempty"`
 	BackupBucketName *string `json:"backup_bucket_name,omitempty"`
+	// BAR-12412 PR 2: the install record's durability destination, the same field and best-effort contract as the detail route's `backup_destination` (BAR-12284) — the console's upgrade follow and its pre-press warning discriminate on it (\"\" = the install names no destination). Best effort like its detail sibling: a read that does not answer serves \"\", and a legacy install (no record) reads \"\" too — its upgrade verb refuses separately (409) before any follow starts.
+	BackupDestination *string `json:"backup_destination,omitempty"`
 	// Backups
 	BackupEnabled *bool `json:"backup_enabled,omitempty"`
 	BackupSchedule *string `json:"backup_schedule,omitempty"`
@@ -156,6 +158,38 @@ func (o *HandlersDatabaseStatusResponse) HasBackupBucketName() bool {
 // SetBackupBucketName gets a reference to the given string and assigns it to the BackupBucketName field.
 func (o *HandlersDatabaseStatusResponse) SetBackupBucketName(v string) {
 	o.BackupBucketName = &v
+}
+
+// GetBackupDestination returns the BackupDestination field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetBackupDestination() string {
+	if o == nil || IsNil(o.BackupDestination) {
+		var ret string
+		return ret
+	}
+	return *o.BackupDestination
+}
+
+// GetBackupDestinationOk returns a tuple with the BackupDestination field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetBackupDestinationOk() (*string, bool) {
+	if o == nil || IsNil(o.BackupDestination) {
+		return nil, false
+	}
+	return o.BackupDestination, true
+}
+
+// HasBackupDestination returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasBackupDestination() bool {
+	if o != nil && !IsNil(o.BackupDestination) {
+		return true
+	}
+
+	return false
+}
+
+// SetBackupDestination gets a reference to the given string and assigns it to the BackupDestination field.
+func (o *HandlersDatabaseStatusResponse) SetBackupDestination(v string) {
+	o.BackupDestination = &v
 }
 
 // GetBackupEnabled returns the BackupEnabled field value if set, zero value otherwise.
@@ -1389,6 +1423,9 @@ func (o HandlersDatabaseStatusResponse) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.BackupBucketName) {
 		toSerialize["backup_bucket_name"] = o.BackupBucketName
+	}
+	if !IsNil(o.BackupDestination) {
+		toSerialize["backup_destination"] = o.BackupDestination
 	}
 	if !IsNil(o.BackupEnabled) {
 		toSerialize["backup_enabled"] = o.BackupEnabled

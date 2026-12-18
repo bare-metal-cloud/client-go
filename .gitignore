@@ -22,6 +22,3 @@ _testmain.go
 *.exe
 *.test
 *.prof
-
-# python bytecode from the spec scripts
-__pycache__/

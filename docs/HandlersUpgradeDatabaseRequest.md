@@ -4,6 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**NoBackupConfirmed** | Pointer to **bool** | NoBackupConfirmed is the checkbox (BAR-12284): the customer&#39;s recorded acceptance that this upgrade runs WITHOUT the pre-upgrade safety backup — lawful only when the database has no durability destination (the API never mints it; with a destination the engine ignores it and the safety copy runs). The worker records it on the upgrade job row with actor and time; the install record is never touched. | [optional] 
 **TargetVersion** | Pointer to **string** | TargetVersion is optional — empty upgrades to the catalog&#39;s latest. | [optional] 
 
 ## Methods
@@ -24,6 +25,31 @@ will change when the set of required properties is changed
 NewHandlersUpgradeDatabaseRequestWithDefaults instantiates a new HandlersUpgradeDatabaseRequest object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetNoBackupConfirmed
+
+`func (o *HandlersUpgradeDatabaseRequest) GetNoBackupConfirmed() bool`
+
+GetNoBackupConfirmed returns the NoBackupConfirmed field if non-nil, zero value otherwise.
+
+### GetNoBackupConfirmedOk
+
+`func (o *HandlersUpgradeDatabaseRequest) GetNoBackupConfirmedOk() (*bool, bool)`
+
+GetNoBackupConfirmedOk returns a tuple with the NoBackupConfirmed field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNoBackupConfirmed
+
+`func (o *HandlersUpgradeDatabaseRequest) SetNoBackupConfirmed(v bool)`
+
+SetNoBackupConfirmed sets NoBackupConfirmed field to given value.
+
+### HasNoBackupConfirmed
+
+`func (o *HandlersUpgradeDatabaseRequest) HasNoBackupConfirmed() bool`
+
+HasNoBackupConfirmed returns a boolean if a field has been set.
 
 ### GetTargetVersion
 

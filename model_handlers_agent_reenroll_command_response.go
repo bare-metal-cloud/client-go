@@ -21,6 +21,8 @@ var _ MappedNullable = &HandlersAgentReenrollCommandResponse{}
 // HandlersAgentReenrollCommandResponse struct for HandlersAgentReenrollCommandResponse
 type HandlersAgentReenrollCommandResponse struct {
 	Command *string `json:"command,omitempty"`
+	// GuardEnrollment (BAR-12927): \"enrolled\" when the command above carries the guard env on its sudo segment (the caller passed guardPubkey / guardRoster), \"absent\" when it does not — the same field and wording the install-command routes answer (BAR-12758).
+	GuardEnrollment *string `json:"guard_enrollment,omitempty"`
 }
 
 // NewHandlersAgentReenrollCommandResponse instantiates a new HandlersAgentReenrollCommandResponse object
@@ -72,6 +74,38 @@ func (o *HandlersAgentReenrollCommandResponse) SetCommand(v string) {
 	o.Command = &v
 }
 
+// GetGuardEnrollment returns the GuardEnrollment field value if set, zero value otherwise.
+func (o *HandlersAgentReenrollCommandResponse) GetGuardEnrollment() string {
+	if o == nil || IsNil(o.GuardEnrollment) {
+		var ret string
+		return ret
+	}
+	return *o.GuardEnrollment
+}
+
+// GetGuardEnrollmentOk returns a tuple with the GuardEnrollment field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersAgentReenrollCommandResponse) GetGuardEnrollmentOk() (*string, bool) {
+	if o == nil || IsNil(o.GuardEnrollment) {
+		return nil, false
+	}
+	return o.GuardEnrollment, true
+}
+
+// HasGuardEnrollment returns a boolean if a field has been set.
+func (o *HandlersAgentReenrollCommandResponse) HasGuardEnrollment() bool {
+	if o != nil && !IsNil(o.GuardEnrollment) {
+		return true
+	}
+
+	return false
+}
+
+// SetGuardEnrollment gets a reference to the given string and assigns it to the GuardEnrollment field.
+func (o *HandlersAgentReenrollCommandResponse) SetGuardEnrollment(v string) {
+	o.GuardEnrollment = &v
+}
+
 func (o HandlersAgentReenrollCommandResponse) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -84,6 +118,9 @@ func (o HandlersAgentReenrollCommandResponse) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Command) {
 		toSerialize["command"] = o.Command
+	}
+	if !IsNil(o.GuardEnrollment) {
+		toSerialize["guard_enrollment"] = o.GuardEnrollment
 	}
 	return toSerialize, nil
 }
