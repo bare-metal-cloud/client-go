@@ -13,6 +13,7 @@ Method | HTTP request | Description
 [**GetClustersIdAppsInstallCliRedisProbe**](DeploykitAppsAPI.md#GetClustersIdAppsInstallCliRedisProbe) | **Get** /clusters/{id}/apps/{install}/cli/redis/probe | Probe the redis service CLI terminal
 [**GetClustersIdAppsInstallCliRedisWs**](DeploykitAppsAPI.md#GetClustersIdAppsInstallCliRedisWs) | **Get** /clusters/{id}/apps/{install}/cli/redis/ws | Open the redis service CLI terminal
 [**GetClustersIdAppsInstallDurability**](DeploykitAppsAPI.md#GetClustersIdAppsInstallDurability) | **Get** /clusters/{id}/apps/{install}/durability | Get an install&#39;s durability read model
+[**GetClustersIdAppsInstallEnvironment**](DeploykitAppsAPI.md#GetClustersIdAppsInstallEnvironment) | **Get** /clusters/{id}/apps/{install}/environment | Get an install&#39;s environment bindings
 [**GetClustersIdAppsInstallExportDumpJobDownload**](DeploykitAppsAPI.md#GetClustersIdAppsInstallExportDumpJobDownload) | **Get** /clusters/{id}/apps/{install}/export-dump/{job}/download | Download one completed install dump export
 [**GetClustersIdAppsInstallForm**](DeploykitAppsAPI.md#GetClustersIdAppsInstallForm) | **Get** /clusters/{id}/apps/{install}/form | Render the deploy form (FormSpec) for an install&#39;s bundle
 [**GetClustersIdAppsInstallInspect**](DeploykitAppsAPI.md#GetClustersIdAppsInstallInspect) | **Get** /clusters/{id}/apps/{install}/inspect | Inspect an install&#39;s declared insight collectors live
@@ -34,6 +35,7 @@ Method | HTTP request | Description
 [**PostClustersIdAppsInstallUpgradeParkConfirm**](DeploykitAppsAPI.md#PostClustersIdAppsInstallUpgradeParkConfirm) | **Post** /clusters/{id}/apps/{install}/upgrade/park/confirm | Confirm (grant) an install&#39;s parked upgrade
 [**PostClustersIdAppsInstallUpgradeParkWithdraw**](DeploykitAppsAPI.md#PostClustersIdAppsInstallUpgradeParkWithdraw) | **Post** /clusters/{id}/apps/{install}/upgrade/park/withdraw | Withdraw an install&#39;s parked upgrade
 [**PutClustersIdAppsInstallDurability**](DeploykitAppsAPI.md#PutClustersIdAppsInstallDurability) | **Put** /clusters/{id}/apps/{install}/durability | Set an install&#39;s durability policy
+[**PutClustersIdAppsInstallEnvironment**](DeploykitAppsAPI.md#PutClustersIdAppsInstallEnvironment) | **Put** /clusters/{id}/apps/{install}/environment | Bind a keyring secret into the install&#39;s environment
 
 
 
@@ -682,6 +684,83 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**HandlersDurabilitySection**](HandlersDurabilitySection.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetClustersIdAppsInstallEnvironment
+
+> HandlersAppEnvironmentSection GetClustersIdAppsInstallEnvironment(ctx, id, install).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+
+Get an install's environment bindings
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := "id_example" // string | Cluster ID
+	install := "install_example" // string | Install name
+	xOrgID := int32(56) // int32 | Organization selector (PAT callers; session callers resolve the org from the session) (optional)
+	xProjectId := "xProjectId_example" // string | Project selector (PAT callers; without it project 0 applies, lookup answers 404) (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DeploykitAppsAPI.GetClustersIdAppsInstallEnvironment(context.Background(), id, install).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DeploykitAppsAPI.GetClustersIdAppsInstallEnvironment``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetClustersIdAppsInstallEnvironment`: HandlersAppEnvironmentSection
+	fmt.Fprintf(os.Stdout, "Response from `DeploykitAppsAPI.GetClustersIdAppsInstallEnvironment`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** | Cluster ID | 
+**install** | **string** | Install name | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetClustersIdAppsInstallEnvironmentRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **xOrgID** | **int32** | Organization selector (PAT callers; session callers resolve the org from the session) | 
+ **xProjectId** | **string** | Project selector (PAT callers; without it project 0 applies, lookup answers 404) | 
+
+### Return type
+
+[**HandlersAppEnvironmentSection**](HandlersAppEnvironmentSection.md)
 
 ### Authorization
 
@@ -2250,6 +2329,87 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**HandlersDurabilitySection**](HandlersDurabilitySection.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PutClustersIdAppsInstallEnvironment
+
+> map[string]interface{} PutClustersIdAppsInstallEnvironment(ctx, id, install).XVaultRentalID(xVaultRentalID).Body(body).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+
+Bind a keyring secret into the install's environment
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	xVaultRentalID := "xVaultRentalID_example" // string | Vault rental id minted on the keyring for operation app.environment.bind
+	id := "id_example" // string | Cluster ID
+	install := "install_example" // string | Install name
+	body := *openapiclient.NewHandlersAppEnvironmentBindRequest() // HandlersAppEnvironmentBindRequest | The keyring item to bind
+	xOrgID := int32(56) // int32 | Organization selector (PAT callers; session callers resolve the org from the session) (optional)
+	xProjectId := "xProjectId_example" // string | Project selector: the project owning the cluster (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DeploykitAppsAPI.PutClustersIdAppsInstallEnvironment(context.Background(), id, install).XVaultRentalID(xVaultRentalID).Body(body).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DeploykitAppsAPI.PutClustersIdAppsInstallEnvironment``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PutClustersIdAppsInstallEnvironment`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `DeploykitAppsAPI.PutClustersIdAppsInstallEnvironment`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **string** | Cluster ID | 
+**install** | **string** | Install name | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPutClustersIdAppsInstallEnvironmentRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **xVaultRentalID** | **string** | Vault rental id minted on the keyring for operation app.environment.bind | 
+
+
+ **body** | [**HandlersAppEnvironmentBindRequest**](HandlersAppEnvironmentBindRequest.md) | The keyring item to bind | 
+ **xOrgID** | **int32** | Organization selector (PAT callers; session callers resolve the org from the session) | 
+ **xProjectId** | **string** | Project selector: the project owning the cluster | 
+
+### Return type
+
+**map[string]interface{}**
 
 ### Authorization
 

@@ -6,6 +6,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ClusterName** | Pointer to **string** | Required for K8s (validated in handler) | [optional] 
 **ClusterType** | **string** | Required: \&quot;kubernetes\&quot;, \&quot;bare-metal\&quot;, or \&quot;imported\&quot; | 
+**GuardPubkey** | Pointer to **string** | Guard enrollment (BAR-12758): the caller&#39;s vault-derived PUBLIC key and optional per-user mint roster — the server never sees the guard key itself (BAR-6803). Validated with the manifest render&#39;s rules; a VM command composed with a valid key answers guard_enrollment \&quot;enrolled\&quot;, one without it answers \&quot;absent\&quot;. | [optional] 
+**GuardRoster** | Pointer to **string** | comma-separated base64-std 32-byte Ed25519 public keys | [optional] 
 **Provider** | Pointer to **string** |  | [optional] 
 **Region** | Pointer to **string** |  | [optional] 
 **VmName** | Pointer to **string** | For VM installations (only valid with bare-metal/imported) | [optional] 
@@ -73,6 +75,56 @@ and a boolean to check if the value has been set.
 
 SetClusterType sets ClusterType field to given value.
 
+
+### GetGuardPubkey
+
+`func (o *HandlersInstallCommandPostRequest) GetGuardPubkey() string`
+
+GetGuardPubkey returns the GuardPubkey field if non-nil, zero value otherwise.
+
+### GetGuardPubkeyOk
+
+`func (o *HandlersInstallCommandPostRequest) GetGuardPubkeyOk() (*string, bool)`
+
+GetGuardPubkeyOk returns a tuple with the GuardPubkey field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardPubkey
+
+`func (o *HandlersInstallCommandPostRequest) SetGuardPubkey(v string)`
+
+SetGuardPubkey sets GuardPubkey field to given value.
+
+### HasGuardPubkey
+
+`func (o *HandlersInstallCommandPostRequest) HasGuardPubkey() bool`
+
+HasGuardPubkey returns a boolean if a field has been set.
+
+### GetGuardRoster
+
+`func (o *HandlersInstallCommandPostRequest) GetGuardRoster() string`
+
+GetGuardRoster returns the GuardRoster field if non-nil, zero value otherwise.
+
+### GetGuardRosterOk
+
+`func (o *HandlersInstallCommandPostRequest) GetGuardRosterOk() (*string, bool)`
+
+GetGuardRosterOk returns a tuple with the GuardRoster field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardRoster
+
+`func (o *HandlersInstallCommandPostRequest) SetGuardRoster(v string)`
+
+SetGuardRoster sets GuardRoster field to given value.
+
+### HasGuardRoster
+
+`func (o *HandlersInstallCommandPostRequest) HasGuardRoster() bool`
+
+HasGuardRoster returns a boolean if a field has been set.
 
 ### GetProvider
 

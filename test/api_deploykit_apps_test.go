@@ -155,6 +155,21 @@ func Test_bmc_DeploykitAppsAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test DeploykitAppsAPIService GetClustersIdAppsInstallEnvironment", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id string
+		var install string
+
+		resp, httpRes, err := apiClient.DeploykitAppsAPI.GetClustersIdAppsInstallEnvironment(context.Background(), id, install).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test DeploykitAppsAPIService GetClustersIdAppsInstallExportDumpJobDownload", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
@@ -461,6 +476,21 @@ func Test_bmc_DeploykitAppsAPIService(t *testing.T) {
 		var install string
 
 		resp, httpRes, err := apiClient.DeploykitAppsAPI.PutClustersIdAppsInstallDurability(context.Background(), id, install).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
+	t.Run("Test DeploykitAppsAPIService PutClustersIdAppsInstallEnvironment", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var id string
+		var install string
+
+		resp, httpRes, err := apiClient.DeploykitAppsAPI.PutClustersIdAppsInstallEnvironment(context.Background(), id, install).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

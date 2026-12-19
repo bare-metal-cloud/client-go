@@ -114,6 +114,22 @@ D6). Creating the same name again starts a fresh user.
 	GetServicesDatabasesConfigSchemaExecute(r ApiGetServicesDatabasesConfigSchemaRequest) (*http.Response, error)
 
 	/*
+	GetServicesDatabasesConfigStorageCapability Get the target cluster's data-disk snapshot capability
+
+	Returns snapshot_support = available (a copy-on-write data disk this tier can snapshot),
+not_available (it cannot), or not_reported.
+not_reported means the platform could not read the machine; on a refusal, data_disk_fs and min_tier say why. Read-only.
+Verdicts follow the engine's law table (deploykit CowCapabilityForDataDisk); the handler never invents a floor or mechanism.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@return ApiGetServicesDatabasesConfigStorageCapabilityRequest
+	*/
+	GetServicesDatabasesConfigStorageCapability(ctx context.Context) ApiGetServicesDatabasesConfigStorageCapabilityRequest
+
+	// GetServicesDatabasesConfigStorageCapabilityExecute executes the request
+	GetServicesDatabasesConfigStorageCapabilityExecute(r ApiGetServicesDatabasesConfigStorageCapabilityRequest) (*http.Response, error)
+
+	/*
 	GetServicesDatabasesId Get database details
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -387,7 +403,10 @@ and org admins only. PostgreSQL, running databases only.
 
 	The database row (StatusMessage redacted in-handler) plus
 max_replica_lag_seconds — the worst replica's lag, null when
-there is no source ("not reported", never zero).
+there is no source ("not reported", never zero) — and
+backup_destination, the install record's durability
+destination ("" = no destination named; best-effort, the
+same contract as the detail route's field).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -494,6 +513,12 @@ apply lane ships, the verdict is honestly pending.
 	Creating a database also ENQUEUES its database:deploy job (BAR-3876):
 the row provisions immediately — the create is a deploy request.
 The 201 body is the Database row; the job id is in the server log line.
+A create whose configuration leaves backups off (backup_enabled false
+or no s3_connection_id) warns at create time, in the CLI's words:
+This database has no backups. You can add a backup destination at any
+time. Until you do, an upgrade will ask you to accept the risk that, if
+anything goes wrong, you might completely lose your data.
+Redis caches have no backup offer and are never warned.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostServicesDatabasesRequest
@@ -764,11 +789,16 @@ databases only — other engines answer the named refusal.
 check (the install's declared probe through the agent
 tunnel), then re-aligns the paperwork with what runs there:
 the install record's upgrade_failed and the service row's
-upgrade_failed CAS to running. The database's data is never
-written; the failed change's history stays. Refusals: a
-running service answers the 200 no-op (code repair_no_op);
-another non-upgrade_failed status the 409 (code
-repair_not_applicable) naming the status; an unhealthy
+upgrade_failed CAS to running. Since BAR-12771 it also
+recovers an ORPHANED upgrading record — one whose last move
+is older than the engine workflow's whole execution budget,
+so no live run can own it (any row status). The database's
+data is never written; the failed change's history stays.
+Refusals: a running service answers the 200 no-op (code
+repair_no_op); another non-upgrade_failed status the 409
+(code repair_not_applicable) naming the status; a record
+LIVE at upgrading (inside the workflow budget) the 409
+(code repair_record_busy); an unhealthy
 database the 409 carrying the probe's evidence and naming
 restore; an install with no runnable probe — or one whose
 probe's exit code cannot carry the verdict (redis:
@@ -902,7 +932,15 @@ PVC read was not permitted — the cluster owns the truth).
 	/*
 	PostServicesDatabasesIdUpgrade Upgrade a database (deploykit engine)
 
-	Enqueues the upgrade verb for a database deployed through the deploykit engine. Refuses legacy databases (409) and upgrades only from running (§8.1). Empty target_version upgrades to the catalog's latest.
+	Enqueues the upgrade verb for a database deployed
+through the deploykit engine. Refuses legacy databases (409)
+and upgrades only from running (§8.1). Empty target_version
+upgrades to the catalog's latest. When the database has no
+durability destination, the upgrade is refused on the job row
+unless the request carries no_backup_confirmed=true — the
+customer's recorded acceptance that it runs without the
+pre-upgrade safety backup (with a destination the flag is
+ignored and the safety copy always runs).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -933,6 +971,29 @@ is recorded.
 	// PutServicesDatabasesIdAdminParametersNameExecute executes the request
 	//  @return map[string]interface{}
 	PutServicesDatabasesIdAdminParametersNameExecute(r ApiPutServicesDatabasesIdAdminParametersNameRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	PutServicesDatabasesIdDurability Set a database's backup destination (turn backups on)
+
+	Turns backups on for a database that was created without
+them and re-arms its durability policy: the storage
+connection, bucket and schedule ride the create route's
+own validator — a connection outside the project, a
+missing bucket or an unknown schedule refuse with the
+create route's texts. Omitted fields keep their current
+values, so a repeat is idempotent. The row's backups then
+run on the schedule and the upgrade safety copy works
+like any backups-on database. Maintainer+.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Database ID
+	@return ApiPutServicesDatabasesIdDurabilityRequest
+	*/
+	PutServicesDatabasesIdDurability(ctx context.Context, id int32) ApiPutServicesDatabasesIdDurabilityRequest
+
+	// PutServicesDatabasesIdDurabilityExecute executes the request
+	//  @return map[string]interface{}
+	PutServicesDatabasesIdDurabilityExecute(r ApiPutServicesDatabasesIdDurabilityRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
 	PutServicesDatabasesIdImportDumpUpload Upload a dump file onto its import staging key
@@ -1924,6 +1985,146 @@ func (a *DatabasesAPIService) GetServicesDatabasesConfigSchemaExecute(r ApiGetSe
 
 	parameterAddToHeaderOrQuery(localVarQueryParams, "type", r.type_, "", "")
 	parameterAddToHeaderOrQuery(localVarQueryParams, "cluster_id", r.clusterId, "", "")
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		return localVarHTTPResponse, newErr
+	}
+
+	return localVarHTTPResponse, nil
+}
+
+type ApiGetServicesDatabasesConfigStorageCapabilityRequest struct {
+	ctx context.Context
+	ApiService DatabasesAPI
+	clusterId *string
+	nodeTier *string
+}
+
+// Cluster ID
+func (r ApiGetServicesDatabasesConfigStorageCapabilityRequest) ClusterId(clusterId string) ApiGetServicesDatabasesConfigStorageCapabilityRequest {
+	r.clusterId = &clusterId
+	return r
+}
+
+// Node tier (1gb, 2gb, 4gb, 8gb-3n; default 2gb)
+func (r ApiGetServicesDatabasesConfigStorageCapabilityRequest) NodeTier(nodeTier string) ApiGetServicesDatabasesConfigStorageCapabilityRequest {
+	r.nodeTier = &nodeTier
+	return r
+}
+
+func (r ApiGetServicesDatabasesConfigStorageCapabilityRequest) Execute() (*http.Response, error) {
+	return r.ApiService.GetServicesDatabasesConfigStorageCapabilityExecute(r)
+}
+
+/*
+GetServicesDatabasesConfigStorageCapability Get the target cluster's data-disk snapshot capability
+
+Returns snapshot_support = available (a copy-on-write data disk this tier can snapshot),
+not_available (it cannot), or not_reported.
+not_reported means the platform could not read the machine; on a refusal, data_disk_fs and min_tier say why. Read-only.
+Verdicts follow the engine's law table (deploykit CowCapabilityForDataDisk); the handler never invents a floor or mechanism.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @return ApiGetServicesDatabasesConfigStorageCapabilityRequest
+*/
+func (a *DatabasesAPIService) GetServicesDatabasesConfigStorageCapability(ctx context.Context) ApiGetServicesDatabasesConfigStorageCapabilityRequest {
+	return ApiGetServicesDatabasesConfigStorageCapabilityRequest{
+		ApiService: a,
+		ctx: ctx,
+	}
+}
+
+// Execute executes the request
+func (a *DatabasesAPIService) GetServicesDatabasesConfigStorageCapabilityExecute(r ApiGetServicesDatabasesConfigStorageCapabilityRequest) (*http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatabasesAPIService.GetServicesDatabasesConfigStorageCapability")
+	if err != nil {
+		return nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/services/databases/config/storage-capability"
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.clusterId == nil {
+		return nil, reportError("clusterId is required and must be specified")
+	}
+
+	parameterAddToHeaderOrQuery(localVarQueryParams, "cluster_id", r.clusterId, "", "")
+	if r.nodeTier != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "node_tier", r.nodeTier, "", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -3583,6 +3784,17 @@ func (a *DatabasesAPIService) GetServicesDatabasesIdConnectionExecute(r ApiGetSe
 			}
 					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
 					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -4807,7 +5019,10 @@ GetServicesDatabasesIdStatus Get database deployment status
 
 The database row (StatusMessage redacted in-handler) plus
 max_replica_lag_seconds — the worst replica's lag, null when
-there is no source ("not reported", never zero).
+there is no source ("not reported", never zero) — and
+backup_destination, the install record's durability
+destination ("" = no destination named; best-effort, the
+same contract as the detail route's field).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
@@ -5991,6 +6206,12 @@ PostServicesDatabases Create database configuration
 Creating a database also ENQUEUES its database:deploy job (BAR-3876):
 the row provisions immediately — the create is a deploy request.
 The 201 body is the Database row; the job id is in the server log line.
+A create whose configuration leaves backups off (backup_enabled false
+or no s3_connection_id) warns at create time, in the CLI's words:
+This database has no backups. You can add a backup destination at any
+time. Until you do, an upgrade will ask you to accept the risk that, if
+anything goes wrong, you might completely lose your data.
+Redis caches have no backup offer and are never warned.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiPostServicesDatabasesRequest
@@ -6118,6 +6339,17 @@ func (a *DatabasesAPIService) PostServicesDatabasesExecute(r ApiPostServicesData
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 422 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -8081,6 +8313,17 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdDeployExecute(r ApiPostServ
 			}
 					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
 					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -8958,11 +9201,16 @@ Proves the parked database answers with one read-only health
 check (the install's declared probe through the agent
 tunnel), then re-aligns the paperwork with what runs there:
 the install record's upgrade_failed and the service row's
-upgrade_failed CAS to running. The database's data is never
-written; the failed change's history stays. Refusals: a
-running service answers the 200 no-op (code repair_no_op);
-another non-upgrade_failed status the 409 (code
-repair_not_applicable) naming the status; an unhealthy
+upgrade_failed CAS to running. Since BAR-12771 it also
+recovers an ORPHANED upgrading record — one whose last move
+is older than the engine workflow's whole execution budget,
+so no live run can own it (any row status). The database's
+data is never written; the failed change's history stays.
+Refusals: a running service answers the 200 no-op (code
+repair_no_op); another non-upgrade_failed status the 409
+(code repair_not_applicable) naming the status; a record
+LIVE at upgrading (inside the workflow budget) the 409
+(code repair_record_busy); an unhealthy
 database the 409 carrying the probe's evidence and naming
 restore; an install with no runnable probe — or one whose
 probe's exit code cannot carry the verdict (redis:
@@ -10265,6 +10513,17 @@ func (a *DatabasesAPIService) PostServicesDatabasesIdStartExecute(r ApiPostServi
 			}
 					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
 					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
@@ -10485,7 +10744,15 @@ func (r ApiPostServicesDatabasesIdUpgradeRequest) Execute() (map[string]interfac
 /*
 PostServicesDatabasesIdUpgrade Upgrade a database (deploykit engine)
 
-Enqueues the upgrade verb for a database deployed through the deploykit engine. Refuses legacy databases (409) and upgrades only from running (§8.1). Empty target_version upgrades to the catalog's latest.
+Enqueues the upgrade verb for a database deployed
+through the deploykit engine. Refuses legacy databases (409)
+and upgrades only from running (§8.1). Empty target_version
+upgrades to the catalog's latest. When the database has no
+durability destination, the upgrade is refused on the job row
+unless the request carries no_backup_confirmed=true — the
+customer's recorded acceptance that it runs without the
+pre-upgrade safety backup (with a destination the flag is
+ignored and the safety copy always runs).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
@@ -10884,6 +11151,242 @@ func (a *DatabasesAPIService) PutServicesDatabasesIdAdminParametersNameExecute(r
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 502 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPutServicesDatabasesIdDurabilityRequest struct {
+	ctx context.Context
+	ApiService DatabasesAPI
+	id int32
+	body *HandlersSetDatabaseDurabilityRequest
+	xOrgID *int32
+	xProjectId *string
+}
+
+// Connection id (required); optional bucket and schedule (omitted: keep)
+func (r ApiPutServicesDatabasesIdDurabilityRequest) Body(body HandlersSetDatabaseDurabilityRequest) ApiPutServicesDatabasesIdDurabilityRequest {
+	r.body = &body
+	return r
+}
+
+// Organization selector (PAT callers; session callers resolve the org from the session)
+func (r ApiPutServicesDatabasesIdDurabilityRequest) XOrgID(xOrgID int32) ApiPutServicesDatabasesIdDurabilityRequest {
+	r.xOrgID = &xOrgID
+	return r
+}
+
+// Project selector: the database&#39;s project (a PAT caller without it: scoped lookup answers 404)
+func (r ApiPutServicesDatabasesIdDurabilityRequest) XProjectId(xProjectId string) ApiPutServicesDatabasesIdDurabilityRequest {
+	r.xProjectId = &xProjectId
+	return r
+}
+
+func (r ApiPutServicesDatabasesIdDurabilityRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.PutServicesDatabasesIdDurabilityExecute(r)
+}
+
+/*
+PutServicesDatabasesIdDurability Set a database's backup destination (turn backups on)
+
+Turns backups on for a database that was created without
+them and re-arms its durability policy: the storage
+connection, bucket and schedule ride the create route's
+own validator — a connection outside the project, a
+missing bucket or an unknown schedule refuse with the
+create route's texts. Omitted fields keep their current
+values, so a repeat is idempotent. The row's backups then
+run on the schedule and the upgrade safety copy works
+like any backups-on database. Maintainer+.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Database ID
+ @return ApiPutServicesDatabasesIdDurabilityRequest
+*/
+func (a *DatabasesAPIService) PutServicesDatabasesIdDurability(ctx context.Context, id int32) ApiPutServicesDatabasesIdDurabilityRequest {
+	return ApiPutServicesDatabasesIdDurabilityRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *DatabasesAPIService) PutServicesDatabasesIdDurabilityExecute(r ApiPutServicesDatabasesIdDurabilityRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPut
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "DatabasesAPIService.PutServicesDatabasesIdDurability")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/services/databases/{id}/durability"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.body == nil {
+		return localVarReturnValue, nil, reportError("body is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.xOrgID != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Org-ID", r.xOrgID, "", "")
+	}
+	if r.xProjectId != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Project-Id", r.xProjectId, "", "")
+	}
+	// body params
+	localVarPostBody = r.body
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

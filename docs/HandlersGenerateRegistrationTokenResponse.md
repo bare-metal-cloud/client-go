@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **ClusterName** | Pointer to **string** |  | [optional] 
 **ClusterType** | Pointer to **string** |  | [optional] 
 **ExpiresAt** | Pointer to **string** |  | [optional] 
+**GuardEnrollment** | Pointer to **string** | GuardEnrollment (BAR-12758): \&quot;enrolled\&quot; when InstallCommand above carries the guard env on its sudo segment (the caller passed a public key), \&quot;absent\&quot; when one was not passed — the agent boots unenrolled and guarded operations refuse until the machine re-enrolls. Empty for kubernetes tokens (no install command, nothing to answer about). | [optional] 
 **InstallCommand** | Pointer to **string** | InstallCommand is set for bare-metal/imported tokens (backend#5495): the console&#39;s install command for THIS token, server-rendered with the sha256 of the tailored script GET /agent/install.sh?token&#x3D;&lt;token&gt; serves. It downloads the script to a private temporary directory, checks the digest and refuses to run it on a mismatch. Empty for kubernetes tokens (that flow installs through the manifest URL). | [optional] 
 **Message** | Pointer to **string** |  | [optional] 
 **Provider** | Pointer to **string** |  | [optional] 
@@ -134,6 +135,31 @@ SetExpiresAt sets ExpiresAt field to given value.
 `func (o *HandlersGenerateRegistrationTokenResponse) HasExpiresAt() bool`
 
 HasExpiresAt returns a boolean if a field has been set.
+
+### GetGuardEnrollment
+
+`func (o *HandlersGenerateRegistrationTokenResponse) GetGuardEnrollment() string`
+
+GetGuardEnrollment returns the GuardEnrollment field if non-nil, zero value otherwise.
+
+### GetGuardEnrollmentOk
+
+`func (o *HandlersGenerateRegistrationTokenResponse) GetGuardEnrollmentOk() (*string, bool)`
+
+GetGuardEnrollmentOk returns a tuple with the GuardEnrollment field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardEnrollment
+
+`func (o *HandlersGenerateRegistrationTokenResponse) SetGuardEnrollment(v string)`
+
+SetGuardEnrollment sets GuardEnrollment field to given value.
+
+### HasGuardEnrollment
+
+`func (o *HandlersGenerateRegistrationTokenResponse) HasGuardEnrollment() bool`
+
+HasGuardEnrollment returns a boolean if a field has been set.
 
 ### GetInstallCommand
 

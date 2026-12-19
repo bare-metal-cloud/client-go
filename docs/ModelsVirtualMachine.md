@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **AccessMode** | Pointer to **string** | AccessMode (Epic 89 — BYOV VM Console) determines interactive-shell policy.   byov     — user-owned VM (own_managed, user cloud key, multipass guest).              End-user Console / SSH allowed (role-gated).   platform — provisioned with a BMC system cloud credential              (CloudProviderCredential.IsSystemOwned). End-user shell              forbidden; future admin panel is a separate surface.  Default \&quot;byov\&quot; preserves existing UX for rows that predate this field (GORM backfills the column default on AutoMigrate — dev-stage policy). | [optional] 
 **AgentConnectedAt** | Pointer to **string** |  | [optional] 
+**AgentGuardState** | Pointer to **string** | AgentGuardState (BAR-12599) is the per-machine guard-enrollment projection: \&quot;\&quot; (never observed — the column default) or AgentGuardUnenrolled when a gated dispatch (the check-in fabric join&#39;s configure_tailscale) was REFUSED by the agent&#39;s guard gate with the unenrolled marker — the machine was installed without a guard key (the key-less import command), so its agent cannot carry gated ops. Cleared on the first successful dispatch. Written ONLY by services/networkbackend&#39;s check-in join (the leg that retries on every connect, so the stamp lands reliably). | [optional] 
 **AgentId** | Pointer to **string** | Unique agent identifier | [optional] 
 **AgentInstalled** | Pointer to **bool** | Agent installation tracking (Story 18-vm-04) | [optional] 
 **AgentInstalledAt** | Pointer to **string** |  | [optional] 
@@ -120,6 +121,31 @@ SetAgentConnectedAt sets AgentConnectedAt field to given value.
 `func (o *ModelsVirtualMachine) HasAgentConnectedAt() bool`
 
 HasAgentConnectedAt returns a boolean if a field has been set.
+
+### GetAgentGuardState
+
+`func (o *ModelsVirtualMachine) GetAgentGuardState() string`
+
+GetAgentGuardState returns the AgentGuardState field if non-nil, zero value otherwise.
+
+### GetAgentGuardStateOk
+
+`func (o *ModelsVirtualMachine) GetAgentGuardStateOk() (*string, bool)`
+
+GetAgentGuardStateOk returns a tuple with the AgentGuardState field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetAgentGuardState
+
+`func (o *ModelsVirtualMachine) SetAgentGuardState(v string)`
+
+SetAgentGuardState sets AgentGuardState field to given value.
+
+### HasAgentGuardState
+
+`func (o *ModelsVirtualMachine) HasAgentGuardState() bool`
+
+HasAgentGuardState returns a boolean if a field has been set.
 
 ### GetAgentId
 

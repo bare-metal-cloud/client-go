@@ -804,6 +804,56 @@
         "operationId": "PostAdminCustomersExplore"
       }
     },
+    "/admin/deploy-triage/cause-refs/{ref}": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Returns the raw error chain behind a persisted \"(ref: <hex>)\" suffix \u2014\nthe string the server-side log carried before asynq-worker stdout rotated\nit away (BAR-12081). Admin-only, never customer-facing.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Resolve a sanitize cause ref to its raw cause (admin)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "8-hex correlation ref, or a copied (ref: <hex>) suffix",
+            "name": "ref",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetAdminDeploy-triageCause-refsRef"
+      }
+    },
     "/admin/explorer/grants/{id}/approve": {
       "post": {
         "security": [
@@ -1508,7 +1558,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "The console panels that compose a guard-bearing VM install or re-enroll\ncommand report the derived guard PUBLIC key; the server fingerprints it\nserver-side and records it on the org's vault key row \u2014 the column the\nguard ask gate (strandForEnrolledOrg) reads to decide the org has a\nmint path. Advisory to the command flow: a failure here never blocks\nthe composed command.",
+        "description": "The console panels that compose a guard-bearing VM install or re-enroll\ncommand report the derived guard PUBLIC key; the server fingerprints it\nserver-side and records it on the org's vault key row \u2014 the column the\nguard ask gate (strandForEnrolledOrg) reads to decide the org has a\nmint path. BAR-13998 adds optional guardRoster and machineId: with a\nmachineId the machine's trust record (agents.guard_pubkey + roster)\nis written instead of the org's. Advisory to the command flow: a failure\nhere never blocks the composed command.",
         "consumes": [
           "application/json"
         ],
@@ -1521,7 +1571,7 @@
         "summary": "Record a guard key enrollment",
         "parameters": [
           {
-            "description": "The derived guard public key (base64-std, 32 bytes)",
+            "description": "The derived guard public key (base64-std, 32 bytes); optional guardRoster and machineId",
             "name": "body",
             "in": "body",
             "required": true,
@@ -1535,7 +1585,7 @@
             "description": "Recorded (or the org has no vault row \u2014 logged no-op)"
           },
           "400": {
-            "description": "malformed pubkey or no active organization",
+            "description": "malformed pubkey/roster, unknown machineId, or no active organization",
             "schema": {
               "type": "object",
               "additionalProperties": {
@@ -1619,59 +1669,6 @@
           }
         },
         "operationId": "GetAgentInstall.sh"
-      }
-    },
-    "/agent/install/commands": {
-      "post": {
-        "description": "Returns install command with 12-character short token. Response format varies by cluster_type (kubernetes returns manifest_url, bare-metal returns curl/bash command).",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "agent-installation"
-        ],
-        "summary": "Get unified install command",
-        "parameters": [
-          {
-            "description": "Install command request",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.InstallCommandPostRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.UnifiedInstallCommandResponse"
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
-            }
-          }
-        },
-        "operationId": "PostAgentInstallCommands"
       }
     },
     "/agent/manifests": {
@@ -1786,7 +1783,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Server-rendered base command for the console's re-enroll-guard panel.\nThe token-less curl one-liner for the guard-reenroll install render,\nserved on the agent-service public URL the SPA cannot know.",
+        "description": "Server-rendered base command for the console's re-enroll-guard panel.\nThe token-less curl one-liner for the guard-reenroll install render,\nserved on the agent-service public URL the SPA cannot know.\nWith guardPubkey (and optional guardRoster) query params the command\ncarries the guard env on its sudo segment as the console composes it\nand guard_enrollment says \"enrolled\"; without them it says \"absent\" \u2014\nthe console sends neither param and composes the env itself. A\nmalformed value is refused, never a command with a broken key.",
         "consumes": [
           "application/json"
         ],
@@ -1797,11 +1794,34 @@
           "virtual-machines"
         ],
         "summary": "Get the guard-key re-enroll command",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Base64-std 32-byte Ed25519 key; URL-encode it (raw + repaired)",
+            "name": "guardPubkey",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Comma-separated base64 Ed25519 keys; URL-encode (raw + repaired)",
+            "name": "guardRoster",
+            "in": "query"
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/handlers.AgentReenrollCommandResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           },
           "503": {
@@ -1819,7 +1839,7 @@
     },
     "/agent/registration-token": {
       "post": {
-        "description": "Generates a short, human-friendly registration token for agent installation. Requires authentication.\nFor bare-metal/imported tokens the response also carries install_command: the install command for this token,\nserver-rendered with the sha256 of the tailored install script pinned in it (the command downloads the script,\nverifies the digest and refuses to run it on a mismatch).\nA refused render answers the script endpoint's typed error and mints no token.",
+        "description": "Generates a short, human-friendly registration token for agent installation. Requires authentication.\nFor bare-metal/imported tokens the response also carries install_command: the install command for this token,\nserver-rendered with the sha256 of the tailored install script pinned in it (the command downloads the script,\nverifies the digest and refuses to run it on a mismatch).\nA refused render answers the script endpoint's typed error and mints no token.\nWith guard_pubkey (and optional guard_roster) the command carries the guard env on its sudo segment\nand the answer says guard_enrollment:\"enrolled\"; without them guard_enrollment:\"absent\" \u2014 the agent\nboots unenrolled until the machine re-enrolls (Re-enroll guard key on the machine page).",
         "consumes": [
           "application/json"
         ],
@@ -2910,6 +2930,67 @@
           }
         },
         "operationId": "GetAlertsVolume"
+      }
+    },
+    "/api-keys": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Store a named model/API key in the organisation keyring. The value arrives sealed in client_envelope (the\nbrowser seals it with the org vault key); the server stores the envelope verbatim and never sees plaintext. No\nprovider or format validation - the keyring accepts any value (BAR-13675).",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "api-keys"
+        ],
+        "summary": "Create a keyring API key",
+        "parameters": [
+          {
+            "description": "API key details",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.CreateApiKeyRequest"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/models.ApiKey"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostApi-keys"
       }
     },
     "/api/clusters/validate-name/{name}": {
@@ -9810,6 +9891,222 @@
         "operationId": "GetClustersIdAppsInstallEdge-metrics"
       }
     },
+    "/clusters/{id}/apps/{install}/environment": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "The install's bindable runtime variables \u2014 the backend's\nown binding policy for the installed stack (v1: the chat\nbundle's web service reads OPENAI_API_KEY). Each view\nnames the member service, the env name, the escrow slot,\nwhether a value is currently bound, and the keyring secret\nthe binding points at (type + id, never a value). A\nnon-stack install serves an empty bindings list. Read-only.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "deploykit-apps"
+        ],
+        "summary": "Get an install's environment bindings",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization selector (PAT callers; session callers resolve the org from the session)",
+            "name": "X-Org-ID",
+            "in": "header"
+          },
+          {
+            "type": "string",
+            "description": "Project selector (PAT callers; without it project 0 applies, lookup answers 404)",
+            "name": "X-Project-Id",
+            "in": "header"
+          },
+          {
+            "type": "string",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Install name",
+            "name": "install",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.appEnvironmentSection"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetClustersIdAppsInstallEnvironment"
+      },
+      "put": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Bind one organisation-keyring secret BY REFERENCE into the\ninstall's runtime environment (v1 policy: the chat bundle's\nweb service reads OPENAI_API_KEY). The body names the\nkeyring item (secret_type + secret_id); the secret VALUE\ntravels only inside a vault rental \u2014 send the rental the\nkeyring minted for operation app.environment.bind over\ntarget app_install:<id> via X-Vault-Rental-ID. The route\nescrows the value and enqueues the member redeploy; no\nvalue is stored in plan bytes, a log, or this response.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "deploykit-apps"
+        ],
+        "summary": "Bind a keyring secret into the install's environment",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization selector (PAT callers; session callers resolve the org from the session)",
+            "name": "X-Org-ID",
+            "in": "header"
+          },
+          {
+            "type": "string",
+            "description": "Project selector: the project owning the cluster",
+            "name": "X-Project-Id",
+            "in": "header"
+          },
+          {
+            "type": "string",
+            "description": "Vault rental id minted on the keyring for operation app.environment.bind",
+            "name": "X-Vault-Rental-ID",
+            "in": "header",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Install name",
+            "name": "install",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The keyring item to bind",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.appEnvironmentBindRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PutClustersIdAppsInstallEnvironment"
+      }
+    },
     "/clusters/{id}/apps/{install}/export-dump": {
       "post": {
         "security": [
@@ -14215,7 +14512,7 @@
     },
     "/clusters/{id}/guard-tokens": {
       "post": {
-        "description": "Persists user-minted operation tokens for the imported\ncluster's in-pod agent (the browser signs; the backend\nrelays). Closes a re-approval ask when the mint answers one.",
+        "description": "Persists user-minted operation tokens for the imported\ncluster's in-pod agent (the customer's own client signs; the\nbackend relays). The signer is the browser on the console, or \u2014\nfor the standing infra mandates (kind=infra, issued_via\ninfra-mint) \u2014 the CLI or any PAT-only API caller per the\nguard-minting recipe (project-specs docs/04-surfaces). Closes a\nre-approval ask when the mint answers one.",
         "consumes": [
           "application/json"
         ],
@@ -14225,7 +14522,7 @@
         "tags": [
           "guard"
         ],
-        "summary": "Store browser-minted guard op tokens for an imported cluster",
+        "summary": "Store caller-minted guard op tokens for an imported cluster",
         "parameters": [
           {
             "type": "integer",
@@ -33281,7 +33578,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Returns the org's secret-bearing rows across the 5 source types (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection) as metadata only \u2014 never secret material, no decrypt path. Each item also carries the keyring projection the Secrets console draws (provider, variant, linked_via, affordances, pickup, uses, discovered). s3_connection items additionally carry last_verified_at (RFC3339 UTC; omitted when the connection has never passed a check or the verification ledger read failed \u2014 BAR-5678). Keyset-paginated on (name, type, id); the envelope carries items plus next_cursor (null on the last page), and freshness_available=false when the freshness aggregate could not be computed. Org-scoped via the tenant list scope (X-Project-Id header or ?project_id= selects the project filter). The ?scope= query is accepted for compatibility but no longer filters (ADR-067).",
+        "description": "Returns the org's secret-bearing rows across the 6 source types (ssh_key, cloud_credential, s3_connection,\nimage_registry, ssh_connection, api_key) as metadata only \u2014 never secret material, no decrypt path. Each item also\ncarries the keyring projection the Secrets console draws (provider, variant, linked_via, affordances, pickup, uses,\ndiscovered). s3_connection items additionally carry last_verified_at (RFC3339 UTC; omitted when the connection has\nnever passed a check or the verification ledger read failed \u2014 BAR-5678). Keyset-paginated on (name, type, id); the\nenvelope carries items plus next_cursor (null on the last page), and freshness_available=false when the freshness\naggregate could not be computed. Org-scoped via the tenant list scope (X-Project-Id header or ?project_id= selects\nthe project filter). The ?scope= query is accepted for compatibility but no longer filters (ADR-067).",
         "produces": [
           "application/json"
         ],
@@ -33379,7 +33676,7 @@
         "parameters": [
           {
             "type": "string",
-            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)",
+            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)",
             "name": "type",
             "in": "path",
             "required": true
@@ -33437,7 +33734,7 @@
         "operationId": "GetSecretsTypeId"
       },
       "delete": {
-        "description": "Unified keyring delete: dispatches to the per-type delete path\n(ssh_key, cloud_credential, s3_connection, image_registry,\nssh_connection). A secret with active references refuses with\n409 naming the count; admin/owner can force with ?force=true,\nwhich clears the references and stored versions in one\ntransaction. Another org's id answers 404.",
+        "description": "Unified keyring delete: dispatches to the per-type delete path\n(ssh_key, cloud_credential, s3_connection, image_registry,\nssh_connection, api_key). A secret with active references refuses with\n409 naming the count; admin/owner can force with ?force=true,\nwhich clears the references and stored versions in one\ntransaction. Another org's id answers 404.",
         "tags": [
           "secrets"
         ],
@@ -33445,7 +33742,7 @@
         "parameters": [
           {
             "type": "string",
-            "description": "Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)",
+            "description": "Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection|api_key)",
             "name": "type",
             "in": "path",
             "required": true
@@ -33579,7 +33876,7 @@
         "parameters": [
           {
             "type": "string",
-            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)",
+            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)",
             "name": "type",
             "in": "path",
             "required": true
@@ -33636,7 +33933,7 @@
         "parameters": [
           {
             "type": "string",
-            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)",
+            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)",
             "name": "type",
             "in": "path",
             "required": true
@@ -33712,7 +34009,7 @@
         "parameters": [
           {
             "type": "string",
-            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)",
+            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)",
             "name": "type",
             "in": "path",
             "required": true
@@ -33776,7 +34073,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Owner/Admin only. HITL option B: inserts version N+1 pointing at target ciphertext after live-validate. cloud_credential, image_registry and s3_connection (key mode) are live-checked and the response has validated=true. ssh_key and ssh_connection copy forward without a check: validated=false, reason=no_live_target. Prior rows stay immutable; no plaintext returned.",
+        "description": "Owner/Admin only. HITL option B: inserts version N+1 pointing at target ciphertext after live-validate. cloud_credential,\nimage_registry and s3_connection (key mode) are live-checked and the response has validated=true. ssh_key,\nssh_connection and api_key copy forward without a check: validated=false, reason=no_live_target. Prior rows\nstay immutable; no plaintext returned.",
         "produces": [
           "application/json"
         ],
@@ -33787,7 +34084,7 @@
         "parameters": [
           {
             "type": "string",
-            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)",
+            "description": "Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)",
             "name": "type",
             "in": "path",
             "required": true
@@ -34167,7 +34464,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Creating a database also ENQUEUES its database:deploy job (BAR-3876):\nthe row provisions immediately \u2014 the create is a deploy request.\nThe 201 body is the Database row; the job id is in the server log line.",
+        "description": "Creating a database also ENQUEUES its database:deploy job (BAR-3876):\nthe row provisions immediately \u2014 the create is a deploy request.\nThe 201 body is the Database row; the job id is in the server log line.\nA create whose configuration leaves backups off (backup_enabled false\nor no s3_connection_id) warns at create time, in the CLI's words:\nThis database has no backups. You can add a backup destination at any\ntime. Until you do, an upgrade will ask you to accept the risk that, if\nanything goes wrong, you might completely lose your data.\nRedis caches have no backup offer and are never warned.",
         "consumes": [
           "application/json"
         ],
@@ -34216,6 +34513,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "503": {
+            "description": "Cluster unreachable (cluster_unreachable | cluster_agent_unreachable) - nothing changed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostServicesDatabases"
@@ -34260,6 +34564,47 @@
           }
         },
         "operationId": "GetServicesDatabasesConfigSchema"
+      }
+    },
+    "/services/databases/config/storage-capability": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Returns snapshot_support = available (a copy-on-write data disk this tier can snapshot),\nnot_available (it cannot), or not_reported.\nnot_reported means the platform could not read the machine; on a refusal, data_disk_fs and min_tier say why. Read-only.\nVerdicts follow the engine's law table (deploykit CowCapabilityForDataDisk); the handler never invents a floor or mechanism.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Get the target cluster's data-disk snapshot capability",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Cluster ID",
+            "name": "cluster_id",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Node tier (1gb, 2gb, 4gb, 8gb-3n; default 2gb)",
+            "name": "node_tier",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "operationId": "GetServicesDatabasesConfigStorage-capability"
       }
     },
     "/services/databases/config/validate": {
@@ -36344,6 +36689,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "503": {
+            "description": "Cluster unreachable (cluster_unreachable | cluster_agent_unreachable) - nothing changed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "GetServicesDatabasesIdConnection"
@@ -36420,7 +36772,7 @@
             }
           },
           "503": {
-            "description": "Cluster lane did not answer within its bound (error_code: cluster_unreachable)",
+            "description": "Cluster unreachable (cluster_unreachable | cluster_agent_unreachable) - nothing changed",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -36568,9 +36920,121 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "503": {
+            "description": "Cluster unreachable (cluster_unreachable | cluster_agent_unreachable) - nothing changed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostServicesDatabasesIdDeploy"
+      }
+    },
+    "/services/databases/{id}/durability": {
+      "put": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Turns backups on for a database that was created without\nthem and re-arms its durability policy: the storage\nconnection, bucket and schedule ride the create route's\nown validator \u2014 a connection outside the project, a\nmissing bucket or an unknown schedule refuse with the\ncreate route's texts. Omitted fields keep their current\nvalues, so a repeat is idempotent. The row's backups then\nrun on the schedule and the upgrade safety copy works\nlike any backups-on database. Maintainer+.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Set a database's backup destination (turn backups on)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization selector (PAT callers; session callers resolve the org from the session)",
+            "name": "X-Org-ID",
+            "in": "header"
+          },
+          {
+            "type": "string",
+            "description": "Project selector: the database's project (a PAT caller without it: scoped lookup answers 404)",
+            "name": "X-Project-Id",
+            "in": "header"
+          },
+          {
+            "type": "integer",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Connection id (required); optional bucket and schedule (omitted: keep)",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.SetDatabaseDurabilityRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "The database was deployed by the legacy path, or the durability policy raced another write",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "The backup destination service is not wired on this deployment",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PutServicesDatabasesIdDurability"
       }
     },
     "/services/databases/{id}/export-dump": {
@@ -37263,7 +37727,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Proves the parked database answers with one read-only health\ncheck (the install's declared probe through the agent\ntunnel), then re-aligns the paperwork with what runs there:\nthe install record's upgrade_failed and the service row's\nupgrade_failed CAS to running. The database's data is never\nwritten; the failed change's history stays. Refusals: a\nrunning service answers the 200 no-op (code repair_no_op);\nanother non-upgrade_failed status the 409 (code\nrepair_not_applicable) naming the status; an unhealthy\ndatabase the 409 carrying the probe's evidence and naming\nrestore; an install with no runnable probe \u2014 or one whose\nprobe's exit code cannot carry the verdict (redis:\nredis-cli exits 0 on every reply) \u2014 the 409 (code\nrepair_no_probe); a record held by another verb, or a\nlegacy install, the 409; a probe transport failure the 502.\nRequires the explicit confirm field.",
+        "description": "Proves the parked database answers with one read-only health\ncheck (the install's declared probe through the agent\ntunnel), then re-aligns the paperwork with what runs there:\nthe install record's upgrade_failed and the service row's\nupgrade_failed CAS to running. Since BAR-12771 it also\nrecovers an ORPHANED upgrading record \u2014 one whose last move\nis older than the engine workflow's whole execution budget,\nso no live run can own it (any row status). The database's\ndata is never written; the failed change's history stays.\nRefusals: a running service answers the 200 no-op (code\nrepair_no_op); another non-upgrade_failed status the 409\n(code repair_not_applicable) naming the status; a record\nLIVE at upgrading (inside the workflow budget) the 409\n(code repair_record_busy); an unhealthy\ndatabase the 409 carrying the probe's evidence and naming\nrestore; an install with no runnable probe \u2014 or one whose\nprobe's exit code cannot carry the verdict (redis:\nredis-cli exits 0 on every reply) \u2014 the 409 (code\nrepair_no_probe); a record held by another verb, or a\nlegacy install, the 409; a probe transport failure the 502.\nRequires the explicit confirm field.",
         "tags": [
           "databases"
         ],
@@ -37931,7 +38395,7 @@
             }
           },
           "400": {
-            "description": "Cluster is not connected. Please ensure the agent is running.",
+            "description": "Invalid database ID",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -37957,6 +38421,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "503": {
+            "description": "Cluster unreachable (cluster_unreachable | cluster_agent_unreachable) - nothing changed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostServicesDatabasesIdStart"
@@ -37972,7 +38443,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "The database row (StatusMessage redacted in-handler) plus\nmax_replica_lag_seconds \u2014 the worst replica's lag, null when\nthere is no source (\"not reported\", never zero).",
+        "description": "The database row (StatusMessage redacted in-handler) plus\nmax_replica_lag_seconds \u2014 the worst replica's lag, null when\nthere is no source (\"not reported\", never zero) \u2014 and\nbackup_destination, the install record's durability\ndestination (\"\" = no destination named; best-effort, the\nsame contract as the detail route's field).",
         "produces": [
           "application/json"
         ],
@@ -38117,7 +38588,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Enqueues the upgrade verb for a database deployed through the deploykit engine. Refuses legacy databases (409) and upgrades only from running (\u00a78.1). Empty target_version upgrades to the catalog's latest.",
+        "description": "Enqueues the upgrade verb for a database deployed\nthrough the deploykit engine. Refuses legacy databases (409)\nand upgrades only from running (\u00a78.1). Empty target_version\nupgrades to the catalog's latest. When the database has no\ndurability destination, the upgrade is refused on the job row\nunless the request carries no_backup_confirmed=true \u2014 the\ncustomer's recorded acceptance that it runs without the\npre-upgrade safety backup (with a destination the flag is\nignored and the safety copy always runs).",
         "tags": [
           "databases"
         ],
@@ -38867,7 +39338,7 @@
         ],
         "responses": {
           "202": {
-            "description": "registration_token, install_command, websocket_url, expires_at, auto_install",
+            "description": "registration_token, install_command, auto_install, guard_enrollment",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -38932,7 +39403,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Guard key enrolment comes from the console, not this call: install commands rendered with the org vault unlocked carry the guard env, and machines imported without it are enrolled afterwards with the console re-enroll command (Re-enroll guard key on the machine page).",
+        "description": "With guard_pubkey (and optional guard_roster) in the body the command carries the\nguard env on its sudo segment as the console composes it, and the org's guard\nfingerprint is recorded. Without them it answers guard_enrollment:\"absent\" \u2014 the\nagent boots unenrolled and guarded operations refuse until the machine\nre-enrolls (Re-enroll guard key on the machine page).",
         "consumes": [
           "application/json"
         ],
@@ -39016,7 +39487,7 @@
         ],
         "responses": {
           "202": {
-            "description": "Same shape as import; the orchestrator pushes the installer",
+            "description": "Same shape as import; guard_enrollment says enrolled/absent (BAR-12758)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -39622,8 +40093,8 @@
         "summary": "Delete a VM",
         "parameters": [
           {
-            "type": "integer",
-            "description": "VM ID",
+            "type": "string",
+            "description": "VM ID (numeric id, or pending-<token> for a pending import)",
             "name": "id",
             "in": "path",
             "required": true
@@ -40917,7 +41388,7 @@
     },
     "/virtual-machines/{id}/guard-tokens": {
       "post": {
-        "description": "Persists user-minted operation tokens for the VM's agent (the\nbrowser signs; the backend relays). Closes a re-approval ask\nwhen the mint answers one.",
+        "description": "Persists user-minted operation tokens for the VM's agent (the\ncustomer's own client signs; the backend relays). The signer is\nthe browser on the console, or \u2014 for the standing infra mandates\na database deploy needs (kind=infra, issued_via infra-mint) \u2014 the\nCLI or any PAT-only API caller deriving the org guard key from the\nvault per the guard-minting recipe (project-specs docs/04-surfaces).\nCloses a re-approval ask when the mint answers one.",
         "consumes": [
           "application/json"
         ],
@@ -40927,7 +41398,7 @@
         "tags": [
           "guard"
         ],
-        "summary": "Store browser-minted guard op tokens",
+        "summary": "Store caller-minted guard op tokens",
         "parameters": [
           {
             "type": "integer",
@@ -45129,6 +45600,10 @@
       "properties": {
         "command": {
           "type": "string"
+        },
+        "guard_enrollment": {
+          "description": "GuardEnrollment (BAR-12927): \"enrolled\" when the command above carries\nthe guard env on its sudo segment (the caller passed guardPubkey /\nguardRoster), \"absent\" when it does not \u2014 the same field and wording\nthe install-command routes answer (BAR-12758).",
+          "type": "string"
         }
       }
     },
@@ -45623,6 +46098,26 @@
           "type": "string"
         },
         "role": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.CreateApiKeyRequest": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "client_envelope": {
+          "$ref": "#/definitions/handlers.ClientEnvelopeDTO"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "value": {
           "type": "string"
         }
       }
@@ -46592,6 +47087,14 @@
             "imported"
           ]
         },
+        "guard_pubkey": {
+          "description": "Guard enrollment (BAR-12758): the caller's vault-derived PUBLIC key\nand optional per-user mint roster \u2014 the server never sees the guard\nkey itself (BAR-6803). Same validation as the manifest render's\nguardPubkey/guardRoster query params.",
+          "type": "string"
+        },
+        "guard_roster": {
+          "description": "comma-separated base64-std 32-byte Ed25519 public keys",
+          "type": "string"
+        },
         "provider": {
           "type": "string"
         },
@@ -46616,6 +47119,10 @@
           "type": "string"
         },
         "expires_at": {
+          "type": "string"
+        },
+        "guard_enrollment": {
+          "description": "GuardEnrollment (BAR-12758): \"enrolled\" when InstallCommand above\ncarries the guard env on its sudo segment (the caller passed a public\nkey), \"absent\" when one was not passed \u2014 the agent boots unenrolled\nand guarded operations refuse until the machine re-enrolls. Empty for\nkubernetes tokens (no install command, nothing to answer about).",
           "type": "string"
         },
         "install_command": {
@@ -46891,6 +47398,13 @@
         "description": {
           "type": "string"
         },
+        "guard_pubkey": {
+          "description": "Guard enrollment material (BAR-12758): the caller's vault-derived\nPUBLIC key (+ optional mint roster). Same vocabulary and validation as\nthe manifest route's query params; the server never sees the guard key\n(BAR-6803) \u2014 a caller holding the vault key derives the pair on its own\nmachine and passes the public half.",
+          "type": "string"
+        },
+        "guard_roster": {
+          "type": "string"
+        },
         "name": {
           "type": "string"
         },
@@ -46936,6 +47450,14 @@
         },
         "cluster_type": {
           "description": "Required: \"kubernetes\", \"bare-metal\", or \"imported\"",
+          "type": "string"
+        },
+        "guard_pubkey": {
+          "description": "Guard enrollment (BAR-12758): the caller's vault-derived PUBLIC key\nand optional per-user mint roster \u2014 the server never sees the guard\nkey itself (BAR-6803). Validated with the manifest render's rules;\na VM command composed with a valid key answers guard_enrollment\n\"enrolled\", one without it answers \"absent\".",
+          "type": "string"
+        },
+        "guard_roster": {
+          "description": "comma-separated base64-std 32-byte Ed25519 public keys",
           "type": "string"
         },
         "provider": {
@@ -50446,6 +50968,20 @@
         }
       }
     },
+    "handlers.SetDatabaseDurabilityRequest": {
+      "type": "object",
+      "properties": {
+        "backup_bucket_name": {
+          "type": "string"
+        },
+        "backup_schedule": {
+          "type": "string"
+        },
+        "s3_connection_id": {
+          "type": "integer"
+        }
+      }
+    },
     "handlers.SetExemptionRequest": {
       "type": "object",
       "properties": {
@@ -50905,6 +51441,10 @@
           "description": "Token expiration timestamp",
           "type": "string"
         },
+        "guard_enrollment": {
+          "description": "GuardEnrollment (BAR-12758): \"enrolled\" when the command above\ncarries the guard env on its sudo segment (the caller passed a\npublic key), \"absent\" when it does not \u2014 the agent would boot\nunenrolled and guarded operations refuse. Omitted on kubernetes\nanswers (no sudo segment to compose onto).",
+          "type": "string"
+        },
         "helm_command": {
           "description": "Helm install command (for kubernetes)",
           "type": "string"
@@ -51048,6 +51588,10 @@
     "handlers.UpgradeDatabaseRequest": {
       "type": "object",
       "properties": {
+        "no_backup_confirmed": {
+          "description": "NoBackupConfirmed is the checkbox (BAR-12284): the customer's\nrecorded acceptance that this upgrade runs WITHOUT the pre-upgrade\nsafety backup \u2014 lawful only when the database has no durability\ndestination (the API never mints it; with a destination the engine\nignores it and the safety copy runs). The worker records it on the\nupgrade job row with actor and time; the install record is never\ntouched.",
+          "type": "boolean"
+        },
         "target_version": {
           "description": "TargetVersion is optional \u2014 empty upgrades to the catalog's latest.",
           "type": "string"
@@ -51673,6 +52217,69 @@
       "type": "object",
       "properties": {
         "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.appEnvironmentBindRequest": {
+      "type": "object",
+      "properties": {
+        "secret_id": {
+          "type": "integer"
+        },
+        "secret_type": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.appEnvironmentBindingView": {
+      "type": "object",
+      "properties": {
+        "bound": {
+          "type": "boolean"
+        },
+        "component": {
+          "type": "string"
+        },
+        "env": {
+          "type": "string"
+        },
+        "escrow": {
+          "type": "string"
+        },
+        "secret": {
+          "$ref": "#/definitions/handlers.appEnvironmentSecretView"
+        }
+      }
+    },
+    "handlers.appEnvironmentSecretView": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "type": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.appEnvironmentSection": {
+      "type": "object",
+      "properties": {
+        "bindings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/handlers.appEnvironmentBindingView"
+          }
+        },
+        "install": {
+          "type": "string"
+        },
+        "install_id": {
+          "description": "InstallID is the deploykit_installs row the binding (the keyring\nreference and the escrow) points at \u2014 the value the client mints the\nbind rental over (target app_install:<install_id>). Present only\nwhen the stack exposes bindable variables: nothing to bind, no\nrental target.",
+          "type": "integer"
+        },
+        "stack": {
           "type": "string"
         }
       }
@@ -52386,6 +52993,10 @@
           }
         },
         "backup_bucket_name": {
+          "type": "string"
+        },
+        "backup_destination": {
+          "description": "BAR-12412 PR 2: the install record's durability destination, the\nsame field and best-effort contract as the detail route's\n`backup_destination` (BAR-12284) \u2014 the console's upgrade follow and\nits pre-press warning discriminate on it (\"\" = the install names no\ndestination). Best effort like its detail sibling: a read that does\nnot answer serves \"\", and a legacy install (no record) reads \"\" too \u2014\nits upgrade verb refuses separately (409) before any follow starts.",
           "type": "string"
         },
         "backup_enabled": {
@@ -53449,6 +54060,12 @@
       "type": "object",
       "properties": {
         "guardPubkey": {
+          "type": "string"
+        },
+        "guardRoster": {
+          "type": "string"
+        },
+        "machineId": {
           "type": "string"
         }
       }
@@ -54744,6 +55361,34 @@
         },
         "vm_id": {
           "type": "integer"
+        }
+      }
+    },
+    "models.ApiKey": {
+      "type": "object",
+      "properties": {
+        "created_at": {
+          "type": "string"
+        },
+        "created_by_user_id": {
+          "type": "integer"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "org_id": {
+          "description": "OrgID/ProjectID scope the row exactly like every keyring model\n(ADR-062). The relations carry no JSON.",
+          "type": "integer"
+        },
+        "project_id": {
+          "type": "integer"
+        },
+        "title": {
+          "description": "Name is the column (BAR-13676 pinned contract); the wire word is\n`title` \u2014 the hub's word, and what the create route, the CLI\n(bar-13681-keyring-api-key) and the list/detail views all speak.",
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
         }
       }
     },
@@ -57133,6 +57778,10 @@
           "type": "string"
         },
         "agent_connected_at": {
+          "type": "string"
+        },
+        "agent_guard_state": {
+          "description": "AgentGuardState (BAR-12599) is the per-machine guard-enrollment\nprojection: \"\" (never observed \u2014 the column default) or\nAgentGuardUnenrolled when a gated dispatch (the check-in fabric join's\nconfigure_tailscale) was REFUSED by the agent's guard gate with the\nunenrolled marker \u2014 the machine was installed without a guard key\n(the key-less import command), so its agent cannot carry gated ops.\nCleared on the first successful dispatch. Written ONLY by\nservices/networkbackend's check-in join (the leg that retries on every\nconnect, so the stamp lands reliably).",
           "type": "string"
         },
         "agent_id": {

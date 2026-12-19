@@ -37,6 +37,20 @@ func Test_bmc_AdminAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test AdminAPIService GetAdminDeployTriageCauseRefsRef", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var ref string
+
+		resp, httpRes, err := apiClient.AdminAPI.GetAdminDeployTriageCauseRefsRef(context.Background(), ref).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test AdminAPIService GetAdminExplorerRequests", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test

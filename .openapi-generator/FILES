@@ -5,12 +5,12 @@ api_abuse.go
 api_admin.go
 api_admin_vault.go
 api_agent.go
-api_agent_installation.go
 api_agent_service.go
 api_agent_tokens.go
 api_agent_update.go
 api_agents.go
 api_alerts.go
+api_api_keys.go
 api_apps.go
 api_audit.go
 api_auth.go
@@ -100,7 +100,6 @@ docs/AdminAPI.md
 docs/AdminVaultAPI.md
 docs/AgentAPI.md
 docs/AgentHealthResponse.md
-docs/AgentInstallationAPI.md
 docs/AgentServiceAPI.md
 docs/AgentShutdownNotificationRequest.md
 docs/AgentSupportBundleUploadResponse.md
@@ -112,6 +111,7 @@ docs/AgentopsCheckK3sResult.md
 docs/AgentsAPI.md
 docs/AlertpicksGap.md
 docs/AlertsAPI.md
+docs/ApiKeysAPI.md
 docs/AppsAPI.md
 docs/AuditAPI.md
 docs/AuthAPI.md
@@ -278,6 +278,10 @@ docs/HandlersAgentReenrollCommandResponse.md
 docs/HandlersAgentToolCatalogResponse.md
 docs/HandlersAgentToolView.md
 docs/HandlersAgentUpdateRequest.md
+docs/HandlersAppEnvironmentBindRequest.md
+docs/HandlersAppEnvironmentBindingView.md
+docs/HandlersAppEnvironmentSecretView.md
+docs/HandlersAppEnvironmentSection.md
 docs/HandlersAppRestoreBody.md
 docs/HandlersAppSuspendBody.md
 docs/HandlersApplyRefusal.md
@@ -325,6 +329,7 @@ docs/HandlersClusterWebsiteAccessView.md
 docs/HandlersCreateAdminDatabaseRequest.md
 docs/HandlersCreateAdminGrantRequest.md
 docs/HandlersCreateAdminUserRequest.md
+docs/HandlersCreateApiKeyRequest.md
 docs/HandlersCreateCloudProviderCredentialRequest.md
 docs/HandlersCreateClusterRequest.md
 docs/HandlersCreateClusterRequestData.md
@@ -602,6 +607,7 @@ docs/HandlersSetAdminParameterRequest.md
 docs/HandlersSetBackupEntitlementRequest.md
 docs/HandlersSetClusterNetworkRequest.md
 docs/HandlersSetClusterWebsiteAccessBody.md
+docs/HandlersSetDatabaseDurabilityRequest.md
 docs/HandlersSetExemptionRequest.md
 docs/HandlersSetMonitoringLimitsRequest.md
 docs/HandlersShareReleaseBody.md
@@ -686,6 +692,7 @@ docs/MiddlewaresRateLimitErrorResponse.md
 docs/ModelsAgentUpdatePreference.md
 docs/ModelsAlertEvent.md
 docs/ModelsAlertRule.md
+docs/ModelsApiKey.md
 docs/ModelsAppAbuseReport.md
 docs/ModelsArrivalProviderCredential.md
 docs/ModelsAuthorizedAccess.md
@@ -1012,6 +1019,10 @@ model_handlers_agent_reenroll_command_response.go
 model_handlers_agent_tool_catalog_response.go
 model_handlers_agent_tool_view.go
 model_handlers_agent_update_request.go
+model_handlers_app_environment_bind_request.go
+model_handlers_app_environment_binding_view.go
+model_handlers_app_environment_secret_view.go
+model_handlers_app_environment_section.go
 model_handlers_app_restore_body.go
 model_handlers_app_suspend_body.go
 model_handlers_apply_refusal.go
@@ -1061,6 +1072,7 @@ model_handlers_cluster_website_access_view.go
 model_handlers_create_admin_database_request.go
 model_handlers_create_admin_grant_request.go
 model_handlers_create_admin_user_request.go
+model_handlers_create_api_key_request.go
 model_handlers_create_cloud_provider_credential_request.go
 model_handlers_create_cluster_request.go
 model_handlers_create_cluster_request_data.go
@@ -1336,6 +1348,7 @@ model_handlers_set_admin_parameter_request.go
 model_handlers_set_backup_entitlement_request.go
 model_handlers_set_cluster_network_request.go
 model_handlers_set_cluster_website_access_body.go
+model_handlers_set_database_durability_request.go
 model_handlers_set_exemption_request.go
 model_handlers_set_monitoring_limits_request.go
 model_handlers_share_release_body.go
@@ -1415,6 +1428,7 @@ model_middlewares_rate_limit_error_response.go
 model_models_agent_update_preference.go
 model_models_alert_event.go
 model_models_alert_rule.go
+model_models_api_key.go
 model_models_app_abuse_report.go
 model_models_arrival_provider_credential.go
 model_models_authorized_access.go
@@ -1546,13 +1560,13 @@ response.go
 test/api_abuse_test.go
 test/api_admin_test.go
 test/api_admin_vault_test.go
-test/api_agent_installation_test.go
 test/api_agent_service_test.go
 test/api_agent_test.go
 test/api_agent_tokens_test.go
 test/api_agent_update_test.go
 test/api_agents_test.go
 test/api_alerts_test.go
+test/api_api_keys_test.go
 test/api_apps_test.go
 test/api_audit_test.go
 test/api_auth_test.go

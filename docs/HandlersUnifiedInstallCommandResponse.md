@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Command** | Pointer to **string** | Full installation command (kubectl for kubernetes) | [optional] 
 **ExpiresAt** | Pointer to **string** | Token expiration timestamp | [optional] 
+**GuardEnrollment** | Pointer to **string** | GuardEnrollment (BAR-12758): \&quot;enrolled\&quot; when the command above carries the guard env on its sudo segment (the caller passed a public key), \&quot;absent\&quot; when it does not — the agent would boot unenrolled and guarded operations refuse. Omitted on kubernetes answers (no sudo segment to compose onto). | [optional] 
 **HelmCommand** | Pointer to **string** | Helm install command (for kubernetes) | [optional] 
 **InstallType** | Pointer to **string** | \&quot;kubernetes\&quot; or \&quot;bare-metal\&quot; | [optional] 
 **ManifestUrl** | Pointer to **string** | Only for kubernetes | [optional] 
@@ -79,6 +80,31 @@ SetExpiresAt sets ExpiresAt field to given value.
 `func (o *HandlersUnifiedInstallCommandResponse) HasExpiresAt() bool`
 
 HasExpiresAt returns a boolean if a field has been set.
+
+### GetGuardEnrollment
+
+`func (o *HandlersUnifiedInstallCommandResponse) GetGuardEnrollment() string`
+
+GetGuardEnrollment returns the GuardEnrollment field if non-nil, zero value otherwise.
+
+### GetGuardEnrollmentOk
+
+`func (o *HandlersUnifiedInstallCommandResponse) GetGuardEnrollmentOk() (*string, bool)`
+
+GetGuardEnrollmentOk returns a tuple with the GuardEnrollment field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardEnrollment
+
+`func (o *HandlersUnifiedInstallCommandResponse) SetGuardEnrollment(v string)`
+
+SetGuardEnrollment sets GuardEnrollment field to given value.
+
+### HasGuardEnrollment
+
+`func (o *HandlersUnifiedInstallCommandResponse) HasGuardEnrollment() bool`
+
+HasGuardEnrollment returns a boolean if a field has been set.
 
 ### GetHelmCommand
 

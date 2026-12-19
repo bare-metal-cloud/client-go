@@ -10,6 +10,7 @@ Method | HTTP request | Description
 [**DeleteServicesDatabasesIdAdminUsersName**](DatabasesAPI.md#DeleteServicesDatabasesIdAdminUsersName) | **Delete** /services/databases/{id}/admin/users/{name} | Delete a user
 [**GetServicesDatabases**](DatabasesAPI.md#GetServicesDatabases) | **Get** /services/databases | List all databases
 [**GetServicesDatabasesConfigSchema**](DatabasesAPI.md#GetServicesDatabasesConfigSchema) | **Get** /services/databases/config/schema | Get database configuration schema
+[**GetServicesDatabasesConfigStorageCapability**](DatabasesAPI.md#GetServicesDatabasesConfigStorageCapability) | **Get** /services/databases/config/storage-capability | Get the target cluster&#39;s data-disk snapshot capability
 [**GetServicesDatabasesId**](DatabasesAPI.md#GetServicesDatabasesId) | **Get** /services/databases/{id} | Get database details
 [**GetServicesDatabasesIdAdminChanges**](DatabasesAPI.md#GetServicesDatabasesIdAdminChanges) | **Get** /services/databases/{id}/admin/changes | List the database service&#39;s admin change log
 [**GetServicesDatabasesIdAdminDatabases**](DatabasesAPI.md#GetServicesDatabasesIdAdminDatabases) | **Get** /services/databases/{id}/admin/databases | List the databases on a database service
@@ -56,6 +57,7 @@ Method | HTTP request | Description
 [**PostServicesDatabasesIdStop**](DatabasesAPI.md#PostServicesDatabasesIdStop) | **Post** /services/databases/{id}/stop | Stop a database (hibernate the cluster, data kept)
 [**PostServicesDatabasesIdUpgrade**](DatabasesAPI.md#PostServicesDatabasesIdUpgrade) | **Post** /services/databases/{id}/upgrade | Upgrade a database (deploykit engine)
 [**PutServicesDatabasesIdAdminParametersName**](DatabasesAPI.md#PutServicesDatabasesIdAdminParametersName) | **Put** /services/databases/{id}/admin/parameters/{name} | Edit one engine parameter on a database service
+[**PutServicesDatabasesIdDurability**](DatabasesAPI.md#PutServicesDatabasesIdDurability) | **Put** /services/databases/{id}/durability | Set a database&#39;s backup destination (turn backups on)
 [**PutServicesDatabasesIdImportDumpUpload**](DatabasesAPI.md#PutServicesDatabasesIdImportDumpUpload) | **Put** /services/databases/{id}/import-dump/upload | Upload a dump file onto its import staging key
 
 
@@ -451,6 +453,72 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **type_** | **string** | Database type (postgresql, mariadb, mysql) | 
  **clusterId** | **string** | Cluster ID for storage classes | 
+
+### Return type
+
+ (empty response body)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: Not defined
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetServicesDatabasesConfigStorageCapability
+
+> GetServicesDatabasesConfigStorageCapability(ctx).ClusterId(clusterId).NodeTier(nodeTier).Execute()
+
+Get the target cluster's data-disk snapshot capability
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	clusterId := "clusterId_example" // string | Cluster ID
+	nodeTier := "nodeTier_example" // string | Node tier (1gb, 2gb, 4gb, 8gb-3n; default 2gb) (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	r, err := apiClient.DatabasesAPI.GetServicesDatabasesConfigStorageCapability(context.Background()).ClusterId(clusterId).NodeTier(nodeTier).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.GetServicesDatabasesConfigStorageCapability``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+}
+```
+
+### Path Parameters
+
+
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetServicesDatabasesConfigStorageCapabilityRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **clusterId** | **string** | Cluster ID | 
+ **nodeTier** | **string** | Node tier (1gb, 2gb, 4gb, 8gb-3n; default 2gb) | 
 
 ### Return type
 
@@ -3723,6 +3791,82 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PutServicesDatabasesIdDurability
+
+> map[string]interface{} PutServicesDatabasesIdDurability(ctx, id).Body(body).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+
+Set a database's backup destination (turn backups on)
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Database ID
+	body := *openapiclient.NewHandlersSetDatabaseDurabilityRequest() // HandlersSetDatabaseDurabilityRequest | Connection id (required); optional bucket and schedule (omitted: keep)
+	xOrgID := int32(56) // int32 | Organization selector (PAT callers; session callers resolve the org from the session) (optional)
+	xProjectId := "xProjectId_example" // string | Project selector: the database's project (a PAT caller without it: scoped lookup answers 404) (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.PutServicesDatabasesIdDurability(context.Background(), id).Body(body).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.PutServicesDatabasesIdDurability``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PutServicesDatabasesIdDurability`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.PutServicesDatabasesIdDurability`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPutServicesDatabasesIdDurabilityRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | [**HandlersSetDatabaseDurabilityRequest**](HandlersSetDatabaseDurabilityRequest.md) | Connection id (required); optional bucket and schedule (omitted: keep) | 
+ **xOrgID** | **int32** | Organization selector (PAT callers; session callers resolve the org from the session) | 
+ **xProjectId** | **string** | Project selector: the database&#39;s project (a PAT caller without it: scoped lookup answers 404) | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
