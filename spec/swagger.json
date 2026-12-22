@@ -40109,6 +40109,14 @@
         "operationId": "GetVirtual-machinesId"
       },
       "delete": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
         "description": "Removes a VM. Terminal outcomes (#1454): success = the row is hard-deleted; a failed agent uninstall lands the VM in cleanup_incomplete with deletion_reason_code (retry with a plain DELETE) ; ?force=true (org rank >= admin) hard-deletes a stuck removal (deleting / cleanup_incomplete / deletion_failed) immediately with full child cleanup.",
         "tags": [
           "virtual-machines"
@@ -40137,14 +40145,20 @@
         ],
         "responses": {
           "200": {
-            "description": "Force-completed removal (force=true) \u2014 VM hard-deleted immediately",
+            "description": "Removal done. Fields depend on the path: a pending import (id pending-<token>) answers {message,is_pending,vm_id} with vm_id = pending-<token>; ?mode=record answers {message,vm_id}; ?force=true answers {message,force}.",
             "schema": {
               "type": "object",
               "properties": {
                 "force": {
                   "type": "boolean"
                 },
+                "is_pending": {
+                  "type": "boolean"
+                },
                 "message": {
+                  "type": "string"
+                },
+                "vm_id": {
                   "type": "string"
                 }
               }

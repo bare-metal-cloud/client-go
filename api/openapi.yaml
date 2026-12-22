@@ -33436,7 +33436,10 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/DeleteVirtual_machinesId_200_response'
-          description: Force-completed removal (force=true) — VM hard-deleted immediately
+          description: "Removal done. Fields depend on the path: a pending import\
+            \ (id pending-<token>) answers {message,is_pending,vm_id} with vm_id =\
+            \ pending-<token>; ?mode=record answers {message,vm_id}; ?force=true answers\
+            \ {message,force}."
         "202":
           content:
             '*/*':
@@ -33464,6 +33467,9 @@ paths:
             \ immediately (plain DELETE on a deleting VM). With impact_fingerprint\
             \ armed: 409 consequence_changed instead, whose payload embeds the fresh\
             \ impact response (error_code/message/recovery_actions/impact)."
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
       summary: Delete a VM
       tags:
       - virtual-machines
@@ -56347,12 +56353,18 @@ components:
       type: object
     DeleteVirtual_machinesId_200_response:
       example:
+        vm_id: vm_id
         force: true
         message: message
+        is_pending: true
       properties:
         force:
           type: boolean
+        is_pending:
+          type: boolean
         message:
+          type: string
+        vm_id:
           type: string
       type: object
     DeleteVirtual_machinesId_403_response:
