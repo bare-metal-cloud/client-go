@@ -21,6 +21,8 @@ var _ MappedNullable = &HandlersGuardEnrollmentRequest{}
 // HandlersGuardEnrollmentRequest struct for HandlersGuardEnrollmentRequest
 type HandlersGuardEnrollmentRequest struct {
 	GuardPubkey *string `json:"guardPubkey,omitempty"`
+	GuardRoster *string `json:"guardRoster,omitempty"`
+	MachineId *string `json:"machineId,omitempty"`
 }
 
 // NewHandlersGuardEnrollmentRequest instantiates a new HandlersGuardEnrollmentRequest object
@@ -72,6 +74,70 @@ func (o *HandlersGuardEnrollmentRequest) SetGuardPubkey(v string) {
 	o.GuardPubkey = &v
 }
 
+// GetGuardRoster returns the GuardRoster field value if set, zero value otherwise.
+func (o *HandlersGuardEnrollmentRequest) GetGuardRoster() string {
+	if o == nil || IsNil(o.GuardRoster) {
+		var ret string
+		return ret
+	}
+	return *o.GuardRoster
+}
+
+// GetGuardRosterOk returns a tuple with the GuardRoster field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGuardEnrollmentRequest) GetGuardRosterOk() (*string, bool) {
+	if o == nil || IsNil(o.GuardRoster) {
+		return nil, false
+	}
+	return o.GuardRoster, true
+}
+
+// HasGuardRoster returns a boolean if a field has been set.
+func (o *HandlersGuardEnrollmentRequest) HasGuardRoster() bool {
+	if o != nil && !IsNil(o.GuardRoster) {
+		return true
+	}
+
+	return false
+}
+
+// SetGuardRoster gets a reference to the given string and assigns it to the GuardRoster field.
+func (o *HandlersGuardEnrollmentRequest) SetGuardRoster(v string) {
+	o.GuardRoster = &v
+}
+
+// GetMachineId returns the MachineId field value if set, zero value otherwise.
+func (o *HandlersGuardEnrollmentRequest) GetMachineId() string {
+	if o == nil || IsNil(o.MachineId) {
+		var ret string
+		return ret
+	}
+	return *o.MachineId
+}
+
+// GetMachineIdOk returns a tuple with the MachineId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGuardEnrollmentRequest) GetMachineIdOk() (*string, bool) {
+	if o == nil || IsNil(o.MachineId) {
+		return nil, false
+	}
+	return o.MachineId, true
+}
+
+// HasMachineId returns a boolean if a field has been set.
+func (o *HandlersGuardEnrollmentRequest) HasMachineId() bool {
+	if o != nil && !IsNil(o.MachineId) {
+		return true
+	}
+
+	return false
+}
+
+// SetMachineId gets a reference to the given string and assigns it to the MachineId field.
+func (o *HandlersGuardEnrollmentRequest) SetMachineId(v string) {
+	o.MachineId = &v
+}
+
 func (o HandlersGuardEnrollmentRequest) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -84,6 +150,12 @@ func (o HandlersGuardEnrollmentRequest) ToMap() (map[string]interface{}, error) 
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.GuardPubkey) {
 		toSerialize["guardPubkey"] = o.GuardPubkey
+	}
+	if !IsNil(o.GuardRoster) {
+		toSerialize["guardRoster"] = o.GuardRoster
+	}
+	if !IsNil(o.MachineId) {
+		toSerialize["machineId"] = o.MachineId
 	}
 	return toSerialize, nil
 }

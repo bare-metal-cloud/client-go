@@ -27,7 +27,10 @@ type HandlersDeploykitResolveRequest struct {
 	Blueprint *HandlersInstallBlueprintSelection `json:"blueprint,omitempty"`
 	Bundle *BundleRef `json:"bundle,omitempty"`
 	Facts *EngineContextFacts `json:"facts,omitempty"`
+	Image *HandlersImageInstallRequest `json:"image,omitempty"`
 	Input map[string]interface{} `json:"input,omitempty"`
+	// Source discriminates the install path (BAR-13695, Path B of BAR-12589 — additive and omitempty: every pre-BAR-13695 request decodes to the absent catalog path, byte-identical behavior). The only served value today is \"image\": the digest-pinned public image arm, where the SERVER authors the bundle document in memory through the same resolve and the same worker as a catalog install — one route, no second path. Image carries the arm's request block.
+	Source *string `json:"source,omitempty"`
 	// Strategy is the wizard's rollout declaration (BAR-5963, FR-K-9 / FR-R-3 — additive and omitempty): the same rolling/canary body the CLI deploy route accepts. Resolve validates it and writes nothing (resolve stays pure); install normalizes it at the closed grammar gate and carries it into the build leg's dispatch, so the attempt ledger row records what the picker declared. Absent on every pre-BAR-5963 request — the rolling default, unchanged.
 	Strategy *BuilderDeployStrategy `json:"strategy,omitempty"`
 	Target *string `json:"target,omitempty"`
@@ -211,6 +214,38 @@ func (o *HandlersDeploykitResolveRequest) SetFacts(v EngineContextFacts) {
 	o.Facts = &v
 }
 
+// GetImage returns the Image field value if set, zero value otherwise.
+func (o *HandlersDeploykitResolveRequest) GetImage() HandlersImageInstallRequest {
+	if o == nil || IsNil(o.Image) {
+		var ret HandlersImageInstallRequest
+		return ret
+	}
+	return *o.Image
+}
+
+// GetImageOk returns a tuple with the Image field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDeploykitResolveRequest) GetImageOk() (*HandlersImageInstallRequest, bool) {
+	if o == nil || IsNil(o.Image) {
+		return nil, false
+	}
+	return o.Image, true
+}
+
+// HasImage returns a boolean if a field has been set.
+func (o *HandlersDeploykitResolveRequest) HasImage() bool {
+	if o != nil && !IsNil(o.Image) {
+		return true
+	}
+
+	return false
+}
+
+// SetImage gets a reference to the given HandlersImageInstallRequest and assigns it to the Image field.
+func (o *HandlersDeploykitResolveRequest) SetImage(v HandlersImageInstallRequest) {
+	o.Image = &v
+}
+
 // GetInput returns the Input field value if set, zero value otherwise.
 func (o *HandlersDeploykitResolveRequest) GetInput() map[string]interface{} {
 	if o == nil || IsNil(o.Input) {
@@ -241,6 +276,38 @@ func (o *HandlersDeploykitResolveRequest) HasInput() bool {
 // SetInput gets a reference to the given map[string]interface{} and assigns it to the Input field.
 func (o *HandlersDeploykitResolveRequest) SetInput(v map[string]interface{}) {
 	o.Input = v
+}
+
+// GetSource returns the Source field value if set, zero value otherwise.
+func (o *HandlersDeploykitResolveRequest) GetSource() string {
+	if o == nil || IsNil(o.Source) {
+		var ret string
+		return ret
+	}
+	return *o.Source
+}
+
+// GetSourceOk returns a tuple with the Source field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDeploykitResolveRequest) GetSourceOk() (*string, bool) {
+	if o == nil || IsNil(o.Source) {
+		return nil, false
+	}
+	return o.Source, true
+}
+
+// HasSource returns a boolean if a field has been set.
+func (o *HandlersDeploykitResolveRequest) HasSource() bool {
+	if o != nil && !IsNil(o.Source) {
+		return true
+	}
+
+	return false
+}
+
+// SetSource gets a reference to the given string and assigns it to the Source field.
+func (o *HandlersDeploykitResolveRequest) SetSource(v string) {
+	o.Source = &v
 }
 
 // GetStrategy returns the Strategy field value if set, zero value otherwise.
@@ -364,8 +431,14 @@ func (o HandlersDeploykitResolveRequest) ToMap() (map[string]interface{}, error)
 	if !IsNil(o.Facts) {
 		toSerialize["facts"] = o.Facts
 	}
+	if !IsNil(o.Image) {
+		toSerialize["image"] = o.Image
+	}
 	if !IsNil(o.Input) {
 		toSerialize["input"] = o.Input
+	}
+	if !IsNil(o.Source) {
+		toSerialize["source"] = o.Source
 	}
 	if !IsNil(o.Strategy) {
 		toSerialize["strategy"] = o.Strategy

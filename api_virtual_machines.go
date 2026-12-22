@@ -29,10 +29,10 @@ type VirtualMachinesAPI interface {
 	Removes a VM. Terminal outcomes (#1454): success = the row is hard-deleted; a failed agent uninstall lands the VM in cleanup_incomplete with deletion_reason_code (retry with a plain DELETE) ; ?force=true (org rank >= admin) hard-deletes a stuck removal (deleting / cleanup_incomplete / deletion_failed) immediately with full child cleanup.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param id VM ID
+	@param id VM ID (numeric id, or pending-<token> for a pending import)
 	@return ApiDeleteVirtualMachinesIdRequest
 	*/
-	DeleteVirtualMachinesId(ctx context.Context, id int32) ApiDeleteVirtualMachinesIdRequest
+	DeleteVirtualMachinesId(ctx context.Context, id string) ApiDeleteVirtualMachinesIdRequest
 
 	// DeleteVirtualMachinesIdExecute executes the request
 	//  @return DeleteVirtualMachinesId200Response
@@ -44,6 +44,11 @@ type VirtualMachinesAPI interface {
 	Server-rendered base command for the console's re-enroll-guard panel.
 The token-less curl one-liner for the guard-reenroll install render,
 served on the agent-service public URL the SPA cannot know.
+With guardPubkey (and optional guardRoster) query params the command
+carries the guard env on its sudo segment as the console composes it
+and guard_enrollment says "enrolled"; without them it says "absent" —
+the console sends neither param and composes the env itself. A
+malformed value is refused, never a command with a broken key.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetAgentReenrollCommandRequest
@@ -299,8 +304,10 @@ fabricated (AC4). Tenant-scoped like the transitions feed.
 command report the derived guard PUBLIC key; the server fingerprints it
 server-side and records it on the org's vault key row — the column the
 guard ask gate (strandForEnrolledOrg) reads to decide the org has a
-mint path. Advisory to the command flow: a failure here never blocks
-the composed command.
+mint path. BAR-13998 adds optional guardRoster and machineId: with a
+machineId the machine's trust record (agents.guard_pubkey + roster)
+is written instead of the org's. Advisory to the command flow: a failure
+here never blocks the composed command.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostAgentGuardEnrollmentRequest
@@ -423,7 +430,13 @@ Persists the observed k3s_state on definitive evidence.
 	/*
 	PostVirtualMachinesImportManual Get the manual install command for a machine
 
-	Guard key enrolment comes from the console, not this call: install commands rendered with the org vault unlocked carry the guard env, and machines imported without it are enrolled afterwards with the console re-enroll command (Re-enroll guard key on the machine page).
+	With guard_pubkey (and optional guard_roster) in the body the command carries the
+guard env on its sudo segment as the console composes it; the org's guard key is
+recorded only when the org holds none yet (the key rides the machine's own
+token and never replaces an already-recorded org key). Without them it answers
+guard_enrollment:"absent" — the
+agent boots unenrolled and guarded operations refuse until the machine
+re-enrolls (Re-enroll guard key on the machine page).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostVirtualMachinesImportManualRequest
@@ -495,7 +508,7 @@ type VirtualMachinesAPIService service
 type ApiDeleteVirtualMachinesIdRequest struct {
 	ctx context.Context
 	ApiService VirtualMachinesAPI
-	id int32
+	id string
 	force *bool
 	impactFingerprint *string
 }
@@ -522,10 +535,10 @@ DeleteVirtualMachinesId Delete a VM
 Removes a VM. Terminal outcomes (#1454): success = the row is hard-deleted; a failed agent uninstall lands the VM in cleanup_incomplete with deletion_reason_code (retry with a plain DELETE) ; ?force=true (org rank >= admin) hard-deletes a stuck removal (deleting / cleanup_incomplete / deletion_failed) immediately with full child cleanup.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param id VM ID
+ @param id VM ID (numeric id, or pending-<token> for a pending import)
  @return ApiDeleteVirtualMachinesIdRequest
 */
-func (a *VirtualMachinesAPIService) DeleteVirtualMachinesId(ctx context.Context, id int32) ApiDeleteVirtualMachinesIdRequest {
+func (a *VirtualMachinesAPIService) DeleteVirtualMachinesId(ctx context.Context, id string) ApiDeleteVirtualMachinesIdRequest {
 	return ApiDeleteVirtualMachinesIdRequest{
 		ApiService: a,
 		ctx: ctx,
@@ -577,6 +590,34 @@ func (a *VirtualMachinesAPIService) DeleteVirtualMachinesIdExecute(r ApiDeleteVi
 	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
 	if localVarHTTPHeaderAccept != "" {
 		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
 	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
@@ -650,6 +691,20 @@ func (a *VirtualMachinesAPIService) DeleteVirtualMachinesIdExecute(r ApiDeleteVi
 type ApiGetAgentReenrollCommandRequest struct {
 	ctx context.Context
 	ApiService VirtualMachinesAPI
+	guardPubkey *string
+	guardRoster *string
+}
+
+// Base64-std 32-byte Ed25519 key; URL-encode it (raw + repaired)
+func (r ApiGetAgentReenrollCommandRequest) GuardPubkey(guardPubkey string) ApiGetAgentReenrollCommandRequest {
+	r.guardPubkey = &guardPubkey
+	return r
+}
+
+// Comma-separated base64 Ed25519 keys; URL-encode (raw + repaired)
+func (r ApiGetAgentReenrollCommandRequest) GuardRoster(guardRoster string) ApiGetAgentReenrollCommandRequest {
+	r.guardRoster = &guardRoster
+	return r
 }
 
 func (r ApiGetAgentReenrollCommandRequest) Execute() (*HandlersAgentReenrollCommandResponse, *http.Response, error) {
@@ -662,6 +717,11 @@ GetAgentReenrollCommand Get the guard-key re-enroll command
 Server-rendered base command for the console's re-enroll-guard panel.
 The token-less curl one-liner for the guard-reenroll install render,
 served on the agent-service public URL the SPA cannot know.
+With guardPubkey (and optional guardRoster) query params the command
+carries the guard env on its sudo segment as the console composes it
+and guard_enrollment says "enrolled"; without them it says "absent" —
+the console sends neither param and composes the env itself. A
+malformed value is refused, never a command with a broken key.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiGetAgentReenrollCommandRequest
@@ -694,6 +754,12 @@ func (a *VirtualMachinesAPIService) GetAgentReenrollCommandExecute(r ApiGetAgent
 	localVarQueryParams := url.Values{}
 	localVarFormParams := url.Values{}
 
+	if r.guardPubkey != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "guardPubkey", r.guardPubkey, "", "")
+	}
+	if r.guardRoster != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "guardRoster", r.guardRoster, "", "")
+	}
 	// to determine the Content-Type header
 	localVarHTTPContentTypes := []string{}
 
@@ -760,6 +826,17 @@ func (a *VirtualMachinesAPIService) GetAgentReenrollCommandExecute(r ApiGetAgent
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]string
@@ -2991,7 +3068,7 @@ type ApiPostAgentGuardEnrollmentRequest struct {
 	body *HandlersGuardEnrollmentRequest
 }
 
-// The derived guard public key (base64-std, 32 bytes)
+// The derived guard public key (base64-std, 32 bytes); optional guardRoster and machineId
 func (r ApiPostAgentGuardEnrollmentRequest) Body(body HandlersGuardEnrollmentRequest) ApiPostAgentGuardEnrollmentRequest {
 	r.body = &body
 	return r
@@ -3008,8 +3085,10 @@ The console panels that compose a guard-bearing VM install or re-enroll
 command report the derived guard PUBLIC key; the server fingerprints it
 server-side and records it on the org's vault key row — the column the
 guard ask gate (strandForEnrolledOrg) reads to decide the org has a
-mint path. Advisory to the command flow: a failure here never blocks
-the composed command.
+mint path. BAR-13998 adds optional guardRoster and machineId: with a
+machineId the machine's trust record (agents.guard_pubkey + roster)
+is written instead of the org's. Advisory to the command flow: a failure
+here never blocks the composed command.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiPostAgentGuardEnrollmentRequest
@@ -4451,7 +4530,13 @@ func (r ApiPostVirtualMachinesImportManualRequest) Execute() (*HandlersUnifiedIn
 /*
 PostVirtualMachinesImportManual Get the manual install command for a machine
 
-Guard key enrolment comes from the console, not this call: install commands rendered with the org vault unlocked carry the guard env, and machines imported without it are enrolled afterwards with the console re-enroll command (Re-enroll guard key on the machine page).
+With guard_pubkey (and optional guard_roster) in the body the command carries the
+guard env on its sudo segment as the console composes it; the org's guard key is
+recorded only when the org holds none yet (the key rides the machine's own
+token and never replaces an already-recorded org key). Without them it answers
+guard_enrollment:"absent" — the
+agent boots unenrolled and guarded operations refuse until the machine
+re-enrolls (Re-enroll guard key on the machine page).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiPostVirtualMachinesImportManualRequest

@@ -23,6 +23,8 @@ type ModelsVirtualMachine struct {
 	// AccessMode (Epic 89 — BYOV VM Console) determines interactive-shell policy.   byov     — user-owned VM (own_managed, user cloud key, multipass guest).              End-user Console / SSH allowed (role-gated).   platform — provisioned with a BMC system cloud credential              (CloudProviderCredential.IsSystemOwned). End-user shell              forbidden; future admin panel is a separate surface.  Default \"byov\" preserves existing UX for rows that predate this field (GORM backfills the column default on AutoMigrate — dev-stage policy).
 	AccessMode *string `json:"access_mode,omitempty"`
 	AgentConnectedAt *string `json:"agent_connected_at,omitempty"`
+	// AgentGuardState (BAR-12599) is the per-machine guard-enrollment projection: \"\" (never observed — the column default) or AgentGuardUnenrolled when a gated dispatch (the check-in fabric join's configure_tailscale) was REFUSED by the agent's guard gate with the unenrolled marker — the machine was installed without a guard key (the key-less import command), so its agent cannot carry gated ops. Cleared on the first successful dispatch. Written ONLY by services/networkbackend's check-in join (the leg that retries on every connect, so the stamp lands reliably).
+	AgentGuardState *string `json:"agent_guard_state,omitempty"`
 	// Unique agent identifier
 	AgentId *string `json:"agent_id,omitempty"`
 	// Agent installation tracking (Story 18-vm-04)
@@ -175,6 +177,38 @@ func (o *ModelsVirtualMachine) HasAgentConnectedAt() bool {
 // SetAgentConnectedAt gets a reference to the given string and assigns it to the AgentConnectedAt field.
 func (o *ModelsVirtualMachine) SetAgentConnectedAt(v string) {
 	o.AgentConnectedAt = &v
+}
+
+// GetAgentGuardState returns the AgentGuardState field value if set, zero value otherwise.
+func (o *ModelsVirtualMachine) GetAgentGuardState() string {
+	if o == nil || IsNil(o.AgentGuardState) {
+		var ret string
+		return ret
+	}
+	return *o.AgentGuardState
+}
+
+// GetAgentGuardStateOk returns a tuple with the AgentGuardState field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ModelsVirtualMachine) GetAgentGuardStateOk() (*string, bool) {
+	if o == nil || IsNil(o.AgentGuardState) {
+		return nil, false
+	}
+	return o.AgentGuardState, true
+}
+
+// HasAgentGuardState returns a boolean if a field has been set.
+func (o *ModelsVirtualMachine) HasAgentGuardState() bool {
+	if o != nil && !IsNil(o.AgentGuardState) {
+		return true
+	}
+
+	return false
+}
+
+// SetAgentGuardState gets a reference to the given string and assigns it to the AgentGuardState field.
+func (o *ModelsVirtualMachine) SetAgentGuardState(v string) {
+	o.AgentGuardState = &v
 }
 
 // GetAgentId returns the AgentId field value if set, zero value otherwise.
@@ -1632,6 +1666,9 @@ func (o ModelsVirtualMachine) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.AgentConnectedAt) {
 		toSerialize["agent_connected_at"] = o.AgentConnectedAt
+	}
+	if !IsNil(o.AgentGuardState) {
+		toSerialize["agent_guard_state"] = o.AgentGuardState
 	}
 	if !IsNil(o.AgentId) {
 		toSerialize["agent_id"] = o.AgentId

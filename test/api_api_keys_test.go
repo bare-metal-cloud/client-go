@@ -1,7 +1,7 @@
 /*
 Bare Metal Cloud API
 
-Testing AgentInstallationAPIService
+Testing ApiKeysAPIService
 
 */
 
@@ -17,16 +17,16 @@ import (
 	openapiclient "github.com/bare-metal-cloud/client-go"
 )
 
-func Test_bmc_AgentInstallationAPIService(t *testing.T) {
+func Test_bmc_ApiKeysAPIService(t *testing.T) {
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
 
-	t.Run("Test AgentInstallationAPIService PostAgentInstallCommands", func(t *testing.T) {
+	t.Run("Test ApiKeysAPIService PostApiKeys", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test
 
-		resp, httpRes, err := apiClient.AgentInstallationAPI.PostAgentInstallCommands(context.Background()).Execute()
+		resp, httpRes, err := apiClient.ApiKeysAPI.PostApiKeys(context.Background()).Execute()
 
 		require.Nil(t, err)
 		require.NotNil(t, resp)

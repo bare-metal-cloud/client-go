@@ -21,7 +21,9 @@ var _ MappedNullable = &DeleteVirtualMachinesId200Response{}
 // DeleteVirtualMachinesId200Response struct for DeleteVirtualMachinesId200Response
 type DeleteVirtualMachinesId200Response struct {
 	Force *bool `json:"force,omitempty"`
+	IsPending *bool `json:"is_pending,omitempty"`
 	Message *string `json:"message,omitempty"`
+	VmId *string `json:"vm_id,omitempty"`
 }
 
 // NewDeleteVirtualMachinesId200Response instantiates a new DeleteVirtualMachinesId200Response object
@@ -73,6 +75,38 @@ func (o *DeleteVirtualMachinesId200Response) SetForce(v bool) {
 	o.Force = &v
 }
 
+// GetIsPending returns the IsPending field value if set, zero value otherwise.
+func (o *DeleteVirtualMachinesId200Response) GetIsPending() bool {
+	if o == nil || IsNil(o.IsPending) {
+		var ret bool
+		return ret
+	}
+	return *o.IsPending
+}
+
+// GetIsPendingOk returns a tuple with the IsPending field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DeleteVirtualMachinesId200Response) GetIsPendingOk() (*bool, bool) {
+	if o == nil || IsNil(o.IsPending) {
+		return nil, false
+	}
+	return o.IsPending, true
+}
+
+// HasIsPending returns a boolean if a field has been set.
+func (o *DeleteVirtualMachinesId200Response) HasIsPending() bool {
+	if o != nil && !IsNil(o.IsPending) {
+		return true
+	}
+
+	return false
+}
+
+// SetIsPending gets a reference to the given bool and assigns it to the IsPending field.
+func (o *DeleteVirtualMachinesId200Response) SetIsPending(v bool) {
+	o.IsPending = &v
+}
+
 // GetMessage returns the Message field value if set, zero value otherwise.
 func (o *DeleteVirtualMachinesId200Response) GetMessage() string {
 	if o == nil || IsNil(o.Message) {
@@ -105,6 +139,38 @@ func (o *DeleteVirtualMachinesId200Response) SetMessage(v string) {
 	o.Message = &v
 }
 
+// GetVmId returns the VmId field value if set, zero value otherwise.
+func (o *DeleteVirtualMachinesId200Response) GetVmId() string {
+	if o == nil || IsNil(o.VmId) {
+		var ret string
+		return ret
+	}
+	return *o.VmId
+}
+
+// GetVmIdOk returns a tuple with the VmId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *DeleteVirtualMachinesId200Response) GetVmIdOk() (*string, bool) {
+	if o == nil || IsNil(o.VmId) {
+		return nil, false
+	}
+	return o.VmId, true
+}
+
+// HasVmId returns a boolean if a field has been set.
+func (o *DeleteVirtualMachinesId200Response) HasVmId() bool {
+	if o != nil && !IsNil(o.VmId) {
+		return true
+	}
+
+	return false
+}
+
+// SetVmId gets a reference to the given string and assigns it to the VmId field.
+func (o *DeleteVirtualMachinesId200Response) SetVmId(v string) {
+	o.VmId = &v
+}
+
 func (o DeleteVirtualMachinesId200Response) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -118,8 +184,14 @@ func (o DeleteVirtualMachinesId200Response) ToMap() (map[string]interface{}, err
 	if !IsNil(o.Force) {
 		toSerialize["force"] = o.Force
 	}
+	if !IsNil(o.IsPending) {
+		toSerialize["is_pending"] = o.IsPending
+	}
 	if !IsNil(o.Message) {
 		toSerialize["message"] = o.Message
+	}
+	if !IsNil(o.VmId) {
+		toSerialize["vm_id"] = o.VmId
 	}
 	return toSerialize, nil
 }

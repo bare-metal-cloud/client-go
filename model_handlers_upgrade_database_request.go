@@ -20,6 +20,8 @@ var _ MappedNullable = &HandlersUpgradeDatabaseRequest{}
 
 // HandlersUpgradeDatabaseRequest struct for HandlersUpgradeDatabaseRequest
 type HandlersUpgradeDatabaseRequest struct {
+	// NoBackupConfirmed is the checkbox (BAR-12284): the customer's recorded acceptance that this upgrade runs WITHOUT the pre-upgrade safety backup — lawful only when the database has no durability destination (the API never mints it; with a destination the engine ignores it and the safety copy runs). The worker records it on the upgrade job row with actor and time; the install record is never touched.
+	NoBackupConfirmed *bool `json:"no_backup_confirmed,omitempty"`
 	// TargetVersion is optional — empty upgrades to the catalog's latest.
 	TargetVersion *string `json:"target_version,omitempty"`
 }
@@ -39,6 +41,38 @@ func NewHandlersUpgradeDatabaseRequest() *HandlersUpgradeDatabaseRequest {
 func NewHandlersUpgradeDatabaseRequestWithDefaults() *HandlersUpgradeDatabaseRequest {
 	this := HandlersUpgradeDatabaseRequest{}
 	return &this
+}
+
+// GetNoBackupConfirmed returns the NoBackupConfirmed field value if set, zero value otherwise.
+func (o *HandlersUpgradeDatabaseRequest) GetNoBackupConfirmed() bool {
+	if o == nil || IsNil(o.NoBackupConfirmed) {
+		var ret bool
+		return ret
+	}
+	return *o.NoBackupConfirmed
+}
+
+// GetNoBackupConfirmedOk returns a tuple with the NoBackupConfirmed field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersUpgradeDatabaseRequest) GetNoBackupConfirmedOk() (*bool, bool) {
+	if o == nil || IsNil(o.NoBackupConfirmed) {
+		return nil, false
+	}
+	return o.NoBackupConfirmed, true
+}
+
+// HasNoBackupConfirmed returns a boolean if a field has been set.
+func (o *HandlersUpgradeDatabaseRequest) HasNoBackupConfirmed() bool {
+	if o != nil && !IsNil(o.NoBackupConfirmed) {
+		return true
+	}
+
+	return false
+}
+
+// SetNoBackupConfirmed gets a reference to the given bool and assigns it to the NoBackupConfirmed field.
+func (o *HandlersUpgradeDatabaseRequest) SetNoBackupConfirmed(v bool) {
+	o.NoBackupConfirmed = &v
 }
 
 // GetTargetVersion returns the TargetVersion field value if set, zero value otherwise.
@@ -83,6 +117,9 @@ func (o HandlersUpgradeDatabaseRequest) MarshalJSON() ([]byte, error) {
 
 func (o HandlersUpgradeDatabaseRequest) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.NoBackupConfirmed) {
+		toSerialize["no_backup_confirmed"] = o.NoBackupConfirmed
+	}
 	if !IsNil(o.TargetVersion) {
 		toSerialize["target_version"] = o.TargetVersion
 	}

@@ -51,6 +51,23 @@ name in none of them is the plain 404.
 	DeleteApiV1AdminClustersIdInstallsInstallExecute(r ApiDeleteApiV1AdminClustersIdInstallsInstallRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
+	GetAdminDeployTriageCauseRefsRef Resolve a sanitize cause ref to its raw cause (admin)
+
+	Returns the raw error chain behind a persisted "(ref: <hex>)" suffix —
+the string the server-side log carried before asynq-worker stdout rotated
+it away (BAR-12081). Admin-only, never customer-facing.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ref 8-hex correlation ref, or a copied (ref: <hex>) suffix
+	@return ApiGetAdminDeployTriageCauseRefsRefRequest
+	*/
+	GetAdminDeployTriageCauseRefsRef(ctx context.Context, ref string) ApiGetAdminDeployTriageCauseRefsRefRequest
+
+	// GetAdminDeployTriageCauseRefsRefExecute executes the request
+	//  @return map[string]interface{}
+	GetAdminDeployTriageCauseRefsRefExecute(r ApiGetAdminDeployTriageCauseRefsRefRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
 	GetAdminExplorerRequests List explorer access requests (BMC-admin queue)
 
 	The explorer grants ledger's queue snapshot for the
@@ -793,6 +810,146 @@ func (a *AdminAPIService) DeleteApiV1AdminClustersIdInstallsInstallExecute(r Api
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetAdminDeployTriageCauseRefsRefRequest struct {
+	ctx context.Context
+	ApiService AdminAPI
+	ref string
+}
+
+func (r ApiGetAdminDeployTriageCauseRefsRefRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.GetAdminDeployTriageCauseRefsRefExecute(r)
+}
+
+/*
+GetAdminDeployTriageCauseRefsRef Resolve a sanitize cause ref to its raw cause (admin)
+
+Returns the raw error chain behind a persisted "(ref: <hex>)" suffix —
+the string the server-side log carried before asynq-worker stdout rotated
+it away (BAR-12081). Admin-only, never customer-facing.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param ref 8-hex correlation ref, or a copied (ref: <hex>) suffix
+ @return ApiGetAdminDeployTriageCauseRefsRefRequest
+*/
+func (a *AdminAPIService) GetAdminDeployTriageCauseRefsRef(ctx context.Context, ref string) ApiGetAdminDeployTriageCauseRefsRefRequest {
+	return ApiGetAdminDeployTriageCauseRefsRefRequest{
+		ApiService: a,
+		ctx: ctx,
+		ref: ref,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *AdminAPIService) GetAdminDeployTriageCauseRefsRefExecute(r ApiGetAdminDeployTriageCauseRefsRefRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AdminAPIService.GetAdminDeployTriageCauseRefsRef")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/deploy-triage/cause-refs/{ref}"
+	localVarPath = strings.Replace(localVarPath, "{"+"ref"+"}", url.PathEscape(parameterValueToString(r.ref, "ref")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

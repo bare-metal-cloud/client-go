@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Command** | Pointer to **string** |  | [optional] 
+**GuardEnrollment** | Pointer to **string** | GuardEnrollment (BAR-12927): \&quot;enrolled\&quot; when the command above carries the guard env on its sudo segment (the caller passed guardPubkey / guardRoster), \&quot;absent\&quot; when it does not — the same field and wording the install-command routes answer (BAR-12758). | [optional] 
 
 ## Methods
 
@@ -49,6 +50,31 @@ SetCommand sets Command field to given value.
 `func (o *HandlersAgentReenrollCommandResponse) HasCommand() bool`
 
 HasCommand returns a boolean if a field has been set.
+
+### GetGuardEnrollment
+
+`func (o *HandlersAgentReenrollCommandResponse) GetGuardEnrollment() string`
+
+GetGuardEnrollment returns the GuardEnrollment field if non-nil, zero value otherwise.
+
+### GetGuardEnrollmentOk
+
+`func (o *HandlersAgentReenrollCommandResponse) GetGuardEnrollmentOk() (*string, bool)`
+
+GetGuardEnrollmentOk returns a tuple with the GuardEnrollment field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardEnrollment
+
+`func (o *HandlersAgentReenrollCommandResponse) SetGuardEnrollment(v string)`
+
+SetGuardEnrollment sets GuardEnrollment field to given value.
+
+### HasGuardEnrollment
+
+`func (o *HandlersAgentReenrollCommandResponse) HasGuardEnrollment() bool`
+
+HasGuardEnrollment returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

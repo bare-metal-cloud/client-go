@@ -8,10 +8,10 @@ Method | HTTP request | Description
 [**GetClustersIdReapprovals**](GuardAPI.md#GetClustersIdReapprovals) | **Get** /clusters/{id}/reapprovals | List an imported cluster&#39;s pending re-approval asks
 [**GetVirtualMachinesIdReapprovals**](GuardAPI.md#GetVirtualMachinesIdReapprovals) | **Get** /virtual-machines/{id}/reapprovals | List the VM&#39;s pending re-approval asks
 [**PostClustersIdGuardMandatesOpIdRevoke**](GuardAPI.md#PostClustersIdGuardMandatesOpIdRevoke) | **Post** /clusters/{id}/guard-mandates/{opId}/revoke | Revoke a standing guard mandate on an imported cluster
-[**PostClustersIdGuardTokens**](GuardAPI.md#PostClustersIdGuardTokens) | **Post** /clusters/{id}/guard-tokens | Store browser-minted guard op tokens for an imported cluster
+[**PostClustersIdGuardTokens**](GuardAPI.md#PostClustersIdGuardTokens) | **Post** /clusters/{id}/guard-tokens | Store caller-minted guard op tokens for an imported cluster
 [**PostClustersIdReapprovalsRidDismiss**](GuardAPI.md#PostClustersIdReapprovalsRidDismiss) | **Post** /clusters/{id}/reapprovals/{rid}/dismiss | Dismiss a re-approval ask on an imported cluster
 [**PostVirtualMachinesIdGuardMandatesOpIdRevoke**](GuardAPI.md#PostVirtualMachinesIdGuardMandatesOpIdRevoke) | **Post** /virtual-machines/{id}/guard-mandates/{opId}/revoke | Revoke a standing guard mandate
-[**PostVirtualMachinesIdGuardTokens**](GuardAPI.md#PostVirtualMachinesIdGuardTokens) | **Post** /virtual-machines/{id}/guard-tokens | Store browser-minted guard op tokens
+[**PostVirtualMachinesIdGuardTokens**](GuardAPI.md#PostVirtualMachinesIdGuardTokens) | **Post** /virtual-machines/{id}/guard-tokens | Store caller-minted guard op tokens
 [**PostVirtualMachinesIdReapprovalsRidDismiss**](GuardAPI.md#PostVirtualMachinesIdReapprovalsRidDismiss) | **Post** /virtual-machines/{id}/reapprovals/{rid}/dismiss | Dismiss a re-approval ask
 
 
@@ -303,7 +303,7 @@ No authorization required
 
 > HandlersStoreGuardTokensResponse PostClustersIdGuardTokens(ctx, id).Body(body).Execute()
 
-Store browser-minted guard op tokens for an imported cluster
+Store caller-minted guard op tokens for an imported cluster
 
 
 
@@ -521,7 +521,7 @@ No authorization required
 
 > HandlersStoreGuardTokensResponse PostVirtualMachinesIdGuardTokens(ctx, id).Body(body).Execute()
 
-Store browser-minted guard op tokens
+Store caller-minted guard op tokens
 
 
 

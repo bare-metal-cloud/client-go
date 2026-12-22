@@ -20,73 +20,77 @@ import (
 )
 
 
-type AgentInstallationAPI interface {
+type ApiKeysAPI interface {
 
 	/*
-	PostAgentInstallCommands Get unified install command
+	PostApiKeys Create a keyring API key
 
-	Returns install command with 12-character short token. Response format varies by cluster_type (kubernetes returns manifest_url, bare-metal returns curl/bash command).
+	Store a named model/API key in the organisation keyring. The value arrives sealed in client_envelope (the
+browser seals it with the org vault key); the server stores the envelope verbatim and never sees plaintext. No
+provider or format validation - the keyring accepts any value (BAR-13675).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@return ApiPostAgentInstallCommandsRequest
+	@return ApiPostApiKeysRequest
 	*/
-	PostAgentInstallCommands(ctx context.Context) ApiPostAgentInstallCommandsRequest
+	PostApiKeys(ctx context.Context) ApiPostApiKeysRequest
 
-	// PostAgentInstallCommandsExecute executes the request
-	//  @return HandlersUnifiedInstallCommandResponse
-	PostAgentInstallCommandsExecute(r ApiPostAgentInstallCommandsRequest) (*HandlersUnifiedInstallCommandResponse, *http.Response, error)
+	// PostApiKeysExecute executes the request
+	//  @return ModelsApiKey
+	PostApiKeysExecute(r ApiPostApiKeysRequest) (*ModelsApiKey, *http.Response, error)
 }
 
-// AgentInstallationAPIService AgentInstallationAPI service
-type AgentInstallationAPIService service
+// ApiKeysAPIService ApiKeysAPI service
+type ApiKeysAPIService service
 
-type ApiPostAgentInstallCommandsRequest struct {
+type ApiPostApiKeysRequest struct {
 	ctx context.Context
-	ApiService AgentInstallationAPI
-	request *HandlersInstallCommandPostRequest
+	ApiService ApiKeysAPI
+	request *HandlersCreateApiKeyRequest
 }
 
-// Install command request
-func (r ApiPostAgentInstallCommandsRequest) Request(request HandlersInstallCommandPostRequest) ApiPostAgentInstallCommandsRequest {
+// API key details
+func (r ApiPostApiKeysRequest) Request(request HandlersCreateApiKeyRequest) ApiPostApiKeysRequest {
 	r.request = &request
 	return r
 }
 
-func (r ApiPostAgentInstallCommandsRequest) Execute() (*HandlersUnifiedInstallCommandResponse, *http.Response, error) {
-	return r.ApiService.PostAgentInstallCommandsExecute(r)
+func (r ApiPostApiKeysRequest) Execute() (*ModelsApiKey, *http.Response, error) {
+	return r.ApiService.PostApiKeysExecute(r)
 }
 
 /*
-PostAgentInstallCommands Get unified install command
+PostApiKeys Create a keyring API key
 
-Returns install command with 12-character short token. Response format varies by cluster_type (kubernetes returns manifest_url, bare-metal returns curl/bash command).
+Store a named model/API key in the organisation keyring. The value arrives sealed in client_envelope (the
+browser seals it with the org vault key); the server stores the envelope verbatim and never sees plaintext. No
+provider or format validation - the keyring accepts any value (BAR-13675).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @return ApiPostAgentInstallCommandsRequest
+ @return ApiPostApiKeysRequest
 */
-func (a *AgentInstallationAPIService) PostAgentInstallCommands(ctx context.Context) ApiPostAgentInstallCommandsRequest {
-	return ApiPostAgentInstallCommandsRequest{
+func (a *ApiKeysAPIService) PostApiKeys(ctx context.Context) ApiPostApiKeysRequest {
+	return ApiPostApiKeysRequest{
 		ApiService: a,
 		ctx: ctx,
 	}
 }
 
 // Execute executes the request
-//  @return HandlersUnifiedInstallCommandResponse
-func (a *AgentInstallationAPIService) PostAgentInstallCommandsExecute(r ApiPostAgentInstallCommandsRequest) (*HandlersUnifiedInstallCommandResponse, *http.Response, error) {
+//  @return ModelsApiKey
+func (a *ApiKeysAPIService) PostApiKeysExecute(r ApiPostApiKeysRequest) (*ModelsApiKey, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodPost
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  *HandlersUnifiedInstallCommandResponse
+		localVarReturnValue  *ModelsApiKey
 	)
 
-	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AgentInstallationAPIService.PostAgentInstallCommands")
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ApiKeysAPIService.PostApiKeys")
 	if err != nil {
 		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
 	}
 
-	localVarPath := localBasePath + "/agent/install/commands"
+	localVarPath := localBasePath + "/api-keys"
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -114,6 +118,20 @@ func (a *AgentInstallationAPIService) PostAgentInstallCommandsExecute(r ApiPostA
 	}
 	// body params
 	localVarPostBody = r.request
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
 	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
 	if err != nil {
 		return localVarReturnValue, nil, err
@@ -137,7 +155,7 @@ func (a *AgentInstallationAPIService) PostAgentInstallCommandsExecute(r ApiPostA
 			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
-			var v HandlersErrorResponse
+			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -148,7 +166,7 @@ func (a *AgentInstallationAPIService) PostAgentInstallCommandsExecute(r ApiPostA
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
-			var v HandlersErrorResponse
+			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()
@@ -159,7 +177,7 @@ func (a *AgentInstallationAPIService) PostAgentInstallCommandsExecute(r ApiPostA
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
-			var v HandlersErrorResponse
+			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

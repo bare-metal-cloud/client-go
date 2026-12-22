@@ -6,6 +6,8 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ClusterName** | **string** |  | 
 **ClusterType** | **string** |  | 
+**GuardPubkey** | Pointer to **string** | Guard enrollment (BAR-12758): the caller&#39;s vault-derived PUBLIC key and optional per-user mint roster — the server never sees the guard key itself (BAR-6803). Same validation as the manifest render&#39;s guardPubkey/guardRoster query params. | [optional] 
+**GuardRoster** | Pointer to **string** | comma-separated base64-std 32-byte Ed25519 public keys | [optional] 
 **Provider** | Pointer to **string** |  | [optional] 
 **Region** | Pointer to **string** |  | [optional] 
 **VmName** | Pointer to **string** |  | [optional] 
@@ -68,6 +70,56 @@ and a boolean to check if the value has been set.
 
 SetClusterType sets ClusterType field to given value.
 
+
+### GetGuardPubkey
+
+`func (o *HandlersGenerateRegistrationTokenRequest) GetGuardPubkey() string`
+
+GetGuardPubkey returns the GuardPubkey field if non-nil, zero value otherwise.
+
+### GetGuardPubkeyOk
+
+`func (o *HandlersGenerateRegistrationTokenRequest) GetGuardPubkeyOk() (*string, bool)`
+
+GetGuardPubkeyOk returns a tuple with the GuardPubkey field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardPubkey
+
+`func (o *HandlersGenerateRegistrationTokenRequest) SetGuardPubkey(v string)`
+
+SetGuardPubkey sets GuardPubkey field to given value.
+
+### HasGuardPubkey
+
+`func (o *HandlersGenerateRegistrationTokenRequest) HasGuardPubkey() bool`
+
+HasGuardPubkey returns a boolean if a field has been set.
+
+### GetGuardRoster
+
+`func (o *HandlersGenerateRegistrationTokenRequest) GetGuardRoster() string`
+
+GetGuardRoster returns the GuardRoster field if non-nil, zero value otherwise.
+
+### GetGuardRosterOk
+
+`func (o *HandlersGenerateRegistrationTokenRequest) GetGuardRosterOk() (*string, bool)`
+
+GetGuardRosterOk returns a tuple with the GuardRoster field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardRoster
+
+`func (o *HandlersGenerateRegistrationTokenRequest) SetGuardRoster(v string)`
+
+SetGuardRoster sets GuardRoster field to given value.
+
+### HasGuardRoster
+
+`func (o *HandlersGenerateRegistrationTokenRequest) HasGuardRoster() bool`
+
+HasGuardRoster returns a boolean if a field has been set.
 
 ### GetProvider
 

@@ -37,7 +37,7 @@ import (
 )
 
 func main() {
-	type_ := "type__example" // string | Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)
+	type_ := "type__example" // string | Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection|api_key)
 	id := "id_example" // string | Secret ID
 	force := true // bool | Force the delete past the reference guard (admin/owner only) (optional)
 
@@ -57,7 +57,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**type_** | **string** | Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection) | 
+**type_** | **string** | Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection|api_key) | 
 **id** | **string** | Secret ID | 
 
 ### Other Parameters
@@ -263,7 +263,7 @@ import (
 )
 
 func main() {
-	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	id := int32(56) // int32 | Numeric secret id
 	xProjectId := "xProjectId_example" // string | Project selector (the hub list's scope) (optional)
 
@@ -285,7 +285,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection) | 
+**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key) | 
 **id** | **int32** | Numeric secret id | 
 
 ### Other Parameters
@@ -338,7 +338,7 @@ import (
 )
 
 func main() {
-	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	id := int32(56) // int32 | Numeric secret id
 
 	configuration := openapiclient.NewConfiguration()
@@ -359,7 +359,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection) | 
+**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key) | 
 **id** | **int32** | Numeric secret id | 
 
 ### Other Parameters
@@ -411,7 +411,7 @@ import (
 )
 
 func main() {
-	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	id := int32(56) // int32 | Numeric secret id
 	version := int32(56) // int32 | A specific version_number to serve (default: the server-resolved current version) (optional)
 
@@ -433,7 +433,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection) | 
+**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key) | 
 **id** | **int32** | Numeric secret id | 
 
 ### Other Parameters
@@ -486,7 +486,7 @@ import (
 )
 
 func main() {
-	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	id := int32(56) // int32 | Numeric secret id
 	fieldName := "fieldName_example" // string | Encrypted field name (defaults per secret type) (optional)
 	cursor := "cursor_example" // string | Opaque pagination cursor (optional)
@@ -510,7 +510,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection) | 
+**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key) | 
 **id** | **int32** | Numeric secret id | 
 
 ### Other Parameters
@@ -638,7 +638,7 @@ import (
 )
 
 func main() {
-	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	type_ := "type__example" // string | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	id := int32(56) // int32 | Numeric secret id
 	versionNumber := int32(56) // int32 | Target version_number to restore (copy-forward)
 
@@ -660,7 +660,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection) | 
+**type_** | **string** | Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key) | 
 **id** | **int32** | Numeric secret id | 
 **versionNumber** | **int32** | Target version_number to restore (copy-forward) | 
 

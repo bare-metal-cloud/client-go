@@ -656,6 +656,47 @@ paths:
       tags:
       - explore
       x-codegen-request-body-name: body
+  /admin/deploy-triage/cause-refs/{ref}:
+    get:
+      description: |-
+        Returns the raw error chain behind a persisted "(ref: <hex>)" suffix —
+        the string the server-side log carried before asynq-worker stdout rotated
+        it away (BAR-12081). Admin-only, never customer-facing.
+      operationId: GetAdminDeploy-triageCause-refsRef
+      parameters:
+      - description: "8-hex correlation ref, or a copied (ref: <hex>) suffix"
+        in: path
+        name: ref
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      summary: Resolve a sanitize cause ref to its raw cause (admin)
+      tags:
+      - admin
   /admin/explorer/grants/{id}/approve:
     post:
       description: Activates the pending request as a 24h ad-hoc grant.
@@ -1199,15 +1240,18 @@ paths:
         command report the derived guard PUBLIC key; the server fingerprints it
         server-side and records it on the org's vault key row — the column the
         guard ask gate (strandForEnrolledOrg) reads to decide the org has a
-        mint path. Advisory to the command flow: a failure here never blocks
-        the composed command.
+        mint path. BAR-13998 adds optional guardRoster and machineId: with a
+        machineId the machine's trust record (agents.guard_pubkey + roster)
+        is written instead of the org's. Advisory to the command flow: a failure
+        here never blocks the composed command.
       operationId: PostAgentGuard-enrollment
       requestBody:
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/handlers.guardEnrollmentRequest'
-        description: "The derived guard public key (base64-std, 32 bytes)"
+        description: "The derived guard public key (base64-std, 32 bytes); optional\
+          \ guardRoster and machineId"
         required: true
       responses:
         "204":
@@ -1220,7 +1264,7 @@ paths:
                 additionalProperties:
                   type: string
                 type: object
-          description: malformed pubkey or no active organization
+          description: "malformed pubkey/roster, unknown machineId, or no active organization"
         "503":
           content:
             application/json:
@@ -1297,48 +1341,6 @@ paths:
       summary: Get agent installation script
       tags:
       - agent
-  /agent/install/commands:
-    post:
-      description: "Returns install command with 12-character short token. Response\
-        \ format varies by cluster_type (kubernetes returns manifest_url, bare-metal\
-        \ returns curl/bash command)."
-      operationId: PostAgentInstallCommands
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.InstallCommandPostRequest'
-        description: Install command request
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.UnifiedInstallCommandResponse'
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Unauthorized
-        "500":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Internal Server Error
-      summary: Get unified install command
-      tags:
-      - agent-installation
-      x-codegen-request-body-name: request
   /agent/manifests:
     get:
       description: Get a personalized Kubernetes manifest for deploying the agent.
@@ -1439,7 +1441,23 @@ paths:
         Server-rendered base command for the console's re-enroll-guard panel.
         The token-less curl one-liner for the guard-reenroll install render,
         served on the agent-service public URL the SPA cannot know.
+        With guardPubkey (and optional guardRoster) query params the command
+        carries the guard env on its sudo segment as the console composes it
+        and guard_enrollment says "enrolled"; without them it says "absent" —
+        the console sends neither param and composes the env itself. A
+        malformed value is refused, never a command with a broken key.
       operationId: GetAgentReenroll-command
+      parameters:
+      - description: Base64-std 32-byte Ed25519 key; URL-encode it (raw + repaired)
+        in: query
+        name: guardPubkey
+        schema:
+          type: string
+      - description: Comma-separated base64 Ed25519 keys; URL-encode (raw + repaired)
+        in: query
+        name: guardRoster
+        schema:
+          type: string
       responses:
         "200":
           content:
@@ -1447,6 +1465,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.AgentReenrollCommandResponse'
           description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
         "503":
           content:
             application/json:
@@ -1469,6 +1495,9 @@ paths:
         server-rendered with the sha256 of the tailored install script pinned in it (the command downloads the script,
         verifies the digest and refuses to run it on a mismatch).
         A refused render answers the script endpoint's typed error and mints no token.
+        With guard_pubkey (and optional guard_roster) the command carries the guard env on its sudo segment
+        and the answer says guard_enrollment:"enrolled"; without them guard_enrollment:"absent" — the agent
+        boots unenrolled until the machine re-enrolls (Re-enroll guard key on the machine page).
       operationId: PostAgentRegistration-token
       requestBody:
         content:
@@ -2380,6 +2409,54 @@ paths:
       summary: Storage volume alert status
       tags:
       - alerts
+  /api-keys:
+    post:
+      description: |-
+        Store a named model/API key in the organisation keyring. The value arrives sealed in client_envelope (the
+        browser seals it with the org vault key); the server stores the envelope verbatim and never sees plaintext. No
+        provider or format validation - the keyring accepts any value (BAR-13675).
+      operationId: PostApi-keys
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.CreateApiKeyRequest'
+        description: API key details
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/models.ApiKey'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: Create a keyring API key
+      tags:
+      - api-keys
+      x-codegen-request-body-name: request
   /api/clusters/validate-name/{name}:
     get:
       description: Validate cluster name for DNS-1123 compliance and uniqueness
@@ -7351,7 +7428,24 @@ paths:
         \ structured 409 backup_destination_required (the escape is an explicit durability.mode=off).\
         \ The imported-cluster consent gate (story 133.3) stays in force: the workflow's\
         \ gateway ensure consults the cluster's recorded ingress consent — this route\
-        \ adds no bypass."
+        \ adds no bypass. With source=\"image\" (BAR-13695) the SERVER authors the\
+        \ bundle document from the digest-pinned public image reference (image.image:\
+        \ host/repo@sha256:<digest> — docker.io and ghcr.io only) through the same\
+        \ resolve and the same apps:install worker as a catalog install; the client\
+        \ may send image.port (0 = decided from the image's single exposed port, else\
+        \ 422 port_required) and image.resources (capped at 4Gi memory / 2 CPU, else\
+        \ 422 resources_above_cap). The image arm's named refusals (each 422 unless\
+        \ stated): digest_required, registry_not_allowed, image_not_found_or_not_public,\
+        \ port_required, resources_above_cap, inline_secret_refused (no inline environment\
+        \ or secret), single_container_only (no second container or volume), manifest_not_accepted\
+        \ (the body grammar is a closed allow-list folded over every key spelling:\
+        \ only source, image, target, input, facts and strategy ride the path, the\
+        \ image block serves only image, port and resources, and its resources only\
+        \ limits and requests over cpu and memory — any other key refuses); platform_unsupported\
+        \ is the structured 409 when the cluster serves none of the image's platforms;\
+        \ registry_unavailable is the 503 retry posture when the registry probe cannot\
+        \ answer, and an exhausted install budget answers 503 with the same safe sentence\
+        \ BEFORE any registry probe."
       operationId: PostClustersIdAppsInstall
       parameters:
       - description: Cluster ID
@@ -7371,7 +7465,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/handlers.deploykitResolveRequest'
-        description: "Resolved form payload (bundle ref, target, input, facts)"
+        description: "Resolved form payload (bundle ref, target, input, facts; or\
+          \ source=image + image block)"
         required: true
       responses:
         "202":
@@ -7395,6 +7490,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unprocessable Entity
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: registry_unavailable / exhausted install budget
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -7971,6 +8073,203 @@ paths:
       summary: Read an app install's edge metrics
       tags:
       - apps
+  /clusters/{id}/apps/{install}/environment:
+    get:
+      description: |-
+        The install's bindable runtime variables — the backend's
+        own binding policy for the installed stack (v1: the chat
+        bundle's web service reads OPENAI_API_KEY). Each view
+        names the member service, the env name, the escrow slot,
+        whether a value is currently bound, and the keyring secret
+        the binding points at (type + id, never a value). A
+        non-stack install serves an empty bindings list. Read-only.
+      operationId: GetClustersIdAppsInstallEnvironment
+      parameters:
+      - description: Organization selector (PAT callers; session callers resolve the
+          org from the session)
+        in: header
+        name: X-Org-ID
+        schema:
+          type: integer
+      - description: "Project selector (PAT callers; without it project 0 applies,\
+          \ lookup answers 404)"
+        in: header
+        name: X-Project-Id
+        schema:
+          type: string
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - description: Install name
+        in: path
+        name: install
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.appEnvironmentSection'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Service Unavailable
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Get an install's environment bindings
+      tags:
+      - deploykit-apps
+    put:
+      description: |-
+        Bind one organisation-keyring secret BY REFERENCE into the
+        install's runtime environment (v1 policy: the chat bundle's
+        web service reads OPENAI_API_KEY). The body names the
+        keyring item (secret_type + secret_id); the secret VALUE
+        travels only inside a vault rental — send the rental the
+        keyring minted for operation app.environment.bind over
+        target app_install:<id> via X-Vault-Rental-ID. The route
+        escrows the value and enqueues the member redeploy; no
+        value is stored in plan bytes, a log, or this response.
+      operationId: PutClustersIdAppsInstallEnvironment
+      parameters:
+      - description: Organization selector (PAT callers; session callers resolve the
+          org from the session)
+        in: header
+        name: X-Org-ID
+        schema:
+          type: integer
+      - description: "Project selector: the project owning the cluster"
+        in: header
+        name: X-Project-Id
+        schema:
+          type: string
+      - description: Vault rental id minted on the keyring for operation app.environment.bind
+        in: header
+        name: X-Vault-Rental-ID
+        required: true
+        schema:
+          type: string
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - description: Install name
+        in: path
+        name: install
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.appEnvironmentBindRequest'
+        description: The keyring item to bind
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Service Unavailable
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Bind a keyring secret into the install's environment
+      tags:
+      - deploykit-apps
+      x-codegen-request-body-name: body
   /clusters/{id}/apps/{install}/export-dump:
     post:
       description: |-
@@ -9523,6 +9822,14 @@ paths:
         seeded serves the archived dispatch task's error as a
         status "error" payload with the named failed cause —
         instead of the lie of absence — when that task archived.
+        Without job_id, an install whose compile refused at the
+        worker (its job row ended failed, no record seeded)
+        answers the same status "error" payload with
+        detail.kind failed, the reason code (detail.code), the
+        cause (detail.cause) and detail.archived_task_id. A
+        re-install of the refused name answers the fresh
+        pending state instead. The 404 stays for an install name
+        that never existed.
       operationId: GetClustersIdAppsInstallStatus
       parameters:
       - description: Cluster ID
@@ -11720,8 +12027,12 @@ paths:
     post:
       description: |-
         Persists user-minted operation tokens for the imported
-        cluster's in-pod agent (the browser signs; the backend
-        relays). Closes a re-approval ask when the mint answers one.
+        cluster's in-pod agent (the customer's own client signs; the
+        backend relays). The signer is the browser on the console, or —
+        for the standing infra mandates (kind=infra, issued_via
+        infra-mint) — the CLI or any PAT-only API caller per the
+        guard-minting recipe (project-specs docs/04-surfaces). Closes a
+        re-approval ask when the mint answers one.
       operationId: PostClustersIdGuard-tokens
       parameters:
       - description: Cluster ID
@@ -11762,7 +12073,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.ErrorResponse'
           description: Not Found
-      summary: Store browser-minted guard op tokens for an imported cluster
+      summary: Store caller-minted guard op tokens for an imported cluster
       tags:
       - guard
       x-codegen-request-body-name: body
@@ -27443,18 +27754,15 @@ paths:
       x-codegen-request-body-name: request
   /secrets:
     get:
-      description: "Returns the org's secret-bearing rows across the 5 source types\
-        \ (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)\
-        \ as metadata only — never secret material, no decrypt path. Each item also\
-        \ carries the keyring projection the Secrets console draws (provider, variant,\
-        \ linked_via, affordances, pickup, uses, discovered). s3_connection items\
-        \ additionally carry last_verified_at (RFC3339 UTC; omitted when the connection\
-        \ has never passed a check or the verification ledger read failed — BAR-5678).\
-        \ Keyset-paginated on (name, type, id); the envelope carries items plus next_cursor\
-        \ (null on the last page), and freshness_available=false when the freshness\
-        \ aggregate could not be computed. Org-scoped via the tenant list scope (X-Project-Id\
-        \ header or ?project_id= selects the project filter). The ?scope= query is\
-        \ accepted for compatibility but no longer filters (ADR-067)."
+      description: |-
+        Returns the org's secret-bearing rows across the 6 source types (ssh_key, cloud_credential, s3_connection,
+        image_registry, ssh_connection, api_key) as metadata only — never secret material, no decrypt path. Each item also
+        carries the keyring projection the Secrets console draws (provider, variant, linked_via, affordances, pickup, uses,
+        discovered). s3_connection items additionally carry last_verified_at (RFC3339 UTC; omitted when the connection has
+        never passed a check or the verification ledger read failed — BAR-5678). Keyset-paginated on (name, type, id); the
+        envelope carries items plus next_cursor (null on the last page), and freshness_available=false when the freshness
+        aggregate could not be computed. Org-scoped via the tenant list scope (X-Project-Id header or ?project_id= selects
+        the project filter). The ?scope= query is accepted for compatibility but no longer filters (ADR-067).
       operationId: GetSecrets
       parameters:
       - description: "Project selector: a project id (single-project mode) or the\
@@ -27531,13 +27839,13 @@ paths:
       description: |-
         Unified keyring delete: dispatches to the per-type delete path
         (ssh_key, cloud_credential, s3_connection, image_registry,
-        ssh_connection). A secret with active references refuses with
+        ssh_connection, api_key). A secret with active references refuses with
         409 naming the count; admin/owner can force with ?force=true,
         which clears the references and stored versions in one
         transaction. Another org's id answers 404.
       operationId: DeleteSecretsTypeId
       parameters:
-      - description: Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)
+      - description: Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection|api_key)
         in: path
         name: type
         required: true
@@ -27601,7 +27909,7 @@ paths:
       operationId: GetSecretsTypeId
       parameters:
       - description: "Secret type (ssh_key, cloud_credential, s3_connection, image_registry,\
-          \ ssh_connection)"
+          \ ssh_connection, api_key)"
         in: path
         name: type
         required: true
@@ -27725,7 +28033,7 @@ paths:
       operationId: GetSecretsTypeIdUsage
       parameters:
       - description: "Secret type (ssh_key, cloud_credential, s3_connection, image_registry,\
-          \ ssh_connection)"
+          \ ssh_connection, api_key)"
         in: path
         name: type
         required: true
@@ -27780,7 +28088,7 @@ paths:
       operationId: GetSecretsTypeIdValue
       parameters:
       - description: "Secret type (ssh_key, cloud_credential, s3_connection, image_registry,\
-          \ ssh_connection)"
+          \ ssh_connection, api_key)"
         in: path
         name: type
         required: true
@@ -27845,7 +28153,7 @@ paths:
       operationId: GetSecretsTypeIdVersions
       parameters:
       - description: "Secret type (ssh_key, cloud_credential, s3_connection, image_registry,\
-          \ ssh_connection)"
+          \ ssh_connection, api_key)"
         in: path
         name: type
         required: true
@@ -27901,15 +28209,15 @@ paths:
       - secrets
   /secrets/{type}/{id}/versions/{version_number}/rollback:
     post:
-      description: "Owner/Admin only. HITL option B: inserts version N+1 pointing\
-        \ at target ciphertext after live-validate. cloud_credential, image_registry\
-        \ and s3_connection (key mode) are live-checked and the response has validated=true.\
-        \ ssh_key and ssh_connection copy forward without a check: validated=false,\
-        \ reason=no_live_target. Prior rows stay immutable; no plaintext returned."
+      description: |-
+        Owner/Admin only. HITL option B: inserts version N+1 pointing at target ciphertext after live-validate. cloud_credential,
+        image_registry and s3_connection (key mode) are live-checked and the response has validated=true. ssh_key,
+        ssh_connection and api_key copy forward without a check: validated=false, reason=no_live_target. Prior rows
+        stay immutable; no plaintext returned.
       operationId: PostSecretsTypeIdVersionsVersion_numberRollback
       parameters:
       - description: "Secret type (ssh_key, cloud_credential, s3_connection, image_registry,\
-          \ ssh_connection)"
+          \ ssh_connection, api_key)"
         in: path
         name: type
         required: true
@@ -28206,6 +28514,12 @@ paths:
         Creating a database also ENQUEUES its database:deploy job (BAR-3876):
         the row provisions immediately — the create is a deploy request.
         The 201 body is the Database row; the job id is in the server log line.
+        A create whose configuration leaves backups off (backup_enabled false
+        or no s3_connection_id) warns at create time, in the CLI's words:
+        This database has no backups. You can add a backup destination at any
+        time. Until you do, an upgrade will ask you to accept the risk that, if
+        anything goes wrong, you might completely lose your data.
+        Redis caches have no backup offer and are never warned.
       operationId: PostServicesDatabases
       requestBody:
         content:
@@ -28243,6 +28557,14 @@ paths:
                 type: object
           description: The version is not offered for the engine (the refusal names
             the versions offered; nothing is provisioned)
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Cluster unreachable (cluster_unreachable | cluster_agent_unreachable)
+            - nothing changed
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -28274,6 +28596,36 @@ paths:
       - CookieAuth: []
       - BearerAuth: []
       summary: Get database configuration schema
+      tags:
+      - databases
+  /services/databases/config/storage-capability:
+    get:
+      description: |-
+        Returns snapshot_support = available (a copy-on-write data disk this tier can snapshot),
+        not_available (it cannot), or not_reported.
+        not_reported means the platform could not read the machine; on a refusal, data_disk_fs and min_tier say why. Read-only.
+        Verdicts follow the engine's law table (deploykit CowCapabilityForDataDisk); the handler never invents a floor or mechanism.
+      operationId: GetServicesDatabasesConfigStorage-capability
+      parameters:
+      - description: Cluster ID
+        in: query
+        name: cluster_id
+        required: true
+        schema:
+          type: string
+      - description: "Node tier (1gb, 2gb, 4gb, 8gb-3n; default 2gb)"
+        in: query
+        name: node_tier
+        schema:
+          type: string
+      responses:
+        "200":
+          content: {}
+          description: OK
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Get the target cluster's data-disk snapshot capability
       tags:
       - databases
   /services/databases/config/validate:
@@ -28421,8 +28773,9 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "Cluster lane did not answer within its bound — row retained\
-            \ unchanged (error_code: cluster_unreachable)"
+          description: "Cluster lane did not answer within its bound (error_code:\
+            \ cluster_unreachable); or the cluster's bound agent is disconnected and\
+            \ nothing was changed (error_code: cluster_agent_unreachable)"
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -29122,7 +29475,11 @@ paths:
       description: |-
         The Apply-and-restart confirm (ADR-103 D5): every staged (restart-required) parameter edit
         goes into the admin overlay in one change and the service restarts — a switchover that
-        briefly drops connections. The confirm never claims applied — the worker lane owns the terminal; the answer carries each staged change's own outcome (pending at confirm time) with its evidence, and the change log holds the eventual verdict.
+        briefly drops connections. The body carries the database name as the typed confirmation
+        (BAR-15048): a missing or wrong name is refused 400 on the server, exactly like stop and delete.
+        The confirm never claims applied — the worker lane owns the terminal; the answer carries
+        each staged change's own outcome (pending at confirm time) with its evidence, and the
+        change log holds the eventual verdict.
       operationId: PostServicesDatabasesIdAdminParametersApply-restart
       parameters:
       - description: Database ID
@@ -29131,6 +29488,13 @@ paths:
         required: true
         schema:
           type: string
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              $ref: '#/components/schemas/handlers.ApplyAdminParameterRestartRequest'
+        description: Confirmation with database name
+        required: true
       responses:
         "202":
           content:
@@ -29139,6 +29503,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Accepted
+        "400":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
         "401":
           content:
             '*/*':
@@ -29195,6 +29566,7 @@ paths:
       summary: Apply the staged parameter changes and restart
       tags:
       - databases
+      x-codegen-request-body-name: request
   /services/databases/{id}/admin/parameters/{name}:
     put:
       description: |-
@@ -30145,6 +30517,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Cluster unreachable (cluster_unreachable | cluster_agent_unreachable)
+            - nothing changed
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -30222,8 +30602,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "Cluster lane did not answer within its bound (error_code:\
-            \ cluster_unreachable)"
+          description: Cluster unreachable (cluster_unreachable | cluster_agent_unreachable)
+            - nothing changed
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -30349,12 +30729,118 @@ paths:
                 additionalProperties: true
                 type: object
           description: Not Found
+        "503":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Cluster unreachable (cluster_unreachable | cluster_agent_unreachable)
+            - nothing changed
       security:
       - CookieAuth: []
       - BearerAuth: []
       summary: Deploy a database (first deploy or re-deploy after error/stop)
       tags:
       - databases
+  /services/databases/{id}/durability:
+    put:
+      description: |-
+        Turns backups on for a database that was created without
+        them and re-arms its durability policy: the storage
+        connection, bucket and schedule ride the create route's
+        own validator — a connection outside the project, a
+        missing bucket or an unknown schedule refuse with the
+        create route's texts. Omitted fields keep their current
+        values, so a repeat is idempotent. The row's backups then
+        run on the schedule and the upgrade safety copy works
+        like any backups-on database. Maintainer+.
+      operationId: PutServicesDatabasesIdDurability
+      parameters:
+      - description: Organization selector (PAT callers; session callers resolve the
+          org from the session)
+        in: header
+        name: X-Org-ID
+        schema:
+          type: integer
+      - description: "Project selector: the database's project (a PAT caller without\
+          \ it: scoped lookup answers 404)"
+        in: header
+        name: X-Project-Id
+        schema:
+          type: string
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.SetDatabaseDurabilityRequest'
+        description: "Connection id (required); optional bucket and schedule (omitted:\
+          \ keep)"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "The database was deployed by the legacy path, or the durability\
+            \ policy raced another write"
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: The backup destination service is not wired on this deployment
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Set a database's backup destination (turn backups on)
+      tags:
+      - databases
+      x-codegen-request-body-name: body
   /services/databases/{id}/export-dump:
     post:
       description: |-
@@ -30993,11 +31479,16 @@ paths:
         check (the install's declared probe through the agent
         tunnel), then re-aligns the paperwork with what runs there:
         the install record's upgrade_failed and the service row's
-        upgrade_failed CAS to running. The database's data is never
-        written; the failed change's history stays. Refusals: a
-        running service answers the 200 no-op (code repair_no_op);
-        another non-upgrade_failed status the 409 (code
-        repair_not_applicable) naming the status; an unhealthy
+        upgrade_failed CAS to running. Since BAR-12771 it also
+        recovers an ORPHANED upgrading record — one whose last move
+        is older than the engine workflow's whole execution budget,
+        so no live run can own it (any row status). The database's
+        data is never written; the failed change's history stays.
+        Refusals: a running service answers the 200 no-op (code
+        repair_no_op); another non-upgrade_failed status the 409
+        (code repair_not_applicable) naming the status; a record
+        LIVE at upgrading (inside the workflow budget) the 409
+        (code repair_record_busy); an unhealthy
         database the 409 carrying the probe's evidence and naming
         restore; an install with no runnable probe — or one whose
         probe's exit code cannot carry the verdict (redis:
@@ -31612,7 +32103,7 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Cluster is not connected. Please ensure the agent is running.
+          description: Invalid database ID
         "403":
           content:
             '*/*':
@@ -31640,6 +32131,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Dispatch/enqueue failure - the row reverts to error
+        "503":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Cluster unreachable (cluster_unreachable | cluster_agent_unreachable)
+            - nothing changed
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -31651,7 +32150,10 @@ paths:
       description: |-
         The database row (StatusMessage redacted in-handler) plus
         max_replica_lag_seconds — the worst replica's lag, null when
-        there is no source ("not reported", never zero).
+        there is no source ("not reported", never zero) — and
+        backup_destination, the install record's durability
+        destination ("" = no destination named; best-effort, the
+        same contract as the detail route's field).
       operationId: GetServicesDatabasesIdStatus
       parameters:
       - description: Database ID
@@ -31775,9 +32277,16 @@ paths:
       x-codegen-request-body-name: request
   /services/databases/{id}/upgrade:
     post:
-      description: Enqueues the upgrade verb for a database deployed through the deploykit
-        engine. Refuses legacy databases (409) and upgrades only from running (§8.1).
-        Empty target_version upgrades to the catalog's latest.
+      description: |-
+        Enqueues the upgrade verb for a database deployed
+        through the deploykit engine. Refuses legacy databases (409)
+        and upgrades only from running (§8.1). Empty target_version
+        upgrades to the catalog's latest. When the database has no
+        durability destination, the upgrade is refused on the job row
+        unless the request carries no_backup_confirmed=true — the
+        customer's recorded acceptance that it runs without the
+        pre-upgrade safety backup (with a destination the flag is
+        ignored and the safety copy always runs).
       operationId: PostServicesDatabasesIdUpgrade
       parameters:
       - description: Database ID
@@ -32351,8 +32860,7 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "registration_token, install_command, websocket_url, expires_at,\
-            \ auto_install"
+          description: "registration_token, install_command, auto_install, guard_enrollment"
         "400":
           content:
             application/json:
@@ -32402,10 +32910,14 @@ paths:
       x-codegen-request-body-name: request
   /virtual-machines/import/manual:
     post:
-      description: "Guard key enrolment comes from the console, not this call: install\
-        \ commands rendered with the org vault unlocked carry the guard env, and machines\
-        \ imported without it are enrolled afterwards with the console re-enroll command\
-        \ (Re-enroll guard key on the machine page)."
+      description: |-
+        With guard_pubkey (and optional guard_roster) in the body the command carries the
+        guard env on its sudo segment as the console composes it; the org's guard key is
+        recorded only when the org holds none yet (the key rides the machine's own
+        token and never replaces an already-recorded org key). Without them it answers
+        guard_enrollment:"absent" — the
+        agent boots unenrolled and guarded operations refuse until the machine
+        re-enrolls (Re-enroll guard key on the machine page).
       operationId: PostVirtual-machinesImportManual
       requestBody:
         content:
@@ -32461,7 +32973,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Same shape as import; the orchestrator pushes the installer
+          description: Same shape as import; guard_enrollment says enrolled/absent
+            (BAR-12758)
         "400":
           content:
             application/json:
@@ -32897,12 +33410,12 @@ paths:
         \ / deletion_failed) immediately with full child cleanup."
       operationId: DeleteVirtual-machinesId
       parameters:
-      - description: VM ID
+      - description: "VM ID (numeric id, or pending-<token> for a pending import)"
         in: path
         name: id
         required: true
         schema:
-          type: integer
+          type: string
       - description: Force-remove immediately (requires admin or owner; only meaningful
           for deleting / cleanup_incomplete / deletion_failed VMs)
         in: query
@@ -32923,7 +33436,10 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/DeleteVirtual_machinesId_200_response'
-          description: Force-completed removal (force=true) — VM hard-deleted immediately
+          description: "Removal done. Fields depend on the path: a pending import\
+            \ (id pending-<token>) answers {message,is_pending,vm_id} with vm_id =\
+            \ pending-<token>; ?mode=record answers {message,vm_id}; ?force=true answers\
+            \ {message,force}."
         "202":
           content:
             '*/*':
@@ -32951,6 +33467,9 @@ paths:
             \ immediately (plain DELETE on a deleting VM). With impact_fingerprint\
             \ armed: 409 consequence_changed instead, whose payload embeds the fresh\
             \ impact response (error_code/message/recovery_actions/impact)."
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
       summary: Delete a VM
       tags:
       - virtual-machines
@@ -34016,8 +34535,12 @@ paths:
     post:
       description: |-
         Persists user-minted operation tokens for the VM's agent (the
-        browser signs; the backend relays). Closes a re-approval ask
-        when the mint answers one.
+        customer's own client signs; the backend relays). The signer is
+        the browser on the console, or — for the standing infra mandates
+        a database deploy needs (kind=infra, issued_via infra-mint) — the
+        CLI or any PAT-only API caller deriving the org guard key from the
+        vault per the guard-minting recipe (project-specs docs/04-surfaces).
+        Closes a re-approval ask when the mint answers one.
       operationId: PostVirtual-machinesIdGuard-tokens
       parameters:
       - description: VM ID
@@ -34058,7 +34581,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.ErrorResponse'
           description: Not Found
-      summary: Store browser-minted guard op tokens
+      summary: Store caller-minted guard op tokens
       tags:
       - guard
       x-codegen-request-body-name: body
@@ -35897,6 +36420,30 @@ components:
           type: string
         version:
           type: string
+      type: object
+    bundle.ServiceQuantity:
+      properties:
+        cpu:
+          description: "CPU is the CPU quantity (\"250m\", \"1\")."
+          type: string
+        memory:
+          description: "Memory is the memory quantity (\"64Mi\", \"512M\")."
+          type: string
+      type: object
+    bundle.ServiceResources:
+      properties:
+        limits:
+          allOf:
+          - $ref: '#/components/schemas/bundle.ServiceQuantity'
+          description: Limits is the maximum the container may consume.
+          type: object
+        requests:
+          allOf:
+          - $ref: '#/components/schemas/bundle.ServiceQuantity'
+          description: |-
+            Requests is the scheduling reservation (compose calls the key
+            "reservations"; the Go/JSON name follows the k8s consumer).
+          type: object
       type: object
     cloneplan.DurabilityOverride:
       example:
@@ -38695,9 +39242,17 @@ components:
       type: object
     handlers.AgentReenrollCommandResponse:
       example:
+        guard_enrollment: guard_enrollment
         command: command
       properties:
         command:
+          type: string
+        guard_enrollment:
+          description: |-
+            GuardEnrollment (BAR-12927): "enrolled" when the command above carries
+            the guard env on its sudo segment (the caller passed guardPubkey /
+            guardRoster), "absent" when it does not — the same field and wording
+            the install-command routes answer (BAR-12758).
           type: string
       type: object
     handlers.AgentToolCatalogResponse:
@@ -38753,6 +39308,13 @@ components:
         target_version:
           example: 1.2.3
           type: string
+      type: object
+    handlers.ApplyAdminParameterRestartRequest:
+      properties:
+        confirm_name:
+          type: string
+      required:
+      - confirm_name
       type: object
     handlers.AssignVMsRequest:
       properties:
@@ -39294,6 +39856,19 @@ components:
           type: string
         role:
           type: string
+      type: object
+    handlers.CreateApiKeyRequest:
+      properties:
+        client_envelope:
+          $ref: '#/components/schemas/handlers.ClientEnvelopeDTO'
+        scope:
+          type: string
+        title:
+          type: string
+        value:
+          type: string
+      required:
+      - title
       type: object
     handlers.CreateCloudProviderCredentialRequest:
       properties:
@@ -40035,6 +40610,16 @@ components:
           - bare-metal
           - imported
           type: string
+        guard_pubkey:
+          description: |-
+            Guard enrollment (BAR-12758): the caller's vault-derived PUBLIC key
+            and optional per-user mint roster — the server never sees the guard
+            key itself (BAR-6803). Same validation as the manifest render's
+            guardPubkey/guardRoster query params.
+          type: string
+        guard_roster:
+          description: comma-separated base64-std 32-byte Ed25519 public keys
+          type: string
         provider:
           type: string
         region:
@@ -40052,6 +40637,7 @@ components:
         vm_id: vm_id
         expires_at: expires_at
         provider: provider
+        guard_enrollment: guard_enrollment
         install_command: install_command
         cluster_type: cluster_type
         message: message
@@ -40066,6 +40652,14 @@ components:
         cluster_type:
           type: string
         expires_at:
+          type: string
+        guard_enrollment:
+          description: |-
+            GuardEnrollment (BAR-12758): "enrolled" when InstallCommand above
+            carries the guard env on its sudo segment (the caller passed a public
+            key), "absent" when one was not passed — the agent boots unenrolled
+            and guarded operations refuse until the machine re-enrolls. Empty for
+            kubernetes tokens (no install command, nothing to answer about).
           type: string
         install_command:
           description: |-
@@ -40288,6 +40882,15 @@ components:
         secret_type:
           type: string
       type: object
+    handlers.ImageInstallRequest:
+      properties:
+        image:
+          type: string
+        port:
+          type: integer
+        resources:
+          $ref: '#/components/schemas/bundle.ServiceResources'
+      type: object
     handlers.ImportClusterRequest:
       properties:
         adopt_ingress:
@@ -40347,6 +40950,27 @@ components:
       properties:
         description:
           type: string
+        guard_delivered_by_caller:
+          description: |-
+            GuardDeliveredByCaller (BAR-14458 ruling b): the caller declares it
+            adds the guard material itself after the mint — the console's import
+            page grafts guard_pubkey/guard_roster onto the copied command when
+            the org vault is unlocked (the copy-time graft, BAR-12599). True
+            skips the guard-posture refusal for a key-less mint; it composes
+            nothing, records nothing and adds no permission — the token stays
+            key-less until the command is copied, and the machine's own guard
+            gate stays the enforcement.
+          type: boolean
+        guard_pubkey:
+          description: |-
+            Guard enrollment material (BAR-12758): the caller's vault-derived
+            PUBLIC key (+ optional mint roster). Same vocabulary and validation as
+            the manifest route's query params; the server never sees the guard key
+            (BAR-6803) — a caller holding the vault key derives the pair on its own
+            machine and passes the public half.
+          type: string
+        guard_roster:
+          type: string
         name:
           type: string
         public_ip:
@@ -40377,6 +41001,17 @@ components:
           type: string
         cluster_type:
           description: "Required: \"kubernetes\", \"bare-metal\", or \"imported\""
+          type: string
+        guard_pubkey:
+          description: |-
+            Guard enrollment (BAR-12758): the caller's vault-derived PUBLIC key
+            and optional per-user mint roster — the server never sees the guard
+            key itself (BAR-6803). Validated with the manifest render's rules;
+            a VM command composed with a valid key answers guard_enrollment
+            "enrolled", one without it answers "absent".
+          type: string
+        guard_roster:
+          description: comma-separated base64-std 32-byte Ed25519 public keys
           type: string
         provider:
           type: string
@@ -44361,6 +44996,15 @@ components:
             (bmc | cloudflare | ngrok); refused on a non-tunnel answer.
           type: string
       type: object
+    handlers.SetDatabaseDurabilityRequest:
+      properties:
+        backup_bucket_name:
+          type: string
+        backup_schedule:
+          type: string
+        s3_connection_id:
+          type: integer
+      type: object
     handlers.SetExemptionRequest:
       properties:
         exempt:
@@ -44908,6 +45552,7 @@ components:
       example:
         helm_command: helm_command
         expires_at: expires_at
+        guard_enrollment: guard_enrollment
         manifest_url: manifest_url
         command: command
         install_type: install_type
@@ -44918,6 +45563,14 @@ components:
           type: string
         expires_at:
           description: Token expiration timestamp
+          type: string
+        guard_enrollment:
+          description: |-
+            GuardEnrollment (BAR-12758): "enrolled" when the command above
+            carries the guard env on its sudo segment (the caller passed a
+            public key), "absent" when it does not — the agent would boot
+            unenrolled and guarded operations refuse. Omitted on kubernetes
+            answers (no sudo segment to compose onto).
           type: string
         helm_command:
           description: Helm install command (for kubernetes)
@@ -45019,6 +45672,16 @@ components:
       type: object
     handlers.UpgradeDatabaseRequest:
       properties:
+        no_backup_confirmed:
+          description: |-
+            NoBackupConfirmed is the checkbox (BAR-12284): the customer's
+            recorded acceptance that this upgrade runs WITHOUT the pre-upgrade
+            safety backup — lawful only when the database has no durability
+            destination (the API never mints it; with a destination the engine
+            ignores it and the safety copy runs). The worker records it on the
+            upgrade job row with actor and time; the install record is never
+            touched.
+          type: boolean
         target_version:
           description: TargetVersion is optional — empty upgrades to the catalog's
             latest.
@@ -45699,6 +46362,82 @@ components:
     handlers.adminInstallDeleteBody:
       properties:
         reason:
+          type: string
+      type: object
+    handlers.appEnvironmentBindRequest:
+      properties:
+        secret_id:
+          type: integer
+        secret_type:
+          type: string
+      type: object
+    handlers.appEnvironmentBindingView:
+      example:
+        component: component
+        bound: true
+        escrow: escrow
+        secret:
+          id: 0
+          type: type
+        env: env
+      properties:
+        bound:
+          type: boolean
+        component:
+          type: string
+        env:
+          type: string
+        escrow:
+          type: string
+        secret:
+          $ref: '#/components/schemas/handlers.appEnvironmentSecretView'
+      type: object
+    handlers.appEnvironmentSecretView:
+      example:
+        id: 0
+        type: type
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+      type: object
+    handlers.appEnvironmentSection:
+      example:
+        stack: stack
+        install_id: 6
+        install: install
+        bindings:
+        - component: component
+          bound: true
+          escrow: escrow
+          secret:
+            id: 0
+            type: type
+          env: env
+        - component: component
+          bound: true
+          escrow: escrow
+          secret:
+            id: 0
+            type: type
+          env: env
+      properties:
+        bindings:
+          items:
+            $ref: '#/components/schemas/handlers.appEnvironmentBindingView'
+          type: array
+        install:
+          type: string
+        install_id:
+          description: |-
+            InstallID is the deploykit_installs row the binding (the keyring
+            reference and the escrow) points at — the value the client mints the
+            bind rental over (target app_install:<install_id>). Present only
+            when the stack exposes bindable variables: nothing to bind, no
+            rental target.
+          type: integer
+        stack:
           type: string
       type: object
     handlers.appRestoreBody:
@@ -46765,6 +47504,7 @@ components:
         exposure_probe_reason: exposure_probe_reason
         exposure_probe_checked_at: exposure_probe_checked_at
         storage_class: storage_class
+        backup_destination: backup_destination
         exposure_probe_status: exposure_probe_status
         exposure_port: 1
         cache_type: "{}"
@@ -46800,6 +47540,16 @@ components:
             type: string
           type: array
         backup_bucket_name:
+          type: string
+        backup_destination:
+          description: |-
+            BAR-12412 PR 2: the install record's durability destination, the
+            same field and best-effort contract as the detail route's
+            `backup_destination` (BAR-12284) — the console's upgrade follow and
+            its pre-press warning discriminate on it ("" = the install names no
+            destination). Best effort like its detail sibling: a read that does
+            not answer serves "", and a legacy install (no record) reads "" too —
+            its upgrade verb refuses separately (409) before any follow starts.
           type: string
         backup_enabled:
           description: Backups
@@ -47011,7 +47761,15 @@ components:
         kind: kind
         refusal: "{}"
         cause: cause
+        archived_task_id: archived_task_id
       properties:
+        archived_task_id:
+          description: |-
+            ArchivedTaskID is the refused-at-compile install's archived Asynq
+            task id (BAR-15008, additive and omitempty): the job_metadata row's
+            own job_id — the deep-link the CLI's status replay targets
+            (BAR-15004). Set only on the no-record refusal surface.
+          type: string
         cause:
           description: |-
             Cause is the named reason verbatim — the workflow note or the
@@ -47128,6 +47886,7 @@ components:
           kind: kind
           refusal: "{}"
           cause: cause
+          archived_task_id: archived_task_id
         bundle: "{}"
         definitions: "{}"
         events:
@@ -47288,6 +48047,7 @@ components:
           kind: kind
           refusal: "{}"
           cause: cause
+          archived_task_id: archived_task_id
         display_name: display_name
         build_binding: "{}"
         park: "{}"
@@ -47369,9 +48129,21 @@ components:
           $ref: '#/components/schemas/bundle.Ref'
         facts:
           $ref: '#/components/schemas/engine.ContextFacts'
+        image:
+          $ref: '#/components/schemas/handlers.ImageInstallRequest'
         input:
           additionalProperties: true
           type: object
+        source:
+          description: |-
+            Source discriminates the install path (BAR-13695, Path B of
+            BAR-12589 — additive and omitempty: every pre-BAR-13695 request
+            decodes to the absent catalog path, byte-identical behavior). The
+            only served value today is "image": the digest-pinned public image
+            arm, where the SERVER authors the bundle document in memory through
+            the same resolve and the same worker as a catalog install — one
+            route, no second path. Image carries the arm's request block.
+          type: string
         strategy:
           allOf:
           - $ref: '#/components/schemas/builder.DeployStrategy'
@@ -48044,6 +48816,10 @@ components:
     handlers.guardEnrollmentRequest:
       properties:
         guardPubkey:
+          type: string
+        guardRoster:
+          type: string
+        machineId:
           type: string
       type: object
     handlers.installBlueprintSelection:
@@ -49390,6 +50166,38 @@ components:
         vm_id:
           type: integer
       type: object
+    models.ApiKey:
+      example:
+        updated_at: updated_at
+        project_id: 5
+        org_id: 1
+        created_at: created_at
+        id: 6
+        title: title
+        created_by_user_id: 0
+      properties:
+        created_at:
+          type: string
+        created_by_user_id:
+          type: integer
+        id:
+          type: integer
+        org_id:
+          description: |-
+            OrgID/ProjectID scope the row exactly like every keyring model
+            (ADR-062). The relations carry no JSON.
+          type: integer
+        project_id:
+          type: integer
+        title:
+          description: |-
+            Name is the column (BAR-13676 pinned contract); the wire word is
+            `title` — the hub's word, and what the create route, the CLI
+            (bar-13681-keyring-api-key) and the list/detail views all speak.
+          type: string
+        updated_at:
+          type: string
+      type: object
     models.AppAbuseReport:
       example:
         address: address
@@ -50272,6 +51080,7 @@ components:
           agent_installed_at: agent_installed_at
           connection_type: connection_type
           os_version: os_version
+          agent_guard_state: agent_guard_state
           disk_size: 9
           cpu_cores: 5
           access_mode: access_mode
@@ -51575,6 +52384,7 @@ components:
           agent_installed_at: agent_installed_at
           connection_type: connection_type
           os_version: os_version
+          agent_guard_state: agent_guard_state
           disk_size: 9
           cpu_cores: 5
           access_mode: access_mode
@@ -51750,6 +52560,7 @@ components:
           agent_installed_at: agent_installed_at
           connection_type: connection_type
           os_version: os_version
+          agent_guard_state: agent_guard_state
           disk_size: 9
           cpu_cores: 5
           access_mode: access_mode
@@ -51853,6 +52664,7 @@ components:
           agent_installed_at: agent_installed_at
           connection_type: connection_type
           os_version: os_version
+          agent_guard_state: agent_guard_state
           disk_size: 9
           cpu_cores: 5
           access_mode: access_mode
@@ -52851,6 +53663,7 @@ components:
             agent_installed_at: agent_installed_at
             connection_type: connection_type
             os_version: os_version
+            agent_guard_state: agent_guard_state
             disk_size: 9
             cpu_cores: 5
             access_mode: access_mode
@@ -52954,6 +53767,7 @@ components:
             agent_installed_at: agent_installed_at
             connection_type: connection_type
             os_version: os_version
+            agent_guard_state: agent_guard_state
             disk_size: 9
             cpu_cores: 5
             access_mode: access_mode
@@ -53084,6 +53898,7 @@ components:
             agent_installed_at: agent_installed_at
             connection_type: connection_type
             os_version: os_version
+            agent_guard_state: agent_guard_state
             disk_size: 9
             cpu_cores: 5
             access_mode: access_mode
@@ -53187,6 +54002,7 @@ components:
             agent_installed_at: agent_installed_at
             connection_type: connection_type
             os_version: os_version
+            agent_guard_state: agent_guard_state
             disk_size: 9
             cpu_cores: 5
             access_mode: access_mode
@@ -53330,6 +54146,7 @@ components:
         agent_installed_at: agent_installed_at
         connection_type: connection_type
         os_version: os_version
+        agent_guard_state: agent_guard_state
         disk_size: 9
         cpu_cores: 5
         access_mode: access_mode
@@ -53361,6 +54178,18 @@ components:
             (GORM backfills the column default on AutoMigrate — dev-stage policy).
           type: string
         agent_connected_at:
+          type: string
+        agent_guard_state:
+          description: |-
+            AgentGuardState (BAR-12599) is the per-machine guard-enrollment
+            projection: "" (never observed — the column default) or
+            AgentGuardUnenrolled when a gated dispatch (the check-in fabric join's
+            configure_tailscale) was REFUSED by the agent's guard gate with the
+            unenrolled marker — the machine was installed without a guard key
+            (the key-less import command), so its agent cannot carry gated ops.
+            Cleared on the first successful dispatch. Written ONLY by
+            services/networkbackend's check-in join (the leg that retries on every
+            connect, so the stamp lands reliably).
           type: string
         agent_id:
           description: Unique agent identifier
@@ -55524,12 +56353,18 @@ components:
       type: object
     DeleteVirtual_machinesId_200_response:
       example:
+        vm_id: vm_id
         force: true
         message: message
+        is_pending: true
       properties:
         force:
           type: boolean
+        is_pending:
+          type: boolean
         message:
+          type: string
+        vm_id:
           type: string
       type: object
     DeleteVirtual_machinesId_403_response:

@@ -57,7 +57,7 @@ import (
 )
 
 func main() {
-	id := int32(56) // int32 | VM ID
+	id := "id_example" // string | VM ID (numeric id, or pending-<token> for a pending import)
 	force := true // bool | Force-remove immediately (requires admin or owner; only meaningful for deleting / cleanup_incomplete / deletion_failed VMs) (optional)
 	impactFingerprint := "impactFingerprint_example" // string | Epic #3964: the fingerprint GET /virtual-machines/{id}/delete-impact returned. When provided and the consequences moved since that preflight, the delete refuses with 409 consequence_changed carrying the fresh impact. Absent = legacy behavior. (optional)
 
@@ -79,7 +79,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**id** | **int32** | VM ID | 
+**id** | **string** | VM ID (numeric id, or pending-&lt;token&gt; for a pending import) | 
 
 ### Other Parameters
 
@@ -98,7 +98,7 @@ Name | Type | Description  | Notes
 
 ### Authorization
 
-No authorization required
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
@@ -112,7 +112,7 @@ No authorization required
 
 ## GetAgentReenrollCommand
 
-> HandlersAgentReenrollCommandResponse GetAgentReenrollCommand(ctx).Execute()
+> HandlersAgentReenrollCommandResponse GetAgentReenrollCommand(ctx).GuardPubkey(guardPubkey).GuardRoster(guardRoster).Execute()
 
 Get the guard-key re-enroll command
 
@@ -131,10 +131,12 @@ import (
 )
 
 func main() {
+	guardPubkey := "guardPubkey_example" // string | Base64-std 32-byte Ed25519 key; URL-encode it (raw + repaired) (optional)
+	guardRoster := "guardRoster_example" // string | Comma-separated base64 Ed25519 keys; URL-encode (raw + repaired) (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.VirtualMachinesAPI.GetAgentReenrollCommand(context.Background()).Execute()
+	resp, r, err := apiClient.VirtualMachinesAPI.GetAgentReenrollCommand(context.Background()).GuardPubkey(guardPubkey).GuardRoster(guardRoster).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `VirtualMachinesAPI.GetAgentReenrollCommand``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -146,12 +148,17 @@ func main() {
 
 ### Path Parameters
 
-This endpoint does not need any parameter.
+
 
 ### Other Parameters
 
 Other parameters are passed through a pointer to a apiGetAgentReenrollCommandRequest struct via the builder pattern
 
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+ **guardPubkey** | **string** | Base64-std 32-byte Ed25519 key; URL-encode it (raw + repaired) | 
+ **guardRoster** | **string** | Comma-separated base64 Ed25519 keys; URL-encode (raw + repaired) | 
 
 ### Return type
 
@@ -1160,7 +1167,7 @@ import (
 )
 
 func main() {
-	body := *openapiclient.NewHandlersGuardEnrollmentRequest() // HandlersGuardEnrollmentRequest | The derived guard public key (base64-std, 32 bytes)
+	body := *openapiclient.NewHandlersGuardEnrollmentRequest() // HandlersGuardEnrollmentRequest | The derived guard public key (base64-std, 32 bytes); optional guardRoster and machineId
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
@@ -1183,7 +1190,7 @@ Other parameters are passed through a pointer to a apiPostAgentGuardEnrollmentRe
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **body** | [**HandlersGuardEnrollmentRequest**](HandlersGuardEnrollmentRequest.md) | The derived guard public key (base64-std, 32 bytes) | 
+ **body** | [**HandlersGuardEnrollmentRequest**](HandlersGuardEnrollmentRequest.md) | The derived guard public key (base64-std, 32 bytes); optional guardRoster and machineId | 
 
 ### Return type
 

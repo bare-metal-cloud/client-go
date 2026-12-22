@@ -28,13 +28,13 @@ type SecretsAPI interface {
 
 	Unified keyring delete: dispatches to the per-type delete path
 (ssh_key, cloud_credential, s3_connection, image_registry,
-ssh_connection). A secret with active references refuses with
+ssh_connection, api_key). A secret with active references refuses with
 409 naming the count; admin/owner can force with ?force=true,
 which clears the references and stored versions in one
 transaction. Another org's id answers 404.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param type_ Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)
+	@param type_ Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection|api_key)
 	@param id Secret ID
 	@return ApiDeleteSecretsTypeIdRequest
 	*/
@@ -62,7 +62,14 @@ transaction. Another org's id answers 404.
 	/*
 	GetSecrets List all secrets in the unified secrets hub
 
-	Returns the org's secret-bearing rows across the 5 source types (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection) as metadata only — never secret material, no decrypt path. Each item also carries the keyring projection the Secrets console draws (provider, variant, linked_via, affordances, pickup, uses, discovered). s3_connection items additionally carry last_verified_at (RFC3339 UTC; omitted when the connection has never passed a check or the verification ledger read failed — BAR-5678). Keyset-paginated on (name, type, id); the envelope carries items plus next_cursor (null on the last page), and freshness_available=false when the freshness aggregate could not be computed. Org-scoped via the tenant list scope (X-Project-Id header or ?project_id= selects the project filter). The ?scope= query is accepted for compatibility but no longer filters (ADR-067).
+	Returns the org's secret-bearing rows across the 6 source types (ssh_key, cloud_credential, s3_connection,
+image_registry, ssh_connection, api_key) as metadata only — never secret material, no decrypt path. Each item also
+carries the keyring projection the Secrets console draws (provider, variant, linked_via, affordances, pickup, uses,
+discovered). s3_connection items additionally carry last_verified_at (RFC3339 UTC; omitted when the connection has
+never passed a check or the verification ledger read failed — BAR-5678). Keyset-paginated on (name, type, id); the
+envelope carries items plus next_cursor (null on the last page), and freshness_available=false when the freshness
+aggregate could not be computed. Org-scoped via the tenant list scope (X-Project-Id header or ?project_id= selects
+the project filter). The ?scope= query is accepted for compatibility but no longer filters (ADR-067).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetSecretsRequest
@@ -79,7 +86,7 @@ transaction. Another org's id answers 404.
 	Returns everything the Secrets detail page renders in one fetch: the secret section (labels, linked_via, affordances, definition rows, the storage card for s3_connection), the rotation advisory (null while no window is open), the consumers register (the same staleness contract the usage surface serves), and the version register (current / window / retired). Org-scoped and project-filtered like the hub list. Metadata only — never decrypts; masked_preview is always null and values exist only behind GET /secrets/:type/:id/value.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	@param id Numeric secret id
 	@return ApiGetSecretsTypeIdRequest
 	*/
@@ -95,7 +102,7 @@ transaction. Another org's id answers 404.
 	Returns active secret_references for one hub secret (resource_type, resource_id, created_at) with the per-consumer pickup freshness (Epic 163 story 3): consumer_class, last_pickup_at, last_version_number, staleness (fresh | stale | unknown), and the rotation window state. Org-scoped; no secret material. Available to all roles that can view secrets metadata (including Guest).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	@param id Numeric secret id
 	@return ApiGetSecretsTypeIdUsageRequest
 	*/
@@ -111,7 +118,7 @@ transaction. Another org's id answers 404.
 	The ONLY route that carries value material — and since issue #4025 it is CIPHERTEXT ONLY: the server resolves the version server-side (current first, open-window rotation predecessors, then the legacy FK row) and returns that version's envelope {format, version, wrapped_dek, ciphertext} — the org-KEK-wrapped row DEK plus the row-DEK-encrypted value, both base64 AES-256-GCM blobs. The browser decrypts locally with its Argon2id-derived vault key; no response ever carries plaintext, and since issue #4027 no unlock gate stands in front of it (the server cannot read what it serves; a locked browser simply cannot open the envelope). 409 Conflict code no_own_keys for a linked connection that stores no keys of its own. Org-scoped and project-filtered like the hub list.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	@param id Numeric secret id
 	@return ApiGetSecretsTypeIdValueRequest
 	*/
@@ -127,7 +134,7 @@ transaction. Another org's id answers 404.
 	Paginated metadata for versioned secret ciphertext (no plaintext). Owner/Admin only (admin+). Org-scoped.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	@param id Numeric secret id
 	@return ApiGetSecretsTypeIdVersionsRequest
 	*/
@@ -156,10 +163,13 @@ transaction. Another org's id answers 404.
 	/*
 	PostSecretsTypeIdVersionsVersionNumberRollback Roll back secret to a prior version (copy-forward)
 
-	Owner/Admin only. HITL option B: inserts version N+1 pointing at target ciphertext after live-validate. cloud_credential, image_registry and s3_connection (key mode) are live-checked and the response has validated=true. ssh_key and ssh_connection copy forward without a check: validated=false, reason=no_live_target. Prior rows stay immutable; no plaintext returned.
+	Owner/Admin only. HITL option B: inserts version N+1 pointing at target ciphertext after live-validate. cloud_credential,
+image_registry and s3_connection (key mode) are live-checked and the response has validated=true. ssh_key,
+ssh_connection and api_key copy forward without a check: validated=false, reason=no_live_target. Prior rows
+stay immutable; no plaintext returned.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+	@param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
 	@param id Numeric secret id
 	@param versionNumber Target version_number to restore (copy-forward)
 	@return ApiPostSecretsTypeIdVersionsVersionNumberRollbackRequest
@@ -197,13 +207,13 @@ DeleteSecretsTypeId Delete a keyring secret by type and id
 
 Unified keyring delete: dispatches to the per-type delete path
 (ssh_key, cloud_credential, s3_connection, image_registry,
-ssh_connection). A secret with active references refuses with
+ssh_connection, api_key). A secret with active references refuses with
 409 naming the count; admin/owner can force with ?force=true,
 which clears the references and stored versions in one
 transaction. Another org's id answers 404.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param type_ Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection)
+ @param type_ Secret type (ssh_key|cloud_credential|s3_connection|image_registry|ssh_connection|api_key)
  @param id Secret ID
  @return ApiDeleteSecretsTypeIdRequest
 */
@@ -572,7 +582,14 @@ func (r ApiGetSecretsRequest) Execute() (map[string]interface{}, *http.Response,
 /*
 GetSecrets List all secrets in the unified secrets hub
 
-Returns the org's secret-bearing rows across the 5 source types (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection) as metadata only — never secret material, no decrypt path. Each item also carries the keyring projection the Secrets console draws (provider, variant, linked_via, affordances, pickup, uses, discovered). s3_connection items additionally carry last_verified_at (RFC3339 UTC; omitted when the connection has never passed a check or the verification ledger read failed — BAR-5678). Keyset-paginated on (name, type, id); the envelope carries items plus next_cursor (null on the last page), and freshness_available=false when the freshness aggregate could not be computed. Org-scoped via the tenant list scope (X-Project-Id header or ?project_id= selects the project filter). The ?scope= query is accepted for compatibility but no longer filters (ADR-067).
+Returns the org's secret-bearing rows across the 6 source types (ssh_key, cloud_credential, s3_connection,
+image_registry, ssh_connection, api_key) as metadata only — never secret material, no decrypt path. Each item also
+carries the keyring projection the Secrets console draws (provider, variant, linked_via, affordances, pickup, uses,
+discovered). s3_connection items additionally carry last_verified_at (RFC3339 UTC; omitted when the connection has
+never passed a check or the verification ledger read failed — BAR-5678). Keyset-paginated on (name, type, id); the
+envelope carries items plus next_cursor (null on the last page), and freshness_available=false when the freshness
+aggregate could not be computed. Org-scoped via the tenant list scope (X-Project-Id header or ?project_id= selects
+the project filter). The ?scope= query is accepted for compatibility but no longer filters (ADR-067).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiGetSecretsRequest
@@ -755,7 +772,7 @@ GetSecretsTypeId Get one keyring secret's detail bundle
 Returns everything the Secrets detail page renders in one fetch: the secret section (labels, linked_via, affordances, definition rows, the storage card for s3_connection), the rotation advisory (null while no window is open), the consumers register (the same staleness contract the usage surface serves), and the version register (current / window / retired). Org-scoped and project-filtered like the hub list. Metadata only — never decrypts; masked_preview is always null and values exist only behind GET /secrets/:type/:id/value.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+ @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
  @param id Numeric secret id
  @return ApiGetSecretsTypeIdRequest
 */
@@ -922,7 +939,7 @@ GetSecretsTypeIdUsage List active usages for a secret
 Returns active secret_references for one hub secret (resource_type, resource_id, created_at) with the per-consumer pickup freshness (Epic 163 story 3): consumer_class, last_pickup_at, last_version_number, staleness (fresh | stale | unknown), and the rotation window state. Org-scoped; no secret material. Available to all roles that can view secrets metadata (including Guest).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+ @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
  @param id Numeric secret id
  @return ApiGetSecretsTypeIdUsageRequest
 */
@@ -1071,7 +1088,7 @@ GetSecretsTypeIdValue Reveal one keyring secret's value material (zero-peek exce
 The ONLY route that carries value material — and since issue #4025 it is CIPHERTEXT ONLY: the server resolves the version server-side (current first, open-window rotation predecessors, then the legacy FK row) and returns that version's envelope {format, version, wrapped_dek, ciphertext} — the org-KEK-wrapped row DEK plus the row-DEK-encrypted value, both base64 AES-256-GCM blobs. The browser decrypts locally with its Argon2id-derived vault key; no response ever carries plaintext, and since issue #4027 no unlock gate stands in front of it (the server cannot read what it serves; a locked browser simply cannot open the envelope). 409 Conflict code no_own_keys for a linked connection that stores no keys of its own. Org-scoped and project-filtered like the hub list.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+ @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
  @param id Numeric secret id
  @return ApiGetSecretsTypeIdValueRequest
 */
@@ -1259,7 +1276,7 @@ GetSecretsTypeIdVersions List secret ciphertext versions
 Paginated metadata for versioned secret ciphertext (no plaintext). Owner/Admin only (admin+). Org-scoped.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+ @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
  @param id Numeric secret id
  @return ApiGetSecretsTypeIdVersionsRequest
 */
@@ -1550,10 +1567,13 @@ func (r ApiPostSecretsTypeIdVersionsVersionNumberRollbackRequest) Execute() (map
 /*
 PostSecretsTypeIdVersionsVersionNumberRollback Roll back secret to a prior version (copy-forward)
 
-Owner/Admin only. HITL option B: inserts version N+1 pointing at target ciphertext after live-validate. cloud_credential, image_registry and s3_connection (key mode) are live-checked and the response has validated=true. ssh_key and ssh_connection copy forward without a check: validated=false, reason=no_live_target. Prior rows stay immutable; no plaintext returned.
+Owner/Admin only. HITL option B: inserts version N+1 pointing at target ciphertext after live-validate. cloud_credential,
+image_registry and s3_connection (key mode) are live-checked and the response has validated=true. ssh_key,
+ssh_connection and api_key copy forward without a check: validated=false, reason=no_live_target. Prior rows
+stay immutable; no plaintext returned.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection)
+ @param type_ Secret type (ssh_key, cloud_credential, s3_connection, image_registry, ssh_connection, api_key)
  @param id Numeric secret id
  @param versionNumber Target version_number to restore (copy-forward)
  @return ApiPostSecretsTypeIdVersionsVersionNumberRollbackRequest

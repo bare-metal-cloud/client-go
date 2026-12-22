@@ -30,6 +30,9 @@ For bare-metal/imported tokens the response also carries install_command: the in
 server-rendered with the sha256 of the tailored install script pinned in it (the command downloads the script,
 verifies the digest and refuses to run it on a mismatch).
 A refused render answers the script endpoint's typed error and mints no token.
+With guard_pubkey (and optional guard_roster) the command carries the guard env on its sudo segment
+and the answer says guard_enrollment:"enrolled"; without them guard_enrollment:"absent" — the agent
+boots unenrolled until the machine re-enrolls (Re-enroll guard key on the machine page).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiPostAgentRegistrationTokenRequest
@@ -68,6 +71,9 @@ For bare-metal/imported tokens the response also carries install_command: the in
 server-rendered with the sha256 of the tailored install script pinned in it (the command downloads the script,
 verifies the digest and refuses to run it on a mismatch).
 A refused render answers the script endpoint's typed error and mints no token.
+With guard_pubkey (and optional guard_roster) the command carries the guard env on its sudo segment
+and the answer says guard_enrollment:"enrolled"; without them guard_enrollment:"absent" — the agent
+boots unenrolled until the machine re-enrolls (Re-enroll guard key on the machine page).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiPostAgentRegistrationTokenRequest
