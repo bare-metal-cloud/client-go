@@ -9,7 +9,9 @@ Name | Type | Description | Notes
 **Blueprint** | Pointer to [**HandlersInstallBlueprintSelection**](HandlersInstallBlueprintSelection.md) | Blueprint is the deploy wizard&#39;s ORIGINALLY SELECTED source (epic 165 story 165.5 — additive and omitempty): the repo + ref + file the card resolved, persisted at install time so the update flow re-derives from the SAME selection (the never-silently-switch- files law). Absent on every pre-165.5 request. | [optional] 
 **Bundle** | Pointer to [**BundleRef**](BundleRef.md) |  | [optional] 
 **Facts** | Pointer to [**EngineContextFacts**](EngineContextFacts.md) |  | [optional] 
+**Image** | Pointer to [**HandlersImageInstallRequest**](HandlersImageInstallRequest.md) |  | [optional] 
 **Input** | Pointer to **map[string]interface{}** |  | [optional] 
+**Source** | Pointer to **string** | Source discriminates the install path (BAR-13695, Path B of BAR-12589 — additive and omitempty: every pre-BAR-13695 request decodes to the absent catalog path, byte-identical behavior). The only served value today is \&quot;image\&quot;: the digest-pinned public image arm, where the SERVER authors the bundle document in memory through the same resolve and the same worker as a catalog install — one route, no second path. Image carries the arm&#39;s request block. | [optional] 
 **Strategy** | Pointer to [**BuilderDeployStrategy**](BuilderDeployStrategy.md) | Strategy is the wizard&#39;s rollout declaration (BAR-5963, FR-K-9 / FR-R-3 — additive and omitempty): the same rolling/canary body the CLI deploy route accepts. Resolve validates it and writes nothing (resolve stays pure); install normalizes it at the closed grammar gate and carries it into the build leg&#39;s dispatch, so the attempt ledger row records what the picker declared. Absent on every pre-BAR-5963 request — the rolling default, unchanged. | [optional] 
 **Target** | Pointer to **string** |  | [optional] 
 **ZoneId** | Pointer to **int32** |  | [optional] 
@@ -158,6 +160,31 @@ SetFacts sets Facts field to given value.
 
 HasFacts returns a boolean if a field has been set.
 
+### GetImage
+
+`func (o *HandlersDeploykitResolveRequest) GetImage() HandlersImageInstallRequest`
+
+GetImage returns the Image field if non-nil, zero value otherwise.
+
+### GetImageOk
+
+`func (o *HandlersDeploykitResolveRequest) GetImageOk() (*HandlersImageInstallRequest, bool)`
+
+GetImageOk returns a tuple with the Image field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetImage
+
+`func (o *HandlersDeploykitResolveRequest) SetImage(v HandlersImageInstallRequest)`
+
+SetImage sets Image field to given value.
+
+### HasImage
+
+`func (o *HandlersDeploykitResolveRequest) HasImage() bool`
+
+HasImage returns a boolean if a field has been set.
+
 ### GetInput
 
 `func (o *HandlersDeploykitResolveRequest) GetInput() map[string]interface{}`
@@ -182,6 +209,31 @@ SetInput sets Input field to given value.
 `func (o *HandlersDeploykitResolveRequest) HasInput() bool`
 
 HasInput returns a boolean if a field has been set.
+
+### GetSource
+
+`func (o *HandlersDeploykitResolveRequest) GetSource() string`
+
+GetSource returns the Source field if non-nil, zero value otherwise.
+
+### GetSourceOk
+
+`func (o *HandlersDeploykitResolveRequest) GetSourceOk() (*string, bool)`
+
+GetSourceOk returns a tuple with the Source field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetSource
+
+`func (o *HandlersDeploykitResolveRequest) SetSource(v string)`
+
+SetSource sets Source field to given value.
+
+### HasSource
+
+`func (o *HandlersDeploykitResolveRequest) HasSource() bool`
+
+HasSource returns a boolean if a field has been set.
 
 ### GetStrategy
 

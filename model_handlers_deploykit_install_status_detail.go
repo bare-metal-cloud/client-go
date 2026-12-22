@@ -20,6 +20,8 @@ var _ MappedNullable = &HandlersDeploykitInstallStatusDetail{}
 
 // HandlersDeploykitInstallStatusDetail struct for HandlersDeploykitInstallStatusDetail
 type HandlersDeploykitInstallStatusDetail struct {
+	// ArchivedTaskID is the refused-at-compile install's archived Asynq task id (BAR-15008, additive and omitempty): the job_metadata row's own job_id — the deep-link the CLI's status replay targets (BAR-15004). Set only on the no-record refusal surface.
+	ArchivedTaskId *string `json:"archived_task_id,omitempty"`
 	// Cause is the named reason verbatim — the workflow note or the terminal event's message; for a terminal failure with no event surviving, the record state's cause class.
 	Cause *string `json:"cause,omitempty"`
 	// Code is the typed refusal code (issue #4493, additive and omitempty): the board decides from this field, never from Cause's prose. Set only on a terminal failure whose newest coded event survives in the window.
@@ -45,6 +47,38 @@ func NewHandlersDeploykitInstallStatusDetail() *HandlersDeploykitInstallStatusDe
 func NewHandlersDeploykitInstallStatusDetailWithDefaults() *HandlersDeploykitInstallStatusDetail {
 	this := HandlersDeploykitInstallStatusDetail{}
 	return &this
+}
+
+// GetArchivedTaskId returns the ArchivedTaskId field value if set, zero value otherwise.
+func (o *HandlersDeploykitInstallStatusDetail) GetArchivedTaskId() string {
+	if o == nil || IsNil(o.ArchivedTaskId) {
+		var ret string
+		return ret
+	}
+	return *o.ArchivedTaskId
+}
+
+// GetArchivedTaskIdOk returns a tuple with the ArchivedTaskId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDeploykitInstallStatusDetail) GetArchivedTaskIdOk() (*string, bool) {
+	if o == nil || IsNil(o.ArchivedTaskId) {
+		return nil, false
+	}
+	return o.ArchivedTaskId, true
+}
+
+// HasArchivedTaskId returns a boolean if a field has been set.
+func (o *HandlersDeploykitInstallStatusDetail) HasArchivedTaskId() bool {
+	if o != nil && !IsNil(o.ArchivedTaskId) {
+		return true
+	}
+
+	return false
+}
+
+// SetArchivedTaskId gets a reference to the given string and assigns it to the ArchivedTaskId field.
+func (o *HandlersDeploykitInstallStatusDetail) SetArchivedTaskId(v string) {
+	o.ArchivedTaskId = &v
 }
 
 // GetCause returns the Cause field value if set, zero value otherwise.
@@ -185,6 +219,9 @@ func (o HandlersDeploykitInstallStatusDetail) MarshalJSON() ([]byte, error) {
 
 func (o HandlersDeploykitInstallStatusDetail) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.ArchivedTaskId) {
+		toSerialize["archived_task_id"] = o.ArchivedTaskId
+	}
 	if !IsNil(o.Cause) {
 		toSerialize["cause"] = o.Cause
 	}

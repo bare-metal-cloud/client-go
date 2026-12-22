@@ -6,6 +6,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **AllowedAddresses** | Pointer to **[]string** | AllowedAddresses (FR-L-3, BAR-8372, Rocky&#39;s 2 Dec ruling): the customer&#39;s CIDR list — NULL means \&quot;no list\&quot;: a public row is reachable from the whole internet (BAR-8268, unchanged) and a private row is unreachable anyway. A non-nil list narrows a public row to exactly these networks; ValidateConfiguration refuses any list on a private row (the door is exposure, never the list). Stored entries are canonical: bare IPv4 -&gt; /32, host bits refused, 0.0.0.0/0 refused, at most DatabaseAllowedAddressesMax entries. | [optional] 
 **BackupBucketName** | Pointer to **string** |  | [optional] 
+**BackupDestination** | Pointer to **string** | BAR-12412 PR 2: the install record&#39;s durability destination, the same field and best-effort contract as the detail route&#39;s &#x60;backup_destination&#x60; (BAR-12284) — the console&#39;s upgrade follow and its pre-press warning discriminate on it (\&quot;\&quot; &#x3D; the install names no destination). Best effort like its detail sibling: a read that does not answer serves \&quot;\&quot;, and a legacy install (no record) reads \&quot;\&quot; too — its upgrade verb refuses separately (409) before any follow starts. | [optional] 
 **BackupEnabled** | Pointer to **bool** | Backups | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
 **BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES an application bound to this database reads its connection facts through. Platform defaults per engine at create; customer-editable before the app deploys. The password coordinate resolves to the row&#39;s named secret at bind time — the contract carries no value. | [optional] 
@@ -113,6 +114,31 @@ SetBackupBucketName sets BackupBucketName field to given value.
 `func (o *HandlersDatabaseStatusResponse) HasBackupBucketName() bool`
 
 HasBackupBucketName returns a boolean if a field has been set.
+
+### GetBackupDestination
+
+`func (o *HandlersDatabaseStatusResponse) GetBackupDestination() string`
+
+GetBackupDestination returns the BackupDestination field if non-nil, zero value otherwise.
+
+### GetBackupDestinationOk
+
+`func (o *HandlersDatabaseStatusResponse) GetBackupDestinationOk() (*string, bool)`
+
+GetBackupDestinationOk returns a tuple with the BackupDestination field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBackupDestination
+
+`func (o *HandlersDatabaseStatusResponse) SetBackupDestination(v string)`
+
+SetBackupDestination sets BackupDestination field to given value.
+
+### HasBackupDestination
+
+`func (o *HandlersDatabaseStatusResponse) HasBackupDestination() bool`
+
+HasBackupDestination returns a boolean if a field has been set.
 
 ### GetBackupEnabled
 

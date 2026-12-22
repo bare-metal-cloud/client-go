@@ -24,6 +24,10 @@ var _ MappedNullable = &HandlersGenerateRegistrationTokenRequest{}
 type HandlersGenerateRegistrationTokenRequest struct {
 	ClusterName string `json:"cluster_name"`
 	ClusterType string `json:"cluster_type"`
+	// Guard enrollment (BAR-12758): the caller's vault-derived PUBLIC key and optional per-user mint roster — the server never sees the guard key itself (BAR-6803). Same validation as the manifest render's guardPubkey/guardRoster query params.
+	GuardPubkey *string `json:"guard_pubkey,omitempty"`
+	// comma-separated base64-std 32-byte Ed25519 public keys
+	GuardRoster *string `json:"guard_roster,omitempty"`
 	Provider *string `json:"provider,omitempty"`
 	Region *string `json:"region,omitempty"`
 	VmName *string `json:"vm_name,omitempty"`
@@ -96,6 +100,70 @@ func (o *HandlersGenerateRegistrationTokenRequest) GetClusterTypeOk() (*string, 
 // SetClusterType sets field value
 func (o *HandlersGenerateRegistrationTokenRequest) SetClusterType(v string) {
 	o.ClusterType = v
+}
+
+// GetGuardPubkey returns the GuardPubkey field value if set, zero value otherwise.
+func (o *HandlersGenerateRegistrationTokenRequest) GetGuardPubkey() string {
+	if o == nil || IsNil(o.GuardPubkey) {
+		var ret string
+		return ret
+	}
+	return *o.GuardPubkey
+}
+
+// GetGuardPubkeyOk returns a tuple with the GuardPubkey field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGenerateRegistrationTokenRequest) GetGuardPubkeyOk() (*string, bool) {
+	if o == nil || IsNil(o.GuardPubkey) {
+		return nil, false
+	}
+	return o.GuardPubkey, true
+}
+
+// HasGuardPubkey returns a boolean if a field has been set.
+func (o *HandlersGenerateRegistrationTokenRequest) HasGuardPubkey() bool {
+	if o != nil && !IsNil(o.GuardPubkey) {
+		return true
+	}
+
+	return false
+}
+
+// SetGuardPubkey gets a reference to the given string and assigns it to the GuardPubkey field.
+func (o *HandlersGenerateRegistrationTokenRequest) SetGuardPubkey(v string) {
+	o.GuardPubkey = &v
+}
+
+// GetGuardRoster returns the GuardRoster field value if set, zero value otherwise.
+func (o *HandlersGenerateRegistrationTokenRequest) GetGuardRoster() string {
+	if o == nil || IsNil(o.GuardRoster) {
+		var ret string
+		return ret
+	}
+	return *o.GuardRoster
+}
+
+// GetGuardRosterOk returns a tuple with the GuardRoster field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGenerateRegistrationTokenRequest) GetGuardRosterOk() (*string, bool) {
+	if o == nil || IsNil(o.GuardRoster) {
+		return nil, false
+	}
+	return o.GuardRoster, true
+}
+
+// HasGuardRoster returns a boolean if a field has been set.
+func (o *HandlersGenerateRegistrationTokenRequest) HasGuardRoster() bool {
+	if o != nil && !IsNil(o.GuardRoster) {
+		return true
+	}
+
+	return false
+}
+
+// SetGuardRoster gets a reference to the given string and assigns it to the GuardRoster field.
+func (o *HandlersGenerateRegistrationTokenRequest) SetGuardRoster(v string) {
+	o.GuardRoster = &v
 }
 
 // GetProvider returns the Provider field value if set, zero value otherwise.
@@ -206,6 +274,12 @@ func (o HandlersGenerateRegistrationTokenRequest) ToMap() (map[string]interface{
 	toSerialize := map[string]interface{}{}
 	toSerialize["cluster_name"] = o.ClusterName
 	toSerialize["cluster_type"] = o.ClusterType
+	if !IsNil(o.GuardPubkey) {
+		toSerialize["guard_pubkey"] = o.GuardPubkey
+	}
+	if !IsNil(o.GuardRoster) {
+		toSerialize["guard_roster"] = o.GuardRoster
+	}
 	if !IsNil(o.Provider) {
 		toSerialize["provider"] = o.Provider
 	}

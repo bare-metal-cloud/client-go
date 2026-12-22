@@ -96,11 +96,15 @@ consumption/expiry).
 	PostClustersIdGuardMandatesOpIdRevokeExecute(r ApiPostClustersIdGuardMandatesOpIdRevokeRequest) (map[string]string, *http.Response, error)
 
 	/*
-	PostClustersIdGuardTokens Store browser-minted guard op tokens for an imported cluster
+	PostClustersIdGuardTokens Store caller-minted guard op tokens for an imported cluster
 
 	Persists user-minted operation tokens for the imported
-cluster's in-pod agent (the browser signs; the backend
-relays). Closes a re-approval ask when the mint answers one.
+cluster's in-pod agent (the customer's own client signs; the
+backend relays). The signer is the browser on the console, or —
+for the standing infra mandates (kind=infra, issued_via
+infra-mint) — the CLI or any PAT-only API caller per the
+guard-minting recipe (project-specs docs/04-surfaces). Closes a
+re-approval ask when the mint answers one.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Cluster ID
@@ -151,11 +155,15 @@ revocable (they die by consumption/expiry).
 	PostVirtualMachinesIdGuardMandatesOpIdRevokeExecute(r ApiPostVirtualMachinesIdGuardMandatesOpIdRevokeRequest) (map[string]string, *http.Response, error)
 
 	/*
-	PostVirtualMachinesIdGuardTokens Store browser-minted guard op tokens
+	PostVirtualMachinesIdGuardTokens Store caller-minted guard op tokens
 
 	Persists user-minted operation tokens for the VM's agent (the
-browser signs; the backend relays). Closes a re-approval ask
-when the mint answers one.
+customer's own client signs; the backend relays). The signer is
+the browser on the console, or — for the standing infra mandates
+a database deploy needs (kind=infra, issued_via infra-mint) — the
+CLI or any PAT-only API caller deriving the org guard key from the
+vault per the guard-minting recipe (project-specs docs/04-surfaces).
+Closes a re-approval ask when the mint answers one.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id VM ID
@@ -765,11 +773,15 @@ func (r ApiPostClustersIdGuardTokensRequest) Execute() (*HandlersStoreGuardToken
 }
 
 /*
-PostClustersIdGuardTokens Store browser-minted guard op tokens for an imported cluster
+PostClustersIdGuardTokens Store caller-minted guard op tokens for an imported cluster
 
 Persists user-minted operation tokens for the imported
-cluster's in-pod agent (the browser signs; the backend
-relays). Closes a re-approval ask when the mint answers one.
+cluster's in-pod agent (the customer's own client signs; the
+backend relays). The signer is the browser on the console, or —
+for the standing infra mandates (kind=infra, issued_via
+infra-mint) — the CLI or any PAT-only API caller per the
+guard-minting recipe (project-specs docs/04-surfaces). Closes a
+re-approval ask when the mint answers one.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Cluster ID
@@ -1187,11 +1199,15 @@ func (r ApiPostVirtualMachinesIdGuardTokensRequest) Execute() (*HandlersStoreGua
 }
 
 /*
-PostVirtualMachinesIdGuardTokens Store browser-minted guard op tokens
+PostVirtualMachinesIdGuardTokens Store caller-minted guard op tokens
 
 Persists user-minted operation tokens for the VM's agent (the
-browser signs; the backend relays). Closes a re-approval ask
-when the mint answers one.
+customer's own client signs; the backend relays). The signer is
+the browser on the console, or — for the standing infra mandates
+a database deploy needs (kind=infra, issued_via infra-mint) — the
+CLI or any PAT-only API caller deriving the org guard key from the
+vault per the guard-minting recipe (project-specs docs/04-surfaces).
+Closes a re-approval ask when the mint answers one.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id VM ID

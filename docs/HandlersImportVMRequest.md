@@ -5,6 +5,9 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Description** | Pointer to **string** |  | [optional] 
+**GuardDeliveredByCaller** | Pointer to **bool** | GuardDeliveredByCaller (BAR-14458 ruling b): the caller declares it adds the guard material itself after the mint — the console&#39;s import page grafts guard_pubkey/guard_roster onto the copied command when the org vault is unlocked (the copy-time graft, BAR-12599). True skips the guard-posture refusal for a key-less mint; it composes nothing, records nothing and adds no permission — the token stays key-less until the command is copied, and the machine&#39;s own guard gate stays the enforcement. | [optional] 
+**GuardPubkey** | Pointer to **string** | Guard enrollment material (BAR-12758): the caller&#39;s vault-derived PUBLIC key (+ optional mint roster). Same vocabulary and validation as the manifest route&#39;s query params; the server never sees the guard key (BAR-6803) — a caller holding the vault key derives the pair on its own machine and passes the public half. | [optional] 
+**GuardRoster** | Pointer to **string** |  | [optional] 
 **Name** | Pointer to **string** |  | [optional] 
 **PublicIp** | Pointer to **string** |  | [optional] 
 **SshConnection** | Pointer to [**HandlersSSHConnectionRequest**](HandlersSSHConnectionRequest.md) |  | [optional] 
@@ -52,6 +55,81 @@ SetDescription sets Description field to given value.
 `func (o *HandlersImportVMRequest) HasDescription() bool`
 
 HasDescription returns a boolean if a field has been set.
+
+### GetGuardDeliveredByCaller
+
+`func (o *HandlersImportVMRequest) GetGuardDeliveredByCaller() bool`
+
+GetGuardDeliveredByCaller returns the GuardDeliveredByCaller field if non-nil, zero value otherwise.
+
+### GetGuardDeliveredByCallerOk
+
+`func (o *HandlersImportVMRequest) GetGuardDeliveredByCallerOk() (*bool, bool)`
+
+GetGuardDeliveredByCallerOk returns a tuple with the GuardDeliveredByCaller field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardDeliveredByCaller
+
+`func (o *HandlersImportVMRequest) SetGuardDeliveredByCaller(v bool)`
+
+SetGuardDeliveredByCaller sets GuardDeliveredByCaller field to given value.
+
+### HasGuardDeliveredByCaller
+
+`func (o *HandlersImportVMRequest) HasGuardDeliveredByCaller() bool`
+
+HasGuardDeliveredByCaller returns a boolean if a field has been set.
+
+### GetGuardPubkey
+
+`func (o *HandlersImportVMRequest) GetGuardPubkey() string`
+
+GetGuardPubkey returns the GuardPubkey field if non-nil, zero value otherwise.
+
+### GetGuardPubkeyOk
+
+`func (o *HandlersImportVMRequest) GetGuardPubkeyOk() (*string, bool)`
+
+GetGuardPubkeyOk returns a tuple with the GuardPubkey field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardPubkey
+
+`func (o *HandlersImportVMRequest) SetGuardPubkey(v string)`
+
+SetGuardPubkey sets GuardPubkey field to given value.
+
+### HasGuardPubkey
+
+`func (o *HandlersImportVMRequest) HasGuardPubkey() bool`
+
+HasGuardPubkey returns a boolean if a field has been set.
+
+### GetGuardRoster
+
+`func (o *HandlersImportVMRequest) GetGuardRoster() string`
+
+GetGuardRoster returns the GuardRoster field if non-nil, zero value otherwise.
+
+### GetGuardRosterOk
+
+`func (o *HandlersImportVMRequest) GetGuardRosterOk() (*string, bool)`
+
+GetGuardRosterOk returns a tuple with the GuardRoster field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetGuardRoster
+
+`func (o *HandlersImportVMRequest) SetGuardRoster(v string)`
+
+SetGuardRoster sets GuardRoster field to given value.
+
+### HasGuardRoster
+
+`func (o *HandlersImportVMRequest) HasGuardRoster() bool`
+
+HasGuardRoster returns a boolean if a field has been set.
 
 ### GetName
 
