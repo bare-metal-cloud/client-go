@@ -20,6 +20,8 @@ var _ MappedNullable = &HandlersPendingReapprovalAsk{}
 
 // HandlersPendingReapprovalAsk struct for HandlersPendingReapprovalAsk
 type HandlersPendingReapprovalAsk struct {
+	// The update ask's binary pin (BAR-15691): the approve of an UpdateAgent ask re-mints the agent_update token pinned to THESE bytes (the render's 64-hex rail sha) — without it the mint is refused and the next dispatch re-asks. Empty on every other ask.
+	BinarySha256 *string `json:"binary_sha256,omitempty"`
 	CreatedAt *string `json:"created_at,omitempty"`
 	ExpiresAt *string `json:"expires_at,omitempty"`
 	FwdAddress *string `json:"fwd_address,omitempty"`
@@ -48,6 +50,38 @@ func NewHandlersPendingReapprovalAsk() *HandlersPendingReapprovalAsk {
 func NewHandlersPendingReapprovalAskWithDefaults() *HandlersPendingReapprovalAsk {
 	this := HandlersPendingReapprovalAsk{}
 	return &this
+}
+
+// GetBinarySha256 returns the BinarySha256 field value if set, zero value otherwise.
+func (o *HandlersPendingReapprovalAsk) GetBinarySha256() string {
+	if o == nil || IsNil(o.BinarySha256) {
+		var ret string
+		return ret
+	}
+	return *o.BinarySha256
+}
+
+// GetBinarySha256Ok returns a tuple with the BinarySha256 field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersPendingReapprovalAsk) GetBinarySha256Ok() (*string, bool) {
+	if o == nil || IsNil(o.BinarySha256) {
+		return nil, false
+	}
+	return o.BinarySha256, true
+}
+
+// HasBinarySha256 returns a boolean if a field has been set.
+func (o *HandlersPendingReapprovalAsk) HasBinarySha256() bool {
+	if o != nil && !IsNil(o.BinarySha256) {
+		return true
+	}
+
+	return false
+}
+
+// SetBinarySha256 gets a reference to the given string and assigns it to the BinarySha256 field.
+func (o *HandlersPendingReapprovalAsk) SetBinarySha256(v string) {
+	o.BinarySha256 = &v
 }
 
 // GetCreatedAt returns the CreatedAt field value if set, zero value otherwise.
@@ -348,6 +382,9 @@ func (o HandlersPendingReapprovalAsk) MarshalJSON() ([]byte, error) {
 
 func (o HandlersPendingReapprovalAsk) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.BinarySha256) {
+		toSerialize["binary_sha256"] = o.BinarySha256
+	}
 	if !IsNil(o.CreatedAt) {
 		toSerialize["created_at"] = o.CreatedAt
 	}

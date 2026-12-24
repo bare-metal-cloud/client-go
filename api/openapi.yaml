@@ -1264,7 +1264,24 @@ paths:
                 additionalProperties:
                   type: string
                 type: object
-          description: "malformed pubkey/roster, unknown machineId, or no active organization"
+          description: "malformed pubkey/roster, malformed machineId, or no active\
+            \ organization"
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: machine not found in the caller's tenant project scope (machineId)
+        "428":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: project scope missing (route not under TenantListScope)
         "503":
           content:
             application/json:
@@ -2023,10 +2040,15 @@ paths:
         org (the ownership law — the id alone is never enough); 422
         for a v1/null-version agent (manual reinstall required — its
         binary predates the signature gate), a malformed/off-rail
-        target, or a machine that RAN the handoff script and refused
+        target, a machine that RAN the handoff script and refused
         it (code manual_reinstall_required with the attempt_id — the
         install does not run as root with systemd; only a reinstall
-        with the systemd installer fixes it); 409 for a terminal-
+        with the systemd installer fixes it), or the agent's guard
+        gate refusing the handoff for missing authority (code
+        update_approval_required with the attempt_id — the machine's
+        stored update approval pins nothing the target build names;
+        approve the pending update request on the machine's page and
+        POST again); 409 for a terminal-
         status (revoked/terminated/uninstalled) or key-rotation-
         pending agent, an in-flight lifecycle op, or a machine with
         no dispatch route; 503 when the signed rail is unavailable
@@ -2076,8 +2098,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "manual reinstall required (v1 agent, no/off-rail target, or\
-            \ machine refused handoff)"
+          description: "manual reinstall required, or update approval required (approve\
+            \ the pending update)"
         "503":
           content:
             application/json:
@@ -34585,6 +34607,48 @@ paths:
       tags:
       - guard
       x-codegen-request-body-name: body
+  /virtual-machines/{id}/join-network:
+    post:
+      description: "Resolves the machine's project-fabric join target and re-runs\
+        \ the join once its day-one approvals exist. Answers 202 with status \"joining\"\
+        \ when the join task was queued, 200 with status \"connected\" + already=true\
+        \ when the machine already holds its mesh membership."
+      operationId: PostVirtual-machinesIdJoin-network
+      parameters:
+      - description: VM id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.vmFabricJoinResponse'
+          description: OK
+        "202":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.vmFabricJoinResponse'
+          description: Accepted
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Conflict
+      summary: Re-run a machine's product-network join
+      tags:
+      - virtual-machines
   /virtual-machines/{id}/metrics:
     get:
       description: Get point-in-time resource utilization from a VM's agent
@@ -41963,9 +42027,17 @@ components:
         created_at: created_at
         op_name: op_name
         machine_id: machine_id
+        binary_sha256: binary_sha256
         fwd_address: fwd_address
         fwd_network: fwd_network
       properties:
+        binary_sha256:
+          description: |-
+            The update ask's binary pin (BAR-15691): the approve of an UpdateAgent
+            ask re-mints the agent_update token pinned to THESE bytes (the render's
+            64-hex rail sha) — without it the mint is refused and the next dispatch
+            re-asks. Empty on every other ask.
+          type: string
         created_at:
           type: string
         expires_at:
@@ -42002,6 +42074,7 @@ components:
           created_at: created_at
           op_name: op_name
           machine_id: machine_id
+          binary_sha256: binary_sha256
           fwd_address: fwd_address
           fwd_network: fwd_network
         - reason: reason
@@ -42011,6 +42084,7 @@ components:
           created_at: created_at
           op_name: op_name
           machine_id: machine_id
+          binary_sha256: binary_sha256
           fwd_address: fwd_address
           fwd_network: fwd_network
       properties:
@@ -49917,6 +49991,22 @@ components:
         req_id:
           type: string
       type: object
+    handlers.vmFabricJoinResponse:
+      example:
+        network_id: 0
+        vm_id: 6
+        already: true
+        status: status
+      properties:
+        already:
+          type: boolean
+        network_id:
+          type: integer
+        status:
+          type: string
+        vm_id:
+          type: integer
+      type: object
     middlewares.ErrorResponse:
       example:
         error: error
@@ -51655,6 +51745,7 @@ components:
       - 3600000000000
       - 3600000000000
       - 3600000000000
+      - 3600000000000
       - 7200000000000
       - 7200000000000
       - 86400000000000
@@ -51687,6 +51778,7 @@ components:
       - ""
       - ""
       - ""
+      - ""
       - "setup: the \"~2h setup mandate\" (§5)"
       - ""
       - "op: the ~24h default (D7)"
@@ -51705,6 +51797,7 @@ components:
       - ElevationPendingTTL
       - StackObservationFreshnessWindow
       - DelegationActionMaxTTL
+      - InstallJobMintMaxTTL
       - ReplayGracePastExpiry
       - SecretShareMinLifetime
       - CapabilityEchoFreshnessWindow

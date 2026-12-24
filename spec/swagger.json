@@ -1585,7 +1585,25 @@
             "description": "Recorded (or the org has no vault row \u2014 logged no-op)"
           },
           "400": {
-            "description": "malformed pubkey/roster, unknown machineId, or no active organization",
+            "description": "malformed pubkey/roster, malformed machineId, or no active organization",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "machine not found in the caller's tenant project scope (machineId)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "428": {
+            "description": "project scope missing (route not under TenantListScope)",
             "schema": {
               "type": "object",
               "additionalProperties": {
@@ -2486,7 +2504,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Drives the agent's machine to the requested agent version over\nthe signed tunnel (the survivor-pattern update handoff). The\ntarget version must exact-match a version on the signed\nartifact rail; when the body omits target_version the org's\npinned version is the target, and an org with no pin refuses\nwith 422 (no unpinned-latest fallback exists on the update\npath). Refusals: 404 when the agent is not in the CALLER'S\norg (the ownership law \u2014 the id alone is never enough); 422\nfor a v1/null-version agent (manual reinstall required \u2014 its\nbinary predates the signature gate), a malformed/off-rail\ntarget, or a machine that RAN the handoff script and refused\nit (code manual_reinstall_required with the attempt_id \u2014 the\ninstall does not run as root with systemd; only a reinstall\nwith the systemd installer fixes it); 409 for a terminal-\nstatus (revoked/terminated/uninstalled) or key-rotation-\npending agent, an in-flight lifecycle op, or a machine with\nno dispatch route; 503 when the signed rail is unavailable\n(fail closed). Success is 202: the handoff is accepted and\nthe final outcome (confirmed / failed / restored / no-confirm)\nlands in the org's audit trail as the machine reports it.",
+        "description": "Drives the agent's machine to the requested agent version over\nthe signed tunnel (the survivor-pattern update handoff). The\ntarget version must exact-match a version on the signed\nartifact rail; when the body omits target_version the org's\npinned version is the target, and an org with no pin refuses\nwith 422 (no unpinned-latest fallback exists on the update\npath). Refusals: 404 when the agent is not in the CALLER'S\norg (the ownership law \u2014 the id alone is never enough); 422\nfor a v1/null-version agent (manual reinstall required \u2014 its\nbinary predates the signature gate), a malformed/off-rail\ntarget, a machine that RAN the handoff script and refused\nit (code manual_reinstall_required with the attempt_id \u2014 the\ninstall does not run as root with systemd; only a reinstall\nwith the systemd installer fixes it), or the agent's guard\ngate refusing the handoff for missing authority (code\nupdate_approval_required with the attempt_id \u2014 the machine's\nstored update approval pins nothing the target build names;\napprove the pending update request on the machine's page and\nPOST again); 409 for a terminal-\nstatus (revoked/terminated/uninstalled) or key-rotation-\npending agent, an in-flight lifecycle op, or a machine with\nno dispatch route; 503 when the signed rail is unavailable\n(fail closed). Success is 202: the handoff is accepted and\nthe final outcome (confirmed / failed / restored / no-confirm)\nlands in the org's audit trail as the machine reports it.",
         "consumes": [
           "application/json"
         ],
@@ -2537,7 +2555,7 @@
             }
           },
           "422": {
-            "description": "manual reinstall required (v1 agent, no/off-rail target, or machine refused handoff)",
+            "description": "manual reinstall required, or update approval required (approve the pending update)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -41483,6 +41501,51 @@
         "operationId": "PostVirtual-machinesIdGuard-tokens"
       }
     },
+    "/virtual-machines/{id}/join-network": {
+      "post": {
+        "description": "Resolves the machine's project-fabric join target and re-runs the join once its day-one approvals exist. Answers 202 with status \"joining\" when the join task was queued, 200 with status \"connected\" + already=true when the machine already holds its mesh membership.",
+        "tags": [
+          "virtual-machines"
+        ],
+        "summary": "Re-run a machine's product-network join",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "VM id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.vmFabricJoinResponse"
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/handlers.vmFabricJoinResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          }
+        },
+        "operationId": "PostVirtual-machinesIdJoin-network"
+      }
+    },
     "/virtual-machines/{id}/metrics": {
       "get": {
         "description": "Get point-in-time resource utilization from a VM's agent",
@@ -48401,6 +48464,10 @@
     "handlers.PendingReapprovalAsk": {
       "type": "object",
       "properties": {
+        "binary_sha256": {
+          "description": "The update ask's binary pin (BAR-15691): the approve of an UpdateAgent\nask re-mints the agent_update token pinned to THESE bytes (the render's\n64-hex rail sha) \u2014 without it the mint is refused and the next dispatch\nre-asks. Empty on every other ask.",
+          "type": "string"
+        },
         "created_at": {
           "type": "string"
         },
@@ -55262,6 +55329,23 @@
         }
       }
     },
+    "handlers.vmFabricJoinResponse": {
+      "type": "object",
+      "properties": {
+        "already": {
+          "type": "boolean"
+        },
+        "network_id": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string"
+        },
+        "vm_id": {
+          "type": "integer"
+        }
+      }
+    },
     "middlewares.ErrorResponse": {
       "type": "object",
       "properties": {
@@ -56515,6 +56599,7 @@
         3600000000000,
         3600000000000,
         3600000000000,
+        3600000000000,
         7200000000000,
         7200000000000,
         86400000000000,
@@ -56544,6 +56629,7 @@
         "",
         "",
         "",
+        "",
         "setup: the \"~2h setup mandate\" (\u00a75)",
         "",
         "op: the ~24h default (D7)",
@@ -56562,6 +56648,7 @@
         "ElevationPendingTTL",
         "StackObservationFreshnessWindow",
         "DelegationActionMaxTTL",
+        "InstallJobMintMaxTTL",
         "ReplayGracePastExpiry",
         "SecretShareMinLifetime",
         "CapabilityEchoFreshnessWindow",
