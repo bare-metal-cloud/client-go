@@ -55,10 +55,15 @@ path). Refusals: 404 when the agent is not in the CALLER'S
 org (the ownership law — the id alone is never enough); 422
 for a v1/null-version agent (manual reinstall required — its
 binary predates the signature gate), a malformed/off-rail
-target, or a machine that RAN the handoff script and refused
+target, a machine that RAN the handoff script and refused
 it (code manual_reinstall_required with the attempt_id — the
 install does not run as root with systemd; only a reinstall
-with the systemd installer fixes it); 409 for a terminal-
+with the systemd installer fixes it), or the agent's guard
+gate refusing the handoff for missing authority (code
+update_approval_required with the attempt_id — the machine's
+stored update approval pins nothing the target build names;
+approve the pending update request on the machine's page and
+POST again); 409 for a terminal-
 status (revoked/terminated/uninstalled) or key-rotation-
 pending agent, an in-flight lifecycle op, or a machine with
 no dispatch route; 503 when the signed rail is unavailable
@@ -295,10 +300,15 @@ path). Refusals: 404 when the agent is not in the CALLER'S
 org (the ownership law — the id alone is never enough); 422
 for a v1/null-version agent (manual reinstall required — its
 binary predates the signature gate), a malformed/off-rail
-target, or a machine that RAN the handoff script and refused
+target, a machine that RAN the handoff script and refused
 it (code manual_reinstall_required with the attempt_id — the
 install does not run as root with systemd; only a reinstall
-with the systemd installer fixes it); 409 for a terminal-
+with the systemd installer fixes it), or the agent's guard
+gate refusing the handoff for missing authority (code
+update_approval_required with the attempt_id — the machine's
+stored update approval pins nothing the target build names;
+approve the pending update request on the machine's page and
+POST again); 409 for a terminal-
 status (revoked/terminated/uninstalled) or key-rotation-
 pending agent, an in-flight lifecycle op, or a machine with
 no dispatch route; 503 when the signed rail is unavailable

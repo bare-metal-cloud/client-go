@@ -11,6 +11,8 @@
 
 * `DelegationActionMaxTTL` (value: `3600000000000`)
 
+* `InstallJobMintMaxTTL` (value: `3600000000000`)
+
 * `ReplayGracePastExpiry` (value: `3600000000000`)
 
 * `SecretShareMinLifetime` (value: `3600000000000`)

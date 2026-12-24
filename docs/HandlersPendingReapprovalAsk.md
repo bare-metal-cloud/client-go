@@ -4,6 +4,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**BinarySha256** | Pointer to **string** | The update ask&#39;s binary pin (BAR-15691): the approve of an UpdateAgent ask re-mints the agent_update token pinned to THESE bytes (the render&#39;s 64-hex rail sha) — without it the mint is refused and the next dispatch re-asks. Empty on every other ask. | [optional] 
 **CreatedAt** | Pointer to **string** |  | [optional] 
 **ExpiresAt** | Pointer to **string** |  | [optional] 
 **FwdAddress** | Pointer to **string** |  | [optional] 
@@ -32,6 +33,31 @@ will change when the set of required properties is changed
 NewHandlersPendingReapprovalAskWithDefaults instantiates a new HandlersPendingReapprovalAsk object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetBinarySha256
+
+`func (o *HandlersPendingReapprovalAsk) GetBinarySha256() string`
+
+GetBinarySha256 returns the BinarySha256 field if non-nil, zero value otherwise.
+
+### GetBinarySha256Ok
+
+`func (o *HandlersPendingReapprovalAsk) GetBinarySha256Ok() (*string, bool)`
+
+GetBinarySha256Ok returns a tuple with the BinarySha256 field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBinarySha256
+
+`func (o *HandlersPendingReapprovalAsk) SetBinarySha256(v string)`
+
+SetBinarySha256 sets BinarySha256 field to given value.
+
+### HasBinarySha256
+
+`func (o *HandlersPendingReapprovalAsk) HasBinarySha256() bool`
+
+HasBinarySha256 returns a boolean if a field has been set.
 
 ### GetCreatedAt
 

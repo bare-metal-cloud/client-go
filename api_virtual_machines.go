@@ -388,6 +388,21 @@ Persists the observed k3s_state on definitive evidence.
 	PostVirtualMachinesIdCheckK3sExecute(r ApiPostVirtualMachinesIdCheckK3sRequest) (*HandlersVMCheckK3sResponse, *http.Response, error)
 
 	/*
+	PostVirtualMachinesIdJoinNetwork Re-run a machine's product-network join
+
+	Resolves the machine's project-fabric join target and re-runs the join once its day-one approvals exist. Answers 202 with status "joining" when the join task was queued, 200 with status "connected" + already=true when the machine already holds its mesh membership.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id VM id
+	@return ApiPostVirtualMachinesIdJoinNetworkRequest
+	*/
+	PostVirtualMachinesIdJoinNetwork(ctx context.Context, id int32) ApiPostVirtualMachinesIdJoinNetworkRequest
+
+	// PostVirtualMachinesIdJoinNetworkExecute executes the request
+	//  @return HandlersVmFabricJoinResponse
+	PostVirtualMachinesIdJoinNetworkExecute(r ApiPostVirtualMachinesIdJoinNetworkRequest) (*HandlersVmFabricJoinResponse, *http.Response, error)
+
+	/*
 	PostVirtualMachinesIdRestore Restore a falsely terminated VM record
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -3202,6 +3217,28 @@ func (a *VirtualMachinesAPIService) PostAgentGuardEnrollmentExecute(r ApiPostAge
 					newErr.model = v
 			return localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 428 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 503 {
 			var v map[string]string
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -3956,6 +3993,130 @@ func (a *VirtualMachinesAPIService) PostVirtualMachinesIdCheckK3sExecute(r ApiPo
 		}
 		if localVarHTTPResponse.StatusCode == 503 {
 			var v MiddlewaresErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostVirtualMachinesIdJoinNetworkRequest struct {
+	ctx context.Context
+	ApiService VirtualMachinesAPI
+	id int32
+}
+
+func (r ApiPostVirtualMachinesIdJoinNetworkRequest) Execute() (*HandlersVmFabricJoinResponse, *http.Response, error) {
+	return r.ApiService.PostVirtualMachinesIdJoinNetworkExecute(r)
+}
+
+/*
+PostVirtualMachinesIdJoinNetwork Re-run a machine's product-network join
+
+Resolves the machine's project-fabric join target and re-runs the join once its day-one approvals exist. Answers 202 with status "joining" when the join task was queued, 200 with status "connected" + already=true when the machine already holds its mesh membership.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id VM id
+ @return ApiPostVirtualMachinesIdJoinNetworkRequest
+*/
+func (a *VirtualMachinesAPIService) PostVirtualMachinesIdJoinNetwork(ctx context.Context, id int32) ApiPostVirtualMachinesIdJoinNetworkRequest {
+	return ApiPostVirtualMachinesIdJoinNetworkRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersVmFabricJoinResponse
+func (a *VirtualMachinesAPIService) PostVirtualMachinesIdJoinNetworkExecute(r ApiPostVirtualMachinesIdJoinNetworkRequest) (*HandlersVmFabricJoinResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersVmFabricJoinResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VirtualMachinesAPIService.PostVirtualMachinesIdJoinNetwork")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/virtual-machines/{id}/join-network"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"*/*"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v HandlersErrorResponse
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

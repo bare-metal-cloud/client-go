@@ -25,6 +25,7 @@ const (
 	MODELSDURATION_ElevationPendingTTL ModelsDuration = 1800000000000
 	MODELSDURATION_StackObservationFreshnessWindow ModelsDuration = 1800000000000
 	MODELSDURATION_DelegationActionMaxTTL ModelsDuration = 3600000000000
+	MODELSDURATION_InstallJobMintMaxTTL ModelsDuration = 3600000000000
 	MODELSDURATION_ReplayGracePastExpiry ModelsDuration = 3600000000000
 	MODELSDURATION_SecretShareMinLifetime ModelsDuration = 3600000000000
 	MODELSDURATION_CapabilityEchoFreshnessWindow ModelsDuration = 7200000000000
@@ -47,6 +48,7 @@ var AllowedModelsDurationEnumValues = []ModelsDuration{
 	120000000000,
 	1800000000000,
 	1800000000000,
+	3600000000000,
 	3600000000000,
 	3600000000000,
 	3600000000000,
