@@ -21,7 +21,7 @@ var _ MappedNullable = &HandlersImportVMRequest{}
 // HandlersImportVMRequest struct for HandlersImportVMRequest
 type HandlersImportVMRequest struct {
 	Description *string `json:"description,omitempty"`
-	// GuardDeliveredByCaller (BAR-14458 ruling b): the caller declares it adds the guard material itself after the mint — the console's import page grafts guard_pubkey/guard_roster onto the copied command when the org vault is unlocked (the copy-time graft, BAR-12599). True skips the guard-posture refusal for a key-less mint; it composes nothing, records nothing and adds no permission — the token stays key-less until the command is copied, and the machine's own guard gate stays the enforcement.
+	// GuardDeliveredByCaller (BAR-14458 ruling b): the caller declares it delivers the guard material itself — the console's import page sends the guard_pubkey/guard_roster it derives from the held vault key on this same request (BAR-16423). True skips the guard-posture refusal for a key-less mint (locked vault or an older console): the mint then stays key-less on a fingerprint-only org, or renders the org's recorded key when its record holds raw material, and the machine's own guard gate stays the enforcement.
 	GuardDeliveredByCaller *bool `json:"guard_delivered_by_caller,omitempty"`
 	// Guard enrollment material (BAR-12758): the caller's vault-derived PUBLIC key (+ optional mint roster). Same vocabulary and validation as the manifest route's query params; the server never sees the guard key (BAR-6803) — a caller holding the vault key derives the pair on its own machine and passes the public half.
 	GuardPubkey *string `json:"guard_pubkey,omitempty"`
