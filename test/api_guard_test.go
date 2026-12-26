@@ -50,6 +50,18 @@ func Test_bmc_GuardAPIService(t *testing.T) {
 
 	})
 
+	t.Run("Test GuardAPIService GetGuardTokensMintList", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		resp, httpRes, err := apiClient.GuardAPI.GetGuardTokensMintList(context.Background()).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test GuardAPIService GetVirtualMachinesIdReapprovals", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test

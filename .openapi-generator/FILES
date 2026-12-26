@@ -5,6 +5,7 @@ api_abuse.go
 api_admin.go
 api_admin_vault.go
 api_agent.go
+api_agent_admin.go
 api_agent_service.go
 api_agent_tokens.go
 api_agent_update.go
@@ -99,6 +100,7 @@ docs/AddresschangeZone.md
 docs/AdminAPI.md
 docs/AdminVaultAPI.md
 docs/AgentAPI.md
+docs/AgentAdminAPI.md
 docs/AgentHealthResponse.md
 docs/AgentServiceAPI.md
 docs/AgentShutdownNotificationRequest.md
@@ -417,6 +419,8 @@ docs/HandlersGitBuildTriggerRow.md
 docs/HandlersGrantAccessRequest.md
 docs/HandlersGrantWithStatus.md
 docs/HandlersGuardEnrollmentRequest.md
+docs/HandlersGuardMintListOpView.md
+docs/HandlersGuardMintListResponse.md
 docs/HandlersGuardTokenRequest.md
 docs/HandlersHealthResponse.md
 docs/HandlersHeldSecret.md
@@ -1165,6 +1169,8 @@ model_handlers_git_build_trigger_row.go
 model_handlers_grant_access_request.go
 model_handlers_grant_with_status.go
 model_handlers_guard_enrollment_request.go
+model_handlers_guard_mint_list_op_view.go
+model_handlers_guard_mint_list_response.go
 model_handlers_guard_token_request.go
 model_handlers_health_response.go
 model_handlers_held_secret.go
@@ -1570,6 +1576,7 @@ response.go
 test/api_abuse_test.go
 test/api_admin_test.go
 test/api_admin_vault_test.go
+test/api_agent_admin_test.go
 test/api_agent_service_test.go
 test/api_agent_test.go
 test/api_agent_tokens_test.go
