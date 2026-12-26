@@ -403,7 +403,28 @@ the database's own refusal — not a failed request.
 	/*
 	PostClustersIdAppsInstall Start an app install on a cluster (the resolved form payload)
 
-	Re-resolves the form payload server-side (a client-supplied plan or manifest is never trusted), refuses a live install with the same name by name (409), and enqueues the apps:install task whose worker leg prepares through the enginebridge (record seed, frozen-planner compile, secret escrow) and starts the engine's deploy workflow. The 202 body's provisioning status is the intent this route accepted: the install record itself is seeded when the dispatch lands on a worker. The durability destination (issue #4177) is grounded and enforced HERE: facts.Destinations is the org's vault-guarded S3 connections (the client's list never decides the set), and a stateful bundle installing with durability on and no destination refuses with the structured 409 backup_destination_required (the escape is an explicit durability.mode=off). The imported-cluster consent gate (story 133.3) stays in force: the workflow's gateway ensure consults the cluster's recorded ingress consent — this route adds no bypass. With source="image" (BAR-13695) the SERVER authors the bundle document from the digest-pinned public image reference (image.image: host/repo@sha256:<digest> — docker.io and ghcr.io only) through the same resolve and the same apps:install worker as a catalog install; the client may send image.port (0 = decided from the image's single exposed port, else 422 port_required) and image.resources (capped at 4Gi memory / 2 CPU, else 422 resources_above_cap). The image arm's named refusals (each 422 unless stated): digest_required, registry_not_allowed, image_not_found_or_not_public, port_required, resources_above_cap, inline_secret_refused (no inline environment or secret), single_container_only (no second container or volume), manifest_not_accepted (the body grammar is a closed allow-list folded over every key spelling: only source, image, target, input, facts and strategy ride the path, the image block serves only image, port and resources, and its resources only limits and requests over cpu and memory — any other key refuses); platform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is the 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe sentence BEFORE any registry probe.
+	Re-resolves the form payload server-side (a client-supplied plan or manifest is never trusted), refuses a live install with
+the same name by name (409), and enqueues the apps:install task whose worker leg prepares through the enginebridge (record
+seed, frozen-planner compile, secret escrow) and starts the engine's deploy workflow. The 202 body's provisioning status is
+the intent this route accepted: the install record itself is seeded when the dispatch lands on a worker. The durability
+destination (issue #4177) is grounded and enforced HERE: facts.Destinations is the org's vault-guarded S3 connections (the
+client's list never decides the set), and a stateful bundle installing with durability on and no destination refuses with
+the structured 409 backup_destination_required (the escape is an explicit durability.mode=off). The imported-cluster consent
+gate (story 133.3) stays in force: the workflow's gateway ensure consults the cluster's recorded ingress consent — this
+route adds no bypass. With source="image" (BAR-13695) the SERVER authors the bundle document from the digest-pinned public
+image reference (image.image: host/repo@sha256:<digest> — docker.io and ghcr.io only) through the same resolve and the same
+apps:install worker as a catalog install; the client may send image.port (0 = decided from the image's single exposed port,
+else 422 port_required) and image.resources (capped at 4Gi memory / 2 CPU, else 422 resources_above_cap). The image arm's
+named refusals (each 422 unless stated): digest_required, registry_not_allowed, image_not_found_or_not_public,
+port_required, resources_above_cap, inline_secret_refused (no inline environment or secret), single_container_only (no
+second container or volume), manifest_not_accepted (the body grammar is a closed allow-list folded over every key spelling:
+only source, image, target, input, facts and strategy ride the path, the image block serves only image, port and resources,
+and its resources only limits and requests over cpu and memory — any other key refuses), hostname_outside_platform_zone (the
+input hostname lives under no platform seat — or is not a non-empty string, or is the bare seat itself; it refuses BEFORE
+any budget spend or registry probe, and the message names the seat and the accepted form <name>.<seat>);
+platform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is
+the 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe
+sentence BEFORE any registry probe.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Cluster ID
@@ -3589,7 +3610,28 @@ func (r ApiPostClustersIdAppsInstallRequest) Execute() (map[string]interface{}, 
 /*
 PostClustersIdAppsInstall Start an app install on a cluster (the resolved form payload)
 
-Re-resolves the form payload server-side (a client-supplied plan or manifest is never trusted), refuses a live install with the same name by name (409), and enqueues the apps:install task whose worker leg prepares through the enginebridge (record seed, frozen-planner compile, secret escrow) and starts the engine's deploy workflow. The 202 body's provisioning status is the intent this route accepted: the install record itself is seeded when the dispatch lands on a worker. The durability destination (issue #4177) is grounded and enforced HERE: facts.Destinations is the org's vault-guarded S3 connections (the client's list never decides the set), and a stateful bundle installing with durability on and no destination refuses with the structured 409 backup_destination_required (the escape is an explicit durability.mode=off). The imported-cluster consent gate (story 133.3) stays in force: the workflow's gateway ensure consults the cluster's recorded ingress consent — this route adds no bypass. With source="image" (BAR-13695) the SERVER authors the bundle document from the digest-pinned public image reference (image.image: host/repo@sha256:<digest> — docker.io and ghcr.io only) through the same resolve and the same apps:install worker as a catalog install; the client may send image.port (0 = decided from the image's single exposed port, else 422 port_required) and image.resources (capped at 4Gi memory / 2 CPU, else 422 resources_above_cap). The image arm's named refusals (each 422 unless stated): digest_required, registry_not_allowed, image_not_found_or_not_public, port_required, resources_above_cap, inline_secret_refused (no inline environment or secret), single_container_only (no second container or volume), manifest_not_accepted (the body grammar is a closed allow-list folded over every key spelling: only source, image, target, input, facts and strategy ride the path, the image block serves only image, port and resources, and its resources only limits and requests over cpu and memory — any other key refuses); platform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is the 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe sentence BEFORE any registry probe.
+Re-resolves the form payload server-side (a client-supplied plan or manifest is never trusted), refuses a live install with
+the same name by name (409), and enqueues the apps:install task whose worker leg prepares through the enginebridge (record
+seed, frozen-planner compile, secret escrow) and starts the engine's deploy workflow. The 202 body's provisioning status is
+the intent this route accepted: the install record itself is seeded when the dispatch lands on a worker. The durability
+destination (issue #4177) is grounded and enforced HERE: facts.Destinations is the org's vault-guarded S3 connections (the
+client's list never decides the set), and a stateful bundle installing with durability on and no destination refuses with
+the structured 409 backup_destination_required (the escape is an explicit durability.mode=off). The imported-cluster consent
+gate (story 133.3) stays in force: the workflow's gateway ensure consults the cluster's recorded ingress consent — this
+route adds no bypass. With source="image" (BAR-13695) the SERVER authors the bundle document from the digest-pinned public
+image reference (image.image: host/repo@sha256:<digest> — docker.io and ghcr.io only) through the same resolve and the same
+apps:install worker as a catalog install; the client may send image.port (0 = decided from the image's single exposed port,
+else 422 port_required) and image.resources (capped at 4Gi memory / 2 CPU, else 422 resources_above_cap). The image arm's
+named refusals (each 422 unless stated): digest_required, registry_not_allowed, image_not_found_or_not_public,
+port_required, resources_above_cap, inline_secret_refused (no inline environment or secret), single_container_only (no
+second container or volume), manifest_not_accepted (the body grammar is a closed allow-list folded over every key spelling:
+only source, image, target, input, facts and strategy ride the path, the image block serves only image, port and resources,
+and its resources only limits and requests over cpu and memory — any other key refuses), hostname_outside_platform_zone (the
+input hostname lives under no platform seat — or is not a non-empty string, or is the bare seat itself; it refuses BEFORE
+any budget spend or registry probe, and the message names the seat and the accepted form <name>.<seat>);
+platform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is
+the 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe
+sentence BEFORE any registry probe.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Cluster ID

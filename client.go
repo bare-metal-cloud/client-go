@@ -58,6 +58,8 @@ type APIClient struct {
 
 	AgentAPI AgentAPI
 
+	AgentAdminAPI AgentAdminAPI
+
 	AgentServiceAPI AgentServiceAPI
 
 	AgentTokensAPI AgentTokensAPI
@@ -239,6 +241,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.AdminAPI = (*AdminAPIService)(&c.common)
 	c.AdminVaultAPI = (*AdminVaultAPIService)(&c.common)
 	c.AgentAPI = (*AgentAPIService)(&c.common)
+	c.AgentAdminAPI = (*AgentAdminAPIService)(&c.common)
 	c.AgentServiceAPI = (*AgentServiceAPIService)(&c.common)
 	c.AgentTokensAPI = (*AgentTokensAPIService)(&c.common)
 	c.AgentUpdateAPI = (*AgentUpdateAPIService)(&c.common)

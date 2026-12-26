@@ -2027,6 +2027,281 @@ paths:
       summary: Get agent node stats
       tags:
       - agents
+  /agents/{id}/pause:
+    post:
+      description: |-
+        Flips the agent to paused and force-closes its live tunnel
+        session. Org-scoped: the agent must belong to the caller's org
+        and accessible project; any other id answers 404 with the same
+        body as a missing id (GH #6238).
+      operationId: PostAgentsIdPause
+      parameters:
+      - description: Agent DB id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: invalid agent id
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: no such agent in the caller's org
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: agent is in a terminal status
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: redis unavailable (fail closed)
+      security:
+      - CookieAuth: []
+      summary: Pause an agent
+      tags:
+      - agent-admin
+  /agents/{id}/reinstall-token:
+    post:
+      description: |-
+        Mints a single-use, agent-bound reinstall token so the
+        machine can re-key the same agent record in place (no status
+        flip, no force-close). Org-scoped: the agent must belong to the
+        caller's org and accessible project; any other id answers 404
+        with the same body as a missing id (GH #6238).
+      operationId: PostAgentsIdReinstall-token
+      parameters:
+      - description: Agent DB id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: invalid agent id
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: no such agent in the caller's org
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: terminal status or no enrolled public key
+      security:
+      - CookieAuth: []
+      summary: Mint a reinstall token for an agent
+      tags:
+      - agent-admin
+  /agents/{id}/resume:
+    post:
+      description: |-
+        Flips a paused agent back to active so its reconnect loop
+        re-establishes the tunnel. Org-scoped: the agent must belong to
+        the caller's org and accessible project; any other id answers
+        404 with the same body as a missing id (GH #6238).
+      operationId: PostAgentsIdResume
+      parameters:
+      - description: Agent DB id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: invalid agent id
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: no such agent in the caller's org
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: agent is not paused
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: redis unavailable (fail closed)
+      security:
+      - CookieAuth: []
+      summary: Resume a paused agent
+      tags:
+      - agent-admin
+  /agents/{id}/revoke:
+    post:
+      description: |-
+        Flips the agent to revoked (terminal) and force-closes its
+        live tunnel session. Org-scoped: the agent must belong to the
+        caller's org and accessible project; any other id answers 404
+        with the same body as a missing id (GH #6238).
+      operationId: PostAgentsIdRevoke
+      parameters:
+      - description: Agent DB id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: invalid agent id
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: no such agent in the caller's org
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: agent is in a terminal status
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: redis unavailable (fail closed)
+      security:
+      - CookieAuth: []
+      summary: Revoke an agent (compromise kill-switch)
+      tags:
+      - agent-admin
+  /agents/{id}/rotate-key:
+    post:
+      description: |-
+        Flips the agent to key_rotation_pending, force-closes its
+        live session and mints a single-use rotation token bound to
+        the same agent id. Org-scoped: the agent must belong to the
+        caller's org and accessible project; any other id answers 404
+        with the same body as a missing id (GH #6238).
+      operationId: PostAgentsIdRotate-key
+      parameters:
+      - description: Agent DB id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: invalid agent id
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: no such agent in the caller's org
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: terminal status or no enrolled public key
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: redis unavailable (fail closed)
+      security:
+      - CookieAuth: []
+      summary: Rotate an agent's key
+      tags:
+      - agent-admin
   /agents/{id}/update:
     post:
       description: |-
@@ -5892,7 +6167,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this cloud credential's\
+            \ project (error_code: tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -5966,7 +6242,8 @@ paths:
                 additionalProperties: true
                 type: object
           description: "Forbidden - Encryption key required. Headers: X-Encryption-Key:\
-            \ required"
+            \ required, or caller cannot access this cloud credential's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -6004,7 +6281,8 @@ paths:
         \ live cloud call, so it is not gated by the org vault (the vault ask stays\
         \ on the create submit). Each row carries the bucket name plus the region/account\
         \ facts the picker shows; creation_date is empty when the verification did\
-        \ not report it. 404 when the credential is not in the caller's org."
+        \ not report it. 404 when the credential is not in the caller's org and selected\
+        \ project."
       operationId: GetCloud-provider-credentialsIdBuckets
       parameters:
       - description: Credential ID
@@ -6034,6 +6312,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cloud credential's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -6057,7 +6343,8 @@ paths:
         \ a live cloud call, so it is not gated by the org vault. Each row carries\
         \ the registry identity the picker posts (repository name, repository path,\
         \ or login server), its region/location, and the owning account when the provider\
-        \ reported one. 404 when the credential is not in the caller's org."
+        \ reported one. 404 when the credential is not in the caller's org and selected\
+        \ project."
       operationId: GetCloud-provider-credentialsIdRegistries
       parameters:
       - description: Credential ID
@@ -6087,6 +6374,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cloud credential's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -6139,7 +6434,8 @@ paths:
                 additionalProperties: true
                 type: object
           description: "Forbidden - Encryption key required. Headers: X-Encryption-Key:\
-            \ required"
+            \ required, or caller cannot access this cloud credential's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -7437,37 +7733,29 @@ paths:
       tags:
       - deploykit-apps
     post:
-      description: "Re-resolves the form payload server-side (a client-supplied plan\
-        \ or manifest is never trusted), refuses a live install with the same name\
-        \ by name (409), and enqueues the apps:install task whose worker leg prepares\
-        \ through the enginebridge (record seed, frozen-planner compile, secret escrow)\
-        \ and starts the engine's deploy workflow. The 202 body's provisioning status\
-        \ is the intent this route accepted: the install record itself is seeded when\
-        \ the dispatch lands on a worker. The durability destination (issue #4177)\
-        \ is grounded and enforced HERE: facts.Destinations is the org's vault-guarded\
-        \ S3 connections (the client's list never decides the set), and a stateful\
-        \ bundle installing with durability on and no destination refuses with the\
-        \ structured 409 backup_destination_required (the escape is an explicit durability.mode=off).\
-        \ The imported-cluster consent gate (story 133.3) stays in force: the workflow's\
-        \ gateway ensure consults the cluster's recorded ingress consent — this route\
-        \ adds no bypass. With source=\"image\" (BAR-13695) the SERVER authors the\
-        \ bundle document from the digest-pinned public image reference (image.image:\
-        \ host/repo@sha256:<digest> — docker.io and ghcr.io only) through the same\
-        \ resolve and the same apps:install worker as a catalog install; the client\
-        \ may send image.port (0 = decided from the image's single exposed port, else\
-        \ 422 port_required) and image.resources (capped at 4Gi memory / 2 CPU, else\
-        \ 422 resources_above_cap). The image arm's named refusals (each 422 unless\
-        \ stated): digest_required, registry_not_allowed, image_not_found_or_not_public,\
-        \ port_required, resources_above_cap, inline_secret_refused (no inline environment\
-        \ or secret), single_container_only (no second container or volume), manifest_not_accepted\
-        \ (the body grammar is a closed allow-list folded over every key spelling:\
-        \ only source, image, target, input, facts and strategy ride the path, the\
-        \ image block serves only image, port and resources, and its resources only\
-        \ limits and requests over cpu and memory — any other key refuses); platform_unsupported\
-        \ is the structured 409 when the cluster serves none of the image's platforms;\
-        \ registry_unavailable is the 503 retry posture when the registry probe cannot\
-        \ answer, and an exhausted install budget answers 503 with the same safe sentence\
-        \ BEFORE any registry probe."
+      description: |-
+        Re-resolves the form payload server-side (a client-supplied plan or manifest is never trusted), refuses a live install with
+        the same name by name (409), and enqueues the apps:install task whose worker leg prepares through the enginebridge (record
+        seed, frozen-planner compile, secret escrow) and starts the engine's deploy workflow. The 202 body's provisioning status is
+        the intent this route accepted: the install record itself is seeded when the dispatch lands on a worker. The durability
+        destination (issue #4177) is grounded and enforced HERE: facts.Destinations is the org's vault-guarded S3 connections (the
+        client's list never decides the set), and a stateful bundle installing with durability on and no destination refuses with
+        the structured 409 backup_destination_required (the escape is an explicit durability.mode=off). The imported-cluster consent
+        gate (story 133.3) stays in force: the workflow's gateway ensure consults the cluster's recorded ingress consent — this
+        route adds no bypass. With source="image" (BAR-13695) the SERVER authors the bundle document from the digest-pinned public
+        image reference (image.image: host/repo@sha256:<digest> — docker.io and ghcr.io only) through the same resolve and the same
+        apps:install worker as a catalog install; the client may send image.port (0 = decided from the image's single exposed port,
+        else 422 port_required) and image.resources (capped at 4Gi memory / 2 CPU, else 422 resources_above_cap). The image arm's
+        named refusals (each 422 unless stated): digest_required, registry_not_allowed, image_not_found_or_not_public,
+        port_required, resources_above_cap, inline_secret_refused (no inline environment or secret), single_container_only (no
+        second container or volume), manifest_not_accepted (the body grammar is a closed allow-list folded over every key spelling:
+        only source, image, target, input, facts and strategy ride the path, the image block serves only image, port and resources,
+        and its resources only limits and requests over cpu and memory — any other key refuses), hostname_outside_platform_zone (the
+        input hostname lives under no platform seat — or is not a non-empty string, or is the bare seat itself; it refuses BEFORE
+        any budget spend or registry probe, and the message names the seat and the accepted form <name>.<seat>);
+        platform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is
+        the 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe
+        sentence BEFORE any registry probe.
       operationId: PostClustersIdAppsInstall
       parameters:
       - description: Cluster ID
@@ -14512,6 +14800,33 @@ paths:
       summary: GitHub App install callback
       tags:
       - github-app
+  /guard-tokens/mint-list:
+    get:
+      description: |-
+        Returns the ops a guard-armed machine's cluster install needs a
+        setup token for: the seed table's cluster-bootstrap lane
+        (one list, every minting surface reads it — console, CLI, MCP).
+        The platform never signs; the caller mints with the customer's
+        guard key and lands the tokens through the /guard-tokens intake.
+      operationId: GetGuard-tokensMint-list
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.GuardMintListResponse'
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Forbidden
+      security:
+      - BearerAuth: []
+      summary: The served guard-token mint list
+      tags:
+      - guard
   /health:
     get:
       description: Get the health status of the API and its dependencies
@@ -14915,7 +15230,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this image registry's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -14959,6 +15275,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/models.ImageRegistry'
           description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this image registry's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -15005,6 +15329,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this image registry's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -15073,7 +15405,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this image registry's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -15141,7 +15474,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this image registry's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -15198,6 +15532,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this image registry's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -15259,6 +15601,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this image registry's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -15328,7 +15678,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this image registry's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -15453,6 +15804,14 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: "Caller cannot access this job's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -27183,7 +27542,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this S3 connection's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -27242,6 +27602,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this S3 connection's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -27318,7 +27686,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this S3 connection's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -27396,7 +27765,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this S3 connection's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -27489,7 +27859,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this S3 connection's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -27597,7 +27968,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this S3 connection's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -27680,7 +28052,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this S3 connection's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/octet-stream:
@@ -27753,6 +28126,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this S3 connection's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -28570,7 +28951,9 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Name collides with an existing app install
+          description: "Name collides with an existing app install, or the platform's\
+            \ tunnel needs your approval (error_code guard_approval_needed — approve\
+            \ it on the platform's page, then retry; nothing is provisioned)"
         "422":
           content:
             application/json:
@@ -28787,8 +29170,8 @@ paths:
           description: "Cluster agent unreachable — teardown cannot run; row retained\
             \ (error_code: cluster_agent_unreachable); or the verb's dispatch was\
             \ refused for want of an approved mandate while an infra request is pending\
-            \ on the cluster (error_code: guard_approval_needed) — approve it on the\
-            \ cluster's page"
+            \ on the platform (error_code: guard_approval_needed) — approve it on\
+            \ the platform's page"
         "503":
           content:
             '*/*':
@@ -31645,8 +32028,8 @@ paths:
                 type: object
           description: "The row is not running (error_code: database_not_running);\
             \ or the verb's dispatch was refused for want of an approved mandate while\
-            \ an infra request is pending on the cluster (error_code: guard_approval_needed)\
-            \ — approve it on the cluster's page"
+            \ an infra request is pending on the platform (error_code: guard_approval_needed)\
+            \ — approve it on the platform's page"
         "503":
           content:
             '*/*':
@@ -31862,8 +32245,8 @@ paths:
                 additionalProperties: true
                 type: object
           description: "The verb's dispatch was refused for want of an approved mandate\
-            \ while an infra request is pending on the cluster (error_code: guard_approval_needed)\
-            \ — approve it on the cluster's page"
+            \ while an infra request is pending on the platform (error_code: guard_approval_needed)\
+            \ — approve it on the platform's page"
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -31927,8 +32310,8 @@ paths:
                 type: object
           description: "A storage expansion is already in progress (the previous expansion\
             \ must finish first); or the verb's dispatch was refused for want of an\
-            \ approved mandate while an infra request is pending on the cluster (error_code:\
-            \ guard_approval_needed) — approve it on the cluster's page"
+            \ approved mandate while an infra request is pending on the platform (error_code:\
+            \ guard_approval_needed) — approve it on the platform's page"
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -32144,8 +32527,8 @@ paths:
             \ install is parked at upgrade_failed (error_code: install_upgrade_failed\
             \ - restore is the way out), the cluster credential cannot apply operator\
             \ CRDs, or the verb's dispatch was refused for want of an approved mandate\
-            \ while an infra request is pending on the cluster (error_code: guard_approval_needed)\
-            \ - approve it on the cluster's page"
+            \ while an infra request is pending on the platform (error_code: guard_approval_needed)\
+            \ - approve it on the platform's page"
         "500":
           content:
             '*/*':
@@ -32280,8 +32663,8 @@ paths:
                 additionalProperties: true
                 type: object
           description: "The verb's dispatch was refused for want of an approved mandate\
-            \ while an infra request is pending on the cluster (error_code: guard_approval_needed)\
-            \ — approve it on the cluster's page"
+            \ while an infra request is pending on the platform (error_code: guard_approval_needed)\
+            \ — approve it on the platform's page"
         "503":
           content:
             '*/*':
@@ -32618,7 +33001,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Forbidden, or caller cannot access this SSH key's project\
+            \ (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -32669,6 +33053,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this SSH key's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -33830,6 +34221,15 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -33893,6 +34293,15 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -33960,6 +34369,15 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -34009,6 +34427,15 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -34057,6 +34484,15 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -40856,6 +41292,39 @@ components:
         webhook_url_path:
           type: string
       type: object
+    handlers.GuardMintListOpView:
+      example:
+        kind: kind
+        ttl_seconds: 0
+        op_name: op_name
+        lane: lane
+      properties:
+        kind:
+          type: string
+        lane:
+          type: string
+        op_name:
+          type: string
+        ttl_seconds:
+          type: integer
+      type: object
+    handlers.GuardMintListResponse:
+      example:
+        setup_ops:
+        - kind: kind
+          ttl_seconds: 0
+          op_name: op_name
+          lane: lane
+        - kind: kind
+          ttl_seconds: 0
+          op_name: op_name
+          lane: lane
+      properties:
+        setup_ops:
+          items:
+            $ref: '#/components/schemas/handlers.GuardMintListOpView'
+          type: array
+      type: object
     handlers.GuardTokenRequest:
       properties:
         binary_sha256:
@@ -41017,13 +41486,13 @@ components:
         guard_delivered_by_caller:
           description: |-
             GuardDeliveredByCaller (BAR-14458 ruling b): the caller declares it
-            adds the guard material itself after the mint — the console's import
-            page grafts guard_pubkey/guard_roster onto the copied command when
-            the org vault is unlocked (the copy-time graft, BAR-12599). True
-            skips the guard-posture refusal for a key-less mint; it composes
-            nothing, records nothing and adds no permission — the token stays
-            key-less until the command is copied, and the machine's own guard
-            gate stays the enforcement.
+            delivers the guard material itself — the console's import page sends
+            the guard_pubkey/guard_roster it derives from the held vault key on
+            this same request (BAR-16423). True skips the guard-posture refusal
+            for a key-less mint (locked vault or an older console): the mint then
+            stays key-less on a fingerprint-only org, or renders the org's
+            recorded key when its record holds raw material, and the machine's
+            own guard gate stays the enforcement.
           type: boolean
         guard_pubkey:
           description: |-
