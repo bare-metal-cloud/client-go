@@ -55,7 +55,7 @@ ID CONTRACT (issue #3874): each entry's `id` is the NUMERIC cloud_provider_crede
 	/*
 	GetCloudProviderCredentialsIdBuckets List the bucket catalog captured for a cloud credential
 
-	The storage wizard's bucket step. Serves the bucket inventory captured at the credential's LAST SUCCESSFUL STORAGE VERIFICATION; it is empty until the credential has been verified, and the read never makes a live cloud call, so it is not gated by the org vault (the vault ask stays on the create submit). Each row carries the bucket name plus the region/account facts the picker shows; creation_date is empty when the verification did not report it. 404 when the credential is not in the caller's org.
+	The storage wizard's bucket step. Serves the bucket inventory captured at the credential's LAST SUCCESSFUL STORAGE VERIFICATION; it is empty until the credential has been verified, and the read never makes a live cloud call, so it is not gated by the org vault (the vault ask stays on the create submit). Each row carries the bucket name plus the region/account facts the picker shows; creation_date is empty when the verification did not report it. 404 when the credential is not in the caller's org and selected project.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Credential ID
@@ -70,7 +70,7 @@ ID CONTRACT (issue #3874): each entry's `id` is the NUMERIC cloud_provider_crede
 	/*
 	GetCloudProviderCredentialsIdRegistries List the registry catalog captured for a cloud credential
 
-	The image-registry wizard's details step. Serves the registry inventory captured at the credential's LAST SUCCESSFUL VERIFICATION (issue #3878): ECR repositories for an AWS credential, Docker-format Artifact Registry repositories for a GCP credential, and container registries for an Azure credential. It is empty until the credential has been verified — or when the verification could not enumerate any scope — and the read never makes a live cloud call, so it is not gated by the org vault. Each row carries the registry identity the picker posts (repository name, repository path, or login server), its region/location, and the owning account when the provider reported one. 404 when the credential is not in the caller's org.
+	The image-registry wizard's details step. Serves the registry inventory captured at the credential's LAST SUCCESSFUL VERIFICATION (issue #3878): ECR repositories for an AWS credential, Docker-format Artifact Registry repositories for a GCP credential, and container registries for an Azure credential. It is empty until the credential has been verified — or when the verification could not enumerate any scope — and the read never makes a live cloud call, so it is not gated by the org vault. Each row carries the registry identity the picker posts (repository name, repository path, or login server), its region/location, and the owning account when the provider reported one. 404 when the credential is not in the caller's org and selected project.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Credential ID
@@ -462,7 +462,7 @@ func (r ApiGetCloudProviderCredentialsIdBucketsRequest) Execute() (*HandlersCred
 /*
 GetCloudProviderCredentialsIdBuckets List the bucket catalog captured for a cloud credential
 
-The storage wizard's bucket step. Serves the bucket inventory captured at the credential's LAST SUCCESSFUL STORAGE VERIFICATION; it is empty until the credential has been verified, and the read never makes a live cloud call, so it is not gated by the org vault (the vault ask stays on the create submit). Each row carries the bucket name plus the region/account facts the picker shows; creation_date is empty when the verification did not report it. 404 when the credential is not in the caller's org.
+The storage wizard's bucket step. Serves the bucket inventory captured at the credential's LAST SUCCESSFUL STORAGE VERIFICATION; it is empty until the credential has been verified, and the read never makes a live cloud call, so it is not gated by the org vault (the vault ask stays on the create submit). Each row carries the bucket name plus the region/account facts the picker shows; creation_date is empty when the verification did not report it. 404 when the credential is not in the caller's org and selected project.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Credential ID
@@ -573,6 +573,17 @@ func (a *CloudProviderCredentialsAPIService) GetCloudProviderCredentialsIdBucket
 					newErr.model = v
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
@@ -611,7 +622,7 @@ func (r ApiGetCloudProviderCredentialsIdRegistriesRequest) Execute() (*HandlersC
 /*
 GetCloudProviderCredentialsIdRegistries List the registry catalog captured for a cloud credential
 
-The image-registry wizard's details step. Serves the registry inventory captured at the credential's LAST SUCCESSFUL VERIFICATION (issue #3878): ECR repositories for an AWS credential, Docker-format Artifact Registry repositories for a GCP credential, and container registries for an Azure credential. It is empty until the credential has been verified — or when the verification could not enumerate any scope — and the read never makes a live cloud call, so it is not gated by the org vault. Each row carries the registry identity the picker posts (repository name, repository path, or login server), its region/location, and the owning account when the provider reported one. 404 when the credential is not in the caller's org.
+The image-registry wizard's details step. Serves the registry inventory captured at the credential's LAST SUCCESSFUL VERIFICATION (issue #3878): ECR repositories for an AWS credential, Docker-format Artifact Registry repositories for a GCP credential, and container registries for an Azure credential. It is empty until the credential has been verified — or when the verification could not enumerate any scope — and the read never makes a live cloud call, so it is not gated by the org vault. Each row carries the registry identity the picker posts (repository name, repository path, or login server), its region/location, and the owning account when the provider reported one. 404 when the credential is not in the caller's org and selected project.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Credential ID
@@ -712,6 +723,17 @@ func (a *CloudProviderCredentialsAPIService) GetCloudProviderCredentialsIdRegist
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 401 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

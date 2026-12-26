@@ -6,6 +6,7 @@ Method | HTTP request | Description
 ------------- | ------------- | -------------
 [**GetClustersIdGuardMandates**](GuardAPI.md#GetClustersIdGuardMandates) | **Get** /clusters/{id}/guard-mandates | List an imported cluster&#39;s live standing mandates
 [**GetClustersIdReapprovals**](GuardAPI.md#GetClustersIdReapprovals) | **Get** /clusters/{id}/reapprovals | List an imported cluster&#39;s pending re-approval asks
+[**GetGuardTokensMintList**](GuardAPI.md#GetGuardTokensMintList) | **Get** /guard-tokens/mint-list | The served guard-token mint list
 [**GetVirtualMachinesIdReapprovals**](GuardAPI.md#GetVirtualMachinesIdReapprovals) | **Get** /virtual-machines/{id}/reapprovals | List the VM&#39;s pending re-approval asks
 [**PostClustersIdGuardMandatesOpIdRevoke**](GuardAPI.md#PostClustersIdGuardMandatesOpIdRevoke) | **Post** /clusters/{id}/guard-mandates/{opId}/revoke | Revoke a standing guard mandate on an imported cluster
 [**PostClustersIdGuardTokens**](GuardAPI.md#PostClustersIdGuardTokens) | **Post** /clusters/{id}/guard-tokens | Store caller-minted guard op tokens for an imported cluster
@@ -145,6 +146,67 @@ Name | Type | Description  | Notes
 ### Authorization
 
 No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## GetGuardTokensMintList
+
+> HandlersGuardMintListResponse GetGuardTokensMintList(ctx).Execute()
+
+The served guard-token mint list
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.GuardAPI.GetGuardTokensMintList(context.Background()).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `GuardAPI.GetGuardTokensMintList``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetGuardTokensMintList`: HandlersGuardMintListResponse
+	fmt.Fprintf(os.Stdout, "Response from `GuardAPI.GetGuardTokensMintList`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+This endpoint does not need any parameter.
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetGuardTokensMintListRequest struct via the builder pattern
+
+
+### Return type
+
+[**HandlersGuardMintListResponse**](HandlersGuardMintListResponse.md)
+
+### Authorization
+
+[BearerAuth](../README.md#BearerAuth)
 
 ### HTTP request headers
 
