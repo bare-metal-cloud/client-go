@@ -24,7 +24,8 @@ permissions:
 
 jobs:
   tag-on-merge:
-    if: github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'chore/regenerate'
+    # BAR-17085: only a same-repo generator branch is tagged, never a fork's chore/regenerate.
+    if: github.event.pull_request.merged == true && github.event.pull_request.head.ref == 'chore/regenerate' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: namespace-profile-bmc-batch
     steps:
       - uses: actions/checkout@v4
