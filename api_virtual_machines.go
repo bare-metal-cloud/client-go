@@ -372,6 +372,21 @@ preflights.
 	PostVirtualMachinesIdAddressChangeExecuteExecute(r ApiPostVirtualMachinesIdAddressChangeExecuteRequest) (*AddresschangeExecuteResult, *http.Response, error)
 
 	/*
+	PostVirtualMachinesIdAgent Re-point a machine record to an agent record
+
+	Says "machine record :id is now served by agent_id": the record's previous holder is unpinned, the record and the new agent are linked in one transaction, and the agent's previous (re-import) record is detached. Refuses a record outside your organisation (404), a record with no cluster (409), an agent outside your organisation (409), an agent that serves another cluster member (409) and a record still served by a connected agent (409) — nothing is written on a refusal.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Machine record id
+	@return ApiPostVirtualMachinesIdAgentRequest
+	*/
+	PostVirtualMachinesIdAgent(ctx context.Context, id int32) ApiPostVirtualMachinesIdAgentRequest
+
+	// PostVirtualMachinesIdAgentExecute executes the request
+	//  @return HandlersVmAgentRepointResponse
+	PostVirtualMachinesIdAgentExecute(r ApiPostVirtualMachinesIdAgentRequest) (*HandlersVmAgentRepointResponse, *http.Response, error)
+
+	/*
 	PostVirtualMachinesIdCheckK3s Check a VM for pre-existing k3s
 
 	Read-only guest probe: k3s installed/running/version/data dir + free disk.
@@ -3798,6 +3813,153 @@ func (a *VirtualMachinesAPIService) PostVirtualMachinesIdAddressChangeExecuteExe
 		}
 		if localVarHTTPResponse.StatusCode == 500 {
 			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostVirtualMachinesIdAgentRequest struct {
+	ctx context.Context
+	ApiService VirtualMachinesAPI
+	id int32
+	request *HandlersVmAgentRepointRequest
+}
+
+// The agent record that now serves the machine
+func (r ApiPostVirtualMachinesIdAgentRequest) Request(request HandlersVmAgentRepointRequest) ApiPostVirtualMachinesIdAgentRequest {
+	r.request = &request
+	return r
+}
+
+func (r ApiPostVirtualMachinesIdAgentRequest) Execute() (*HandlersVmAgentRepointResponse, *http.Response, error) {
+	return r.ApiService.PostVirtualMachinesIdAgentExecute(r)
+}
+
+/*
+PostVirtualMachinesIdAgent Re-point a machine record to an agent record
+
+Says "machine record :id is now served by agent_id": the record's previous holder is unpinned, the record and the new agent are linked in one transaction, and the agent's previous (re-import) record is detached. Refuses a record outside your organisation (404), a record with no cluster (409), an agent outside your organisation (409), an agent that serves another cluster member (409) and a record still served by a connected agent (409) — nothing is written on a refusal.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Machine record id
+ @return ApiPostVirtualMachinesIdAgentRequest
+*/
+func (a *VirtualMachinesAPIService) PostVirtualMachinesIdAgent(ctx context.Context, id int32) ApiPostVirtualMachinesIdAgentRequest {
+	return ApiPostVirtualMachinesIdAgentRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersVmAgentRepointResponse
+func (a *VirtualMachinesAPIService) PostVirtualMachinesIdAgentExecute(r ApiPostVirtualMachinesIdAgentRequest) (*HandlersVmAgentRepointResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersVmAgentRepointResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "VirtualMachinesAPIService.PostVirtualMachinesIdAgent")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/virtual-machines/{id}/agent"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+	if r.request == nil {
+		return localVarReturnValue, nil, reportError("request is required and must be specified")
+	}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"*/*"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.request
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v HandlersErrorResponse
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 409 {
+			var v HandlersErrorResponse
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
 				newErr.error = err.Error()

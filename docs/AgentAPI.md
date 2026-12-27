@@ -30,7 +30,7 @@ import (
 )
 
 func main() {
-	mode := "mode_example" // string | guard-reenroll renders the guard-key re-enrollment script for an already-installed machine (optional)
+	mode := "mode_example" // string | guard-reenroll: guard-key re-enrollment; add-machine: adds the standing-identity refusal (optional)
 	token := "token_example" // string | Agent registration token (short token) — omit for the runtime-prompt script (optional)
 
 	configuration := openapiclient.NewConfiguration()
@@ -56,7 +56,7 @@ Other parameters are passed through a pointer to a apiGetAgentInstallShRequest s
 
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
- **mode** | **string** | guard-reenroll renders the guard-key re-enrollment script for an already-installed machine | 
+ **mode** | **string** | guard-reenroll: guard-key re-enrollment; add-machine: adds the standing-identity refusal | 
  **token** | **string** | Agent registration token (short token) — omit for the runtime-prompt script | 
 
 ### Return type

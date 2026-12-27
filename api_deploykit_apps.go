@@ -222,8 +222,10 @@ own binding policy for the installed stack (v1: the chat
 bundle's web service reads OPENAI_API_KEY). Each view
 names the member service, the env name, the escrow slot,
 whether a value is currently bound, and the keyring secret
-the binding points at (type + id, never a value). A
-non-stack install serves an empty bindings list. Read-only.
+the binding points at (type + id, never a value). A binding
+made before the escrow-slot fix answers not bound and
+carries a note telling the customer to bind the key again.
+A non-stack install serves an empty bindings list. Read-only.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Cluster ID
@@ -425,11 +427,13 @@ any budget spend or registry probe, and the message names the seat and the assig
 SERVER-assigned (BAR-16697): omitted, the server assigns the install's platform URL (appurls.HostnameFor) and the 202
 carries it in `url`; a sent in-seat host that is not this install's assigned URL refuses 422 hostname_not_assigned (the
 message names the assigned URL). The catalog arm
-(BAR-16727): on a platform-lane catalog install — any arrival pick but tunnel / load-balancer, and a manifest route on
-${params.hostname} with dns managed, provider platform — `hostname` is OPTIONAL: omitted, the server assigns the install's
-platform URL (appurls.HostnameFor) and the 202 carries it in `url`; a sent in-seat host that is not this install's assigned
-URL refuses 422 hostname_not_assigned (the message names the assigned URL). A host outside the seats is
-accepted as before on this arm (202, no url); hostname_outside_platform_zone stays the image arm's refusal;
+(BAR-16727, widened by BAR-16968 ADR-116 D3): on a platform-lane catalog install — any arrival pick but tunnel /
+load-balancer, and manifest routes whose hosts are ${params.<id>} references with dns managed, provider platform —
+EVERY governed host param is OPTIONAL: omitted, the server assigns its platform URL (the first param appurls.HostnameFor;
+each extra param appurls.HostnameForParam) and the 202 carries the first param's URL in `url`; a sent in-seat host that is
+not THAT param's assigned URL refuses 422 hostname_not_assigned (the message names the assigned URL). A host outside the
+seats, or a non-string hostname, refuses 422 hostname_outside_platform_zone on this arm too (BAR-17185: the door runs the
+image arm's law — a 202 that dies at the compile is exactly the late failure the door exists to prevent);
 the tunnel and load-balancer picks keep their own laws;
 platform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is
 the 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe
@@ -2145,8 +2149,10 @@ own binding policy for the installed stack (v1: the chat
 bundle's web service reads OPENAI_API_KEY). Each view
 names the member service, the env name, the escrow slot,
 whether a value is currently bound, and the keyring secret
-the binding points at (type + id, never a value). A
-non-stack install serves an empty bindings list. Read-only.
+the binding points at (type + id, never a value). A binding
+made before the escrow-slot fix answers not bound and
+carries a note telling the customer to bind the key again.
+A non-stack install serves an empty bindings list. Read-only.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Cluster ID
@@ -3641,11 +3647,13 @@ any budget spend or registry probe, and the message names the seat and the assig
 SERVER-assigned (BAR-16697): omitted, the server assigns the install's platform URL (appurls.HostnameFor) and the 202
 carries it in `url`; a sent in-seat host that is not this install's assigned URL refuses 422 hostname_not_assigned (the
 message names the assigned URL). The catalog arm
-(BAR-16727): on a platform-lane catalog install — any arrival pick but tunnel / load-balancer, and a manifest route on
-${params.hostname} with dns managed, provider platform — `hostname` is OPTIONAL: omitted, the server assigns the install's
-platform URL (appurls.HostnameFor) and the 202 carries it in `url`; a sent in-seat host that is not this install's assigned
-URL refuses 422 hostname_not_assigned (the message names the assigned URL). A host outside the seats is
-accepted as before on this arm (202, no url); hostname_outside_platform_zone stays the image arm's refusal;
+(BAR-16727, widened by BAR-16968 ADR-116 D3): on a platform-lane catalog install — any arrival pick but tunnel /
+load-balancer, and manifest routes whose hosts are ${params.<id>} references with dns managed, provider platform —
+EVERY governed host param is OPTIONAL: omitted, the server assigns its platform URL (the first param appurls.HostnameFor;
+each extra param appurls.HostnameForParam) and the 202 carries the first param's URL in `url`; a sent in-seat host that is
+not THAT param's assigned URL refuses 422 hostname_not_assigned (the message names the assigned URL). A host outside the
+seats, or a non-string hostname, refuses 422 hostname_outside_platform_zone on this arm too (BAR-17185: the door runs the
+image arm's law — a 202 that dies at the compile is exactly the late failure the door exists to prevent);
 the tunnel and load-balancer picks keep their own laws;
 platform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is
 the 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe

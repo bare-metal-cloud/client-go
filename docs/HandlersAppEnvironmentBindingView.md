@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **Component** | Pointer to **string** |  | [optional] 
 **Env** | Pointer to **string** |  | [optional] 
 **Escrow** | Pointer to **string** |  | [optional] 
+**Note** | Pointer to **string** | Note explains why an install that holds a binding answers not bound — the stale pre-fix binding whose value sits in a slot the app no longer reads (BAR-17184). Empty on a healthy view. | [optional] 
 **Secret** | Pointer to [**HandlersAppEnvironmentSecretView**](HandlersAppEnvironmentSecretView.md) |  | [optional] 
 
 ## Methods
@@ -128,6 +129,31 @@ SetEscrow sets Escrow field to given value.
 `func (o *HandlersAppEnvironmentBindingView) HasEscrow() bool`
 
 HasEscrow returns a boolean if a field has been set.
+
+### GetNote
+
+`func (o *HandlersAppEnvironmentBindingView) GetNote() string`
+
+GetNote returns the Note field if non-nil, zero value otherwise.
+
+### GetNoteOk
+
+`func (o *HandlersAppEnvironmentBindingView) GetNoteOk() (*string, bool)`
+
+GetNoteOk returns a tuple with the Note field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetNote
+
+`func (o *HandlersAppEnvironmentBindingView) SetNote(v string)`
+
+SetNote sets Note field to given value.
+
+### HasNote
+
+`func (o *HandlersAppEnvironmentBindingView) HasNote() bool`
+
+HasNote returns a boolean if a field has been set.
 
 ### GetSecret
 

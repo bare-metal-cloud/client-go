@@ -1626,7 +1626,7 @@
     },
     "/agent/install.sh": {
       "get": {
-        "description": "Returns a dynamically generated bash script for installing the BMC agent. mode=guard-reenroll renders the guard-key re-enrollment for an already-installed machine (no token); without a token query the script prompts for the token at run time; with ?token= the token is validated (not consumed) and baked in.",
+        "description": "Returns a dynamically generated bash script for installing the BMC agent.\nmode=guard-reenroll renders the guard-key re-enrollment for an already-installed machine (no token).\nmode=add-machine renders the token-less runtime-prompt script plus the standing-identity refusal (no token).\nWithout a token query the script prompts for the token at run time.\nWith ?token= the token is validated (not consumed) and baked in.",
         "tags": [
           "agent"
         ],
@@ -1634,7 +1634,7 @@
         "parameters": [
           {
             "type": "string",
-            "description": "guard-reenroll renders the guard-key re-enrollment script for an already-installed machine",
+            "description": "guard-reenroll: guard-key re-enrollment; add-machine: adds the standing-identity refusal",
             "name": "mode",
             "in": "query"
           },
@@ -1653,7 +1653,7 @@
             }
           },
           "400": {
-            "description": "unknown mode, or mode=guard-reenroll combined with a token",
+            "description": "unknown mode, or a mode combined with a token",
             "schema": {
               "type": "string"
             }
@@ -9480,7 +9480,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Re-resolves the form payload server-side (a client-supplied plan or manifest is never trusted), refuses a live install with\nthe same name by name (409), and enqueues the apps:install task whose worker leg prepares through the enginebridge (record\nseed, frozen-planner compile, secret escrow) and starts the engine's deploy workflow. The 202 body's provisioning status is\nthe intent this route accepted: the install record itself is seeded when the dispatch lands on a worker. The durability\ndestination (issue #4177) is grounded and enforced HERE: facts.Destinations is the org's vault-guarded S3 connections (the\nclient's list never decides the set), and a stateful bundle installing with durability on and no destination refuses with\nthe structured 409 backup_destination_required (the escape is an explicit durability.mode=off). The imported-cluster consent\ngate (story 133.3) stays in force: the workflow's gateway ensure consults the cluster's recorded ingress consent \u2014 this\nroute adds no bypass. With source=\"image\" (BAR-13695) the SERVER authors the bundle document from the digest-pinned public\nimage reference (image.image: host/repo@sha256:<digest> \u2014 docker.io and ghcr.io only) through the same resolve and the same\napps:install worker as a catalog install; the client may send image.port (0 = decided from the image's single exposed port,\nelse 422 port_required) and image.resources (capped at 4Gi memory / 2 CPU, else 422 resources_above_cap). The image arm's\nnamed refusals (each 422 unless stated): digest_required, registry_not_allowed, image_not_found_or_not_public,\nport_required, resources_above_cap, inline_secret_refused (no inline environment or secret), single_container_only (no\nsecond container or volume), manifest_not_accepted (the body grammar is a closed allow-list folded over every key spelling:\nonly source, image, target, input, facts and strategy ride the path, the image block serves only image, port and resources,\nand its resources only limits and requests over cpu and memory \u2014 any other key refuses), hostname_outside_platform_zone (the\ninput hostname lives under no platform seat \u2014 or is not a non-empty string, or is the bare seat itself; it refuses BEFORE\nany budget spend or registry probe, and the message names the seat and the assignment law). The image arm's hostname is\nSERVER-assigned (BAR-16697): omitted, the server assigns the install's platform URL (appurls.HostnameFor) and the 202\ncarries it in `url`; a sent in-seat host that is not this install's assigned URL refuses 422 hostname_not_assigned (the\nmessage names the assigned URL). The catalog arm\n(BAR-16727): on a platform-lane catalog install \u2014 any arrival pick but tunnel / load-balancer, and a manifest route on\n${params.hostname} with dns managed, provider platform \u2014 `hostname` is OPTIONAL: omitted, the server assigns the install's\nplatform URL (appurls.HostnameFor) and the 202 carries it in `url`; a sent in-seat host that is not this install's assigned\nURL refuses 422 hostname_not_assigned (the message names the assigned URL). A host outside the seats is\naccepted as before on this arm (202, no url); hostname_outside_platform_zone stays the image arm's refusal;\nthe tunnel and load-balancer picks keep their own laws;\nplatform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is\nthe 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe\nsentence BEFORE any registry probe.",
+        "description": "Re-resolves the form payload server-side (a client-supplied plan or manifest is never trusted), refuses a live install with\nthe same name by name (409), and enqueues the apps:install task whose worker leg prepares through the enginebridge (record\nseed, frozen-planner compile, secret escrow) and starts the engine's deploy workflow. The 202 body's provisioning status is\nthe intent this route accepted: the install record itself is seeded when the dispatch lands on a worker. The durability\ndestination (issue #4177) is grounded and enforced HERE: facts.Destinations is the org's vault-guarded S3 connections (the\nclient's list never decides the set), and a stateful bundle installing with durability on and no destination refuses with\nthe structured 409 backup_destination_required (the escape is an explicit durability.mode=off). The imported-cluster consent\ngate (story 133.3) stays in force: the workflow's gateway ensure consults the cluster's recorded ingress consent \u2014 this\nroute adds no bypass. With source=\"image\" (BAR-13695) the SERVER authors the bundle document from the digest-pinned public\nimage reference (image.image: host/repo@sha256:<digest> \u2014 docker.io and ghcr.io only) through the same resolve and the same\napps:install worker as a catalog install; the client may send image.port (0 = decided from the image's single exposed port,\nelse 422 port_required) and image.resources (capped at 4Gi memory / 2 CPU, else 422 resources_above_cap). The image arm's\nnamed refusals (each 422 unless stated): digest_required, registry_not_allowed, image_not_found_or_not_public,\nport_required, resources_above_cap, inline_secret_refused (no inline environment or secret), single_container_only (no\nsecond container or volume), manifest_not_accepted (the body grammar is a closed allow-list folded over every key spelling:\nonly source, image, target, input, facts and strategy ride the path, the image block serves only image, port and resources,\nand its resources only limits and requests over cpu and memory \u2014 any other key refuses), hostname_outside_platform_zone (the\ninput hostname lives under no platform seat \u2014 or is not a non-empty string, or is the bare seat itself; it refuses BEFORE\nany budget spend or registry probe, and the message names the seat and the assignment law). The image arm's hostname is\nSERVER-assigned (BAR-16697): omitted, the server assigns the install's platform URL (appurls.HostnameFor) and the 202\ncarries it in `url`; a sent in-seat host that is not this install's assigned URL refuses 422 hostname_not_assigned (the\nmessage names the assigned URL). The catalog arm\n(BAR-16727, widened by BAR-16968 ADR-116 D3): on a platform-lane catalog install \u2014 any arrival pick but tunnel /\nload-balancer, and manifest routes whose hosts are ${params.<id>} references with dns managed, provider platform \u2014\nEVERY governed host param is OPTIONAL: omitted, the server assigns its platform URL (the first param appurls.HostnameFor;\neach extra param appurls.HostnameForParam) and the 202 carries the first param's URL in `url`; a sent in-seat host that is\nnot THAT param's assigned URL refuses 422 hostname_not_assigned (the message names the assigned URL). A host outside the\nseats, or a non-string hostname, refuses 422 hostname_outside_platform_zone on this arm too (BAR-17185: the door runs the\nimage arm's law \u2014 a 202 that dies at the compile is exactly the late failure the door exists to prevent);\nthe tunnel and load-balancer picks keep their own laws;\nplatform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is\nthe 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe\nsentence BEFORE any registry probe.",
         "consumes": [
           "application/json"
         ],
@@ -10253,7 +10253,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "The install's bindable runtime variables \u2014 the backend's\nown binding policy for the installed stack (v1: the chat\nbundle's web service reads OPENAI_API_KEY). Each view\nnames the member service, the env name, the escrow slot,\nwhether a value is currently bound, and the keyring secret\nthe binding points at (type + id, never a value). A\nnon-stack install serves an empty bindings list. Read-only.",
+        "description": "The install's bindable runtime variables \u2014 the backend's\nown binding policy for the installed stack (v1: the chat\nbundle's web service reads OPENAI_API_KEY). Each view\nnames the member service, the env name, the escrow slot,\nwhether a value is currently bound, and the keyring secret\nthe binding points at (type + id, never a value). A binding\nmade before the escrow-slot fix answers not bound and\ncarries a note telling the customer to bind the key again.\nA non-stack install serves an empty bindings list. Read-only.",
         "produces": [
           "application/json"
         ],
@@ -15241,6 +15241,105 @@
         "operationId": "DeleteClustersIdHelmReleasesName"
       }
     },
+    "/clusters/{id}/install": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Enqueues the platform's k3s installation on its machines and\nanswers 202 with the job_id; progress arrives on the cluster's\nprogress topic. This is the recovery retry door: when a\nstranded guard ask held the install back, approve the asks\n(POST /clusters/{id}/guard-tokens for a cluster's in-pod\nagent, POST /virtual-machines/{id}/guard-tokens per machine)\nand call this endpoint again once recovery_actions offers\nretry_install. The body is optional: the console's retry\nattaches the preflight's job_id plus the per-machine\ncaller-signed agent-update tokens it minted after an\nagent_upgrade_required refusal; a plain retry sends no body.\nRefusals are the structured envelope (error_code, message,\nrecovery_actions; an agent_upgrade_required 422 adds details\nwith the install preflight). Admin tier: maintainers and below\nget 403.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "clusters"
+        ],
+        "summary": "Start or retry a platform installation",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Optional retry attachment (job_id + agent_updates)",
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "$ref": "#/definitions/handlers.ClusterInstallRetryBody"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostClustersIdInstall"
+      }
+    },
     "/clusters/{id}/k8s-view/access": {
       "get": {
         "security": [
@@ -16987,6 +17086,56 @@
           }
         },
         "operationId": "PutClustersIdWebsite-access"
+      }
+    },
+    "/deploy/door": {
+      "get": {
+        "description": "Answer the deploy link's URL-derived facts only (provider, owner/repo, ref, file) plus the console's sign-in/create actions. No sign-in required and ZERO outbound provider calls (the zero-fetch law) \u2014 rendering from this response keeps the logged-out surface fetch-free. The path moved under /api/v1 (BAR-16999 ruling): the old GET /deploy shared its path with the console SPA's own /deploy route, and a same-origin console's proxy routes backend paths by prefix alone. Kill-switched: with Deploy.ButtonEnabled off the route does not exist (404).",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "deploy"
+        ],
+        "summary": "The pre-auth deploy door (URL-derived facts)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "The repository URL (an allowlisted provider repo, e.g. https://github.com/acme/widgets)",
+            "name": "repo",
+            "in": "query",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "The git ref to deploy (branch, tag or SHA)",
+            "name": "ref",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Path of the blueprint file inside the repository (repo-root-relative)",
+            "name": "file",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetDeployDoor"
       }
     },
     "/devices": {
@@ -40850,6 +40999,60 @@
         "operationId": "GetVirtual-machinesIdAddress-changeStatus"
       }
     },
+    "/virtual-machines/{id}/agent": {
+      "post": {
+        "description": "Says \"machine record :id is now served by agent_id\": the record's previous holder is unpinned, the record and the new agent are linked in one transaction, and the agent's previous (re-import) record is detached. Refuses a record outside your organisation (404), a record with no cluster (409), an agent outside your organisation (409), an agent that serves another cluster member (409) and a record still served by a connected agent (409) \u2014 nothing is written on a refusal.",
+        "tags": [
+          "virtual-machines"
+        ],
+        "summary": "Re-point a machine record to an agent record",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Machine record id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "The agent record that now serves the machine",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.vmAgentRepointRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.vmAgentRepointResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          }
+        },
+        "operationId": "PostVirtual-machinesIdAgent"
+      }
+    },
     "/virtual-machines/{id}/alert-rules": {
       "get": {
         "security": [
@@ -46558,6 +46761,20 @@
           }
         },
         "warning": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.ClusterInstallRetryBody": {
+      "type": "object",
+      "properties": {
+        "agent_updates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/handlers.GuardTokenRequest"
+          }
+        },
+        "job_id": {
           "type": "string"
         }
       }
@@ -52904,6 +53121,10 @@
         "escrow": {
           "type": "string"
         },
+        "note": {
+          "description": "Note explains why an install that holds a binding answers not bound\n\u2014 the stale pre-fix binding whose value sits in a slot the app no\nlonger reads (BAR-17184). Empty on a healthy view.",
+          "type": "string"
+        },
         "secret": {
           "$ref": "#/definitions/handlers.appEnvironmentSecretView"
         }
@@ -55816,6 +56037,38 @@
         },
         "req_id": {
           "type": "string"
+        }
+      }
+    },
+    "handlers.vmAgentRepointRequest": {
+      "type": "object",
+      "required": [
+        "agent_id"
+      ],
+      "properties": {
+        "agent_id": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "handlers.vmAgentRepointResponse": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "type": "integer"
+        },
+        "detached_from_vm_id": {
+          "type": "integer"
+        },
+        "released_agent_ids": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "vm_id": {
+          "type": "integer"
         }
       }
     },

@@ -24,6 +24,7 @@ Method | HTTP request | Description
 [**PostCloudProvidersAzureProvision**](VirtualMachinesAPI.md#PostCloudProvidersAzureProvision) | **Post** /cloud-providers/azure/provision | Provision an Azure VM
 [**PostVirtualMachines**](VirtualMachinesAPI.md#PostVirtualMachines) | **Post** /virtual-machines | Create a virtual machine
 [**PostVirtualMachinesIdAddressChangeExecute**](VirtualMachinesAPI.md#PostVirtualMachinesIdAddressChangeExecute) | **Post** /virtual-machines/{id}/address-change/execute | Confirm the machine&#39;s address change and act per custody
+[**PostVirtualMachinesIdAgent**](VirtualMachinesAPI.md#PostVirtualMachinesIdAgent) | **Post** /virtual-machines/{id}/agent | Re-point a machine record to an agent record
 [**PostVirtualMachinesIdCheckK3s**](VirtualMachinesAPI.md#PostVirtualMachinesIdCheckK3s) | **Post** /virtual-machines/{id}/check-k3s | Check a VM for pre-existing k3s
 [**PostVirtualMachinesIdJoinNetwork**](VirtualMachinesAPI.md#PostVirtualMachinesIdJoinNetwork) | **Post** /virtual-machines/{id}/join-network | Re-run a machine&#39;s product-network join
 [**PostVirtualMachinesIdRestore**](VirtualMachinesAPI.md#PostVirtualMachinesIdRestore) | **Post** /virtual-machines/{id}/restore | Restore a falsely terminated VM record
@@ -1407,6 +1408,78 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: application/json
 - **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostVirtualMachinesIdAgent
+
+> HandlersVmAgentRepointResponse PostVirtualMachinesIdAgent(ctx, id).Request(request).Execute()
+
+Re-point a machine record to an agent record
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Machine record id
+	request := *openapiclient.NewHandlersVmAgentRepointRequest(int32(123)) // HandlersVmAgentRepointRequest | The agent record that now serves the machine
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.VirtualMachinesAPI.PostVirtualMachinesIdAgent(context.Background(), id).Request(request).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `VirtualMachinesAPI.PostVirtualMachinesIdAgent``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostVirtualMachinesIdAgent`: HandlersVmAgentRepointResponse
+	fmt.Fprintf(os.Stdout, "Response from `VirtualMachinesAPI.PostVirtualMachinesIdAgent`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Machine record id | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostVirtualMachinesIdAgentRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **request** | [**HandlersVmAgentRepointRequest**](HandlersVmAgentRepointRequest.md) | The agent record that now serves the machine | 
+
+### Return type
+
+[**HandlersVmAgentRepointResponse**](HandlersVmAgentRepointResponse.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: */*
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)
