@@ -25,6 +25,7 @@ api_clusters.go
 api_console.go
 api_databases.go
 api_delegation.go
+api_deploy.go
 api_deploykit_apps.go
 api_devices.go
 api_domains.go
@@ -188,6 +189,7 @@ docs/DatabasesAPI.md
 docs/DelegationAPI.md
 docs/DeleteVirtualMachinesId200Response.md
 docs/DeleteVirtualMachinesId403Response.md
+docs/DeployAPI.md
 docs/DeploykitAppsAPI.md
 docs/DevicesAPI.md
 docs/DnsregistryAvailabilityResult.md
@@ -327,6 +329,7 @@ docs/HandlersClusterArrivalConnectorView.md
 docs/HandlersClusterArrivalTunnelView.md
 docs/HandlersClusterArrivalView.md
 docs/HandlersClusterEdgeHostnameView.md
+docs/HandlersClusterInstallRetryBody.md
 docs/HandlersClusterLoadBalancerView.md
 docs/HandlersClusterTunnelLeverView.md
 docs/HandlersClusterTunnelView.md
@@ -687,6 +690,8 @@ docs/HandlersVerifySSHRequest.md
 docs/HandlersVerifySSHResponse.md
 docs/HandlersVerifyVerdictRequest.md
 docs/HandlersVerifyingMachineRow.md
+docs/HandlersVmAgentRepointRequest.md
+docs/HandlersVmAgentRepointResponse.md
 docs/HandlersVmFabricJoinResponse.md
 docs/HandlersWebsiteAccessCheckView.md
 docs/HealthAPI.md
@@ -1077,6 +1082,7 @@ model_handlers_cluster_arrival_connector_view.go
 model_handlers_cluster_arrival_tunnel_view.go
 model_handlers_cluster_arrival_view.go
 model_handlers_cluster_edge_hostname_view.go
+model_handlers_cluster_install_retry_body.go
 model_handlers_cluster_load_balancer_view.go
 model_handlers_cluster_tunnel_lever_view.go
 model_handlers_cluster_tunnel_view.go
@@ -1432,6 +1438,8 @@ model_handlers_verify_ssh_request.go
 model_handlers_verify_ssh_response.go
 model_handlers_verify_verdict_request.go
 model_handlers_verifying_machine_row.go
+model_handlers_vm_agent_repoint_request.go
+model_handlers_vm_agent_repoint_response.go
 model_handlers_vm_check_k3s_request.go
 model_handlers_vm_check_k3s_response.go
 model_handlers_vm_console_dev_mode_request.go
@@ -1597,6 +1605,7 @@ test/api_clusters_test.go
 test/api_console_test.go
 test/api_databases_test.go
 test/api_delegation_test.go
+test/api_deploy_test.go
 test/api_deploykit_apps_test.go
 test/api_devices_test.go
 test/api_domains_test.go

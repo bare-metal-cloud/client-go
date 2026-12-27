@@ -39,6 +39,7 @@ Method | HTTP request | Description
 [**PostClustersIdBackupMigrationResume**](ClustersAPI.md#PostClustersIdBackupMigrationResume) | **Post** /clusters/{id}/backup-migration/resume | Resume a failed backup destination migration
 [**PostClustersIdBackupRunsRunIdRestore**](ClustersAPI.md#PostClustersIdBackupRunsRunIdRestore) | **Post** /clusters/{id}/backup-runs/{run_id}/restore | Restore an install&#39;s data from a recorded backup run
 [**PostClustersIdExplorerSetup**](ClustersAPI.md#PostClustersIdExplorerSetup) | **Post** /clusters/{id}/explorer/setup | Setup K8s cluster explorer tunnel
+[**PostClustersIdInstall**](ClustersAPI.md#PostClustersIdInstall) | **Post** /clusters/{id}/install | Start or retry a platform installation
 [**PostClustersIdK8sViewAccessRequest**](ClustersAPI.md#PostClustersIdK8sViewAccessRequest) | **Post** /clusters/{id}/k8s-view/access/request | Request K8s View access (disabled at launch)
 [**PostClustersIdNetwork**](ClustersAPI.md#PostClustersIdNetwork) | **Post** /clusters/{id}/network | Set cluster network
 [**PostClustersIdTunnelSuspend**](ClustersAPI.md#PostClustersIdTunnelSuspend) | **Post** /clusters/{id}/tunnel/suspend | Suspend the platform&#39;s own tunnel (staff)
@@ -2505,6 +2506,78 @@ Name | Type | Description  | Notes
 ### HTTP request headers
 
 - **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostClustersIdInstall
+
+> map[string]interface{} PostClustersIdInstall(ctx, id).Body(body).Execute()
+
+Start or retry a platform installation
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Cluster ID
+	body := *openapiclient.NewHandlersClusterInstallRetryBody() // HandlersClusterInstallRetryBody | Optional retry attachment (job_id + agent_updates) (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.ClustersAPI.PostClustersIdInstall(context.Background(), id).Body(body).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.PostClustersIdInstall``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostClustersIdInstall`: map[string]interface{}
+	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.PostClustersIdInstall`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Cluster ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostClustersIdInstallRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **body** | [**HandlersClusterInstallRetryBody**](HandlersClusterInstallRetryBody.md) | Optional retry attachment (job_id + agent_updates) | 
+
+### Return type
+
+**map[string]interface{}**
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
 - **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)

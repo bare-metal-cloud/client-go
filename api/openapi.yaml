@@ -1299,15 +1299,16 @@ paths:
       x-codegen-request-body-name: body
   /agent/install.sh:
     get:
-      description: Returns a dynamically generated bash script for installing the
-        BMC agent. mode=guard-reenroll renders the guard-key re-enrollment for an
-        already-installed machine (no token); without a token query the script prompts
-        for the token at run time; with ?token= the token is validated (not consumed)
-        and baked in.
+      description: |-
+        Returns a dynamically generated bash script for installing the BMC agent.
+        mode=guard-reenroll renders the guard-key re-enrollment for an already-installed machine (no token).
+        mode=add-machine renders the token-less runtime-prompt script plus the standing-identity refusal (no token).
+        Without a token query the script prompts for the token at run time.
+        With ?token= the token is validated (not consumed) and baked in.
       operationId: GetAgentInstall.sh
       parameters:
-      - description: guard-reenroll renders the guard-key re-enrollment script for
-          an already-installed machine
+      - description: "guard-reenroll: guard-key re-enrollment; add-machine: adds the\
+          \ standing-identity refusal"
         in: query
         name: mode
         schema:
@@ -1330,7 +1331,7 @@ paths:
             '*/*':
               schema:
                 type: string
-          description: "unknown mode, or mode=guard-reenroll combined with a token"
+          description: "unknown mode, or a mode combined with a token"
         "401":
           content:
             '*/*':
@@ -7756,11 +7757,13 @@ paths:
         SERVER-assigned (BAR-16697): omitted, the server assigns the install's platform URL (appurls.HostnameFor) and the 202
         carries it in `url`; a sent in-seat host that is not this install's assigned URL refuses 422 hostname_not_assigned (the
         message names the assigned URL). The catalog arm
-        (BAR-16727): on a platform-lane catalog install — any arrival pick but tunnel / load-balancer, and a manifest route on
-        ${params.hostname} with dns managed, provider platform — `hostname` is OPTIONAL: omitted, the server assigns the install's
-        platform URL (appurls.HostnameFor) and the 202 carries it in `url`; a sent in-seat host that is not this install's assigned
-        URL refuses 422 hostname_not_assigned (the message names the assigned URL). A host outside the seats is
-        accepted as before on this arm (202, no url); hostname_outside_platform_zone stays the image arm's refusal;
+        (BAR-16727, widened by BAR-16968 ADR-116 D3): on a platform-lane catalog install — any arrival pick but tunnel /
+        load-balancer, and manifest routes whose hosts are ${params.<id>} references with dns managed, provider platform —
+        EVERY governed host param is OPTIONAL: omitted, the server assigns its platform URL (the first param appurls.HostnameFor;
+        each extra param appurls.HostnameForParam) and the 202 carries the first param's URL in `url`; a sent in-seat host that is
+        not THAT param's assigned URL refuses 422 hostname_not_assigned (the message names the assigned URL). A host outside the
+        seats, or a non-string hostname, refuses 422 hostname_outside_platform_zone on this arm too (BAR-17185: the door runs the
+        image arm's law — a 202 that dies at the compile is exactly the late failure the door exists to prevent);
         the tunnel and load-balancer picks keep their own laws;
         platform_unsupported is the structured 409 when the cluster serves none of the image's platforms; registry_unavailable is
         the 503 retry posture when the registry probe cannot answer, and an exhausted install budget answers 503 with the same safe
@@ -8400,8 +8403,10 @@ paths:
         bundle's web service reads OPENAI_API_KEY). Each view
         names the member service, the env name, the escrow slot,
         whether a value is currently bound, and the keyring secret
-        the binding points at (type + id, never a value). A
-        non-stack install serves an empty bindings list. Read-only.
+        the binding points at (type + id, never a value). A binding
+        made before the escrow-slot fix answers not bound and
+        carries a note telling the customer to bind the key again.
+        A non-stack install serves an empty bindings list. Read-only.
       operationId: GetClustersIdAppsInstallEnvironment
       parameters:
       - description: Organization selector (PAT callers; session callers resolve the
@@ -12646,6 +12651,103 @@ paths:
       summary: Get Helm Release Status
       tags:
       - Helm Operations
+  /clusters/{id}/install:
+    post:
+      description: |-
+        Enqueues the platform's k3s installation on its machines and
+        answers 202 with the job_id; progress arrives on the cluster's
+        progress topic. This is the recovery retry door: when a
+        stranded guard ask held the install back, approve the asks
+        (POST /clusters/{id}/guard-tokens for a cluster's in-pod
+        agent, POST /virtual-machines/{id}/guard-tokens per machine)
+        and call this endpoint again once recovery_actions offers
+        retry_install. The body is optional: the console's retry
+        attaches the preflight's job_id plus the per-machine
+        caller-signed agent-update tokens it minted after an
+        agent_upgrade_required refusal; a plain retry sends no body.
+        Refusals are the structured envelope (error_code, message,
+        recovery_actions; an agent_upgrade_required 422 adds details
+        with the install preflight). Admin tier: maintainers and below
+        get 403.
+      operationId: PostClustersIdInstall
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.ClusterInstallRetryBody'
+        description: Optional retry attachment (job_id + agent_updates)
+        required: false
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Accepted
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unprocessable Entity
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Start or retry a platform installation
+      tags:
+      - clusters
+      x-codegen-request-body-name: body
   /clusters/{id}/k8s-view/access:
     get:
       description: |-
@@ -14104,6 +14206,52 @@ paths:
       tags:
       - clusters
       x-codegen-request-body-name: body
+  /deploy/door:
+    get:
+      description: "Answer the deploy link's URL-derived facts only (provider, owner/repo,\
+        \ ref, file) plus the console's sign-in/create actions. No sign-in required\
+        \ and ZERO outbound provider calls (the zero-fetch law) — rendering from this\
+        \ response keeps the logged-out surface fetch-free. The path moved under /api/v1\
+        \ (BAR-16999 ruling): the old GET /deploy shared its path with the console\
+        \ SPA's own /deploy route, and a same-origin console's proxy routes backend\
+        \ paths by prefix alone. Kill-switched: with Deploy.ButtonEnabled off the\
+        \ route does not exist (404)."
+      operationId: GetDeployDoor
+      parameters:
+      - description: "The repository URL (an allowlisted provider repo, e.g. https://github.com/acme/widgets)"
+        in: query
+        name: repo
+        required: true
+        schema:
+          type: string
+      - description: "The git ref to deploy (branch, tag or SHA)"
+        in: query
+        name: ref
+        schema:
+          type: string
+      - description: Path of the blueprint file inside the repository (repo-root-relative)
+        in: query
+        name: file
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+      summary: The pre-auth deploy door (URL-derived facts)
+      tags:
+      - deploy
   /devices:
     get:
       description: "Returns a list of all devices registered to the current user,\
@@ -34142,6 +34290,59 @@ paths:
       summary: Re-check the machine's address change
       tags:
       - virtual-machines
+  /virtual-machines/{id}/agent:
+    post:
+      description: "Says \"machine record :id is now served by agent_id\": the record's\
+        \ previous holder is unpinned, the record and the new agent are linked in\
+        \ one transaction, and the agent's previous (re-import) record is detached.\
+        \ Refuses a record outside your organisation (404), a record with no cluster\
+        \ (409), an agent outside your organisation (409), an agent that serves another\
+        \ cluster member (409) and a record still served by a connected agent (409)\
+        \ — nothing is written on a refusal."
+      operationId: PostVirtual-machinesIdAgent
+      parameters:
+      - description: Machine record id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              $ref: '#/components/schemas/handlers.vmAgentRepointRequest'
+        description: The agent record that now serves the machine
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.vmAgentRepointResponse'
+          description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Bad Request
+        "404":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Not Found
+        "409":
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/handlers.ErrorResponse'
+          description: Conflict
+      summary: Re-point a machine record to an agent record
+      tags:
+      - virtual-machines
+      x-codegen-request-body-name: request
   /virtual-machines/{id}/alert-rules:
     get:
       operationId: GetVirtual-machinesIdAlert-rules
@@ -40234,6 +40435,15 @@ components:
             type: string
           type: array
         warning:
+          type: string
+      type: object
+    handlers.ClusterInstallRetryBody:
+      properties:
+        agent_updates:
+          items:
+            $ref: '#/components/schemas/handlers.GuardTokenRequest'
+          type: array
+        job_id:
           type: string
       type: object
     handlers.ClusterLoadBalancerView:
@@ -46925,6 +47135,7 @@ components:
       type: object
     handlers.appEnvironmentBindingView:
       example:
+        note: note
         component: component
         bound: true
         escrow: escrow
@@ -46940,6 +47151,12 @@ components:
         env:
           type: string
         escrow:
+          type: string
+        note:
+          description: |-
+            Note explains why an install that holds a binding answers not bound
+            — the stale pre-fix binding whose value sits in a slot the app no
+            longer reads (BAR-17184). Empty on a healthy view.
           type: string
         secret:
           $ref: '#/components/schemas/handlers.appEnvironmentSecretView'
@@ -46960,14 +47177,16 @@ components:
         install_id: 6
         install: install
         bindings:
-        - component: component
+        - note: note
+          component: component
           bound: true
           escrow: escrow
           secret:
             id: 0
             type: type
           env: env
-        - component: component
+        - note: note
+          component: component
           bound: true
           escrow: escrow
           secret:
@@ -50468,6 +50687,34 @@ components:
           type: string
         req_id:
           type: string
+      type: object
+    handlers.vmAgentRepointRequest:
+      properties:
+        agent_id:
+          minimum: 1
+          type: integer
+      required:
+      - agent_id
+      type: object
+    handlers.vmAgentRepointResponse:
+      example:
+        vm_id: 5
+        agent_id: 0
+        released_agent_ids:
+        - 1
+        - 1
+        detached_from_vm_id: 6
+      properties:
+        agent_id:
+          type: integer
+        detached_from_vm_id:
+          type: integer
+        released_agent_ids:
+          items:
+            type: integer
+          type: array
+        vm_id:
+          type: integer
       type: object
     handlers.vmFabricJoinResponse:
       example:

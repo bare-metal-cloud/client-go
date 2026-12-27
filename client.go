@@ -98,6 +98,8 @@ type APIClient struct {
 
 	DelegationAPI DelegationAPI
 
+	DeployAPI DeployAPI
+
 	DeploykitAppsAPI DeploykitAppsAPI
 
 	DevicesAPI DevicesAPI
@@ -261,6 +263,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 	c.ConsoleAPI = (*ConsoleAPIService)(&c.common)
 	c.DatabasesAPI = (*DatabasesAPIService)(&c.common)
 	c.DelegationAPI = (*DelegationAPIService)(&c.common)
+	c.DeployAPI = (*DeployAPIService)(&c.common)
 	c.DeploykitAppsAPI = (*DeploykitAppsAPIService)(&c.common)
 	c.DevicesAPI = (*DevicesAPIService)(&c.common)
 	c.DomainsAPI = (*DomainsAPIService)(&c.common)

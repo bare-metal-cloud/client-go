@@ -24,6 +24,8 @@ type HandlersAppEnvironmentBindingView struct {
 	Component *string `json:"component,omitempty"`
 	Env *string `json:"env,omitempty"`
 	Escrow *string `json:"escrow,omitempty"`
+	// Note explains why an install that holds a binding answers not bound — the stale pre-fix binding whose value sits in a slot the app no longer reads (BAR-17184). Empty on a healthy view.
+	Note *string `json:"note,omitempty"`
 	Secret *HandlersAppEnvironmentSecretView `json:"secret,omitempty"`
 }
 
@@ -172,6 +174,38 @@ func (o *HandlersAppEnvironmentBindingView) SetEscrow(v string) {
 	o.Escrow = &v
 }
 
+// GetNote returns the Note field value if set, zero value otherwise.
+func (o *HandlersAppEnvironmentBindingView) GetNote() string {
+	if o == nil || IsNil(o.Note) {
+		var ret string
+		return ret
+	}
+	return *o.Note
+}
+
+// GetNoteOk returns a tuple with the Note field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersAppEnvironmentBindingView) GetNoteOk() (*string, bool) {
+	if o == nil || IsNil(o.Note) {
+		return nil, false
+	}
+	return o.Note, true
+}
+
+// HasNote returns a boolean if a field has been set.
+func (o *HandlersAppEnvironmentBindingView) HasNote() bool {
+	if o != nil && !IsNil(o.Note) {
+		return true
+	}
+
+	return false
+}
+
+// SetNote gets a reference to the given string and assigns it to the Note field.
+func (o *HandlersAppEnvironmentBindingView) SetNote(v string) {
+	o.Note = &v
+}
+
 // GetSecret returns the Secret field value if set, zero value otherwise.
 func (o *HandlersAppEnvironmentBindingView) GetSecret() HandlersAppEnvironmentSecretView {
 	if o == nil || IsNil(o.Secret) {
@@ -225,6 +259,9 @@ func (o HandlersAppEnvironmentBindingView) ToMap() (map[string]interface{}, erro
 	}
 	if !IsNil(o.Escrow) {
 		toSerialize["escrow"] = o.Escrow
+	}
+	if !IsNil(o.Note) {
+		toSerialize["note"] = o.Note
 	}
 	if !IsNil(o.Secret) {
 		toSerialize["secret"] = o.Secret

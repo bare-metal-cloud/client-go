@@ -25,7 +25,11 @@ type AgentAPI interface {
 	/*
 	GetAgentInstallSh Get agent installation script
 
-	Returns a dynamically generated bash script for installing the BMC agent. mode=guard-reenroll renders the guard-key re-enrollment for an already-installed machine (no token); without a token query the script prompts for the token at run time; with ?token= the token is validated (not consumed) and baked in.
+	Returns a dynamically generated bash script for installing the BMC agent.
+mode=guard-reenroll renders the guard-key re-enrollment for an already-installed machine (no token).
+mode=add-machine renders the token-less runtime-prompt script plus the standing-identity refusal (no token).
+Without a token query the script prompts for the token at run time.
+With ?token= the token is validated (not consumed) and baked in.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetAgentInstallShRequest
@@ -61,7 +65,7 @@ type ApiGetAgentInstallShRequest struct {
 	token *string
 }
 
-// guard-reenroll renders the guard-key re-enrollment script for an already-installed machine
+// guard-reenroll: guard-key re-enrollment; add-machine: adds the standing-identity refusal
 func (r ApiGetAgentInstallShRequest) Mode(mode string) ApiGetAgentInstallShRequest {
 	r.mode = &mode
 	return r
@@ -80,7 +84,11 @@ func (r ApiGetAgentInstallShRequest) Execute() (string, *http.Response, error) {
 /*
 GetAgentInstallSh Get agent installation script
 
-Returns a dynamically generated bash script for installing the BMC agent. mode=guard-reenroll renders the guard-key re-enrollment for an already-installed machine (no token); without a token query the script prompts for the token at run time; with ?token= the token is validated (not consumed) and baked in.
+Returns a dynamically generated bash script for installing the BMC agent.
+mode=guard-reenroll renders the guard-key re-enrollment for an already-installed machine (no token).
+mode=add-machine renders the token-less runtime-prompt script plus the standing-identity refusal (no token).
+Without a token query the script prompts for the token at run time.
+With ?token= the token is validated (not consumed) and baked in.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiGetAgentInstallShRequest
