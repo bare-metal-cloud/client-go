@@ -38,10 +38,23 @@ func retentionRead(r *http.Request) retentionSeen {
 }
 
 //  1. The list answer decodes the retention + forecast blocks typed beside
-//     the archive rows.
+//     the archive rows. The forecast is "measured" only when a listed
+//     backup carries a size (backend TestListBackups_RetentionSetWordAndHourlyForecast):
+//     an empty list is always basis "none", so the measured arm carries
+//     one 1000-byte row — hourly schedule, 90d set, 24 per day, 2160 kept,
+//     2160 × 1000 = 2160000 bytes.
 func TestBackupsListDecodesRetentionAndForecast(t *testing.T) {
 	srv, _ := backupsStub(t, http.StatusOK, `{
-		"backups":[],
+		"backups":[{
+			"taken_at":"2026-12-28T03:00:00Z",
+			"verified_at":null,
+			"destination_ref":"9/bmc-backups",
+			"object_key":"managed-db-backups/proj-42/orders-db/scheduled-20261228T030000Z.dump",
+			"digest":"sha256:abc",
+			"kind":"scheduled",
+			"version":"16.4",
+			"size_bytes":1000,
+			"restorable":true}],
 		"retention":{"preset":"90d","days":90,"source":"set"},
 		"forecast":{"per_day":24,"kept_estimate":2160,"bytes_estimate":2160000,"basis":"measured"}}`)
 	client := patClient(srv.URL)
@@ -51,6 +64,15 @@ func TestBackupsListDecodesRetentionAndForecast(t *testing.T) {
 		Execute()
 	require.NoError(t, err)
 	require.Equal(t, http.StatusOK, httpResp.StatusCode)
+
+	require.Len(t, resp.Backups, 1, "the sized row decodes beside the blocks")
+	row := resp.Backups[0]
+	require.NotNil(t, row.Kind)
+	require.Equal(t, "scheduled", *row.Kind)
+	require.NotNil(t, row.SizeBytes)
+	require.Equal(t, int64(1000), *row.SizeBytes)
+	require.NotNil(t, row.Restorable)
+	require.True(t, *row.Restorable)
 
 	require.NotNil(t, resp.Retention, "the retention block must decode as a typed model")
 	require.NotNil(t, resp.Retention.Preset)
@@ -157,7 +179,10 @@ func TestCreateDatabaseCarriesBackupRetention(t *testing.T) {
 		seen = retentionRead(r)
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
-		_, _ = w.Write([]byte(`{"id":7,"name":"orders-db","type":"postgresql","version":"16.2","status":"provisioning","backup_retention":"90d"}`))
+		// The handler's 201 is the full models.Database row (backend
+		// CreateDatabaseConfiguration, c8e0838f): every non-omitempty key
+		// beside the stored backup_retention word.
+		_, _ = w.Write([]byte(`{"id":7,"org_id":3,"project_id":5,"created_by_user_id":11,"cluster_id":7,"created_at":"2026-12-28T11:00:00Z","updated_at":"2026-12-28T11:00:00Z","name":"orders-db","type":"postgresql","namespace":"orders-db","version":"16.2","storage_size":"10Gi","cpu_request":"250m","cpu_limit":"500m","memory_request":"512Mi","memory_limit":"1Gi","ha_enabled":false,"binding_env":[{"coordinate":"url","env":"DATABASE_URL"}],"backup_enabled":true,"backup_retention":"90d","exposure":"private","status":"provisioning","replica_count":1}`))
 	}))
 	t.Cleanup(srv.Close)
 	client := patClient(srv.URL)
