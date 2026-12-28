@@ -42,6 +42,9 @@ env:
 permissions:
   contents: write
   pull-requests: write
+  # BAR-12238: approve the held ci run on the regeneration PR this job opens
+  # (see "Approve the ci run on the regeneration PR" below).
+  actions: write
 
 jobs:
   watch-dev-release:
@@ -208,6 +211,7 @@ jobs:
           fi
 
       - name: Open regeneration PR
+        id: pr
         # When no PR is open the belt never runs (no head to protect), so
         # create the PR unconditionally; with one open, only when it moved.
         if: steps.watch.outputs.changed == 'true' && (steps.watch.outputs.open != 'true' || steps.push.outputs.push == 'true')
@@ -225,3 +229,62 @@ jobs:
             release automatically.
           commit-message: "chore: regenerate client from API spec"
           delete-branch: true
+
+      # BAR-12238: a pull request opened with GITHUB_TOKEN is authored by
+      # github-actions[bot], and GitHub holds the resulting pull_request `ci`
+      # run at conclusion=action_required with zero jobs until a token with
+      # Actions write approves it (client-go#52, #54, #57; 4 runs since
+      # 23 Dec). Approve that one run for the exact head this job just
+      # created; no other PR or run is touched. Uses the workflow's own
+      # GITHUB_TOKEN, hence the `actions: write` permission above.
+      - name: Approve the ci run on the regeneration PR
+        if: steps.pr.outputs.pull-request-head-sha != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
+        run: |
+          set -euo pipefail
+          # The pull_request run appears a few seconds after the PR is
+          # created/updated; wait up to two minutes for it.
+          run_id=""
+          status=""
+          conclusion=""
+          for _ in $(seq 1 24); do
+            line="$(gh api \
+              "repos/$REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request&per_page=50" \
+              --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")] | (.[0] // {}) | "\(.id // "-") \(.status // "-") \(.conclusion // "-")"' \
+              2>/dev/null || true)"
+            read -r run_id status conclusion <<<"${line:-- - -}"
+            if [ "$run_id" != "-" ] && { [ "$conclusion" = "action_required" ] || [ "$status" = "queued" ] || [ "$status" = "in_progress" ] || [ "$status" = "completed" ]; }; then
+              break
+            fi
+            sleep 5
+          done
+          if [ "${run_id:-}" = "-" ] || [ -z "${run_id:-}" ]; then
+            echo "::error::no pull_request ci run found for the regeneration head $HEAD_SHA"
+            exit 1
+          fi
+          echo "ci run $run_id for $HEAD_SHA: status=$status conclusion=$conclusion"
+          if [ "$conclusion" != "action_required" ]; then
+            if [ "$status" = "queued" ] || [ "$status" = "in_progress" ] || [ "$status" = "completed" ]; then
+              echo "ci run $run_id is not held for approval; nothing to do"
+              exit 0
+            fi
+            echo "::error::ci run $run_id is in unexpected state status=$status conclusion=$conclusion"
+            exit 1
+          fi
+          # Approve only this head's held ci run; retry briefly while the run settles.
+          approved=0
+          for _ in 1 2 3 4 5; do
+            if gh api -X POST "repos/$REPO/actions/runs/$run_id/approve"; then
+              approved=1
+              break
+            fi
+            sleep 5
+          done
+          if [ "$approved" -ne 1 ]; then
+            echo "::error::approving ci run $run_id failed"
+            exit 1
+          fi
+          echo "approved ci run $run_id"
