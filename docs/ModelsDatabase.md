@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **AllowedAddresses** | Pointer to **[]string** | AllowedAddresses (FR-L-3, BAR-8372, Rocky&#39;s 2 Dec ruling): the customer&#39;s CIDR list — NULL means \&quot;no list\&quot;: a public row is reachable from the whole internet (BAR-8268, unchanged) and a private row is unreachable anyway. A non-nil list narrows a public row to exactly these networks; ValidateConfiguration refuses any list on a private row (the door is exposure, never the list). Stored entries are canonical: bare IPv4 -&gt; /32, host bits refused, 0.0.0.0/0 refused, at most DatabaseAllowedAddressesMax entries. | [optional] 
 **BackupBucketName** | Pointer to **string** |  | [optional] 
 **BackupEnabled** | Pointer to **bool** | Backups | [optional] 
+**BackupRetention** | Pointer to **string** | BackupRetention is the per-database retention preset word (BAR-17452): \&quot;\&quot; (never set — the 14d default rides) or one of DatabaseBackupRetentionPresets. The engine&#39;s install record carries the landed preset (the durability policy&#39;s RetentionPreset); the row is the intent the durability compile maps from, exactly like the schedule and destination above. | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
 **BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES an application bound to this database reads its connection facts through. Platform defaults per engine at create; customer-editable before the app deploys. The password coordinate resolves to the row&#39;s named secret at bind time — the contract carries no value. | [optional] 
 **CacheType** | Pointer to [**ModelsCacheType**](ModelsCacheType.md) | CacheType carries the cache offer&#39;s variant (BAR-2024 story pass, FR-D-13 ruling 6 + Cluster at launch): redis rows are redis_standalone (the BAR-5321 single-instance bundle) or redis_cluster (the 6-node sharded bundle the catalog publishes as \&quot;redis-cluster\&quot;). The column&#39;s STORED default is the empty string: a redis-flavored column default would stamp postgres and mariadb rows on insert too (review r1 — GORM omits a zero-valued field that carries a default tag, so the column default landed under every engine and the API answered \&quot;redis_standalone\&quot; for a postgres row). The migration backfills the pre-existing redis rows to redis_standalone, so every redis row keeps its meaning; non-redis rows store \&quot;\&quot; and OMIT the field on the wire (BAR-10549: the field is omitempty — cache_type is a redis-only value and client-go&#39;s generated CacheType enum refuses \&quot;\&quot; on decode, so an empty variant must never ride a relational row; a non-redis create carrying a cache_type is still refused, the config gate). \&quot;\&quot; on a redis row reads as standalone at every consumer: BeforeCreate normalizes it, the bundle router only switches on redis_cluster, and the day-2 stop/start arm patches the cluster&#39;s StatefulSet instead of a Deployment (dbops). | [optional] 
@@ -136,6 +137,31 @@ SetBackupEnabled sets BackupEnabled field to given value.
 `func (o *ModelsDatabase) HasBackupEnabled() bool`
 
 HasBackupEnabled returns a boolean if a field has been set.
+
+### GetBackupRetention
+
+`func (o *ModelsDatabase) GetBackupRetention() string`
+
+GetBackupRetention returns the BackupRetention field if non-nil, zero value otherwise.
+
+### GetBackupRetentionOk
+
+`func (o *ModelsDatabase) GetBackupRetentionOk() (*string, bool)`
+
+GetBackupRetentionOk returns a tuple with the BackupRetention field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBackupRetention
+
+`func (o *ModelsDatabase) SetBackupRetention(v string)`
+
+SetBackupRetention sets BackupRetention field to given value.
+
+### HasBackupRetention
+
+`func (o *ModelsDatabase) HasBackupRetention() bool`
+
+HasBackupRetention returns a boolean if a field has been set.
 
 ### GetBackupSchedule
 

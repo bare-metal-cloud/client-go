@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **AllowedAddresses** | Pointer to **[]string** | AllowedAddresses is the customer&#39;s allow-list (FR-L-3, BAR-8372): absent or null means \&quot;no list\&quot; — a public row is reachable from the whole internet (BAR-8268). An explicit empty list is the third answer and is refused typed (\&quot;add at least one address, or choose The internet\&quot;), never read as the whole internet. Entries are canonicalized by the model law in ValidateConfiguration (the same door every other database rule answers through): bare IPv4 stored as /32, host bits refused with the entry named, 0.0.0.0/0 refused, at most 50. | [optional] 
 **BackupBucketName** | Pointer to **string** |  | [optional] 
 **BackupEnabled** | Pointer to **bool** |  | [optional] 
+**BackupRetention** | Pointer to **string** | BackupRetention is the per-database retention preset (BAR-17452): \&quot;14d\&quot; (the default) or \&quot;90d\&quot;; empty means never set — the default rides. Validated here (400 naming the presets) before anything. | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
 **BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | BAR-8269 (FR-L-4): the customer-edited app-binding env-var contract. Nil &#x3D; the platform&#39;s per-engine defaults (toModel applies them); a non-nil value is the customer&#39;s COMPLETE contract for the engine&#39;s class, validated against it before any row is written. | [optional] 
 **CacheType** | Pointer to **string** | CacheType is the cache offer&#39;s variant (BAR-2024, FR-D-13 ruling 6 plus Cluster at launch) — one of the schema&#39;s cache_types values; empty/omitted on a redis create means redis_standalone. Refused on non-redis engines. The enums line keeps client-go and the CLI on both values (review r1). | [optional] 
@@ -119,6 +120,31 @@ SetBackupEnabled sets BackupEnabled field to given value.
 `func (o *HandlersValidateDatabaseConfigRequest) HasBackupEnabled() bool`
 
 HasBackupEnabled returns a boolean if a field has been set.
+
+### GetBackupRetention
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetBackupRetention() string`
+
+GetBackupRetention returns the BackupRetention field if non-nil, zero value otherwise.
+
+### GetBackupRetentionOk
+
+`func (o *HandlersValidateDatabaseConfigRequest) GetBackupRetentionOk() (*string, bool)`
+
+GetBackupRetentionOk returns a tuple with the BackupRetention field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBackupRetention
+
+`func (o *HandlersValidateDatabaseConfigRequest) SetBackupRetention(v string)`
+
+SetBackupRetention sets BackupRetention field to given value.
+
+### HasBackupRetention
+
+`func (o *HandlersValidateDatabaseConfigRequest) HasBackupRetention() bool`
+
+HasBackupRetention returns a boolean if a field has been set.
 
 ### GetBackupSchedule
 

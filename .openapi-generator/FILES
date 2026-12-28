@@ -367,7 +367,9 @@ docs/HandlersDatabaseDashboardResponse.md
 docs/HandlersDatabaseDumpJobView.md
 docs/HandlersDatabaseExposureCheckResponse.md
 docs/HandlersDatabaseExtensionsResponse.md
+docs/HandlersDatabaseForecastInfo.md
 docs/HandlersDatabaseQueryRequest.md
+docs/HandlersDatabaseRetentionInfo.md
 docs/HandlersDatabaseStatusResponse.md
 docs/HandlersDelegatedActionRequest.md
 docs/HandlersDelegationMandateRequest.md
@@ -1120,7 +1122,9 @@ model_handlers_database_dashboard_response.go
 model_handlers_database_dump_job_view.go
 model_handlers_database_exposure_check_response.go
 model_handlers_database_extensions_response.go
+model_handlers_database_forecast_info.go
 model_handlers_database_query_request.go
+model_handlers_database_retention_info.go
 model_handlers_database_status_response.go
 model_handlers_delegated_action_request.go
 model_handlers_delegation_mandate_request.go

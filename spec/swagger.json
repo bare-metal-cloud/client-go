@@ -36898,7 +36898,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Lists every backup archive for a database deployed through the deploykit engine: when it was\ntaken, its kind (scheduled, pre-upgrade, post-upgrade, on-demand), the version it belongs to,\nits size, and whether it can still be restored. A database with no backups answers an empty\nlist, not an error. Refuses legacy databases (409).",
+        "description": "Lists every backup archive for a database deployed through the deploykit engine: when it was\ntaken, its kind (scheduled, pre-upgrade, post-upgrade, on-demand), the version it belongs to,\nits size, and whether it can still be restored \u2014 plus this database's retention block (the\npreset word, its days, whether it is the default or the customer's pick) and a consumption\nforecast (backups per day from the schedule, what the window keeps, and the storage that uses,\nfrom the listed backups' sizes; basis \"none\" until a backup carries a size). A database with\nno backups answers an empty list, not an error. Refuses legacy databases (409).",
         "tags": [
           "databases"
         ],
@@ -37542,7 +37542,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Turns backups on for a database that was created without\nthem and re-arms its durability policy: the storage\nconnection, bucket and schedule ride the create route's\nown validator \u2014 a connection outside the project, a\nmissing bucket or an unknown schedule refuse with the\ncreate route's texts. Omitted fields keep their current\nvalues, so a repeat is idempotent. The row's backups then\nrun on the schedule and the upgrade safety copy works\nlike any backups-on database. Maintainer+.",
+        "description": "Turns backups on for a database that was created without\nthem and re-arms its durability policy: the storage\nconnection, bucket and schedule ride the create route's\nown validator \u2014 a connection outside the project, a\nmissing bucket or an unknown schedule refuse with the\ncreate route's texts. `backup_retention` sets how long\nthis database's backups are kept: \"14d\" (the default) or\n\"90d\"; a call carrying ONLY backup_retention changes only\nthat word and never turns backups on; a shortening\n(90d \u2192 14d) answers the warning that older backups are\ndeleted permanently at the next sweep. Omitted fields keep\ntheir current values, so a repeat is idempotent. The row's backups then\nrun on the schedule and the upgrade safety copy works\nlike any backups-on database. Maintainer+.",
         "consumes": [
           "application/json"
         ],
@@ -37552,7 +37552,7 @@
         "tags": [
           "databases"
         ],
-        "summary": "Set a database's backup destination (turn backups on)",
+        "summary": "Set a database's backup destination or retention",
         "parameters": [
           {
             "type": "integer",
@@ -37574,7 +37574,7 @@
             "required": true
           },
           {
-            "description": "Connection id (required); optional bucket and schedule (omitted: keep)",
+            "description": "Backup destination (s3_connection_id required to turn backups on, optional bucket and schedule) and/or backup_retention (14d | 90d); a call carrying only backup_retention changes only that word",
             "name": "body",
             "in": "body",
             "required": true,
@@ -51848,6 +51848,10 @@
         "backup_bucket_name": {
           "type": "string"
         },
+        "backup_retention": {
+          "description": "BackupRetention is the per-database retention preset (BAR-17452):\n\"14d\" (the default) or \"90d\". A call carrying ONLY this word changes\nonly that \u2014 it does not turn backups on.",
+          "type": "string"
+        },
         "backup_schedule": {
           "type": "string"
         },
@@ -52600,6 +52604,10 @@
         },
         "backup_enabled": {
           "type": "boolean"
+        },
+        "backup_retention": {
+          "description": "BackupRetention is the per-database retention preset (BAR-17452):\n\"14d\" (the default) or \"90d\"; empty means never set \u2014 the default\nrides. Validated here (400 naming the presets) before anything.",
+          "type": "string"
         },
         "backup_schedule": {
           "type": "string"
@@ -53759,6 +53767,22 @@
           "items": {
             "$ref": "#/definitions/handlers.databaseBackupView"
           }
+        },
+        "forecast": {
+          "description": "Forecast is the consumption estimate the retention implies\n(BAR-17452). Basis \"none\" (no listed backup carries a size yet)\nanswers per_day and zeroes for the two estimates \u2014 the console\nsays \"after the first backup\".",
+          "allOf": [
+            {
+              "$ref": "#/definitions/handlers.databaseForecastInfo"
+            }
+          ]
+        },
+        "retention": {
+          "description": "Retention is this database's retention block (BAR-17452): the\npreset word, its window in days, and whether the word is the\nplatform default or the customer's own pick.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/handlers.databaseRetentionInfo"
+            }
+          ]
         }
       }
     },
@@ -53860,6 +53884,57 @@
         }
       }
     },
+    "handlers.databaseForecastInfo": {
+      "type": "object",
+      "properties": {
+        "basis": {
+          "description": "Basis is \"measured\" when at least one listed backup carries a size,\nelse \"none\" \u2014 the estimates are then 0 and the console says \"after\nthe first backup\".",
+          "type": "string",
+          "enum": [
+            "measured",
+            "none"
+          ]
+        },
+        "bytes_estimate": {
+          "description": "BytesEstimate is kept_estimate \u00d7 the mean size_bytes of the listed\nbackups, rounded (0 when basis is none).",
+          "type": "integer",
+          "format": "int64"
+        },
+        "kept_estimate": {
+          "description": "KeptEstimate is per_day \u00d7 days, rounded (0 when basis is none).",
+          "type": "integer"
+        },
+        "per_day": {
+          "description": "PerDay is backups per day from the schedule (hourly 24, daily 1,\nweekly 1/7; the daily fallback matches the schedule compile's own\ndefault).",
+          "type": "number"
+        }
+      }
+    },
+    "handlers.databaseRetentionInfo": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "description": "Days is the preset's window (14 or 90; a word outside the platform's\ntwo carries 0 \u2014 the estimates then stay 0).",
+          "type": "integer"
+        },
+        "preset": {
+          "description": "Preset is the retention word the durability compile lands.",
+          "type": "string",
+          "enum": [
+            "14d",
+            "90d"
+          ]
+        },
+        "source": {
+          "description": "Source is \"default\" until the customer picks, then \"set\".",
+          "type": "string",
+          "enum": [
+            "default",
+            "set"
+          ]
+        }
+      }
+    },
     "handlers.databaseStatusResponse": {
       "type": "object",
       "properties": {
@@ -53880,6 +53955,10 @@
         "backup_enabled": {
           "description": "Backups",
           "type": "boolean"
+        },
+        "backup_retention": {
+          "description": "BackupRetention is the per-database retention preset word (BAR-17452):\n\"\" (never set \u2014 the 14d default rides) or one of\nDatabaseBackupRetentionPresets. The engine's install record carries\nthe landed preset (the durability policy's RetentionPreset); the row\nis the intent the durability compile maps from, exactly like the\nschedule and destination above.",
+          "type": "string"
         },
         "backup_schedule": {
           "type": "string"
@@ -57011,6 +57090,10 @@
         "backup_enabled": {
           "description": "Backups",
           "type": "boolean"
+        },
+        "backup_retention": {
+          "description": "BackupRetention is the per-database retention preset word (BAR-17452):\n\"\" (never set \u2014 the 14d default rides) or one of\nDatabaseBackupRetentionPresets. The engine's install record carries\nthe landed preset (the durability policy's RetentionPreset); the row\nis the intent the durability compile maps from, exactly like the\nschedule and destination above.",
+          "type": "string"
         },
         "backup_schedule": {
           "type": "string"

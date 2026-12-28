@@ -27,6 +27,8 @@ type HandlersDatabaseStatusResponse struct {
 	BackupDestination *string `json:"backup_destination,omitempty"`
 	// Backups
 	BackupEnabled *bool `json:"backup_enabled,omitempty"`
+	// BackupRetention is the per-database retention preset word (BAR-17452): \"\" (never set — the 14d default rides) or one of DatabaseBackupRetentionPresets. The engine's install record carries the landed preset (the durability policy's RetentionPreset); the row is the intent the durability compile maps from, exactly like the schedule and destination above.
+	BackupRetention *string `json:"backup_retention,omitempty"`
 	BackupSchedule *string `json:"backup_schedule,omitempty"`
 	// App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES an application bound to this database reads its connection facts through. Platform defaults per engine at create; customer-editable before the app deploys. The password coordinate resolves to the row's named secret at bind time — the contract carries no value.
 	BindingEnv []ModelsDatabaseBindingVar `json:"binding_env,omitempty"`
@@ -222,6 +224,38 @@ func (o *HandlersDatabaseStatusResponse) HasBackupEnabled() bool {
 // SetBackupEnabled gets a reference to the given bool and assigns it to the BackupEnabled field.
 func (o *HandlersDatabaseStatusResponse) SetBackupEnabled(v bool) {
 	o.BackupEnabled = &v
+}
+
+// GetBackupRetention returns the BackupRetention field value if set, zero value otherwise.
+func (o *HandlersDatabaseStatusResponse) GetBackupRetention() string {
+	if o == nil || IsNil(o.BackupRetention) {
+		var ret string
+		return ret
+	}
+	return *o.BackupRetention
+}
+
+// GetBackupRetentionOk returns a tuple with the BackupRetention field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseStatusResponse) GetBackupRetentionOk() (*string, bool) {
+	if o == nil || IsNil(o.BackupRetention) {
+		return nil, false
+	}
+	return o.BackupRetention, true
+}
+
+// HasBackupRetention returns a boolean if a field has been set.
+func (o *HandlersDatabaseStatusResponse) HasBackupRetention() bool {
+	if o != nil && !IsNil(o.BackupRetention) {
+		return true
+	}
+
+	return false
+}
+
+// SetBackupRetention gets a reference to the given string and assigns it to the BackupRetention field.
+func (o *HandlersDatabaseStatusResponse) SetBackupRetention(v string) {
+	o.BackupRetention = &v
 }
 
 // GetBackupSchedule returns the BackupSchedule field value if set, zero value otherwise.
@@ -1429,6 +1463,9 @@ func (o HandlersDatabaseStatusResponse) ToMap() (map[string]interface{}, error) 
 	}
 	if !IsNil(o.BackupEnabled) {
 		toSerialize["backup_enabled"] = o.BackupEnabled
+	}
+	if !IsNil(o.BackupRetention) {
+		toSerialize["backup_retention"] = o.BackupRetention
 	}
 	if !IsNil(o.BackupSchedule) {
 		toSerialize["backup_schedule"] = o.BackupSchedule

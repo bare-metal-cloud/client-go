@@ -1,7 +1,7 @@
 {
   "source_repo": "bare-metal-cloud/backend",
-  "source_ref": "bar-16901-cluster-install-swagger",
-  "source_sha": "eda5f616af86f67d44a8165807049735211b3f5d",
+  "source_ref": "pre-dev-release",
+  "source_sha": "c8e0838f72b6331c06684a2e996acf1b142d749e",
   "spec_path": "web/backend/docs/swagger.json",
-  "raw_spec_sha256": "16e22ae73d3156b940f0e0f032ee898957381ebee2e483ae6e98499593bbd56c"
+  "raw_spec_sha256": "d9a6d10c8d926ce5abd09be93a0c520c6d01997ec7fa1dec99f34147a98ff6bd"
 }

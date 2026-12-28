@@ -30730,8 +30730,11 @@ paths:
       description: |-
         Lists every backup archive for a database deployed through the deploykit engine: when it was
         taken, its kind (scheduled, pre-upgrade, post-upgrade, on-demand), the version it belongs to,
-        its size, and whether it can still be restored. A database with no backups answers an empty
-        list, not an error. Refuses legacy databases (409).
+        its size, and whether it can still be restored — plus this database's retention block (the
+        preset word, its days, whether it is the default or the customer's pick) and a consumption
+        forecast (backups per day from the schedule, what the window keeps, and the storage that uses,
+        from the listed backups' sizes; basis "none" until a backup carries a size). A database with
+        no backups answers an empty list, not an error. Refuses legacy databases (409).
       operationId: GetServicesDatabasesIdBackups
       parameters:
       - description: Database ID
@@ -31313,8 +31316,13 @@ paths:
         connection, bucket and schedule ride the create route's
         own validator — a connection outside the project, a
         missing bucket or an unknown schedule refuse with the
-        create route's texts. Omitted fields keep their current
-        values, so a repeat is idempotent. The row's backups then
+        create route's texts. `backup_retention` sets how long
+        this database's backups are kept: "14d" (the default) or
+        "90d"; a call carrying ONLY backup_retention changes only
+        that word and never turns backups on; a shortening
+        (90d → 14d) answers the warning that older backups are
+        deleted permanently at the next sweep. Omitted fields keep
+        their current values, so a repeat is idempotent. The row's backups then
         run on the schedule and the upgrade safety copy works
         like any backups-on database. Maintainer+.
       operationId: PutServicesDatabasesIdDurability
@@ -31342,8 +31350,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/handlers.SetDatabaseDurabilityRequest'
-        description: "Connection id (required); optional bucket and schedule (omitted:\
-          \ keep)"
+        description: "Backup destination (s3_connection_id required to turn backups\
+          \ on, optional bucket and schedule) and/or backup_retention (14d | 90d);\
+          \ a call carrying only backup_retention changes only that word"
         required: true
       responses:
         "200":
@@ -31399,7 +31408,7 @@ paths:
       security:
       - CookieAuth: []
       - BearerAuth: []
-      summary: Set a database's backup destination (turn backups on)
+      summary: Set a database's backup destination or retention
       tags:
       - databases
       x-codegen-request-body-name: body
@@ -45762,6 +45771,12 @@ components:
       properties:
         backup_bucket_name:
           type: string
+        backup_retention:
+          description: |-
+            BackupRetention is the per-database retention preset (BAR-17452):
+            "14d" (the default) or "90d". A call carrying ONLY this word changes
+            only that — it does not turn backups on.
+          type: string
         backup_schedule:
           type: string
         s3_connection_id:
@@ -46580,6 +46595,12 @@ components:
           type: string
         backup_enabled:
           type: boolean
+        backup_retention:
+          description: |-
+            BackupRetention is the per-database retention preset (BAR-17452):
+            "14d" (the default) or "90d"; empty means never set — the default
+            rides. Validated here (400 naming the presets) before anything.
+          type: string
         backup_schedule:
           type: string
         binding_env:
@@ -48082,6 +48103,8 @@ components:
       type: object
     handlers.databaseBackupsListResponse:
       example:
+        forecast: "{}"
+        retention: "{}"
         backups:
         - size_bytes: 0
           destination_ref: destination_ref
@@ -48109,6 +48132,23 @@ components:
           items:
             $ref: '#/components/schemas/handlers.databaseBackupView'
           type: array
+        forecast:
+          allOf:
+          - $ref: '#/components/schemas/handlers.databaseForecastInfo'
+          description: |-
+            Forecast is the consumption estimate the retention implies
+            (BAR-17452). Basis "none" (no listed backup carries a size yet)
+            answers per_day and zeroes for the two estimates — the console
+            says "after the first backup".
+          type: object
+        retention:
+          allOf:
+          - $ref: '#/components/schemas/handlers.databaseRetentionInfo'
+          description: |-
+            Retention is this database's retention block (BAR-17452): the
+            preset word, its window in days, and whether the word is the
+            platform default or the customer's own pick.
+          type: object
       type: object
     handlers.databaseDashboardResponse:
       example:
@@ -48246,6 +48286,54 @@ components:
         reason:
           type: string
       type: object
+    handlers.databaseForecastInfo:
+      properties:
+        basis:
+          description: |-
+            Basis is "measured" when at least one listed backup carries a size,
+            else "none" — the estimates are then 0 and the console says "after
+            the first backup".
+          enum:
+          - measured
+          - none
+          type: string
+        bytes_estimate:
+          description: |-
+            BytesEstimate is kept_estimate × the mean size_bytes of the listed
+            backups, rounded (0 when basis is none).
+          format: int64
+          type: integer
+        kept_estimate:
+          description: "KeptEstimate is per_day × days, rounded (0 when basis is none)."
+          type: integer
+        per_day:
+          description: |-
+            PerDay is backups per day from the schedule (hourly 24, daily 1,
+            weekly 1/7; the daily fallback matches the schedule compile's own
+            default).
+          type: number
+      type: object
+    handlers.databaseRetentionInfo:
+      properties:
+        days:
+          description: |-
+            Days is the preset's window (14 or 90; a word outside the platform's
+            two carries 0 — the estimates then stay 0).
+          type: integer
+        preset:
+          description: Preset is the retention word the durability compile lands.
+          enum:
+          - 14d
+          - 90d
+          type: string
+        source:
+          description: "Source is \"default\" until the customer picks, then \"set\"\
+            ."
+          enum:
+          - default
+          - set
+          type: string
+      type: object
     handlers.databaseStatusResponse:
       example:
         status_message: status_message
@@ -48274,6 +48362,7 @@ components:
         - allowed_addresses
         exposure_probe_reason: exposure_probe_reason
         exposure_probe_checked_at: exposure_probe_checked_at
+        backup_retention: backup_retention
         storage_class: storage_class
         backup_destination: backup_destination
         exposure_probe_status: exposure_probe_status
@@ -48325,6 +48414,15 @@ components:
         backup_enabled:
           description: Backups
           type: boolean
+        backup_retention:
+          description: |-
+            BackupRetention is the per-database retention preset word (BAR-17452):
+            "" (never set — the 14d default rides) or one of
+            DatabaseBackupRetentionPresets. The engine's install record carries
+            the landed preset (the durability policy's RetentionPreset); the row
+            is the intent the durability compile maps from, exactly like the
+            schedule and destination above.
+          type: string
         backup_schedule:
           type: string
         binding_env:
@@ -52052,6 +52150,7 @@ components:
         - allowed_addresses
         exposure_probe_reason: exposure_probe_reason
         exposure_probe_checked_at: exposure_probe_checked_at
+        backup_retention: backup_retention
         storage_class: storage_class
         exposure_probe_status: exposure_probe_status
         exposure_port: 1
@@ -52090,6 +52189,15 @@ components:
         backup_enabled:
           description: Backups
           type: boolean
+        backup_retention:
+          description: |-
+            BackupRetention is the per-database retention preset word (BAR-17452):
+            "" (never set — the 14d default rides) or one of
+            DatabaseBackupRetentionPresets. The engine's install record carries
+            the landed preset (the durability policy's RetentionPreset); the row
+            is the intent the durability compile maps from, exactly like the
+            schedule and destination above.
+          type: string
         backup_schedule:
           type: string
         binding_env:
