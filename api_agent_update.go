@@ -63,7 +63,12 @@ gate refusing the handoff for missing authority (code
 update_approval_required with the attempt_id — the machine's
 stored update approval pins nothing the target build names;
 approve the pending update request on the machine's page and
-POST again); 409 for a terminal-
+POST again), or the agent's gate refusing every gated
+dispatch because the machine's agent cannot accept guard
+approvals yet (code update_agent_not_enrolled with the
+attempt_id — the agent holds no guard key, so NO approval
+can fix it and none is offered; contact support); 409 for a
+terminal-
 status (revoked/terminated/uninstalled) or key-rotation-
 pending agent, an in-flight lifecycle op, or a machine with
 no dispatch route; 503 when the signed rail is unavailable
@@ -308,7 +313,12 @@ gate refusing the handoff for missing authority (code
 update_approval_required with the attempt_id — the machine's
 stored update approval pins nothing the target build names;
 approve the pending update request on the machine's page and
-POST again); 409 for a terminal-
+POST again), or the agent's gate refusing every gated
+dispatch because the machine's agent cannot accept guard
+approvals yet (code update_agent_not_enrolled with the
+attempt_id — the agent holds no guard key, so NO approval
+can fix it and none is offered; contact support); 409 for a
+terminal-
 status (revoked/terminated/uninstalled) or key-rotation-
 pending agent, an in-flight lifecycle op, or a machine with
 no dispatch route; 503 when the signed rail is unavailable
@@ -590,6 +600,17 @@ func (a *AgentUpdateAPIService) PostClustersIdAgentUpdateExecute(r ApiPostCluste
 		newErr := &GenericOpenAPIError{
 			body:  localVarBody,
 			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
 			var v map[string]interface{}

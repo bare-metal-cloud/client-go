@@ -20,6 +20,8 @@ var _ MappedNullable = &HandlersGuardMintListResponse{}
 
 // HandlersGuardMintListResponse struct for HandlersGuardMintListResponse
 type HandlersGuardMintListResponse struct {
+	InfraOps []HandlersGuardMintListOpView `json:"infra_ops,omitempty"`
+	RollbackOps []HandlersGuardMintListOpView `json:"rollback_ops,omitempty"`
 	SetupOps []HandlersGuardMintListOpView `json:"setup_ops,omitempty"`
 }
 
@@ -38,6 +40,70 @@ func NewHandlersGuardMintListResponse() *HandlersGuardMintListResponse {
 func NewHandlersGuardMintListResponseWithDefaults() *HandlersGuardMintListResponse {
 	this := HandlersGuardMintListResponse{}
 	return &this
+}
+
+// GetInfraOps returns the InfraOps field value if set, zero value otherwise.
+func (o *HandlersGuardMintListResponse) GetInfraOps() []HandlersGuardMintListOpView {
+	if o == nil || IsNil(o.InfraOps) {
+		var ret []HandlersGuardMintListOpView
+		return ret
+	}
+	return o.InfraOps
+}
+
+// GetInfraOpsOk returns a tuple with the InfraOps field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGuardMintListResponse) GetInfraOpsOk() ([]HandlersGuardMintListOpView, bool) {
+	if o == nil || IsNil(o.InfraOps) {
+		return nil, false
+	}
+	return o.InfraOps, true
+}
+
+// HasInfraOps returns a boolean if a field has been set.
+func (o *HandlersGuardMintListResponse) HasInfraOps() bool {
+	if o != nil && !IsNil(o.InfraOps) {
+		return true
+	}
+
+	return false
+}
+
+// SetInfraOps gets a reference to the given []HandlersGuardMintListOpView and assigns it to the InfraOps field.
+func (o *HandlersGuardMintListResponse) SetInfraOps(v []HandlersGuardMintListOpView) {
+	o.InfraOps = v
+}
+
+// GetRollbackOps returns the RollbackOps field value if set, zero value otherwise.
+func (o *HandlersGuardMintListResponse) GetRollbackOps() []HandlersGuardMintListOpView {
+	if o == nil || IsNil(o.RollbackOps) {
+		var ret []HandlersGuardMintListOpView
+		return ret
+	}
+	return o.RollbackOps
+}
+
+// GetRollbackOpsOk returns a tuple with the RollbackOps field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersGuardMintListResponse) GetRollbackOpsOk() ([]HandlersGuardMintListOpView, bool) {
+	if o == nil || IsNil(o.RollbackOps) {
+		return nil, false
+	}
+	return o.RollbackOps, true
+}
+
+// HasRollbackOps returns a boolean if a field has been set.
+func (o *HandlersGuardMintListResponse) HasRollbackOps() bool {
+	if o != nil && !IsNil(o.RollbackOps) {
+		return true
+	}
+
+	return false
+}
+
+// SetRollbackOps gets a reference to the given []HandlersGuardMintListOpView and assigns it to the RollbackOps field.
+func (o *HandlersGuardMintListResponse) SetRollbackOps(v []HandlersGuardMintListOpView) {
+	o.RollbackOps = v
 }
 
 // GetSetupOps returns the SetupOps field value if set, zero value otherwise.
@@ -82,6 +148,12 @@ func (o HandlersGuardMintListResponse) MarshalJSON() ([]byte, error) {
 
 func (o HandlersGuardMintListResponse) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.InfraOps) {
+		toSerialize["infra_ops"] = o.InfraOps
+	}
+	if !IsNil(o.RollbackOps) {
+		toSerialize["rollback_ops"] = o.RollbackOps
+	}
 	if !IsNil(o.SetupOps) {
 		toSerialize["setup_ops"] = o.SetupOps
 	}

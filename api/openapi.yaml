@@ -2324,7 +2324,12 @@ paths:
         update_approval_required with the attempt_id — the machine's
         stored update approval pins nothing the target build names;
         approve the pending update request on the machine's page and
-        POST again); 409 for a terminal-
+        POST again), or the agent's gate refusing every gated
+        dispatch because the machine's agent cannot accept guard
+        approvals yet (code update_agent_not_enrolled with the
+        attempt_id — the agent holds no guard key, so NO approval
+        can fix it and none is offered; contact support); 409 for a
+        terminal-
         status (revoked/terminated/uninstalled) or key-rotation-
         pending agent, an in-flight lifecycle op, or a machine with
         no dispatch route; 503 when the signed rail is unavailable
@@ -2374,8 +2379,9 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "manual reinstall required, or update approval required (approve\
-            \ the pending update)"
+          description: "manual reinstall required, update approval required (approve\
+            \ the pending update), or the agent cannot accept guard approvals yet\
+            \ (contact support)"
         "503":
           content:
             application/json:
@@ -7336,6 +7342,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -7389,6 +7402,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -7531,6 +7551,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Accepted
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -10720,6 +10747,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -10766,6 +10800,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -10819,6 +10860,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -10871,6 +10919,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -10949,6 +11004,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -11017,6 +11079,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -11171,6 +11240,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -11225,6 +11301,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -11498,6 +11581,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -11557,6 +11647,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -12079,6 +12176,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -12280,8 +12384,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -12340,8 +12445,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -12393,8 +12499,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -12716,7 +12823,7 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -12787,10 +12894,9 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 type: object
-          description: Cluster of another org
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -12841,10 +12947,9 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties:
-                  type: string
+                additionalProperties: true
                 type: object
-          description: Cluster of another org
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -12935,6 +13040,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -13287,6 +13399,13 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -13347,6 +13466,13 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -13532,8 +13658,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -13576,8 +13703,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -13665,6 +13793,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -13723,6 +13858,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -13772,6 +13914,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -13836,6 +13985,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -13902,6 +14058,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -13950,6 +14113,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -14005,6 +14175,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -14065,6 +14242,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -14136,6 +14320,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -14196,6 +14387,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -16287,6 +16485,14 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -16317,6 +16523,14 @@ paths:
         "204":
           content: {}
           description: No Content
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -16353,6 +16567,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/models.MultipassHost'
           description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -16391,6 +16613,14 @@ paths:
                   type: string
                 type: object
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -16439,6 +16669,14 @@ paths:
                   type: string
                 type: object
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -28443,7 +28681,7 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Caller cannot access this secret's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -28631,6 +28869,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this secret's project (error_code: tenant_list_forbidden)"
       security:
       - CookieAuth: []
       summary: List active usages for a secret
@@ -28766,6 +29011,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this secret's project (error_code: tenant_list_forbidden)"
       security:
       - CookieAuth: []
       summary: List secret ciphertext versions
@@ -28821,6 +29073,13 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this secret's project (error_code: tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -33038,7 +33297,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -33632,6 +33892,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/models.JobMetadata'
           description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -34033,19 +34301,21 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: '#/components/schemas/DeleteVirtual_machinesId_403_response'
-          description: force=true requires admin or owner role
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
               schema:
-                $ref: '#/components/schemas/DeleteVirtual_machinesId_403_response'
+                $ref: '#/components/schemas/DeleteVirtual_machinesId_404_response'
           description: VM not found
         "409":
           content:
             '*/*':
               schema:
-                $ref: '#/components/schemas/DeleteVirtual_machinesId_403_response'
+                $ref: '#/components/schemas/DeleteVirtual_machinesId_404_response'
           description: "removal already in progress — pass ?force=true to hard-delete\
             \ immediately (plain DELETE on a deleting VM). With impact_fingerprint\
             \ armed: 409 consequence_changed instead, whose payload embeds the fresh\
@@ -34088,6 +34358,14 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -34146,6 +34424,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -34218,6 +34504,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -34284,6 +34578,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -34340,6 +34642,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.ErrorResponse'
           description: Bad Request
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -34770,8 +35080,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/middlewares.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -34845,6 +35157,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35004,6 +35324,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.ErrorResponse'
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "409":
           content:
             application/json:
@@ -35051,6 +35379,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.ErrorResponse'
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
       summary: Propose a destructive operation for human co-sign
       tags:
       - delegation
@@ -35091,6 +35427,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35141,8 +35485,10 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -35201,8 +35547,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35254,8 +35602,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35293,6 +35643,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.vmFabricJoinResponse'
           description: Accepted
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
@@ -35326,6 +35684,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.VMMetricsResponse'
           description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35378,6 +35744,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/handlers.MetricHistoryResponse'
           description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35414,8 +35788,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35458,8 +35834,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/handlers.ErrorResponse'
-          description: Forbidden
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35503,6 +35881,14 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35564,20 +35950,21 @@ paths:
           content:
             '*/*':
               schema:
-                $ref: '#/components/schemas/DeleteVirtual_machinesId_403_response'
+                $ref: '#/components/schemas/DeleteVirtual_machinesId_404_response'
           description: Invalid VM id or missing project_id
         "403":
           content:
             '*/*':
               schema:
-                $ref: '#/components/schemas/DeleteVirtual_machinesId_403_response'
-          description: "Requires org admin or owner, or the destination project is\
-            \ not visible to the actor"
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             '*/*':
               schema:
-                $ref: '#/components/schemas/DeleteVirtual_machinesId_403_response'
+                $ref: '#/components/schemas/DeleteVirtual_machinesId_404_response'
           description: VM or destination project not found
         "409":
           content:
@@ -35635,6 +36022,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35690,6 +36085,14 @@ paths:
                 additionalProperties: true
                 type: object
           description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -35790,7 +36193,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: Forbidden
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
       security:
       - CookieAuth: []
       summary: Record VM Console developer-mode toggle (audit only)
@@ -35831,6 +36235,14 @@ paths:
                   type: string
                 type: object
           description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "Caller cannot access this virtual machine's project (error_code:\
+            \ tenant_list_forbidden)"
         "404":
           content:
             application/json:
@@ -41751,7 +42163,33 @@ components:
           ttl_seconds: 0
           op_name: op_name
           lane: lane
+        rollback_ops:
+        - kind: kind
+          ttl_seconds: 0
+          op_name: op_name
+          lane: lane
+        - kind: kind
+          ttl_seconds: 0
+          op_name: op_name
+          lane: lane
+        infra_ops:
+        - kind: kind
+          ttl_seconds: 0
+          op_name: op_name
+          lane: lane
+        - kind: kind
+          ttl_seconds: 0
+          op_name: op_name
+          lane: lane
       properties:
+        infra_ops:
+          items:
+            $ref: '#/components/schemas/handlers.GuardMintListOpView'
+          type: array
+        rollback_ops:
+          items:
+            $ref: '#/components/schemas/handlers.GuardMintListOpView'
+          type: array
         setup_ops:
           items:
             $ref: '#/components/schemas/handlers.GuardMintListOpView'
@@ -57538,7 +57976,7 @@ components:
         vm_id:
           type: string
       type: object
-    DeleteVirtual_machinesId_403_response:
+    DeleteVirtual_machinesId_404_response:
       example:
         error: error
       properties:
