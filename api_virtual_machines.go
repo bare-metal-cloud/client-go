@@ -194,10 +194,10 @@ evidence, the server's step list, and a fingerprint the delete
 request may carry for execute-time re-verification).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param id VM ID
+	@param id VM ID (numeric id, or pending-<token> for a pending import)
 	@return ApiGetVirtualMachinesIdDeleteImpactRequest
 	*/
-	GetVirtualMachinesIdDeleteImpact(ctx context.Context, id int32) ApiGetVirtualMachinesIdDeleteImpactRequest
+	GetVirtualMachinesIdDeleteImpact(ctx context.Context, id string) ApiGetVirtualMachinesIdDeleteImpactRequest
 
 	// GetVirtualMachinesIdDeleteImpactExecute executes the request
 	//  @return ServicesImpactResponse
@@ -2026,7 +2026,7 @@ func (a *VirtualMachinesAPIService) GetVirtualMachinesIdContextsExecute(r ApiGet
 type ApiGetVirtualMachinesIdDeleteImpactRequest struct {
 	ctx context.Context
 	ApiService VirtualMachinesAPI
-	id int32
+	id string
 }
 
 func (r ApiGetVirtualMachinesIdDeleteImpactRequest) Execute() (*ServicesImpactResponse, *http.Response, error) {
@@ -2042,10 +2042,10 @@ evidence, the server's step list, and a fingerprint the delete
 request may carry for execute-time re-verification).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
- @param id VM ID
+ @param id VM ID (numeric id, or pending-<token> for a pending import)
  @return ApiGetVirtualMachinesIdDeleteImpactRequest
 */
-func (a *VirtualMachinesAPIService) GetVirtualMachinesIdDeleteImpact(ctx context.Context, id int32) ApiGetVirtualMachinesIdDeleteImpactRequest {
+func (a *VirtualMachinesAPIService) GetVirtualMachinesIdDeleteImpact(ctx context.Context, id string) ApiGetVirtualMachinesIdDeleteImpactRequest {
 	return ApiGetVirtualMachinesIdDeleteImpactRequest{
 		ApiService: a,
 		ctx: ctx,

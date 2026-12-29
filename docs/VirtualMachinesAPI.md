@@ -684,7 +684,7 @@ import (
 )
 
 func main() {
-	id := int32(56) // int32 | VM ID
+	id := "id_example" // string | VM ID (numeric id, or pending-<token> for a pending import)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
@@ -704,7 +704,7 @@ func main() {
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 **ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
-**id** | **int32** | VM ID | 
+**id** | **string** | VM ID (numeric id, or pending-&lt;token&gt; for a pending import) | 
 
 ### Other Parameters
 

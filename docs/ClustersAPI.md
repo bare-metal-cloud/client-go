@@ -401,7 +401,7 @@ Name | Type | Description  | Notes
 
 ## GetClusters
 
-> []ModelsCluster GetClusters(ctx).Execute()
+> []HandlersClusterListItem GetClusters(ctx).Execute()
 
 List all clusters
 
@@ -428,7 +428,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "Error when calling `ClustersAPI.GetClusters``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
 	}
-	// response from `GetClusters`: []ModelsCluster
+	// response from `GetClusters`: []HandlersClusterListItem
 	fmt.Fprintf(os.Stdout, "Response from `ClustersAPI.GetClusters`: %v\n", resp)
 }
 ```
@@ -444,7 +444,7 @@ Other parameters are passed through a pointer to a apiGetClustersRequest struct 
 
 ### Return type
 
-[**[]ModelsCluster**](ModelsCluster.md)
+[**[]HandlersClusterListItem**](HandlersClusterListItem.md)
 
 ### Authorization
 

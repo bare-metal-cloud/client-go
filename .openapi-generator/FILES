@@ -330,6 +330,10 @@ docs/HandlersClusterArrivalTunnelView.md
 docs/HandlersClusterArrivalView.md
 docs/HandlersClusterEdgeHostnameView.md
 docs/HandlersClusterInstallRetryBody.md
+docs/HandlersClusterListAgent.md
+docs/HandlersClusterListBackup.md
+docs/HandlersClusterListCondition.md
+docs/HandlersClusterListItem.md
 docs/HandlersClusterLoadBalancerView.md
 docs/HandlersClusterTunnelLeverView.md
 docs/HandlersClusterTunnelView.md
@@ -367,7 +371,9 @@ docs/HandlersDatabaseDashboardResponse.md
 docs/HandlersDatabaseDumpJobView.md
 docs/HandlersDatabaseExposureCheckResponse.md
 docs/HandlersDatabaseExtensionsResponse.md
+docs/HandlersDatabaseForecastInfo.md
 docs/HandlersDatabaseQueryRequest.md
+docs/HandlersDatabaseRetentionInfo.md
 docs/HandlersDatabaseStatusResponse.md
 docs/HandlersDelegatedActionRequest.md
 docs/HandlersDelegationMandateRequest.md
@@ -831,6 +837,7 @@ docs/ServicesDatabasePasswordSource.md
 docs/ServicesImpactAction.md
 docs/ServicesImpactResponse.md
 docs/ServicesImpactSubject.md
+docs/ServicesInFlightOperation.md
 docs/ServicesJobListItem.md
 docs/ServicesLatencyDashboardNode.md
 docs/ServicesLatencyDashboardPair.md
@@ -840,6 +847,7 @@ docs/ServicesPeerProbeMtuWarning.md
 docs/ServicesPeerProbePairFailure.md
 docs/ServicesPeerProbeResponse.md
 docs/ServicesPeerProbeVMResult.md
+docs/ServicesRecoveryAction.md
 docs/ServicesRoleDataCoverage.md
 docs/ServicesRoleNetworkMeasurement.md
 docs/ServicesRoleRecommendationResponse.md
@@ -1083,6 +1091,10 @@ model_handlers_cluster_arrival_tunnel_view.go
 model_handlers_cluster_arrival_view.go
 model_handlers_cluster_edge_hostname_view.go
 model_handlers_cluster_install_retry_body.go
+model_handlers_cluster_list_agent.go
+model_handlers_cluster_list_backup.go
+model_handlers_cluster_list_condition.go
+model_handlers_cluster_list_item.go
 model_handlers_cluster_load_balancer_view.go
 model_handlers_cluster_tunnel_lever_view.go
 model_handlers_cluster_tunnel_view.go
@@ -1120,7 +1132,9 @@ model_handlers_database_dashboard_response.go
 model_handlers_database_dump_job_view.go
 model_handlers_database_exposure_check_response.go
 model_handlers_database_extensions_response.go
+model_handlers_database_forecast_info.go
 model_handlers_database_query_request.go
+model_handlers_database_retention_info.go
 model_handlers_database_status_response.go
 model_handlers_delegated_action_request.go
 model_handlers_delegation_mandate_request.go
@@ -1545,6 +1559,7 @@ model_services_database_password_source.go
 model_services_impact_action.go
 model_services_impact_response.go
 model_services_impact_subject.go
+model_services_in_flight_operation.go
 model_services_job_list_item.go
 model_services_latency_dashboard_node.go
 model_services_latency_dashboard_pair.go
@@ -1554,6 +1569,7 @@ model_services_peer_probe_mtu_warning.go
 model_services_peer_probe_pair_failure.go
 model_services_peer_probe_response.go
 model_services_peer_probe_vm_result.go
+model_services_recovery_action.go
 model_services_role_data_coverage.go
 model_services_role_network_measurement.go
 model_services_role_recommendation_response.go

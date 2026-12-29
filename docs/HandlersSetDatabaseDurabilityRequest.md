@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **BackupBucketName** | Pointer to **string** |  | [optional] 
+**BackupRetention** | Pointer to **string** | BackupRetention is the per-database retention preset (BAR-17452): \&quot;14d\&quot; (the default) or \&quot;90d\&quot;. A call carrying ONLY this word changes only that — it does not turn backups on. | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
 **S3ConnectionId** | Pointer to **int32** |  | [optional] 
 
@@ -51,6 +52,31 @@ SetBackupBucketName sets BackupBucketName field to given value.
 `func (o *HandlersSetDatabaseDurabilityRequest) HasBackupBucketName() bool`
 
 HasBackupBucketName returns a boolean if a field has been set.
+
+### GetBackupRetention
+
+`func (o *HandlersSetDatabaseDurabilityRequest) GetBackupRetention() string`
+
+GetBackupRetention returns the BackupRetention field if non-nil, zero value otherwise.
+
+### GetBackupRetentionOk
+
+`func (o *HandlersSetDatabaseDurabilityRequest) GetBackupRetentionOk() (*string, bool)`
+
+GetBackupRetentionOk returns a tuple with the BackupRetention field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBackupRetention
+
+`func (o *HandlersSetDatabaseDurabilityRequest) SetBackupRetention(v string)`
+
+SetBackupRetention sets BackupRetention field to given value.
+
+### HasBackupRetention
+
+`func (o *HandlersSetDatabaseDurabilityRequest) HasBackupRetention() bool`
+
+HasBackupRetention returns a boolean if a field has been set.
 
 ### GetBackupSchedule
 

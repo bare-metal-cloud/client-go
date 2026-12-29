@@ -235,8 +235,11 @@ ones leave the list. Engine-neutral (FR-T-3); no grant syntax, no credentials.
 
 	Lists every backup archive for a database deployed through the deploykit engine: when it was
 taken, its kind (scheduled, pre-upgrade, post-upgrade, on-demand), the version it belongs to,
-its size, and whether it can still be restored. A database with no backups answers an empty
-list, not an error. Refuses legacy databases (409).
+its size, and whether it can still be restored — plus this database's retention block (the
+preset word, its days, whether it is the default or the customer's pick) and a consumption
+forecast (backups per day from the schedule, what the window keeps, and the storage that uses,
+from the listed backups' sizes; basis "none" until a backup carries a size). A database with
+no backups answers an empty list, not an error. Refuses legacy databases (409).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Database ID
@@ -977,15 +980,20 @@ is recorded.
 	PutServicesDatabasesIdAdminParametersNameExecute(r ApiPutServicesDatabasesIdAdminParametersNameRequest) (map[string]interface{}, *http.Response, error)
 
 	/*
-	PutServicesDatabasesIdDurability Set a database's backup destination (turn backups on)
+	PutServicesDatabasesIdDurability Set a database's backup destination or retention
 
 	Turns backups on for a database that was created without
 them and re-arms its durability policy: the storage
 connection, bucket and schedule ride the create route's
 own validator — a connection outside the project, a
 missing bucket or an unknown schedule refuse with the
-create route's texts. Omitted fields keep their current
-values, so a repeat is idempotent. The row's backups then
+create route's texts. `backup_retention` sets how long
+this database's backups are kept: "14d" (the default) or
+"90d"; a call carrying ONLY backup_retention changes only
+that word and never turns backups on; a shortening
+(90d → 14d) answers the warning that older backups are
+deleted permanently at the next sweep. Omitted fields keep
+their current values, so a repeat is idempotent. The row's backups then
 run on the schedule and the upgrade safety copy works
 like any backups-on database. Maintainer+.
 
@@ -3305,8 +3313,11 @@ GetServicesDatabasesIdBackups List a database's backups (deploykit engine)
 
 Lists every backup archive for a database deployed through the deploykit engine: when it was
 taken, its kind (scheduled, pre-upgrade, post-upgrade, on-demand), the version it belongs to,
-its size, and whether it can still be restored. A database with no backups answers an empty
-list, not an error. Refuses legacy databases (409).
+its size, and whether it can still be restored — plus this database's retention block (the
+preset word, its days, whether it is the default or the customer's pick) and a consumption
+forecast (backups per day from the schedule, what the window keeps, and the storage that uses,
+from the listed backups' sizes; basis "none" until a backup carries a size). A database with
+no backups answers an empty list, not an error. Refuses legacy databases (409).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Database ID
@@ -11226,7 +11237,7 @@ type ApiPutServicesDatabasesIdDurabilityRequest struct {
 	xProjectId *string
 }
 
-// Connection id (required); optional bucket and schedule (omitted: keep)
+// Backup destination (s3_connection_id required to turn backups on, optional bucket and schedule) and/or backup_retention (14d | 90d); a call carrying only backup_retention changes only that word
 func (r ApiPutServicesDatabasesIdDurabilityRequest) Body(body HandlersSetDatabaseDurabilityRequest) ApiPutServicesDatabasesIdDurabilityRequest {
 	r.body = &body
 	return r
@@ -11249,15 +11260,20 @@ func (r ApiPutServicesDatabasesIdDurabilityRequest) Execute() (map[string]interf
 }
 
 /*
-PutServicesDatabasesIdDurability Set a database's backup destination (turn backups on)
+PutServicesDatabasesIdDurability Set a database's backup destination or retention
 
 Turns backups on for a database that was created without
 them and re-arms its durability policy: the storage
 connection, bucket and schedule ride the create route's
 own validator — a connection outside the project, a
 missing bucket or an unknown schedule refuse with the
-create route's texts. Omitted fields keep their current
-values, so a repeat is idempotent. The row's backups then
+create route's texts. `backup_retention` sets how long
+this database's backups are kept: "14d" (the default) or
+"90d"; a call carrying ONLY backup_retention changes only
+that word and never turns backups on; a shortening
+(90d → 14d) answers the warning that older backups are
+deleted permanently at the next sweep. Omitted fields keep
+their current values, so a repeat is idempotent. The row's backups then
 run on the schedule and the upgrade safety copy works
 like any backups-on database. Maintainer+.
 
