@@ -601,6 +601,32 @@ class TestAllowances(unittest.TestCase):
         _, _, stale = check_regen.allow(run_check(new, self.DEF_SPEC), [entry])
         self.assertEqual(len(stale), 1, "an entry naming the wrong definition must not bless the drop")
 
+    def test_definition_allowance_blesses_exact_removal(self):
+        """A deliberate removal of a whole definition is recorded with
+        kind=definition and the definition's name."""
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        del new["definitions"]["services.DatabaseProbe"]
+        entry = {
+            "kind": "definition",
+            "name": "services.DatabaseProbe",
+            "reason": "deliberate API removal",
+            "card": "BAR-XXXX",
+            "backend_pr": "bare-metal-cloud/backend#0000",
+        }
+        refusals, notices, stale = check_regen.allow(run_check(new, self.DEF_SPEC), [entry])
+        self.assertEqual(refusals, [])
+        self.assertEqual(len(notices), 1)
+        self.assertIn("services.DatabaseProbe", notices[0])
+        self.assertEqual(stale, [])
+
+    def test_definition_allowance_for_wrong_name_goes_stale(self):
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        del new["definitions"]["services.DatabaseProbe"]
+        entry = {"kind": "definition", "name": "services.OtherProbe"}
+        refusals, _, stale = check_regen.allow(run_check(new, self.DEF_SPEC), [entry])
+        self.assertEqual(len(refusals), 1, "an entry naming the wrong definition must not bless the removal")
+        self.assertEqual(len(stale), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
