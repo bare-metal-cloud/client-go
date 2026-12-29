@@ -57,7 +57,7 @@ Method | HTTP request | Description
 [**PostServicesDatabasesIdStop**](DatabasesAPI.md#PostServicesDatabasesIdStop) | **Post** /services/databases/{id}/stop | Stop a database (hibernate the cluster, data kept)
 [**PostServicesDatabasesIdUpgrade**](DatabasesAPI.md#PostServicesDatabasesIdUpgrade) | **Post** /services/databases/{id}/upgrade | Upgrade a database (deploykit engine)
 [**PutServicesDatabasesIdAdminParametersName**](DatabasesAPI.md#PutServicesDatabasesIdAdminParametersName) | **Put** /services/databases/{id}/admin/parameters/{name} | Edit one engine parameter on a database service
-[**PutServicesDatabasesIdDurability**](DatabasesAPI.md#PutServicesDatabasesIdDurability) | **Put** /services/databases/{id}/durability | Set a database&#39;s backup destination (turn backups on)
+[**PutServicesDatabasesIdDurability**](DatabasesAPI.md#PutServicesDatabasesIdDurability) | **Put** /services/databases/{id}/durability | Set a database&#39;s backup destination or retention
 [**PutServicesDatabasesIdImportDumpUpload**](DatabasesAPI.md#PutServicesDatabasesIdImportDumpUpload) | **Put** /services/databases/{id}/import-dump/upload | Upload a dump file onto its import staging key
 
 
@@ -3803,7 +3803,7 @@ Name | Type | Description  | Notes
 
 > map[string]interface{} PutServicesDatabasesIdDurability(ctx, id).Body(body).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
 
-Set a database's backup destination (turn backups on)
+Set a database's backup destination or retention
 
 
 
@@ -3821,7 +3821,7 @@ import (
 
 func main() {
 	id := int32(56) // int32 | Database ID
-	body := *openapiclient.NewHandlersSetDatabaseDurabilityRequest() // HandlersSetDatabaseDurabilityRequest | Connection id (required); optional bucket and schedule (omitted: keep)
+	body := *openapiclient.NewHandlersSetDatabaseDurabilityRequest() // HandlersSetDatabaseDurabilityRequest | Backup destination (s3_connection_id required to turn backups on, optional bucket and schedule) and/or backup_retention (14d | 90d); a call carrying only backup_retention changes only that word
 	xOrgID := int32(56) // int32 | Organization selector (PAT callers; session callers resolve the org from the session) (optional)
 	xProjectId := "xProjectId_example" // string | Project selector: the database's project (a PAT caller without it: scoped lookup answers 404) (optional)
 
@@ -3853,7 +3853,7 @@ Other parameters are passed through a pointer to a apiPutServicesDatabasesIdDura
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
- **body** | [**HandlersSetDatabaseDurabilityRequest**](HandlersSetDatabaseDurabilityRequest.md) | Connection id (required); optional bucket and schedule (omitted: keep) | 
+ **body** | [**HandlersSetDatabaseDurabilityRequest**](HandlersSetDatabaseDurabilityRequest.md) | Backup destination (s3_connection_id required to turn backups on, optional bucket and schedule) and/or backup_retention (14d | 90d); a call carrying only backup_retention changes only that word | 
  **xOrgID** | **int32** | Organization selector (PAT callers; session callers resolve the org from the session) | 
  **xProjectId** | **string** | Project selector: the database&#39;s project (a PAT caller without it: scoped lookup answers 404) | 
 

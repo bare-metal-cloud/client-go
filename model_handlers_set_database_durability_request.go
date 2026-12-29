@@ -21,6 +21,8 @@ var _ MappedNullable = &HandlersSetDatabaseDurabilityRequest{}
 // HandlersSetDatabaseDurabilityRequest struct for HandlersSetDatabaseDurabilityRequest
 type HandlersSetDatabaseDurabilityRequest struct {
 	BackupBucketName *string `json:"backup_bucket_name,omitempty"`
+	// BackupRetention is the per-database retention preset (BAR-17452): \"14d\" (the default) or \"90d\". A call carrying ONLY this word changes only that — it does not turn backups on.
+	BackupRetention *string `json:"backup_retention,omitempty"`
 	BackupSchedule *string `json:"backup_schedule,omitempty"`
 	S3ConnectionId *int32 `json:"s3_connection_id,omitempty"`
 }
@@ -72,6 +74,38 @@ func (o *HandlersSetDatabaseDurabilityRequest) HasBackupBucketName() bool {
 // SetBackupBucketName gets a reference to the given string and assigns it to the BackupBucketName field.
 func (o *HandlersSetDatabaseDurabilityRequest) SetBackupBucketName(v string) {
 	o.BackupBucketName = &v
+}
+
+// GetBackupRetention returns the BackupRetention field value if set, zero value otherwise.
+func (o *HandlersSetDatabaseDurabilityRequest) GetBackupRetention() string {
+	if o == nil || IsNil(o.BackupRetention) {
+		var ret string
+		return ret
+	}
+	return *o.BackupRetention
+}
+
+// GetBackupRetentionOk returns a tuple with the BackupRetention field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersSetDatabaseDurabilityRequest) GetBackupRetentionOk() (*string, bool) {
+	if o == nil || IsNil(o.BackupRetention) {
+		return nil, false
+	}
+	return o.BackupRetention, true
+}
+
+// HasBackupRetention returns a boolean if a field has been set.
+func (o *HandlersSetDatabaseDurabilityRequest) HasBackupRetention() bool {
+	if o != nil && !IsNil(o.BackupRetention) {
+		return true
+	}
+
+	return false
+}
+
+// SetBackupRetention gets a reference to the given string and assigns it to the BackupRetention field.
+func (o *HandlersSetDatabaseDurabilityRequest) SetBackupRetention(v string) {
+	o.BackupRetention = &v
 }
 
 // GetBackupSchedule returns the BackupSchedule field value if set, zero value otherwise.
@@ -150,6 +184,9 @@ func (o HandlersSetDatabaseDurabilityRequest) ToMap() (map[string]interface{}, e
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.BackupBucketName) {
 		toSerialize["backup_bucket_name"] = o.BackupBucketName
+	}
+	if !IsNil(o.BackupRetention) {
+		toSerialize["backup_retention"] = o.BackupRetention
 	}
 	if !IsNil(o.BackupSchedule) {
 		toSerialize["backup_schedule"] = o.BackupSchedule

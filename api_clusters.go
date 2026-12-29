@@ -113,7 +113,10 @@ guesses a document back.
 	/*
 	GetClusters List all clusters
 
-	Get all clusters owned by the authenticated user
+	Get all clusters owned by the authenticated user. The list is
+a union of real cluster rows (is_pending=false) and synthetic
+pending regToken rows (is_pending=true, kubernetes imports not
+yet consumed). Ids are STRINGS on both shapes (BAR-12964).
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetClustersRequest
@@ -121,8 +124,8 @@ guesses a document back.
 	GetClusters(ctx context.Context) ApiGetClustersRequest
 
 	// GetClustersExecute executes the request
-	//  @return []ModelsCluster
-	GetClustersExecute(r ApiGetClustersRequest) ([]ModelsCluster, *http.Response, error)
+	//  @return []HandlersClusterListItem
+	GetClustersExecute(r ApiGetClustersRequest) ([]HandlersClusterListItem, *http.Response, error)
 
 	/*
 	GetClustersId Get cluster details
@@ -1578,14 +1581,17 @@ type ApiGetClustersRequest struct {
 	ApiService ClustersAPI
 }
 
-func (r ApiGetClustersRequest) Execute() ([]ModelsCluster, *http.Response, error) {
+func (r ApiGetClustersRequest) Execute() ([]HandlersClusterListItem, *http.Response, error) {
 	return r.ApiService.GetClustersExecute(r)
 }
 
 /*
 GetClusters List all clusters
 
-Get all clusters owned by the authenticated user
+Get all clusters owned by the authenticated user. The list is
+a union of real cluster rows (is_pending=false) and synthetic
+pending regToken rows (is_pending=true, kubernetes imports not
+yet consumed). Ids are STRINGS on both shapes (BAR-12964).
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @return ApiGetClustersRequest
@@ -1598,13 +1604,13 @@ func (a *ClustersAPIService) GetClusters(ctx context.Context) ApiGetClustersRequ
 }
 
 // Execute executes the request
-//  @return []ModelsCluster
-func (a *ClustersAPIService) GetClustersExecute(r ApiGetClustersRequest) ([]ModelsCluster, *http.Response, error) {
+//  @return []HandlersClusterListItem
+func (a *ClustersAPIService) GetClustersExecute(r ApiGetClustersRequest) ([]HandlersClusterListItem, *http.Response, error) {
 	var (
 		localVarHTTPMethod   = http.MethodGet
 		localVarPostBody     interface{}
 		formFiles            []formFile
-		localVarReturnValue  []ModelsCluster
+		localVarReturnValue  []HandlersClusterListItem
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ClustersAPIService.GetClusters")

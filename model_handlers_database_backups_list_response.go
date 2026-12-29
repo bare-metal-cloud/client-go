@@ -22,6 +22,10 @@ var _ MappedNullable = &HandlersDatabaseBackupsListResponse{}
 type HandlersDatabaseBackupsListResponse struct {
 	// Backups is the row list: an empty LIST when the database has no backups (the empty law), never null.
 	Backups []HandlersDatabaseBackupView `json:"backups,omitempty"`
+	// Forecast is the consumption estimate the retention implies (BAR-17452). Basis \"none\" (no listed backup carries a size yet) answers per_day and zeroes for the two estimates — the console says \"after the first backup\".
+	Forecast *HandlersDatabaseForecastInfo `json:"forecast,omitempty"`
+	// Retention is this database's retention block (BAR-17452): the preset word, its window in days, and whether the word is the platform default or the customer's own pick.
+	Retention *HandlersDatabaseRetentionInfo `json:"retention,omitempty"`
 }
 
 // NewHandlersDatabaseBackupsListResponse instantiates a new HandlersDatabaseBackupsListResponse object
@@ -73,6 +77,70 @@ func (o *HandlersDatabaseBackupsListResponse) SetBackups(v []HandlersDatabaseBac
 	o.Backups = v
 }
 
+// GetForecast returns the Forecast field value if set, zero value otherwise.
+func (o *HandlersDatabaseBackupsListResponse) GetForecast() HandlersDatabaseForecastInfo {
+	if o == nil || IsNil(o.Forecast) {
+		var ret HandlersDatabaseForecastInfo
+		return ret
+	}
+	return *o.Forecast
+}
+
+// GetForecastOk returns a tuple with the Forecast field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseBackupsListResponse) GetForecastOk() (*HandlersDatabaseForecastInfo, bool) {
+	if o == nil || IsNil(o.Forecast) {
+		return nil, false
+	}
+	return o.Forecast, true
+}
+
+// HasForecast returns a boolean if a field has been set.
+func (o *HandlersDatabaseBackupsListResponse) HasForecast() bool {
+	if o != nil && !IsNil(o.Forecast) {
+		return true
+	}
+
+	return false
+}
+
+// SetForecast gets a reference to the given HandlersDatabaseForecastInfo and assigns it to the Forecast field.
+func (o *HandlersDatabaseBackupsListResponse) SetForecast(v HandlersDatabaseForecastInfo) {
+	o.Forecast = &v
+}
+
+// GetRetention returns the Retention field value if set, zero value otherwise.
+func (o *HandlersDatabaseBackupsListResponse) GetRetention() HandlersDatabaseRetentionInfo {
+	if o == nil || IsNil(o.Retention) {
+		var ret HandlersDatabaseRetentionInfo
+		return ret
+	}
+	return *o.Retention
+}
+
+// GetRetentionOk returns a tuple with the Retention field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDatabaseBackupsListResponse) GetRetentionOk() (*HandlersDatabaseRetentionInfo, bool) {
+	if o == nil || IsNil(o.Retention) {
+		return nil, false
+	}
+	return o.Retention, true
+}
+
+// HasRetention returns a boolean if a field has been set.
+func (o *HandlersDatabaseBackupsListResponse) HasRetention() bool {
+	if o != nil && !IsNil(o.Retention) {
+		return true
+	}
+
+	return false
+}
+
+// SetRetention gets a reference to the given HandlersDatabaseRetentionInfo and assigns it to the Retention field.
+func (o *HandlersDatabaseBackupsListResponse) SetRetention(v HandlersDatabaseRetentionInfo) {
+	o.Retention = &v
+}
+
 func (o HandlersDatabaseBackupsListResponse) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -85,6 +153,12 @@ func (o HandlersDatabaseBackupsListResponse) ToMap() (map[string]interface{}, er
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Backups) {
 		toSerialize["backups"] = o.Backups
+	}
+	if !IsNil(o.Forecast) {
+		toSerialize["forecast"] = o.Forecast
+	}
+	if !IsNil(o.Retention) {
+		toSerialize["retention"] = o.Retention
 	}
 	return toSerialize, nil
 }

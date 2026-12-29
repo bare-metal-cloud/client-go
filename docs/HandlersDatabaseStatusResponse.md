@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **BackupBucketName** | Pointer to **string** |  | [optional] 
 **BackupDestination** | Pointer to **string** | BAR-12412 PR 2: the install record&#39;s durability destination, the same field and best-effort contract as the detail route&#39;s &#x60;backup_destination&#x60; (BAR-12284) — the console&#39;s upgrade follow and its pre-press warning discriminate on it (\&quot;\&quot; &#x3D; the install names no destination). Best effort like its detail sibling: a read that does not answer serves \&quot;\&quot;, and a legacy install (no record) reads \&quot;\&quot; too — its upgrade verb refuses separately (409) before any follow starts. | [optional] 
 **BackupEnabled** | Pointer to **bool** | Backups | [optional] 
+**BackupRetention** | Pointer to **string** | BackupRetention is the per-database retention preset word (BAR-17452): \&quot;\&quot; (never set — the 14d default rides) or one of DatabaseBackupRetentionPresets. The engine&#39;s install record carries the landed preset (the durability policy&#39;s RetentionPreset); the row is the intent the durability compile maps from, exactly like the schedule and destination above. | [optional] 
 **BackupSchedule** | Pointer to **string** |  | [optional] 
 **BindingEnv** | Pointer to [**[]ModelsDatabaseBindingVar**](ModelsDatabaseBindingVar.md) | App-binding env-var contract (FR-L-4, BAR-8269): the env-var NAMES an application bound to this database reads its connection facts through. Platform defaults per engine at create; customer-editable before the app deploys. The password coordinate resolves to the row&#39;s named secret at bind time — the contract carries no value. | [optional] 
 **CacheType** | Pointer to [**ModelsCacheType**](ModelsCacheType.md) | CacheType carries the cache offer&#39;s variant (BAR-2024 story pass, FR-D-13 ruling 6 + Cluster at launch): redis rows are redis_standalone (the BAR-5321 single-instance bundle) or redis_cluster (the 6-node sharded bundle the catalog publishes as \&quot;redis-cluster\&quot;). The column&#39;s STORED default is the empty string: a redis-flavored column default would stamp postgres and mariadb rows on insert too (review r1 — GORM omits a zero-valued field that carries a default tag, so the column default landed under every engine and the API answered \&quot;redis_standalone\&quot; for a postgres row). The migration backfills the pre-existing redis rows to redis_standalone, so every redis row keeps its meaning; non-redis rows store \&quot;\&quot; and OMIT the field on the wire (BAR-10549: the field is omitempty — cache_type is a redis-only value and client-go&#39;s generated CacheType enum refuses \&quot;\&quot; on decode, so an empty variant must never ride a relational row; a non-redis create carrying a cache_type is still refused, the config gate). \&quot;\&quot; on a redis row reads as standalone at every consumer: BeforeCreate normalizes it, the bundle router only switches on redis_cluster, and the day-2 stop/start arm patches the cluster&#39;s StatefulSet instead of a Deployment (dbops). | [optional] 
@@ -164,6 +165,31 @@ SetBackupEnabled sets BackupEnabled field to given value.
 `func (o *HandlersDatabaseStatusResponse) HasBackupEnabled() bool`
 
 HasBackupEnabled returns a boolean if a field has been set.
+
+### GetBackupRetention
+
+`func (o *HandlersDatabaseStatusResponse) GetBackupRetention() string`
+
+GetBackupRetention returns the BackupRetention field if non-nil, zero value otherwise.
+
+### GetBackupRetentionOk
+
+`func (o *HandlersDatabaseStatusResponse) GetBackupRetentionOk() (*string, bool)`
+
+GetBackupRetentionOk returns a tuple with the BackupRetention field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetBackupRetention
+
+`func (o *HandlersDatabaseStatusResponse) SetBackupRetention(v string)`
+
+SetBackupRetention sets BackupRetention field to given value.
+
+### HasBackupRetention
+
+`func (o *HandlersDatabaseStatusResponse) HasBackupRetention() bool`
+
+HasBackupRetention returns a boolean if a field has been set.
 
 ### GetBackupSchedule
 
