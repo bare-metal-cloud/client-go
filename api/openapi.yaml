@@ -35569,6 +35569,12 @@ paths:
         a database deploy needs (kind=infra, issued_via infra-mint) — the
         CLI or any PAT-only API caller deriving the org guard key from the
         vault per the guard-minting recipe (project-specs docs/04-surfaces).
+        The console terminal's open mints the same way, single-shot:
+        one kind=op OpenPTY token for machine_id = the VM's agent_id,
+        ONE intake POST per run (issued_via re-approval with the ask's
+        reapproval_id when the mint answers a pending ask, else
+        destructive-click), then the terminal websocket dials with
+        ?op_token_id= and the backend spends the token at session end.
         Closes a re-approval ask when the mint answers one.
       operationId: PostVirtual-machinesIdGuard-tokens
       parameters:
@@ -36257,6 +36263,89 @@ paths:
       summary: Get the agent install status of a VM
       tags:
       - virtual-machines
+  /vms/{id}/terminal/probe:
+    get:
+      description: |-
+        Runs the console terminal's gate chain (Owner+Admin,
+        org/project-scoped VM, BYOV access_mode, agent bound, agent
+        connected, pty capability) and answers {"ok":true,"code":"ok"}
+        when the caller may open the terminal websocket
+        GET /vms/{id}/terminal?op_token_id=<stored mint id> — the mint
+        behind op_token_id is the client's own (the console terminal's
+        single-shot OpenPTY recipe, project-specs docs/04-surfaces/
+        guard-minting.md, Console terminal section; this annotation is
+        documentation only — the websocket itself stays out of the
+        spec, an interactive stream is not a stateless JSON tool).
+        Denials carry the same {error, code} envelopes as the
+        websocket gate — code one of bad_request, forbidden,
+        not_found, platform_denied, no_agent, agent_offline,
+        transport_unavailable, transport_error (401 answers
+        {"error":"Unauthorized"} with no code field). A PAT caller
+        without an org/project scope (X-Org-ID header or
+        org_id/project_id query) answers 403 not_found "VM not found".
+      operationId: GetVmsIdTerminalProbe
+      parameters:
+      - description: Virtual Machine id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      - description: Organization selector (PAT callers; session callers resolve the
+          org from the session)
+        in: header
+        name: X-Org-ID
+        schema:
+          type: integer
+      - description: Organization selector — query twin of X-Org-ID (a PAT caller
+          without either answers 403 not_found)
+        in: query
+        name: org_id
+        schema:
+          type: integer
+      - description: Project selector — query twin of X-Project-Id; narrows the VM
+          lookup to one project
+        in: query
+        name: project_id
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: gates pass — dial the terminal websocket with ?op_token_id=<stored
+            mint id>
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: bad_request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: unauthorized (no code field)
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "forbidden, not_found, platform_denied, no_agent, agent_offline,\
+            \ transport_unavailable or transport_error"
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Pre-flight the BYOV VM console terminal websocket
+      tags:
+      - console
 components:
   schemas:
     addresschange.ExecuteResult:

@@ -24,6 +24,37 @@ import (
 type ConsoleAPI interface {
 
 	/*
+	GetVmsIdTerminalProbe Pre-flight the BYOV VM console terminal websocket
+
+	Runs the console terminal's gate chain (Owner+Admin,
+org/project-scoped VM, BYOV access_mode, agent bound, agent
+connected, pty capability) and answers {"ok":true,"code":"ok"}
+when the caller may open the terminal websocket
+GET /vms/{id}/terminal?op_token_id=<stored mint id> — the mint
+behind op_token_id is the client's own (the console terminal's
+single-shot OpenPTY recipe, project-specs docs/04-surfaces/
+guard-minting.md, Console terminal section; this annotation is
+documentation only — the websocket itself stays out of the
+spec, an interactive stream is not a stateless JSON tool).
+Denials carry the same {error, code} envelopes as the
+websocket gate — code one of bad_request, forbidden,
+not_found, platform_denied, no_agent, agent_offline,
+transport_unavailable, transport_error (401 answers
+{"error":"Unauthorized"} with no code field). A PAT caller
+without an org/project scope (X-Org-ID header or
+org_id/project_id query) answers 403 not_found "VM not found".
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Virtual Machine id
+	@return ApiGetVmsIdTerminalProbeRequest
+	*/
+	GetVmsIdTerminalProbe(ctx context.Context, id int32) ApiGetVmsIdTerminalProbeRequest
+
+	// GetVmsIdTerminalProbeExecute executes the request
+	//  @return map[string]interface{}
+	GetVmsIdTerminalProbeExecute(r ApiGetVmsIdTerminalProbeRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
 	PostVmsIdConsoleDevMode Record VM Console developer-mode toggle (audit only)
 
 	Platform staff only (BAR-6670): one vm.console.dev_mode audit row per enable; no customer role; no state change.
@@ -40,6 +71,215 @@ type ConsoleAPI interface {
 
 // ConsoleAPIService ConsoleAPI service
 type ConsoleAPIService service
+
+type ApiGetVmsIdTerminalProbeRequest struct {
+	ctx context.Context
+	ApiService ConsoleAPI
+	id int32
+	xOrgID *int32
+	orgId *int32
+	projectId *int32
+}
+
+// Organization selector (PAT callers; session callers resolve the org from the session)
+func (r ApiGetVmsIdTerminalProbeRequest) XOrgID(xOrgID int32) ApiGetVmsIdTerminalProbeRequest {
+	r.xOrgID = &xOrgID
+	return r
+}
+
+// Organization selector — query twin of X-Org-ID (a PAT caller without either answers 403 not_found)
+func (r ApiGetVmsIdTerminalProbeRequest) OrgId(orgId int32) ApiGetVmsIdTerminalProbeRequest {
+	r.orgId = &orgId
+	return r
+}
+
+// Project selector — query twin of X-Project-Id; narrows the VM lookup to one project
+func (r ApiGetVmsIdTerminalProbeRequest) ProjectId(projectId int32) ApiGetVmsIdTerminalProbeRequest {
+	r.projectId = &projectId
+	return r
+}
+
+func (r ApiGetVmsIdTerminalProbeRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.GetVmsIdTerminalProbeExecute(r)
+}
+
+/*
+GetVmsIdTerminalProbe Pre-flight the BYOV VM console terminal websocket
+
+Runs the console terminal's gate chain (Owner+Admin,
+org/project-scoped VM, BYOV access_mode, agent bound, agent
+connected, pty capability) and answers {"ok":true,"code":"ok"}
+when the caller may open the terminal websocket
+GET /vms/{id}/terminal?op_token_id=<stored mint id> — the mint
+behind op_token_id is the client's own (the console terminal's
+single-shot OpenPTY recipe, project-specs docs/04-surfaces/
+guard-minting.md, Console terminal section; this annotation is
+documentation only — the websocket itself stays out of the
+spec, an interactive stream is not a stateless JSON tool).
+Denials carry the same {error, code} envelopes as the
+websocket gate — code one of bad_request, forbidden,
+not_found, platform_denied, no_agent, agent_offline,
+transport_unavailable, transport_error (401 answers
+{"error":"Unauthorized"} with no code field). A PAT caller
+without an org/project scope (X-Org-ID header or
+org_id/project_id query) answers 403 not_found "VM not found".
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Virtual Machine id
+ @return ApiGetVmsIdTerminalProbeRequest
+*/
+func (a *ConsoleAPIService) GetVmsIdTerminalProbe(ctx context.Context, id int32) ApiGetVmsIdTerminalProbeRequest {
+	return ApiGetVmsIdTerminalProbeRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *ConsoleAPIService) GetVmsIdTerminalProbeExecute(r ApiGetVmsIdTerminalProbeRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "ConsoleAPIService.GetVmsIdTerminalProbe")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/vms/{id}/terminal/probe"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	if r.orgId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "org_id", r.orgId, "", "")
+	}
+	if r.projectId != nil {
+		parameterAddToHeaderOrQuery(localVarQueryParams, "project_id", r.projectId, "", "")
+	}
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.xOrgID != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Org-ID", r.xOrgID, "", "")
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
 
 type ApiPostVmsIdConsoleDevModeRequest struct {
 	ctx context.Context

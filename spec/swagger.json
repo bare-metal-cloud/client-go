@@ -42423,7 +42423,7 @@
     },
     "/virtual-machines/{id}/guard-tokens": {
       "post": {
-        "description": "Persists user-minted operation tokens for the VM's agent (the\ncustomer's own client signs; the backend relays). The signer is\nthe browser on the console, or \u2014 for the standing infra mandates\na database deploy needs (kind=infra, issued_via infra-mint) \u2014 the\nCLI or any PAT-only API caller deriving the org guard key from the\nvault per the guard-minting recipe (project-specs docs/04-surfaces).\nCloses a re-approval ask when the mint answers one.",
+        "description": "Persists user-minted operation tokens for the VM's agent (the\ncustomer's own client signs; the backend relays). The signer is\nthe browser on the console, or \u2014 for the standing infra mandates\na database deploy needs (kind=infra, issued_via infra-mint) \u2014 the\nCLI or any PAT-only API caller deriving the org guard key from the\nvault per the guard-minting recipe (project-specs docs/04-surfaces).\nThe console terminal's open mints the same way, single-shot:\none kind=op OpenPTY token for machine_id = the VM's agent_id,\nONE intake POST per run (issued_via re-approval with the ask's\nreapproval_id when the mint answers a pending ask, else\ndestructive-click), then the terminal websocket dials with\n?op_token_id= and the backend spends the token at session end.\nCloses a re-approval ask when the mint answers one.",
         "consumes": [
           "application/json"
         ],
@@ -43284,6 +43284,84 @@
           }
         },
         "operationId": "GetVmsIdInstall-status"
+      }
+    },
+    "/vms/{id}/terminal/probe": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Runs the console terminal's gate chain (Owner+Admin,\norg/project-scoped VM, BYOV access_mode, agent bound, agent\nconnected, pty capability) and answers {\"ok\":true,\"code\":\"ok\"}\nwhen the caller may open the terminal websocket\nGET /vms/{id}/terminal?op_token_id=<stored mint id> \u2014 the mint\nbehind op_token_id is the client's own (the console terminal's\nsingle-shot OpenPTY recipe, project-specs docs/04-surfaces/\nguard-minting.md, Console terminal section; this annotation is\ndocumentation only \u2014 the websocket itself stays out of the\nspec, an interactive stream is not a stateless JSON tool).\nDenials carry the same {error, code} envelopes as the\nwebsocket gate \u2014 code one of bad_request, forbidden,\nnot_found, platform_denied, no_agent, agent_offline,\ntransport_unavailable, transport_error (401 answers\n{\"error\":\"Unauthorized\"} with no code field). A PAT caller\nwithout an org/project scope (X-Org-ID header or\norg_id/project_id query) answers 403 not_found \"VM not found\".",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "console"
+        ],
+        "summary": "Pre-flight the BYOV VM console terminal websocket",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Virtual Machine id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "Organization selector (PAT callers; session callers resolve the org from the session)",
+            "name": "X-Org-ID",
+            "in": "header"
+          },
+          {
+            "type": "integer",
+            "description": "Organization selector \u2014 query twin of X-Org-ID (a PAT caller without either answers 403 not_found)",
+            "name": "org_id",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Project selector \u2014 query twin of X-Project-Id; narrows the VM lookup to one project",
+            "name": "project_id",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "gates pass \u2014 dial the terminal websocket with ?op_token_id=<stored mint id>",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "bad_request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "unauthorized (no code field)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "forbidden, not_found, platform_denied, no_agent, agent_offline, transport_unavailable or transport_error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetVmsIdTerminalProbe"
       }
     }
   },
