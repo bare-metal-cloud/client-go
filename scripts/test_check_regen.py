@@ -516,6 +516,117 @@ class TestAllowances(unittest.TestCase):
         self.assertEqual(e["card"], "BAR-12758")
         self.assertTrue(e.get("reason"))
 
+    # ---- BAR-11788: schema definitions and properties ----
+
+    DEF_SPEC = dict(BASE_SPEC, definitions={
+        "services.DatabaseConnectionInfo": {
+            "type": "object",
+            "properties": {
+                "host": {"type": "string"},
+                "port": {"type": "integer"},
+                "password": {"type": "string", "x-sensitive": True},
+                "password_source": {"type": "string", "enum": ["escrow", "user"]},
+            },
+        },
+        "services.DatabaseProbe": {
+            "type": "object",
+            "properties": {"status": {"type": "string"}},
+        },
+    })
+
+    def test_dropped_property_refused_bar_11786(self):
+        """The BAR-11786 drop: password_source vanished from
+        services.DatabaseConnectionInfo; the guard must refuse."""
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        del new["definitions"]["services.DatabaseConnectionInfo"]["properties"]["password_source"]
+        problems = run_check(new, self.DEF_SPEC)
+        self.assertTrue(
+            any("definition 'services.DatabaseConnectionInfo': property 'password_source' removed" in p for p in problems),
+            f"expected the drop to refuse; got {problems}",
+        )
+
+    def test_renamed_property_refuses_as_a_removal(self):
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        props = new["definitions"]["services.DatabaseConnectionInfo"]["properties"]
+        props["password_origin"] = props.pop("password_source")
+        problems = run_check(new, self.DEF_SPEC)
+        self.assertTrue(
+            any("property 'password_source' removed" in p for p in problems),
+            f"the old name must report as a removal; got {problems}",
+        )
+
+    def test_removed_definition_refused(self):
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        del new["definitions"]["services.DatabaseProbe"]
+        problems = run_check(new, self.DEF_SPEC)
+        self.assertTrue(
+            any("definition 'services.DatabaseProbe' removed" in p for p in problems),
+            f"expected the removal to refuse; got {problems}",
+        )
+
+    def test_added_property_and_definition_stay_allowed(self):
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        new["definitions"]["services.DatabaseConnectionInfo"]["properties"]["tls_note"] = {"type": "string"}
+        new["definitions"]["services.DatabaseExtra"] = {"type": "object", "properties": {"n": {"type": "integer"}}}
+        self.assertEqual(run_check(new, self.DEF_SPEC), [])
+
+    def test_widened_type_stays_allowed(self):
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        props = new["definitions"]["services.DatabaseConnectionInfo"]["properties"]
+        props["port"]["minimum"] = 1  # validation loosened, property kept
+        del props["password"]["x-sensitive"]
+        self.assertEqual(run_check(new, self.DEF_SPEC), [])
+
+    def test_property_allowance_blesses_exact_drop(self):
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        del new["definitions"]["services.DatabaseConnectionInfo"]["properties"]["password_source"]
+        entry = {
+            "kind": "property",
+            "definition": "services.DatabaseConnectionInfo",
+            "name": "password_source",
+            "reason": "deliberate API removal",
+            "card": "BAR-XXXX",
+            "backend_pr": "bare-metal-cloud/backend#0000",
+        }
+        refusals, notices, stale = check_regen.allow(run_check(new, self.DEF_SPEC), [entry])
+        self.assertEqual(refusals, [])
+        self.assertEqual(len(notices), 1)
+        self.assertIn("password_source", notices[0])
+        self.assertEqual(stale, [])
+
+    def test_property_allowance_for_wrong_definition_goes_stale(self):
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        del new["definitions"]["services.DatabaseConnectionInfo"]["properties"]["password_source"]
+        entry = {"kind": "property", "definition": "services.OtherInfo", "name": "password_source"}
+        _, _, stale = check_regen.allow(run_check(new, self.DEF_SPEC), [entry])
+        self.assertEqual(len(stale), 1, "an entry naming the wrong definition must not bless the drop")
+
+    def test_definition_allowance_blesses_exact_removal(self):
+        """A deliberate removal of a whole definition is recorded with
+        kind=definition and the definition's name."""
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        del new["definitions"]["services.DatabaseProbe"]
+        entry = {
+            "kind": "definition",
+            "name": "services.DatabaseProbe",
+            "reason": "deliberate API removal",
+            "card": "BAR-XXXX",
+            "backend_pr": "bare-metal-cloud/backend#0000",
+        }
+        refusals, notices, stale = check_regen.allow(run_check(new, self.DEF_SPEC), [entry])
+        self.assertEqual(refusals, [])
+        self.assertEqual(len(notices), 1)
+        self.assertIn("services.DatabaseProbe", notices[0])
+        self.assertEqual(stale, [])
+
+    def test_definition_allowance_for_wrong_name_goes_stale(self):
+        new = json.loads(json.dumps(self.DEF_SPEC))
+        del new["definitions"]["services.DatabaseProbe"]
+        entry = {"kind": "definition", "name": "services.OtherProbe"}
+        refusals, _, stale = check_regen.allow(run_check(new, self.DEF_SPEC), [entry])
+        self.assertEqual(len(refusals), 1, "an entry naming the wrong definition must not bless the removal")
+        self.assertEqual(len(stale), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

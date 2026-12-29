@@ -14,6 +14,13 @@ and exits non-zero when the new one removes anything:
 - an operation (route + method),
 - a parameter (name + in) of a surviving operation,
 - a response (status code) of a surviving operation,
+- a schema definition (a `definitions` entry disappears), or a property of
+  a surviving definition — the BAR-11786 family: a backend swagger rewrite
+  dropped `password_source` from `services.DatabaseConnectionInfo` and this
+  guard passed (the handtest caught it). A renamed property or definition
+  fails the same way (the old name reports as a removal; the new name is an
+  addition, which stays allowed). An ADDED property or definition, or a
+  widened type, stays allowed — the guard reports removals only,
 - or weakens an operation's required auth: the set of scheme names the
   operation requires (Bearer / Cookie / EncryptionKey, union over the
   security requirement alternatives) shrinks. An operation without its own
@@ -184,6 +191,39 @@ def regressions(new_spec, old_spec):
                 f"{label}: auth weakened, required {sorted(need_old)} now {sorted(need_new)}"
             )
 
+    problems.extend(schema_regressions(new_spec, old_spec))
+
+    return problems
+
+
+def schema_definitions(spec):
+    """The spec's named schema definitions (`definitions`; OpenAPI 3
+    `components.schemas` for future-proofing, same as `schemes`)."""
+    defs = spec.get("definitions")
+    if defs is None:  # OpenAPI 3 layout, for future-proofing
+        defs = (spec.get("components") or {}).get("schemas") or {}
+    return defs
+
+
+def schema_regressions(new_spec, old_spec):
+    """Definitions (or their properties) the new spec lost (BAR-11788).
+
+    Only removals report: an added property or definition is additive, and
+    a widened type is never compared. A RENAME reports as the old name's
+    removal — the honest shape, since a rename is a removal plus an
+    addition and the removal is the backward move.
+    """
+    problems = []
+    old_defs = schema_definitions(old_spec)
+    new_defs = schema_definitions(new_spec)
+    for name in sorted(set(old_defs) - set(new_defs)):
+        problems.append(f"definition '{name}' removed")
+    for name in sorted(set(old_defs) & set(new_defs)):
+        old_def, new_def = old_defs[name], new_defs[name]
+        old_props = old_def.get("properties") or {} if isinstance(old_def, dict) else {}
+        new_props = new_def.get("properties") or {} if isinstance(new_def, dict) else {}
+        for prop in sorted(set(old_props) - set(new_props)):
+            problems.append(f"definition '{name}': property '{prop}' removed")
     return problems
 
 
@@ -226,9 +266,13 @@ def problem_allowed(problem, entry):
         return problem.startswith(prefix) and problem.endswith(") removed")
     if kind == "scheme":
         return problem == f"security scheme '{entry.get('name')}' removed"
-    # "property" (the shape BAR-11788 will file) and anything unknown: the
-    # guard does not report schema properties yet, so such an entry only
-    # ever goes stale.
+    if kind == "property":
+        return problem == (
+            f"definition '{entry.get('definition')}': property '{entry.get('name')}' removed"
+        )
+    if kind == "definition":
+        return problem == f"definition '{entry.get('name')}' removed"
+    # Anything unknown: such an entry only ever goes stale.
     return False
 
 
@@ -236,7 +280,7 @@ def describe_entry(entry):
     """Compact one-line rendering of an entry, for stale-entry notices."""
     bits = [
         str(entry.get(k) or "")
-        for k in ("kind", "method", "route", "code", "name", "where")
+        for k in ("kind", "method", "route", "code", "definition", "name", "where")
     ]
     return " ".join(b for b in bits if b)
 
