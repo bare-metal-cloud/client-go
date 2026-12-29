@@ -43296,7 +43296,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Runs the console terminal's gate chain (Owner+Admin,\norg/project-scoped VM, BYOV access_mode, agent bound, agent\nconnected, pty capability) and answers {\"ok\":true,\"code\":\"ok\"}\nwhen the caller may open the terminal websocket\nGET /vms/{id}/terminal?op_token_id=<stored mint id> \u2014 the mint\nbehind op_token_id is the client's own (the console terminal's\nsingle-shot OpenPTY recipe, project-specs docs/04-surfaces/\nguard-minting.md, Console terminal section; this annotation is\ndocumentation only \u2014 the websocket itself stays out of the\nspec, an interactive stream is not a stateless JSON tool).\nDenials carry the same {error, code} envelopes as the\nwebsocket gate \u2014 code one of bad_request, forbidden,\nnot_found, platform_denied, no_agent, agent_offline,\ntransport_unavailable, transport_error (401 answers\n{\"error\":\"Unauthorized\"} with no code field). A PAT caller\nwithout an org/project scope (X-Org-ID header or\norg_id/project_id query) answers 403 not_found \"VM not found\".",
+        "description": "Runs the console terminal's gate chain (Owner+Admin,\norg/project-scoped VM, BYOV access_mode, agent bound, agent\nconnected, pty capability) and answers {\"ok\":true,\"code\":\"ok\"}\nwhen the caller may open the terminal websocket\nGET /vms/{id}/terminal?op_token_id=<stored mint id> \u2014 the mint\nbehind op_token_id is the client's own (the console terminal's\nsingle-shot OpenPTY recipe, project-specs docs/04-surfaces/\nguard-minting.md, Console terminal section; this annotation is\ndocumentation only \u2014 the websocket itself stays out of the\nspec, an interactive stream is not a stateless JSON tool).\nDenials carry the same {error, code} envelopes as the\nwebsocket gate \u2014 code one of bad_request, forbidden,\nnot_found, platform_denied, no_agent, agent_offline,\nno_pty_capability, transport_unavailable, transport_error\n(401 answers {\"error\":\"Unauthorized\"} with no code field). A\nPAT caller without an org/project scope (X-Org-ID header or\norg_id/project_id query) answers 403 not_found \"VM not found\".",
         "produces": [
           "application/json"
         ],
@@ -43354,7 +43354,7 @@
             }
           },
           "403": {
-            "description": "forbidden, not_found, platform_denied, no_agent, agent_offline, transport_unavailable or transport_error",
+            "description": "forbidden, not_found, platform_denied, no_agent, agent_offline, no_pty_capability, transport_unavailable or transport_error",
             "schema": {
               "type": "object",
               "additionalProperties": true

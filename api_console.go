@@ -39,9 +39,9 @@ spec, an interactive stream is not a stateless JSON tool).
 Denials carry the same {error, code} envelopes as the
 websocket gate — code one of bad_request, forbidden,
 not_found, platform_denied, no_agent, agent_offline,
-transport_unavailable, transport_error (401 answers
-{"error":"Unauthorized"} with no code field). A PAT caller
-without an org/project scope (X-Org-ID header or
+no_pty_capability, transport_unavailable, transport_error
+(401 answers {"error":"Unauthorized"} with no code field). A
+PAT caller without an org/project scope (X-Org-ID header or
 org_id/project_id query) answers 403 not_found "VM not found".
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -119,9 +119,9 @@ spec, an interactive stream is not a stateless JSON tool).
 Denials carry the same {error, code} envelopes as the
 websocket gate — code one of bad_request, forbidden,
 not_found, platform_denied, no_agent, agent_offline,
-transport_unavailable, transport_error (401 answers
-{"error":"Unauthorized"} with no code field). A PAT caller
-without an org/project scope (X-Org-ID header or
+no_pty_capability, transport_unavailable, transport_error
+(401 answers {"error":"Unauthorized"} with no code field). A
+PAT caller without an org/project scope (X-Org-ID header or
 org_id/project_id query) answers 403 not_found "VM not found".
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
