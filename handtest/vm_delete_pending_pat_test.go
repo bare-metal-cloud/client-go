@@ -16,6 +16,7 @@ package handtest
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -102,7 +103,15 @@ func TestDeleteVirtualMachineNoTokenSendsNoAuthorization(t *testing.T) {
 }
 
 //  3. A second delete answers 404 and comes back as *GenericOpenAPIError
-//     with the typed error body decoded.
+//     carrying the server's {"error": ...} words.
+//
+//     Regen contract (BAR-18775): the by-id tenant guard (BAR-9542) turned the
+//     spec's DELETE /virtual-machines/{id} 403 into an untyped
+//     additionalProperties object, so a regenerated client answers a 403 with
+//     an untyped map and stops minting DeleteVirtualMachinesId403Response;
+//     the 404 is renamed (DeleteVirtualMachinesId404Response). Assert the wire
+//     contract — GenericOpenAPIError + the body's words — not a generated
+//     type name, so the next regeneration cannot break the test again.
 func TestDeleteVirtualMachineSecondDelete404(t *testing.T) {
 	words := "machine not found"
 	srv, _ := vmDeleteStub(t, http.StatusNotFound, `{"error":"`+words+`"}`)
@@ -115,12 +124,17 @@ func TestDeleteVirtualMachineSecondDelete404(t *testing.T) {
 	if !ok {
 		t.Fatalf("error type %T, want *GenericOpenAPIError", err)
 	}
-	model, ok := apiErr.Model().(openapiclient.DeleteVirtualMachinesId403Response)
-	if !ok {
-		t.Fatalf("404 model type %T, want DeleteVirtualMachinesId403Response", apiErr.Model())
+	var body struct {
+		Error string `json:"error"`
 	}
-	if model.GetError() != words {
-		t.Errorf("404 Error = %q, want the server's words %q", model.GetError(), words)
+	if jerr := json.Unmarshal(apiErr.Body(), &body); jerr != nil {
+		t.Fatalf("404 body %q does not unmarshal: %v", apiErr.Body(), jerr)
+	}
+	if body.Error != words {
+		t.Errorf("404 body error = %q, want the server's words %q", body.Error, words)
+	}
+	if apiErr.Model() == nil {
+		t.Error("404 model is nil; the client decoded nothing")
 	}
 	if httpResp == nil || httpResp.StatusCode != http.StatusNotFound {
 		t.Errorf("status = %v, want 404", httpResp)
