@@ -1,4 +1,4 @@
-# DeleteVirtualMachinesId403Response
+# DeleteVirtualMachinesId404Response
 
 ## Properties
 
@@ -8,45 +8,45 @@ Name | Type | Description | Notes
 
 ## Methods
 
-### NewDeleteVirtualMachinesId403Response
+### NewDeleteVirtualMachinesId404Response
 
-`func NewDeleteVirtualMachinesId403Response() *DeleteVirtualMachinesId403Response`
+`func NewDeleteVirtualMachinesId404Response() *DeleteVirtualMachinesId404Response`
 
-NewDeleteVirtualMachinesId403Response instantiates a new DeleteVirtualMachinesId403Response object
+NewDeleteVirtualMachinesId404Response instantiates a new DeleteVirtualMachinesId404Response object
 This constructor will assign default values to properties that have it defined,
 and makes sure properties required by API are set, but the set of arguments
 will change when the set of required properties is changed
 
-### NewDeleteVirtualMachinesId403ResponseWithDefaults
+### NewDeleteVirtualMachinesId404ResponseWithDefaults
 
-`func NewDeleteVirtualMachinesId403ResponseWithDefaults() *DeleteVirtualMachinesId403Response`
+`func NewDeleteVirtualMachinesId404ResponseWithDefaults() *DeleteVirtualMachinesId404Response`
 
-NewDeleteVirtualMachinesId403ResponseWithDefaults instantiates a new DeleteVirtualMachinesId403Response object
+NewDeleteVirtualMachinesId404ResponseWithDefaults instantiates a new DeleteVirtualMachinesId404Response object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
 
 ### GetError
 
-`func (o *DeleteVirtualMachinesId403Response) GetError() string`
+`func (o *DeleteVirtualMachinesId404Response) GetError() string`
 
 GetError returns the Error field if non-nil, zero value otherwise.
 
 ### GetErrorOk
 
-`func (o *DeleteVirtualMachinesId403Response) GetErrorOk() (*string, bool)`
+`func (o *DeleteVirtualMachinesId404Response) GetErrorOk() (*string, bool)`
 
 GetErrorOk returns a tuple with the Error field if it's non-nil, zero value otherwise
 and a boolean to check if the value has been set.
 
 ### SetError
 
-`func (o *DeleteVirtualMachinesId403Response) SetError(v string)`
+`func (o *DeleteVirtualMachinesId404Response) SetError(v string)`
 
 SetError sets Error field to given value.
 
 ### HasError
 
-`func (o *DeleteVirtualMachinesId403Response) HasError() bool`
+`func (o *DeleteVirtualMachinesId404Response) HasError() bool`
 
 HasError returns a boolean if a field has been set.
 

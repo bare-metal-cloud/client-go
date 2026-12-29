@@ -188,7 +188,7 @@ docs/DatabasequeryQueryResponse.md
 docs/DatabasesAPI.md
 docs/DelegationAPI.md
 docs/DeleteVirtualMachinesId200Response.md
-docs/DeleteVirtualMachinesId403Response.md
+docs/DeleteVirtualMachinesId404Response.md
 docs/DeployAPI.md
 docs/DeploykitAppsAPI.md
 docs/DevicesAPI.md
@@ -962,7 +962,7 @@ model_contracts_runner_metrics.go
 model_databasequery_outcome.go
 model_databasequery_query_response.go
 model_delete_virtual_machines_id_200_response.go
-model_delete_virtual_machines_id_403_response.go
+model_delete_virtual_machines_id_404_response.go
 model_dnsregistry_availability_result.go
 model_dnsregistry_ownership_identity.go
 model_dnsregistry_register_result.go

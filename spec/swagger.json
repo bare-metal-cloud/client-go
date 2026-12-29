@@ -2817,7 +2817,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Drives the agent's machine to the requested agent version over\nthe signed tunnel (the survivor-pattern update handoff). The\ntarget version must exact-match a version on the signed\nartifact rail; when the body omits target_version the org's\npinned version is the target, and an org with no pin refuses\nwith 422 (no unpinned-latest fallback exists on the update\npath). Refusals: 404 when the agent is not in the CALLER'S\norg (the ownership law \u2014 the id alone is never enough); 422\nfor a v1/null-version agent (manual reinstall required \u2014 its\nbinary predates the signature gate), a malformed/off-rail\ntarget, a machine that RAN the handoff script and refused\nit (code manual_reinstall_required with the attempt_id \u2014 the\ninstall does not run as root with systemd; only a reinstall\nwith the systemd installer fixes it), or the agent's guard\ngate refusing the handoff for missing authority (code\nupdate_approval_required with the attempt_id \u2014 the machine's\nstored update approval pins nothing the target build names;\napprove the pending update request on the machine's page and\nPOST again); 409 for a terminal-\nstatus (revoked/terminated/uninstalled) or key-rotation-\npending agent, an in-flight lifecycle op, or a machine with\nno dispatch route; 503 when the signed rail is unavailable\n(fail closed). Success is 202: the handoff is accepted and\nthe final outcome (confirmed / failed / restored / no-confirm)\nlands in the org's audit trail as the machine reports it.",
+        "description": "Drives the agent's machine to the requested agent version over\nthe signed tunnel (the survivor-pattern update handoff). The\ntarget version must exact-match a version on the signed\nartifact rail; when the body omits target_version the org's\npinned version is the target, and an org with no pin refuses\nwith 422 (no unpinned-latest fallback exists on the update\npath). Refusals: 404 when the agent is not in the CALLER'S\norg (the ownership law \u2014 the id alone is never enough); 422\nfor a v1/null-version agent (manual reinstall required \u2014 its\nbinary predates the signature gate), a malformed/off-rail\ntarget, a machine that RAN the handoff script and refused\nit (code manual_reinstall_required with the attempt_id \u2014 the\ninstall does not run as root with systemd; only a reinstall\nwith the systemd installer fixes it), or the agent's guard\ngate refusing the handoff for missing authority (code\nupdate_approval_required with the attempt_id \u2014 the machine's\nstored update approval pins nothing the target build names;\napprove the pending update request on the machine's page and\nPOST again), or the agent's gate refusing every gated\ndispatch because the machine's agent cannot accept guard\napprovals yet (code update_agent_not_enrolled with the\nattempt_id \u2014 the agent holds no guard key, so NO approval\ncan fix it and none is offered; contact support); 409 for a\nterminal-\nstatus (revoked/terminated/uninstalled) or key-rotation-\npending agent, an in-flight lifecycle op, or a machine with\nno dispatch route; 503 when the signed rail is unavailable\n(fail closed). Success is 202: the handoff is accepted and\nthe final outcome (confirmed / failed / restored / no-confirm)\nlands in the org's audit trail as the machine reports it.",
         "consumes": [
           "application/json"
         ],
@@ -2868,7 +2868,7 @@
             }
           },
           "422": {
-            "description": "manual reinstall required, or update approval required (approve the pending update)",
+            "description": "manual reinstall required, update approval required (approve the pending update), or the agent cannot accept guard approvals yet (contact support)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -9049,6 +9049,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -9110,6 +9117,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -9285,6 +9299,13 @@
         "responses": {
           "202": {
             "description": "Accepted",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -12908,6 +12929,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -12962,6 +12990,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -13027,6 +13062,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -13082,6 +13124,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -13173,6 +13222,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -13248,6 +13304,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -13427,6 +13490,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -13486,6 +13556,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -13812,6 +13889,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -13870,6 +13954,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -14530,6 +14621,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -14783,9 +14881,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -14847,9 +14946,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -14907,9 +15007,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -15302,7 +15403,7 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -15381,12 +15482,10 @@
             }
           },
           "403": {
-            "description": "Cluster of another org",
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
+              "additionalProperties": true
             }
           },
           "404": {
@@ -15448,12 +15547,10 @@
             }
           },
           "403": {
-            "description": "Cluster of another org",
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
+              "additionalProperties": true
             }
           },
           "404": {
@@ -15554,6 +15651,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -16010,6 +16114,13 @@
               }
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -16082,6 +16193,13 @@
               "additionalProperties": {
                 "type": "string"
               }
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -16306,9 +16424,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -16358,9 +16477,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -16467,6 +16587,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -16530,6 +16657,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -16581,6 +16715,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -16649,6 +16790,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -16737,6 +16885,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -16792,6 +16947,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -16855,6 +17017,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -16938,6 +17107,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -17011,6 +17187,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -17072,6 +17255,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this cluster's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -19673,6 +19863,13 @@
               }
             }
           },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -19720,6 +19917,13 @@
               "$ref": "#/definitions/models.MultipassHost"
             }
           },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -19759,6 +19963,13 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           },
           "404": {
             "description": "Not Found",
@@ -19822,6 +20033,13 @@
               "additionalProperties": {
                 "type": "string"
               }
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -19890,6 +20108,13 @@
               "additionalProperties": {
                 "type": "string"
               }
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -34357,7 +34582,7 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this secret's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34490,6 +34715,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this secret's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -34645,6 +34877,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "403": {
+            "description": "Caller cannot access this secret's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "GetSecretsTypeIdVersions"
@@ -34705,6 +34944,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this secret's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -39408,7 +39654,7 @@
             "description": "No Content"
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -40198,6 +40444,13 @@
               "$ref": "#/definitions/models.JobMetadata"
             }
           },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -40680,6 +40933,13 @@
               }
             }
           },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -40755,14 +41015,10 @@
             }
           },
           "403": {
-            "description": "force=true requires admin or owner role",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
-              "properties": {
-                "error": {
-                  "type": "string"
-                }
-              }
+              "additionalProperties": true
             }
           },
           "404": {
@@ -40831,6 +41087,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -40911,6 +41174,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -40981,6 +41251,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -41035,6 +41312,13 @@
             "description": "Bad Request",
             "schema": {
               "$ref": "#/definitions/handlers.ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -41595,9 +41879,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/middlewares.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -41677,6 +41962,13 @@
           },
           "400": {
             "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -41867,6 +42159,13 @@
               "$ref": "#/definitions/handlers.ErrorResponse"
             }
           },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "409": {
             "description": "Conflict",
             "schema": {
@@ -41923,6 +42222,13 @@
             "schema": {
               "$ref": "#/definitions/handlers.ErrorResponse"
             }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostVirtual-machinesIdDelegation-proposals"
@@ -41968,6 +42274,13 @@
           },
           "401": {
             "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -42027,9 +42340,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -42091,9 +42405,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -42151,9 +42466,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -42193,6 +42509,13 @@
             "description": "Accepted",
             "schema": {
               "$ref": "#/definitions/handlers.vmFabricJoinResponse"
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -42238,6 +42561,13 @@
             "description": "OK",
             "schema": {
               "$ref": "#/definitions/handlers.VMMetricsResponse"
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -42310,6 +42640,13 @@
               "$ref": "#/definitions/handlers.MetricHistoryResponse"
             }
           },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -42347,9 +42684,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -42399,9 +42737,10 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
-              "$ref": "#/definitions/handlers.ErrorResponse"
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -42464,6 +42803,13 @@
               "additionalProperties": {
                 "type": "string"
               }
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -42551,14 +42897,10 @@
             }
           },
           "403": {
-            "description": "Requires org admin or owner, or the destination project is not visible to the actor",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
-              "properties": {
-                "error": {
-                  "type": "string"
-                }
-              }
+              "additionalProperties": true
             }
           },
           "404": {
@@ -42658,6 +43000,13 @@
               "additionalProperties": true
             }
           },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "404": {
             "description": "Not Found",
             "schema": {
@@ -42716,6 +43065,13 @@
           },
           "400": {
             "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -42848,7 +43204,7 @@
             }
           },
           "403": {
-            "description": "Forbidden",
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -42908,6 +43264,13 @@
               "additionalProperties": {
                 "type": "string"
               }
+            }
+          },
+          "403": {
+            "description": "Caller cannot access this virtual machine's project (error_code: tenant_list_forbidden)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
             }
           },
           "404": {
@@ -48267,6 +48630,18 @@
     "handlers.GuardMintListResponse": {
       "type": "object",
       "properties": {
+        "infra_ops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/handlers.GuardMintListOpView"
+          }
+        },
+        "rollback_ops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/handlers.GuardMintListOpView"
+          }
+        },
         "setup_ops": {
           "type": "array",
           "items": {

@@ -4,6 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**InfraOps** | Pointer to [**[]HandlersGuardMintListOpView**](HandlersGuardMintListOpView.md) |  | [optional] 
+**RollbackOps** | Pointer to [**[]HandlersGuardMintListOpView**](HandlersGuardMintListOpView.md) |  | [optional] 
 **SetupOps** | Pointer to [**[]HandlersGuardMintListOpView**](HandlersGuardMintListOpView.md) |  | [optional] 
 
 ## Methods
@@ -24,6 +26,56 @@ will change when the set of required properties is changed
 NewHandlersGuardMintListResponseWithDefaults instantiates a new HandlersGuardMintListResponse object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetInfraOps
+
+`func (o *HandlersGuardMintListResponse) GetInfraOps() []HandlersGuardMintListOpView`
+
+GetInfraOps returns the InfraOps field if non-nil, zero value otherwise.
+
+### GetInfraOpsOk
+
+`func (o *HandlersGuardMintListResponse) GetInfraOpsOk() (*[]HandlersGuardMintListOpView, bool)`
+
+GetInfraOpsOk returns a tuple with the InfraOps field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetInfraOps
+
+`func (o *HandlersGuardMintListResponse) SetInfraOps(v []HandlersGuardMintListOpView)`
+
+SetInfraOps sets InfraOps field to given value.
+
+### HasInfraOps
+
+`func (o *HandlersGuardMintListResponse) HasInfraOps() bool`
+
+HasInfraOps returns a boolean if a field has been set.
+
+### GetRollbackOps
+
+`func (o *HandlersGuardMintListResponse) GetRollbackOps() []HandlersGuardMintListOpView`
+
+GetRollbackOps returns the RollbackOps field if non-nil, zero value otherwise.
+
+### GetRollbackOpsOk
+
+`func (o *HandlersGuardMintListResponse) GetRollbackOpsOk() (*[]HandlersGuardMintListOpView, bool)`
+
+GetRollbackOpsOk returns a tuple with the RollbackOps field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetRollbackOps
+
+`func (o *HandlersGuardMintListResponse) SetRollbackOps(v []HandlersGuardMintListOpView)`
+
+SetRollbackOps sets RollbackOps field to given value.
+
+### HasRollbackOps
+
+`func (o *HandlersGuardMintListResponse) HasRollbackOps() bool`
+
+HasRollbackOps returns a boolean if a field has been set.
 
 ### GetSetupOps
 

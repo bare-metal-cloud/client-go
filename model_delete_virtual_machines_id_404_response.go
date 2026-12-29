@@ -15,33 +15,33 @@ import (
 	"encoding/json"
 )
 
-// checks if the DeleteVirtualMachinesId403Response type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &DeleteVirtualMachinesId403Response{}
+// checks if the DeleteVirtualMachinesId404Response type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &DeleteVirtualMachinesId404Response{}
 
-// DeleteVirtualMachinesId403Response struct for DeleteVirtualMachinesId403Response
-type DeleteVirtualMachinesId403Response struct {
+// DeleteVirtualMachinesId404Response struct for DeleteVirtualMachinesId404Response
+type DeleteVirtualMachinesId404Response struct {
 	Error *string `json:"error,omitempty"`
 }
 
-// NewDeleteVirtualMachinesId403Response instantiates a new DeleteVirtualMachinesId403Response object
+// NewDeleteVirtualMachinesId404Response instantiates a new DeleteVirtualMachinesId404Response object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewDeleteVirtualMachinesId403Response() *DeleteVirtualMachinesId403Response {
-	this := DeleteVirtualMachinesId403Response{}
+func NewDeleteVirtualMachinesId404Response() *DeleteVirtualMachinesId404Response {
+	this := DeleteVirtualMachinesId404Response{}
 	return &this
 }
 
-// NewDeleteVirtualMachinesId403ResponseWithDefaults instantiates a new DeleteVirtualMachinesId403Response object
+// NewDeleteVirtualMachinesId404ResponseWithDefaults instantiates a new DeleteVirtualMachinesId404Response object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewDeleteVirtualMachinesId403ResponseWithDefaults() *DeleteVirtualMachinesId403Response {
-	this := DeleteVirtualMachinesId403Response{}
+func NewDeleteVirtualMachinesId404ResponseWithDefaults() *DeleteVirtualMachinesId404Response {
+	this := DeleteVirtualMachinesId404Response{}
 	return &this
 }
 
 // GetError returns the Error field value if set, zero value otherwise.
-func (o *DeleteVirtualMachinesId403Response) GetError() string {
+func (o *DeleteVirtualMachinesId404Response) GetError() string {
 	if o == nil || IsNil(o.Error) {
 		var ret string
 		return ret
@@ -51,7 +51,7 @@ func (o *DeleteVirtualMachinesId403Response) GetError() string {
 
 // GetErrorOk returns a tuple with the Error field value if set, nil otherwise
 // and a boolean to check if the value has been set.
-func (o *DeleteVirtualMachinesId403Response) GetErrorOk() (*string, bool) {
+func (o *DeleteVirtualMachinesId404Response) GetErrorOk() (*string, bool) {
 	if o == nil || IsNil(o.Error) {
 		return nil, false
 	}
@@ -59,7 +59,7 @@ func (o *DeleteVirtualMachinesId403Response) GetErrorOk() (*string, bool) {
 }
 
 // HasError returns a boolean if a field has been set.
-func (o *DeleteVirtualMachinesId403Response) HasError() bool {
+func (o *DeleteVirtualMachinesId404Response) HasError() bool {
 	if o != nil && !IsNil(o.Error) {
 		return true
 	}
@@ -68,11 +68,11 @@ func (o *DeleteVirtualMachinesId403Response) HasError() bool {
 }
 
 // SetError gets a reference to the given string and assigns it to the Error field.
-func (o *DeleteVirtualMachinesId403Response) SetError(v string) {
+func (o *DeleteVirtualMachinesId404Response) SetError(v string) {
 	o.Error = &v
 }
 
-func (o DeleteVirtualMachinesId403Response) MarshalJSON() ([]byte, error) {
+func (o DeleteVirtualMachinesId404Response) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -80,7 +80,7 @@ func (o DeleteVirtualMachinesId403Response) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o DeleteVirtualMachinesId403Response) ToMap() (map[string]interface{}, error) {
+func (o DeleteVirtualMachinesId404Response) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Error) {
 		toSerialize["error"] = o.Error
@@ -88,38 +88,38 @@ func (o DeleteVirtualMachinesId403Response) ToMap() (map[string]interface{}, err
 	return toSerialize, nil
 }
 
-type NullableDeleteVirtualMachinesId403Response struct {
-	value *DeleteVirtualMachinesId403Response
+type NullableDeleteVirtualMachinesId404Response struct {
+	value *DeleteVirtualMachinesId404Response
 	isSet bool
 }
 
-func (v NullableDeleteVirtualMachinesId403Response) Get() *DeleteVirtualMachinesId403Response {
+func (v NullableDeleteVirtualMachinesId404Response) Get() *DeleteVirtualMachinesId404Response {
 	return v.value
 }
 
-func (v *NullableDeleteVirtualMachinesId403Response) Set(val *DeleteVirtualMachinesId403Response) {
+func (v *NullableDeleteVirtualMachinesId404Response) Set(val *DeleteVirtualMachinesId404Response) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableDeleteVirtualMachinesId403Response) IsSet() bool {
+func (v NullableDeleteVirtualMachinesId404Response) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableDeleteVirtualMachinesId403Response) Unset() {
+func (v *NullableDeleteVirtualMachinesId404Response) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableDeleteVirtualMachinesId403Response(val *DeleteVirtualMachinesId403Response) *NullableDeleteVirtualMachinesId403Response {
-	return &NullableDeleteVirtualMachinesId403Response{value: val, isSet: true}
+func NewNullableDeleteVirtualMachinesId404Response(val *DeleteVirtualMachinesId404Response) *NullableDeleteVirtualMachinesId404Response {
+	return &NullableDeleteVirtualMachinesId404Response{value: val, isSet: true}
 }
 
-func (v NullableDeleteVirtualMachinesId403Response) MarshalJSON() ([]byte, error) {
+func (v NullableDeleteVirtualMachinesId404Response) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableDeleteVirtualMachinesId403Response) UnmarshalJSON(src []byte) error {
+func (v *NullableDeleteVirtualMachinesId404Response) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }
