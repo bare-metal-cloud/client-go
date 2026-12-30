@@ -40,6 +40,8 @@ Method | HTTP request | Description
 [**PostServicesDatabasesIdAdminUsers**](DatabasesAPI.md#PostServicesDatabasesIdAdminUsers) | **Post** /services/databases/{id}/admin/users | Create a user on a database service
 [**PostServicesDatabasesIdAdminUsersNameRevoke**](DatabasesAPI.md#PostServicesDatabasesIdAdminUsersNameRevoke) | **Post** /services/databases/{id}/admin/users/{name}/revoke | Revoke a user&#39;s login
 [**PostServicesDatabasesIdBackups**](DatabasesAPI.md#PostServicesDatabasesIdBackups) | **Post** /services/databases/{id}/backups | Trigger an on-demand backup of a database (deploykit engine)
+[**PostServicesDatabasesIdBackupsPause**](DatabasesAPI.md#PostServicesDatabasesIdBackupsPause) | **Post** /services/databases/{id}/backups/pause | Pause a database&#39;s scheduled backups
+[**PostServicesDatabasesIdBackupsResume**](DatabasesAPI.md#PostServicesDatabasesIdBackupsResume) | **Post** /services/databases/{id}/backups/resume | Resume a database&#39;s scheduled backups
 [**PostServicesDatabasesIdCheck**](DatabasesAPI.md#PostServicesDatabasesIdCheck) | **Post** /services/databases/{id}/check | Check database public reachability
 [**PostServicesDatabasesIdConnectionResetPassword**](DatabasesAPI.md#PostServicesDatabasesIdConnectionResetPassword) | **Post** /services/databases/{id}/connection/reset-password | Reset database password
 [**PostServicesDatabasesIdDeploy**](DatabasesAPI.md#PostServicesDatabasesIdDeploy) | **Post** /services/databases/{id}/deploy | Deploy a database (first deploy or re-deploy after error/stop)
@@ -2584,6 +2586,154 @@ Name | Type | Description  | Notes
 
 - **Content-Type**: Not defined
 - **Accept**: */*
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostServicesDatabasesIdBackupsPause
+
+> HandlersDatabaseBackupsPauseResponse PostServicesDatabasesIdBackupsPause(ctx, id).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+
+Pause a database's scheduled backups
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Database ID
+	xOrgID := int32(56) // int32 | Organization selector (PAT callers; session callers resolve the org from the session) (optional)
+	xProjectId := "xProjectId_example" // string | Project selector: the database's project (a PAT caller without it: scoped lookup answers 404) (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.PostServicesDatabasesIdBackupsPause(context.Background(), id).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.PostServicesDatabasesIdBackupsPause``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostServicesDatabasesIdBackupsPause`: HandlersDatabaseBackupsPauseResponse
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.PostServicesDatabasesIdBackupsPause`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostServicesDatabasesIdBackupsPauseRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **xOrgID** | **int32** | Organization selector (PAT callers; session callers resolve the org from the session) | 
+ **xProjectId** | **string** | Project selector: the database&#39;s project (a PAT caller without it: scoped lookup answers 404) | 
+
+### Return type
+
+[**HandlersDatabaseBackupsPauseResponse**](HandlersDatabaseBackupsPauseResponse.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
+
+
+## PostServicesDatabasesIdBackupsResume
+
+> HandlersDatabaseBackupsPauseResponse PostServicesDatabasesIdBackupsResume(ctx, id).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+
+Resume a database's scheduled backups
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	id := int32(56) // int32 | Database ID
+	xOrgID := int32(56) // int32 | Organization selector (PAT callers; session callers resolve the org from the session) (optional)
+	xProjectId := "xProjectId_example" // string | Project selector: the database's project (a PAT caller without it: scoped lookup answers 404) (optional)
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.DatabasesAPI.PostServicesDatabasesIdBackupsResume(context.Background(), id).XOrgID(xOrgID).XProjectId(xProjectId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `DatabasesAPI.PostServicesDatabasesIdBackupsResume``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `PostServicesDatabasesIdBackupsResume`: HandlersDatabaseBackupsPauseResponse
+	fmt.Fprintf(os.Stdout, "Response from `DatabasesAPI.PostServicesDatabasesIdBackupsResume`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**id** | **int32** | Database ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPostServicesDatabasesIdBackupsResumeRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **xOrgID** | **int32** | Organization selector (PAT callers; session callers resolve the org from the session) | 
+ **xProjectId** | **string** | Project selector: the database&#39;s project (a PAT caller without it: scoped lookup answers 404) | 
+
+### Return type
+
+[**HandlersDatabaseBackupsPauseResponse**](HandlersDatabaseBackupsPauseResponse.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
 [[Back to Model list]](../README.md#documentation-for-models)

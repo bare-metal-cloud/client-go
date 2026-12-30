@@ -37249,6 +37249,190 @@
         "operationId": "PostServicesDatabasesIdBackups"
       }
     },
+    "/services/databases/{id}/backups/pause": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Pauses this database's scheduled backups and stores who paused and\nwhen: the schedule skips while paused (the engine's backup gate skips\nthe firing with the reason \"backups are paused by <name> since <ts>;\nresume to re-arm the schedule\" and the operator schedule is\nsuspended), while \"Back up now\" and the upgrade safety copy keep\nworking \u2014 backup_enabled never changes. Idempotent: pausing an\nalready-paused database answers 200 and keeps the FIRST pauser.\nRefuses 409 backups_not_enabled when the database has backups off\n(nothing to pause). Maintainer+.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Pause a database's scheduled backups",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization selector (PAT callers; session callers resolve the org from the session)",
+            "name": "X-Org-ID",
+            "in": "header"
+          },
+          {
+            "type": "string",
+            "description": "Project selector: the database's project (a PAT caller without it: scoped lookup answers 404)",
+            "name": "X-Project-Id",
+            "in": "header"
+          },
+          {
+            "type": "integer",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.databaseBackupsPauseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "the caller is below maintainer on the database's project",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "no such database in the caller's org and accessible projects (a wrong-org caller gets the identical body)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "the database has backups off (backups_not_enabled: nothing to pause/resume), or was deployed by the legacy path",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostServicesDatabasesIdBackupsPause"
+      }
+    },
+    "/services/databases/{id}/backups/resume": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Re-arms this database's scheduled backups: the stored pause verdict\nis cleared and the next due tick fires on its schedule \u2014 no catch-up\nor backfill run. Idempotent: resuming a database whose backups are\nnot paused answers 200 with backups_paused null. Maintainer+.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "databases"
+        ],
+        "summary": "Resume a database's scheduled backups",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization selector (PAT callers; session callers resolve the org from the session)",
+            "name": "X-Org-ID",
+            "in": "header"
+          },
+          {
+            "type": "string",
+            "description": "Project selector: the database's project (a PAT caller without it: scoped lookup answers 404)",
+            "name": "X-Project-Id",
+            "in": "header"
+          },
+          {
+            "type": "integer",
+            "description": "Database ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.databaseBackupsPauseResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "the caller is below maintainer on the database's project",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "no such database in the caller's org and accessible projects (a wrong-org caller gets the identical body)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "the database has backups off (backups_not_enabled: nothing to pause/resume), or was deployed by the legacy path",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostServicesDatabasesIdBackupsResume"
+      }
+    },
     "/services/databases/{id}/binding-env": {
       "get": {
         "security": [
@@ -54380,6 +54564,24 @@
         }
       }
     },
+    "handlers.backupsPausedVerdict": {
+      "type": "object",
+      "properties": {
+        "by": {
+          "type": "integer",
+          "description": "By is the id of the user who paused backups. A repeat pause\nkeeps the FIRST pauser."
+        },
+        "by_name": {
+          "type": "string",
+          "description": "ByName is that user's display name, resolved at read time;\nempty when the user is gone."
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "At is when the pause was set."
+        }
+      }
+    },
     "handlers.blueprintDismissRequest": {
       "type": "object",
       "properties": {
@@ -54800,6 +55002,19 @@
           "allOf": [
             {
               "$ref": "#/definitions/handlers.databaseRetentionInfo"
+            }
+          ]
+        }
+      }
+    },
+    "handlers.databaseBackupsPauseResponse": {
+      "type": "object",
+      "properties": {
+        "backups_paused": {
+          "description": "BackupsPaused is the stored pause verdict \u2014 who paused backups\nand when. Null when backups are not paused: a fresh database,\nand every resume answer that cleared the pause.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/handlers.backupsPausedVerdict"
             }
           ]
         }

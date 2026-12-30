@@ -31142,6 +31142,179 @@ paths:
       summary: Trigger an on-demand backup of a database (deploykit engine)
       tags:
       - databases
+  /services/databases/{id}/backups/pause:
+    post:
+      description: |-
+        Pauses this database's scheduled backups and stores who paused and
+        when: the schedule skips while paused (the engine's backup gate skips
+        the firing with the reason "backups are paused by <name> since <ts>;
+        resume to re-arm the schedule" and the operator schedule is
+        suspended), while "Back up now" and the upgrade safety copy keep
+        working — backup_enabled never changes. Idempotent: pausing an
+        already-paused database answers 200 and keeps the FIRST pauser.
+        Refuses 409 backups_not_enabled when the database has backups off
+        (nothing to pause). Maintainer+.
+      operationId: PostServicesDatabasesIdBackupsPause
+      parameters:
+      - description: Organization selector (PAT callers; session callers resolve the
+          org from the session)
+        in: header
+        name: X-Org-ID
+        schema:
+          type: integer
+      - description: "Project selector: the database's project (a PAT caller without\
+          \ it: scoped lookup answers 404)"
+        in: header
+        name: X-Project-Id
+        schema:
+          type: string
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.databaseBackupsPauseResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: the caller is below maintainer on the database's project
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: no such database in the caller's org and accessible projects
+            (a wrong-org caller gets the identical body)
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "the database has backups off (backups_not_enabled: nothing\
+            \ to pause/resume), or was deployed by the legacy path"
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Pause a database's scheduled backups
+      tags:
+      - databases
+  /services/databases/{id}/backups/resume:
+    post:
+      description: |-
+        Re-arms this database's scheduled backups: the stored pause verdict
+        is cleared and the next due tick fires on its schedule — no catch-up
+        or backfill run. Idempotent: resuming a database whose backups are
+        not paused answers 200 with backups_paused null. Maintainer+.
+      operationId: PostServicesDatabasesIdBackupsResume
+      parameters:
+      - description: Organization selector (PAT callers; session callers resolve the
+          org from the session)
+        in: header
+        name: X-Org-ID
+        schema:
+          type: integer
+      - description: "Project selector: the database's project (a PAT caller without\
+          \ it: scoped lookup answers 404)"
+        in: header
+        name: X-Project-Id
+        schema:
+          type: string
+      - description: Database ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.databaseBackupsPauseResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: the caller is below maintainer on the database's project
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: no such database in the caller's org and accessible projects
+            (a wrong-org caller gets the identical body)
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: "the database has backups off (backups_not_enabled: nothing\
+            \ to pause/resume), or was deployed by the legacy path"
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: Resume a database's scheduled backups
+      tags:
+      - databases
   /services/databases/{id}/binding-env:
     get:
       description: "FR-L-4: the env-var NAMES an application bound to this database\
@@ -48564,6 +48737,23 @@ components:
         confirm:
           type: string
       type: object
+    handlers.backupsPausedVerdict:
+      properties:
+        by:
+          description: |-
+            By is the id of the user who paused backups. A repeat pause
+            keeps the FIRST pauser.
+          type: integer
+        by_name:
+          description: |-
+            ByName is that user's display name, resolved at read time;
+            empty when the user is gone.
+          type: string
+        at:
+          description: At is when the pause was set.
+          format: date-time
+          type: string
+      type: object
     handlers.blueprintDismissRequest:
       properties:
         key:
@@ -49304,6 +49494,19 @@ components:
             Retention is this database's retention block (BAR-17452): the
             preset word, its window in days, and whether the word is the
             platform default or the customer's own pick.
+          type: object
+      type: object
+    handlers.databaseBackupsPauseResponse:
+      example:
+        backups_paused: "{}"
+      properties:
+        backups_paused:
+          allOf:
+          - $ref: '#/components/schemas/handlers.backupsPausedVerdict'
+          description: |-
+            BackupsPaused is the stored pause verdict — who paused backups
+            and when. Null when backups are not paused: a fresh database,
+            and every resume answer that cleared the pause.
           type: object
       type: object
     handlers.databaseDashboardResponse:
