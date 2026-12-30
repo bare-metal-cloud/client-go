@@ -24,6 +24,23 @@ import (
 type OrganizationsAPI interface {
 
 	/*
+	GetOrganizationsOrgIdMembers List the members of an organization
+
+	Lists every member of the organization with the member's contact details, the access scope
+(org-wide or project-scoped) and the project assignments.
+A caller who is not a member of the organization gets 403.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param orgId Organization ID
+	@return ApiGetOrganizationsOrgIdMembersRequest
+	*/
+	GetOrganizationsOrgIdMembers(ctx context.Context, orgId int32) ApiGetOrganizationsOrgIdMembersRequest
+
+	// GetOrganizationsOrgIdMembersExecute executes the request
+	//  @return []HandlersMemberWithProjects
+	GetOrganizationsOrgIdMembersExecute(r ApiGetOrganizationsOrgIdMembersRequest) ([]HandlersMemberWithProjects, *http.Response, error)
+
+	/*
 	PostOrganizations Create an organisation (slug, default project and vault provisioned atomically)
 
 	Creates a new organisation and makes the caller its first Owner. Any authenticated caller may create one — a console session or a Personal Access Token. The URL-safe slug and the Default project are created automatically from the name (send slug to override), and the org vault is provisioned in the same transaction: there is no separate vault-init step. vault_password is required (8–1024 bytes); it unlocks the vault locally and the server never receives the vault key. Console and SDK callers may instead send the browser-provisioned vault material fields (all-or-nothing) so the recovery key stays client-side; plain API callers omit them — the server provisions the slots and discards the recovery key it mints (fingerprint metadata only, never displayed). A request carrying vault_key is refused (400): that transit is retired. The caller's first org also creates their account; a second or later org attaches to the existing account and is NOT made the default.
@@ -55,6 +72,171 @@ type OrganizationsAPI interface {
 
 // OrganizationsAPIService OrganizationsAPI service
 type OrganizationsAPIService service
+
+type ApiGetOrganizationsOrgIdMembersRequest struct {
+	ctx context.Context
+	ApiService OrganizationsAPI
+	orgId int32
+}
+
+func (r ApiGetOrganizationsOrgIdMembersRequest) Execute() ([]HandlersMemberWithProjects, *http.Response, error) {
+	return r.ApiService.GetOrganizationsOrgIdMembersExecute(r)
+}
+
+/*
+GetOrganizationsOrgIdMembers List the members of an organization
+
+Lists every member of the organization with the member's contact details, the access scope
+(org-wide or project-scoped) and the project assignments.
+A caller who is not a member of the organization gets 403.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param orgId Organization ID
+ @return ApiGetOrganizationsOrgIdMembersRequest
+*/
+func (a *OrganizationsAPIService) GetOrganizationsOrgIdMembers(ctx context.Context, orgId int32) ApiGetOrganizationsOrgIdMembersRequest {
+	return ApiGetOrganizationsOrgIdMembersRequest{
+		ApiService: a,
+		ctx: ctx,
+		orgId: orgId,
+	}
+}
+
+// Execute executes the request
+//  @return []HandlersMemberWithProjects
+func (a *OrganizationsAPIService) GetOrganizationsOrgIdMembersExecute(r ApiGetOrganizationsOrgIdMembersRequest) ([]HandlersMemberWithProjects, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  []HandlersMemberWithProjects
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "OrganizationsAPIService.GetOrganizationsOrgIdMembers")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/organizations/{org_id}/members"
+	localVarPath = strings.Replace(localVarPath, "{"+"org_id"+"}", url.PathEscape(parameterValueToString(r.orgId, "orgId")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["CookieAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Cookie"] = key
+			}
+		}
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 401 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
+			var v map[string]string
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
 
 type ApiPostOrganizationsRequest struct {
 	ctx context.Context

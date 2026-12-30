@@ -156,6 +156,7 @@ docs/BundleServiceResources.md
 docs/CapabilitiesAPI.md
 docs/CapacityAPI.md
 docs/CloneAPI.md
+docs/CloneplanCloneArrival.md
 docs/CloneplanDurabilityOverride.md
 docs/CloneplanDurabilityPlan.md
 docs/CloneplanEndpointRef.md
@@ -269,6 +270,7 @@ docs/GuardAPI.md
 docs/HandlersAWSVMWorkerRequest.md
 docs/HandlersAWSVMWorkerResponse.md
 docs/HandlersAbuseChecksState.md
+docs/HandlersAbuseFetchResponse.md
 docs/HandlersAbuseHistoryEntry.md
 docs/HandlersAbuseHistoryResponse.md
 docs/HandlersAbuseQueueSummaryResponse.md
@@ -304,6 +306,7 @@ docs/HandlersAppsStackRemoveRequest.md
 docs/HandlersAppsUpgradeRequest.md
 docs/HandlersArrivalRegisterRequest.md
 docs/HandlersAssignVMsRequest.md
+docs/HandlersAssignedProject.md
 docs/HandlersBackupRestoreRequest.md
 docs/HandlersBackupRunAuthorizeRequest.md
 docs/HandlersBlueprintDismissRequest.md
@@ -475,6 +478,7 @@ docs/HandlersMFASetupResponse.md
 docs/HandlersMFAStatusResponse.md
 docs/HandlersMFAVerifyRequest.md
 docs/HandlersMFAVerifyResponse.md
+docs/HandlersMemberWithProjects.md
 docs/HandlersMetricHistoryPoint.md
 docs/HandlersMetricHistoryResponse.md
 docs/HandlersMetricHistorySeries.md
@@ -939,6 +943,7 @@ model_bundle_arrival_kind.go
 model_bundle_ref.go
 model_bundle_service_quantity.go
 model_bundle_service_resources.go
+model_cloneplan_clone_arrival.go
 model_cloneplan_durability_override.go
 model_cloneplan_durability_plan.go
 model_cloneplan_endpoint_ref.go
@@ -1031,6 +1036,7 @@ model_gitops_verdict_component.go
 model_gitops_volume_delta.go
 model_gorm_deleted_at.go
 model_handlers_abuse_checks_state.go
+model_handlers_abuse_fetch_response.go
 model_handlers_abuse_history_entry.go
 model_handlers_abuse_history_response.go
 model_handlers_abuse_queue_summary_response.go
@@ -1066,6 +1072,7 @@ model_handlers_apps_stack_remove_request.go
 model_handlers_apps_upgrade_request.go
 model_handlers_arrival_register_request.go
 model_handlers_assign_vms_request.go
+model_handlers_assigned_project.go
 model_handlers_awsvm_worker_request.go
 model_handlers_awsvm_worker_response.go
 model_handlers_backup_restore_request.go
@@ -1228,6 +1235,7 @@ model_handlers_ledger_delivery_secret.go
 model_handlers_list_requirements_response.go
 model_handlers_local_echo_request.go
 model_handlers_login_request.go
+model_handlers_member_with_projects.go
 model_handlers_metric_history_point.go
 model_handlers_metric_history_response.go
 model_handlers_metric_history_series.go

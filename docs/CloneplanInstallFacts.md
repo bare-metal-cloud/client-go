@@ -4,6 +4,8 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**Arrival** | Pointer to [**CloneplanCloneArrival**](CloneplanCloneArrival.md) | Arrival is the source install&#39;s arrival seed (BAR-17826 follow-up): the zone-less platform tunnel is the one arrival a plan replays (ADR-131, the BAR-18865 ruling) — the landing resolves its own platform tunnel and serves the copy at its own assigned platform URL. Loose units only: the stack lane refuses the arrival intent, so no stack source can carry a stamp. nil for every other install (the compat law: old plan JSON re-marshals byte-identically). | [optional] 
+**ArrivalNotCopied** | Pointer to **string** | ArrivalNotCopied names the source install&#39;s arrival kind the plan does NOT replay (ADR-131, the BAR-18865 ruling&#39;s host law): the copy serves its own assigned platform URL; the source&#39;s hostname and DNS record are untouched. Empty when the unit carries no arrival stamp or replays it (Arrival). | [optional] 
 **Bundle** | Pointer to [**BundleRef**](BundleRef.md) | Bundle is the chosen revision&#39;s digest-pinned bundle ref (AC 2) — the replay Builds from THIS ref, never a re-resolved catalog entry. Nil when the unit has no replay revision. | [optional] 
 **DataClass** | Pointer to **string** | DataClass is the install component&#39;s declared data class (AC 2) — what decides the replay&#39;s data behavior (stateless redeploys, stateful-derivable deploys fresh, stateful-authoritative bootstraps empty; OPERATIONS.md:255). DataClassUndeclared when the frozen state carries no declaration. A loose unit carries its single component&#39;s class; a stack unit&#39;s parent record carries none (the components carry theirs). | [optional] 
 **DisplayName** | Pointer to **string** | DisplayName / PhysicalName are the record&#39;s display/physical-name facts, carried AS STORED (AC 2). A restore-diverged source&#39;s PhysicalName diverges from its InstallName permanently (the alias law) — the plan shows the divergence; story 134.3&#39;s identity law gives the CLONE a fresh PhysicalName and never copies this one. | [optional] 
@@ -34,6 +36,56 @@ will change when the set of required properties is changed
 NewCloneplanInstallFactsWithDefaults instantiates a new CloneplanInstallFacts object
 This constructor will only assign default values to properties that have it defined,
 but it doesn't guarantee that properties required by API are set
+
+### GetArrival
+
+`func (o *CloneplanInstallFacts) GetArrival() CloneplanCloneArrival`
+
+GetArrival returns the Arrival field if non-nil, zero value otherwise.
+
+### GetArrivalOk
+
+`func (o *CloneplanInstallFacts) GetArrivalOk() (*CloneplanCloneArrival, bool)`
+
+GetArrivalOk returns a tuple with the Arrival field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetArrival
+
+`func (o *CloneplanInstallFacts) SetArrival(v CloneplanCloneArrival)`
+
+SetArrival sets Arrival field to given value.
+
+### HasArrival
+
+`func (o *CloneplanInstallFacts) HasArrival() bool`
+
+HasArrival returns a boolean if a field has been set.
+
+### GetArrivalNotCopied
+
+`func (o *CloneplanInstallFacts) GetArrivalNotCopied() string`
+
+GetArrivalNotCopied returns the ArrivalNotCopied field if non-nil, zero value otherwise.
+
+### GetArrivalNotCopiedOk
+
+`func (o *CloneplanInstallFacts) GetArrivalNotCopiedOk() (*string, bool)`
+
+GetArrivalNotCopiedOk returns a tuple with the ArrivalNotCopied field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetArrivalNotCopied
+
+`func (o *CloneplanInstallFacts) SetArrivalNotCopied(v string)`
+
+SetArrivalNotCopied sets ArrivalNotCopied field to given value.
+
+### HasArrivalNotCopied
+
+`func (o *CloneplanInstallFacts) HasArrivalNotCopied() bool`
+
+HasArrivalNotCopied returns a boolean if a field has been set.
 
 ### GetBundle
 

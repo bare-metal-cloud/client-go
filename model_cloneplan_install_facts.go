@@ -20,6 +20,10 @@ var _ MappedNullable = &CloneplanInstallFacts{}
 
 // CloneplanInstallFacts struct for CloneplanInstallFacts
 type CloneplanInstallFacts struct {
+	// Arrival is the source install's arrival seed (BAR-17826 follow-up): the zone-less platform tunnel is the one arrival a plan replays (ADR-131, the BAR-18865 ruling) — the landing resolves its own platform tunnel and serves the copy at its own assigned platform URL. Loose units only: the stack lane refuses the arrival intent, so no stack source can carry a stamp. nil for every other install (the compat law: old plan JSON re-marshals byte-identically).
+	Arrival *CloneplanCloneArrival `json:"arrival,omitempty"`
+	// ArrivalNotCopied names the source install's arrival kind the plan does NOT replay (ADR-131, the BAR-18865 ruling's host law): the copy serves its own assigned platform URL; the source's hostname and DNS record are untouched. Empty when the unit carries no arrival stamp or replays it (Arrival).
+	ArrivalNotCopied *string `json:"arrival_not_copied,omitempty"`
 	// Bundle is the chosen revision's digest-pinned bundle ref (AC 2) — the replay Builds from THIS ref, never a re-resolved catalog entry. Nil when the unit has no replay revision.
 	Bundle *BundleRef `json:"bundle,omitempty"`
 	// DataClass is the install component's declared data class (AC 2) — what decides the replay's data behavior (stateless redeploys, stateful-derivable deploys fresh, stateful-authoritative bootstraps empty; OPERATIONS.md:255). DataClassUndeclared when the frozen state carries no declaration. A loose unit carries its single component's class; a stack unit's parent record carries none (the components carry theirs).
@@ -58,6 +62,70 @@ func NewCloneplanInstallFacts() *CloneplanInstallFacts {
 func NewCloneplanInstallFactsWithDefaults() *CloneplanInstallFacts {
 	this := CloneplanInstallFacts{}
 	return &this
+}
+
+// GetArrival returns the Arrival field value if set, zero value otherwise.
+func (o *CloneplanInstallFacts) GetArrival() CloneplanCloneArrival {
+	if o == nil || IsNil(o.Arrival) {
+		var ret CloneplanCloneArrival
+		return ret
+	}
+	return *o.Arrival
+}
+
+// GetArrivalOk returns a tuple with the Arrival field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CloneplanInstallFacts) GetArrivalOk() (*CloneplanCloneArrival, bool) {
+	if o == nil || IsNil(o.Arrival) {
+		return nil, false
+	}
+	return o.Arrival, true
+}
+
+// HasArrival returns a boolean if a field has been set.
+func (o *CloneplanInstallFacts) HasArrival() bool {
+	if o != nil && !IsNil(o.Arrival) {
+		return true
+	}
+
+	return false
+}
+
+// SetArrival gets a reference to the given CloneplanCloneArrival and assigns it to the Arrival field.
+func (o *CloneplanInstallFacts) SetArrival(v CloneplanCloneArrival) {
+	o.Arrival = &v
+}
+
+// GetArrivalNotCopied returns the ArrivalNotCopied field value if set, zero value otherwise.
+func (o *CloneplanInstallFacts) GetArrivalNotCopied() string {
+	if o == nil || IsNil(o.ArrivalNotCopied) {
+		var ret string
+		return ret
+	}
+	return *o.ArrivalNotCopied
+}
+
+// GetArrivalNotCopiedOk returns a tuple with the ArrivalNotCopied field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CloneplanInstallFacts) GetArrivalNotCopiedOk() (*string, bool) {
+	if o == nil || IsNil(o.ArrivalNotCopied) {
+		return nil, false
+	}
+	return o.ArrivalNotCopied, true
+}
+
+// HasArrivalNotCopied returns a boolean if a field has been set.
+func (o *CloneplanInstallFacts) HasArrivalNotCopied() bool {
+	if o != nil && !IsNil(o.ArrivalNotCopied) {
+		return true
+	}
+
+	return false
+}
+
+// SetArrivalNotCopied gets a reference to the given string and assigns it to the ArrivalNotCopied field.
+func (o *CloneplanInstallFacts) SetArrivalNotCopied(v string) {
+	o.ArrivalNotCopied = &v
 }
 
 // GetBundle returns the Bundle field value if set, zero value otherwise.
@@ -422,6 +490,12 @@ func (o CloneplanInstallFacts) MarshalJSON() ([]byte, error) {
 
 func (o CloneplanInstallFacts) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.Arrival) {
+		toSerialize["arrival"] = o.Arrival
+	}
+	if !IsNil(o.ArrivalNotCopied) {
+		toSerialize["arrival_not_copied"] = o.ArrivalNotCopied
+	}
 	if !IsNil(o.Bundle) {
 		toSerialize["bundle"] = o.Bundle
 	}

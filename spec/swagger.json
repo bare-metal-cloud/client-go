@@ -725,6 +725,62 @@
         "operationId": "PostAdminAbuseReportsIdEvidence-view"
       }
     },
+    "/admin/abuse/reports/{id}/fetch": {
+      "post": {
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Fetches the reported app address from BMC's own backend with one guarded GET (ADR-132). The target is built server-side from the stored address (https://<address>/), refused with 400 abuse_unsupported_address unless it sits under the platform apps domain, dialed through the SSRF guard, redirects followed only on https/443/under the apps domain for at most 3 hops (a redirect outside that policy is not followed and reported as the final URL and status), body capped at 256 KiB, title (first <title>, whitespace-collapsed) clamped at 300 characters. Answers {outcome: fetched|refused|failed, http_status, final_url, title, checked_at, reason}; every attempt writes one abuse.address_fetched audit row. Requires the abuse:write scope and sudo mode.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Check now: fetch the reported address",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Abuse report id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.abuseFetchResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseReportsIdFetch"
+      }
+    },
     "/admin/abuse/reports/{id}/history": {
       "get": {
         "description": "Every platform audit row named for this abuse-report queue item \u2014 intake, evidence checks, dismissal, suspension citations, evidence views \u2014 newest first, with the acting staff user resolved. Requires the abuse:read scope.",
@@ -804,6 +860,417 @@
         "operationId": "GetAdminAbuseSummary"
       }
     },
+    "/admin/agents": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The DB-4 fleet read: every agent with org+VM linkage, the\nlifecycle status (all nine model states), and a heartbeat\nreading with explicit provenance \u2014 the live Redis connection\nregistry first, then agents.last_heartbeat, then unknown.\nA registry TTL-miss is never conflated with unreachable.\nOrdered attention-first: revoked / key_rotation_pending /\npaused lead, then stalest-known-heartbeat first.\nAgent-update epic story 4 additions: each row carries an\noutdated marker (reported version below the signed rail's\nlatest, semver compare in Go) and the last update outcome\n(from the audit trail); the envelope carries latest_version\n(absent when the rail is unavailable).",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List the agent fleet (platform admin)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "1-based page (default 1)",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Page size (default 50, max 200)",
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Filter by one lifecycle state",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Match org name, VM name, routing key, or agent id",
+            "name": "search",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminAgents"
+      }
+    },
+    "/admin/agents/{id}": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The Screen-D drill-in: the agent row (same shape as the\nfleet list), the key history (agent_key_history \u2014 fingerprints,\nnever raw key bytes), and the tunnel routing state (the\nresolved orchestrator routing key plus the live registry\nentry when one exists).",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "One agent's fleet detail (platform admin)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Agent id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminAgentsId"
+      }
+    },
+    "/admin/agents/{id}/force-delete": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The dashboard force-delete: runs the 1:1 pinned-pair unwind\n(degrades every replication pair holding the agent, releases\nits PENDING transfer jobs) BEFORE delegating to the revoke\nkill-switch core. There is NO row hard delete: status=revoked\nis terminal and the row stays as audit trail; reinstalling a\nforce-deleted agent means fresh enrollment as a NEW record.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Force-delete an agent (platform admin) \u2014 revoke + archive",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Agent DB id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "{ \\",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "agent already in a terminal status (revoked/terminated)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "audit row or unwind failed; the agent was NOT force-deleted",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostApiV1AdminAgentsIdForce-delete"
+      }
+    },
+    "/admin/audit-events": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The platform audit home, plus the impersonated rows of the org\naudit store across orgs (reason visible \u2014 platform-admin only).\nFilters: actor_user_id, action, resource_type, outcome,\nsubject_org_id, from, to (RFC3339), cursor, limit; and for the\nimpersonated query: subject_user_id and reason (substring).\nread_reason is a staff-typed reason for the read itself,\nrecorded on the read's own audit row.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List platform audit events (platform admin)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Filter by actor user id (both queries)",
+            "name": "actor_user_id",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Filter by action",
+            "name": "action",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Filter by resource_type",
+            "name": "resource_type",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Filter by outcome (success|error|denied|unconfirmed)",
+            "name": "outcome",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Filter by subject org (platform rows)",
+            "name": "subject_org_id",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Filter by impersonated subject (impersonated rows)",
+            "name": "subject_user_id",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Substring match on the impersonated reason",
+            "name": "reason",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Staff-typed reason for this read, recorded on the read's own trail row (capped at 500 characters)",
+            "name": "read_reason",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Inclusive lower bound (RFC3339)",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Inclusive upper bound (RFC3339)",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Opaque pagination cursor (platform query)",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Page size (default 50, max 200)",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminAudit-events"
+      }
+    },
+    "/admin/backup/orgs/{org_id}/entitlement": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Reads the org's backup entitlement state. Absence of a row is\nthe normal state and the FAIL-CLOSED default: row_present=false\nmeans the org's backup jobs refuse to start until the\nentitlement is enabled.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get an org's backup entitlement (admin)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminBackupOrgsOrg_idEntitlement"
+      },
+      "put": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The admin set-path over the per-org backup entitlement\n(issue #4028): active=true allows the org's backup jobs to\nstart (the backup rental seam's authorization gate answers\nfrom this row), active=false clears it. Admin-set AND\nadmin-cleared only; every transition writes a\nplatform_audit_events row (who, whom, when).",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Set or clear an org's backup entitlement (admin)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Entitlement",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.SetBackupEntitlementRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PutApiV1AdminBackupOrgsOrg_idEntitlement"
+      }
+    },
     "/admin/cloudflare/capacity": {
       "get": {
         "security": [
@@ -847,6 +1314,184 @@
           }
         },
         "operationId": "GetApiV1AdminCloudflareCapacity"
+      }
+    },
+    "/admin/clusters": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The Staff panel's cluster picker: id, name and owner\norganization only (org name + slug). A triage entry point,\nnot a cluster drill-in. Sensitive read (platform audit rows).",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List clusters across orgs (platform admin)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminClusters"
+      }
+    },
+    "/admin/clusters/{id}/installs": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "One row per install on the cluster: name, status, owner\norganization and project, created time, and the owning\ntable as source (deploykit_installs for engine installs,\nblueprint_pending_installs for active pending builds).\nComponent installs (`<stack>-<component>`) nest under their\nstack install's row in components \u2014 backed by the captured\nstack DAG, never guessed from the name. A name in neither\nowning table that the trace tables still remember shows as\na trace_only row whose source names the owning tables.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List one cluster's installs across orgs (platform admin)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminClustersIdInstalls"
+      }
+    },
+    "/admin/clusters/{id}/installs/{install}": {
+      "delete": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The platform-admin keep-data teardown \u2014 the SAME shared\nbody the tenant route runs (fence, terminal no-op,\nnever-deployed valve, busy 409, database-owns-name 409,\nenqueue), never a hand-row deletion. Requires a typed\nreason (3\u2013300 chars) and sudo mode. Every outcome lands on\nthe platform audit trail (who, when, why, cluster, install,\noutcome): a fail-closed pre row before the teardown,\ncorrective error rows on every refusal. An active pending\nbuild row under the name refuses with 409 (its owning\ntable is named); a name in neither owning table that the\ntrace tables still remember is 404 naming those tables; a\nname in none of them is the plain 404.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Delete one install on a cluster (platform admin)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Cluster ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Install name",
+            "name": "install",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Delete reason",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.adminInstallDeleteBody"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Named no-op (already terminal / never deployed)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "The platform audit row could not be recorded; nothing was deleted",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "DeleteApiV1AdminClustersIdInstallsInstall"
       }
     },
     "/admin/customers/explore": {
@@ -904,6 +1549,82 @@
         "operationId": "PostAdminCustomersExplore"
       }
     },
+    "/admin/databases": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The Staff panel's Databases register: one row per\ndatabases row across organizations \u2014 id, name, engine,\nstatus, the row's error message when it has one, owner\norganization (id, name, slug), cluster id, created\n(UTC). Ordered by id. Filters: ?status=, ?org_id=.\nRead-only; sensitive read (platform audit rows).",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List every organization's databases (platform admin)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminDatabases"
+      }
+    },
+    "/admin/deploy-triage": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The failure queue across orgs with attribution (discovery\nDB-7/AN-3): failed jobs from job history, failed deploykit\ninstall records, and their three optional join legs (job\nhistory, Temporal visibility, install record) each carrying\nan explicit present/missing/retention_expired badge \u2014 rows\nare never dropped for a missing leg. Failed deploys rank\nfirst; live Temporal legs carry the read-only link to\n/admin/jobs/temporal/{workflow_id}.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Cross-org failed-deploy triage list (platform admin)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Page size (default 100, max 500)",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminDeploy-triage"
+      }
+    },
     "/admin/deploy-triage/cause-refs/{ref}": {
       "get": {
         "security": [
@@ -952,6 +1673,49 @@
           }
         },
         "operationId": "GetAdminDeploy-triageCause-refsRef"
+      }
+    },
+    "/admin/deploy-triage/jobs/{job_id}": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "One job's status, per-step state, and the per-attempt retry\ntimeline with payload and error text, from the TimescaleDB\nstep and attempt stores (discovery DB-1). The lookup is by\nid across orgs; the response carries the workflow leg's\nbadge and the steps leg's retention badge.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Job debugger by id across orgs (platform admin)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Job id (UUID)",
+            "name": "job_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminDeploy-triageJobsJob_id"
       }
     },
     "/admin/explorer/grants/{id}/approve": {
@@ -1392,6 +2156,472 @@
         "operationId": "PostAdminFeature-gates"
       }
     },
+    "/admin/monitoring/orgs/{org_id}/entitlement": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Resolves the org's effective subject limit, retention window,\nand grandfather state through the full precedence law\n(explicit rows, the exempt flag, the mode's defaults).",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Get an org's effective monitoring entitlement (admin)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminMonitoringOrgsOrg_idEntitlement"
+      }
+    },
+    "/admin/monitoring/orgs/{org_id}/exemption": {
+      "put": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The boundary-based grandfathering mechanics (story AC4,\nround-3 fold 7): the flag is admin-set AND admin-cleared\nonly; every change writes a platform_audit_events row\n(who, whom, when). Clearing is the plan-change/renewal\nboundary \u2014 enforced tiers apply from it.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Set or clear an org's enforcement exemption (admin)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Exemption",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.SetExemptionRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PutApiV1AdminMonitoringOrgsOrg_idExemption"
+      }
+    },
+    "/admin/monitoring/orgs/{org_id}/limits": {
+      "put": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Upserts the org's monitoring_subjects and\nmetrics_retention_days quota rows (the SetClusterLimit\nprecedent, org-row shape project_id=0). subjects must be a\npositive count; unlimited is the ABSENCE of a row.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Set an org's monitoring limits (admin set-path)",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Limits",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.SetMonitoringLimitsRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PutApiV1AdminMonitoringOrgsOrg_idLimits"
+      }
+    },
+    "/admin/orgs": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The Customers explorer org page (mockup Screen B). Searchable\nby org name, organizations.slug, and member user email (all\nindexed); the account's slug is displayed per row but is not a\nsearch path. Per org: account slug, vault_enabled,\nsudo_window_seconds, member count, cluster and VM footprint\ncounts, and the MFA enrolled count. Keyset pagination:\ndefault page 50, max 200.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List organizations across orgs (platform admin)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Substring search (org name, org slug, member email)",
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Opaque keyset cursor",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Page size (default 50, max 200)",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminOrgs"
+      }
+    },
+    "/admin/overview/fleet": {
+      "get": {
+        "description": "One counters payload: organizations, users (+ MFA-enrolled subset), clusters, virtual machines (+ unreachable subset), registered vs connected agents. Routine read: no platform audit row.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Overview fleet counters (platform admin)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "agents_connected": {
+                  "type": "integer"
+                },
+                "agents_connected_error": {
+                  "type": "string"
+                },
+                "agents_registered": {
+                  "type": "integer"
+                },
+                "clusters": {
+                  "type": "integer"
+                },
+                "organizations": {
+                  "type": "integer"
+                },
+                "users": {
+                  "type": "integer"
+                },
+                "users_mfa_enrolled": {
+                  "type": "integer"
+                },
+                "virtual_machines": {
+                  "type": "integer"
+                },
+                "virtual_machines_unreachable": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminOverviewFleet"
+      }
+    },
+    "/admin/overview/health": {
+      "get": {
+        "description": "One aggregation payload covering PostgreSQL, Redis Sentinel, Temporal, Headscale, agent-service, the workers process, and the Cloudflare edge \u2014 every leg always present, degrading loudly. Routine read: no platform audit row.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Overview health strip (platform admin)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "generated_at": {
+                  "type": "string"
+                },
+                "services": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/handlers.overviewServiceHealth"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminOverviewHealth"
+      }
+    },
+    "/admin/overview/sensors": {
+      "get": {
+        "description": "The full platform_sensors read plus watchdog staleness, VM-watchdog bell counts, metrics-collector freshness, and the dead-man candidate count. Routine read: no platform audit row.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Overview sensors row (platform admin)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "metrics_collector": {
+                  "type": "object"
+                },
+                "sensors": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/handlers.overviewSensorStamp"
+                  }
+                },
+                "transition_deadman": {
+                  "$ref": "#/definitions/handlers.overviewDeadmanBoard"
+                },
+                "vm_watchdog_bells": {
+                  "type": "object"
+                },
+                "watchdog_last_run": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminOverviewSensors"
+      }
+    },
+    "/admin/overview/work": {
+      "get": {
+        "description": "Asynq per-queue state (deep-linking /admin/jobs), Temporal open workflow counts per task queue, and the dead-man sweep's stuck-transition candidates. Routine read: no platform audit row.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin Overview work-in-flight board (platform admin)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "asynq": {
+                  "type": "object"
+                },
+                "deadman": {
+                  "$ref": "#/definitions/handlers.overviewDeadmanBoard"
+                },
+                "temporal": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminOverviewWork"
+      }
+    },
+    "/admin/platform/runner-images": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The platform's bootable OS image catalogue, image_id ASC: id, version,\narch, digest (empty is legal in v1 and reported honestly), the preinstalled\nsoftware as an array, and releaseState (available|archived) derived from the\nrow's archived flag. Platform data on the admin platform surface \u2014 no org\nscoping exists on the catalogue.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List the base image catalogue (platform admin)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.RunnerImagesResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminPlatformRunner-images"
+      }
+    },
     "/admin/runner/reservations": {
       "post": {
         "description": "Provision N org-dedicated VMs for the paid fast-lane: instant dispatch, wiped between jobs.\nReserved-VM-seconds meter from the grant; a grant is at most 64 VMs.\nThe audit row commits BEFORE the action and fails closed. A duplicate grant refuses 409; a reason is required.",
@@ -1521,6 +2751,189 @@
           }
         },
         "operationId": "PostAdminRunnerReservationsOrg_idRevoke"
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "The Customers explorer user list. Status is the derived set\nthat exists on the model \u2014 verified, mfa_enrolled, system (no\nlocked/disabled flag is invented). Per user: org memberships\nwith role, and last login derived from the newest refresh\ntoken. Search matches users.email (indexed) only. Keyset\npagination: default page 50, max 200.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "List users across orgs (platform admin)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Substring search on user email",
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "type": "string",
+            "description": "Opaque keyset cursor",
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Page size (default 50, max 200)",
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminUsers"
+      }
+    },
+    "/admin/users/{id}/mfa/disable": {
+      "post": {
+        "description": "Force-disable MFA for a user. Requires admin role. No TOTP code needed.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin"
+        ],
+        "summary": "Admin force-disable user MFA",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "User ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MFA disabled",
+            "schema": {
+              "$ref": "#/definitions/handlers.MFADisableResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid user ID",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "MFA not enabled for user",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "MFA service unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1AdminUsersIdMfaDisable"
+      }
+    },
+    "/admin/vault/rotation-health": {
+      "get": {
+        "description": "Returns current SMK state, blob version counts, and last rotation timestamp. Requires admin role.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin-vault"
+        ],
+        "summary": "SMK rotation health check",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.VaultRotationHealthResponse"
+            }
+          },
+          "503": {
+            "description": "SMK not initialized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminVaultRotation-health"
+      }
+    },
+    "/admin/vault/rotation-status": {
+      "get": {
+        "description": "Returns recent rotation events, current key state, and whether blobs need rewrap. Requires admin role.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "admin-vault"
+        ],
+        "summary": "SMK rotation status",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.VaultRotationAdminStatusResponse"
+            }
+          },
+          "503": {
+            "description": "SMK not initialized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1AdminVaultRotation-status"
       }
     },
     "/agent-service/health": {
@@ -3765,124 +5178,14 @@
         "operationId": "GetApiTestError504"
       }
     },
-    "/admin/agents": {
+    "/auth/csrf-token": {
       "get": {
         "security": [
           {
             "CookieAuth": []
           }
         ],
-        "description": "The DB-4 fleet read: every agent with org+VM linkage, the\nlifecycle status (all nine model states), and a heartbeat\nreading with explicit provenance \u2014 the live Redis connection\nregistry first, then agents.last_heartbeat, then unknown.\nA registry TTL-miss is never conflated with unreachable.\nOrdered attention-first: revoked / key_rotation_pending /\npaused lead, then stalest-known-heartbeat first.\nAgent-update epic story 4 additions: each row carries an\noutdated marker (reported version below the signed rail's\nlatest, semver compare in Go) and the last update outcome\n(from the audit trail); the envelope carries latest_version\n(absent when the rail is unavailable).",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "List the agent fleet (platform admin)",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "1-based page (default 1)",
-            "name": "page",
-            "in": "query"
-          },
-          {
-            "type": "integer",
-            "description": "Page size (default 50, max 200)",
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Filter by one lifecycle state",
-            "name": "status",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Match org name, VM name, routing key, or agent id",
-            "name": "search",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminAgents"
-      }
-    },
-    "/admin/agents/{id}": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The Screen-D drill-in: the agent row (same shape as the\nfleet list), the key history (agent_key_history \u2014 fingerprints,\nnever raw key bytes), and the tunnel routing state (the\nresolved orchestrator routing key plus the live registry\nentry when one exists).",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "One agent's fleet detail (platform admin)",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Agent id",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminAgentsId"
-      }
-    },
-    "/admin/agents/{id}/force-delete": {
-      "post": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The dashboard force-delete: runs the 1:1 pinned-pair unwind\n(degrades every replication pair holding the agent, releases\nits PENDING transfer jobs) BEFORE delegating to the revoke\nkill-switch core. There is NO row hard delete: status=revoked\nis terminal and the row stays as audit trail; reinstalling a\nforce-deleted agent means fresh enrollment as a NEW record.",
+        "description": "Returns the current CSRF token for the authenticated user",
         "consumes": [
           "application/json"
         ],
@@ -3890,1236 +5193,39 @@
           "application/json"
         ],
         "tags": [
-          "admin"
+          "security"
         ],
-        "summary": "Force-delete an agent (platform admin) \u2014 revoke + archive",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Agent DB id",
-            "name": "id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "{ \\",
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "type": "object"
-            }
-          }
-        ],
+        "summary": "Get CSRF token",
         "responses": {
           "200": {
             "description": "OK",
             "schema": {
               "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           },
           "401": {
             "description": "Unauthorized",
             "schema": {
               "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "409": {
-            "description": "agent already in a terminal status (revoked/terminated)",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "503": {
-            "description": "audit row or unwind failed; the agent was NOT force-deleted",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PostApiV1AdminAgentsIdForce-delete"
-      }
-    },
-    "/admin/audit-events": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The platform audit home, plus the impersonated rows of the org\naudit store across orgs (reason visible \u2014 platform-admin only).\nFilters: actor_user_id, action, resource_type, outcome,\nsubject_org_id, from, to (RFC3339), cursor, limit; and for the\nimpersonated query: subject_user_id and reason (substring).\nread_reason is a staff-typed reason for the read itself,\nrecorded on the read's own audit row.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "List platform audit events (platform admin)",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Filter by actor user id (both queries)",
-            "name": "actor_user_id",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Filter by action",
-            "name": "action",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Filter by resource_type",
-            "name": "resource_type",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Filter by outcome (success|error|denied|unconfirmed)",
-            "name": "outcome",
-            "in": "query"
-          },
-          {
-            "type": "integer",
-            "description": "Filter by subject org (platform rows)",
-            "name": "subject_org_id",
-            "in": "query"
-          },
-          {
-            "type": "integer",
-            "description": "Filter by impersonated subject (impersonated rows)",
-            "name": "subject_user_id",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Substring match on the impersonated reason",
-            "name": "reason",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Staff-typed reason for this read, recorded on the read's own trail row (capped at 500 characters)",
-            "name": "read_reason",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Inclusive lower bound (RFC3339)",
-            "name": "from",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Inclusive upper bound (RFC3339)",
-            "name": "to",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Opaque pagination cursor (platform query)",
-            "name": "cursor",
-            "in": "query"
-          },
-          {
-            "type": "integer",
-            "description": "Page size (default 50, max 200)",
-            "name": "limit",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminAudit-events"
-      }
-    },
-    "/admin/backup/orgs/{org_id}/entitlement": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "Reads the org's backup entitlement state. Absence of a row is\nthe normal state and the FAIL-CLOSED default: row_present=false\nmeans the org's backup jobs refuse to start until the\nentitlement is enabled.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Get an org's backup entitlement (admin)",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
+              "additionalProperties": {
+                "type": "string"
+              }
             }
           },
           "500": {
             "description": "Internal Server Error",
             "schema": {
               "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminBackupOrgsOrg_idEntitlement"
-      },
-      "put": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The admin set-path over the per-org backup entitlement\n(issue #4028): active=true allows the org's backup jobs to\nstart (the backup rental seam's authorization gate answers\nfrom this row), active=false clears it. Admin-set AND\nadmin-cleared only; every transition writes a\nplatform_audit_events row (who, whom, when).",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Set or clear an org's backup entitlement (admin)",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "Entitlement",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.SetBackupEntitlementRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PutApiV1AdminBackupOrgsOrg_idEntitlement"
-      }
-    },
-    "/admin/clusters": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The Staff panel's cluster picker: id, name and owner\norganization only (org name + slug). A triage entry point,\nnot a cluster drill-in. Sensitive read (platform audit rows).",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "List clusters across orgs (platform admin)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminClusters"
-      }
-    },
-    "/admin/clusters/{id}/installs": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "One row per install on the cluster: name, status, owner\norganization and project, created time, and the owning\ntable as source (deploykit_installs for engine installs,\nblueprint_pending_installs for active pending builds).\nComponent installs (`<stack>-<component>`) nest under their\nstack install's row in components \u2014 backed by the captured\nstack DAG, never guessed from the name. A name in neither\nowning table that the trace tables still remember shows as\na trace_only row whose source names the owning tables.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "List one cluster's installs across orgs (platform admin)",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Cluster ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminClustersIdInstalls"
-      }
-    },
-    "/admin/clusters/{id}/installs/{install}": {
-      "delete": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The platform-admin keep-data teardown \u2014 the SAME shared\nbody the tenant route runs (fence, terminal no-op,\nnever-deployed valve, busy 409, database-owns-name 409,\nenqueue), never a hand-row deletion. Requires a typed\nreason (3\u2013300 chars) and sudo mode. Every outcome lands on\nthe platform audit trail (who, when, why, cluster, install,\noutcome): a fail-closed pre row before the teardown,\ncorrective error rows on every refusal. An active pending\nbuild row under the name refuses with 409 (its owning\ntable is named); a name in neither owning table that the\ntrace tables still remember is 404 naming those tables; a\nname in none of them is the plain 404.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Delete one install on a cluster (platform admin)",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Cluster ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "type": "string",
-            "description": "Install name",
-            "name": "install",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "Delete reason",
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.adminInstallDeleteBody"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Named no-op (already terminal / never deployed)",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "202": {
-            "description": "Accepted",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "503": {
-            "description": "The platform audit row could not be recorded; nothing was deleted",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "DeleteApiV1AdminClustersIdInstallsInstall"
-      }
-    },
-    "/admin/databases": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The Staff panel's Databases register: one row per\ndatabases row across organizations \u2014 id, name, engine,\nstatus, the row's error message when it has one, owner\norganization (id, name, slug), cluster id, created\n(UTC). Ordered by id. Filters: ?status=, ?org_id=.\nRead-only; sensitive read (platform audit rows).",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "List every organization's databases (platform admin)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminDatabases"
-      }
-    },
-    "/admin/deploy-triage": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The failure queue across orgs with attribution (discovery\nDB-7/AN-3): failed jobs from job history, failed deploykit\ninstall records, and their three optional join legs (job\nhistory, Temporal visibility, install record) each carrying\nan explicit present/missing/retention_expired badge \u2014 rows\nare never dropped for a missing leg. Failed deploys rank\nfirst; live Temporal legs carry the read-only link to\n/admin/jobs/temporal/{workflow_id}.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Cross-org failed-deploy triage list (platform admin)",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Page size (default 100, max 500)",
-            "name": "limit",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminDeploy-triage"
-      }
-    },
-    "/admin/deploy-triage/jobs/{job_id}": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "One job's status, per-step state, and the per-attempt retry\ntimeline with payload and error text, from the TimescaleDB\nstep and attempt stores (discovery DB-1). The lookup is by\nid across orgs; the response carries the workflow leg's\nbadge and the steps leg's retention badge.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Job debugger by id across orgs (platform admin)",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Job id (UUID)",
-            "name": "job_id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminDeploy-triageJobsJob_id"
-      }
-    },
-    "/admin/monitoring/orgs/{org_id}/entitlement": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "Resolves the org's effective subject limit, retention window,\nand grandfather state through the full precedence law\n(explicit rows, the exempt flag, the mode's defaults).",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Get an org's effective monitoring entitlement (admin)",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminMonitoringOrgsOrg_idEntitlement"
-      }
-    },
-    "/admin/monitoring/orgs/{org_id}/exemption": {
-      "put": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The boundary-based grandfathering mechanics (story AC4,\nround-3 fold 7): the flag is admin-set AND admin-cleared\nonly; every change writes a platform_audit_events row\n(who, whom, when). Clearing is the plan-change/renewal\nboundary \u2014 enforced tiers apply from it.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Set or clear an org's enforcement exemption (admin)",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "Exemption",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.SetExemptionRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PutApiV1AdminMonitoringOrgsOrg_idExemption"
-      }
-    },
-    "/admin/monitoring/orgs/{org_id}/limits": {
-      "put": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "Upserts the org's monitoring_subjects and\nmetrics_retention_days quota rows (the SetClusterLimit\nprecedent, org-row shape project_id=0). subjects must be a\npositive count; unlimited is the ABSENCE of a row.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Set an org's monitoring limits (admin set-path)",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "Limits",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.SetMonitoringLimitsRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PutApiV1AdminMonitoringOrgsOrg_idLimits"
-      }
-    },
-    "/admin/orgs": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The Customers explorer org page (mockup Screen B). Searchable\nby org name, organizations.slug, and member user email (all\nindexed); the account's slug is displayed per row but is not a\nsearch path. Per org: account slug, vault_enabled,\nsudo_window_seconds, member count, cluster and VM footprint\ncounts, and the MFA enrolled count. Keyset pagination:\ndefault page 50, max 200.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "List organizations across orgs (platform admin)",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Substring search (org name, org slug, member email)",
-            "name": "search",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Opaque keyset cursor",
-            "name": "cursor",
-            "in": "query"
-          },
-          {
-            "type": "integer",
-            "description": "Page size (default 50, max 200)",
-            "name": "limit",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminOrgs"
-      }
-    },
-    "/admin/overview/fleet": {
-      "get": {
-        "description": "One counters payload: organizations, users (+ MFA-enrolled subset), clusters, virtual machines (+ unreachable subset), registered vs connected agents. Routine read: no platform audit row.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Admin Overview fleet counters (platform admin)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "agents_connected": {
-                  "type": "integer"
-                },
-                "agents_connected_error": {
-                  "type": "string"
-                },
-                "agents_registered": {
-                  "type": "integer"
-                },
-                "clusters": {
-                  "type": "integer"
-                },
-                "organizations": {
-                  "type": "integer"
-                },
-                "users": {
-                  "type": "integer"
-                },
-                "users_mfa_enrolled": {
-                  "type": "integer"
-                },
-                "virtual_machines": {
-                  "type": "integer"
-                },
-                "virtual_machines_unreachable": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
               "additionalProperties": {
                 "type": "string"
               }
             }
           }
         },
-        "operationId": "GetApiV1AdminOverviewFleet"
-      }
-    },
-    "/admin/overview/health": {
-      "get": {
-        "description": "One aggregation payload covering PostgreSQL, Redis Sentinel, Temporal, Headscale, agent-service, the workers process, and the Cloudflare edge \u2014 every leg always present, degrading loudly. Routine read: no platform audit row.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Admin Overview health strip (platform admin)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "generated_at": {
-                  "type": "string"
-                },
-                "services": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/definitions/handlers.overviewServiceHealth"
-                  }
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminOverviewHealth"
-      }
-    },
-    "/admin/overview/sensors": {
-      "get": {
-        "description": "The full platform_sensors read plus watchdog staleness, VM-watchdog bell counts, metrics-collector freshness, and the dead-man candidate count. Routine read: no platform audit row.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Admin Overview sensors row (platform admin)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "metrics_collector": {
-                  "type": "object"
-                },
-                "sensors": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/definitions/handlers.overviewSensorStamp"
-                  }
-                },
-                "transition_deadman": {
-                  "$ref": "#/definitions/handlers.overviewDeadmanBoard"
-                },
-                "vm_watchdog_bells": {
-                  "type": "object"
-                },
-                "watchdog_last_run": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminOverviewSensors"
-      }
-    },
-    "/admin/overview/work": {
-      "get": {
-        "description": "Asynq per-queue state (deep-linking /admin/jobs), Temporal open workflow counts per task queue, and the dead-man sweep's stuck-transition candidates. Routine read: no platform audit row.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Admin Overview work-in-flight board (platform admin)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "properties": {
-                "asynq": {
-                  "type": "object"
-                },
-                "deadman": {
-                  "$ref": "#/definitions/handlers.overviewDeadmanBoard"
-                },
-                "temporal": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminOverviewWork"
-      }
-    },
-    "/admin/platform/runner-images": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The platform's bootable OS image catalogue, image_id ASC: id, version,\narch, digest (empty is legal in v1 and reported honestly), the preinstalled\nsoftware as an array, and releaseState (available|archived) derived from the\nrow's archived flag. Platform data on the admin platform surface \u2014 no org\nscoping exists on the catalogue.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "List the base image catalogue (platform admin)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.RunnerImagesResponse"
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminPlatformRunner-images"
-      }
-    },
-    "/admin/users": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "The Customers explorer user list. Status is the derived set\nthat exists on the model \u2014 verified, mfa_enrolled, system (no\nlocked/disabled flag is invented). Per user: org memberships\nwith role, and last login derived from the newest refresh\ntoken. Search matches users.email (indexed) only. Keyset\npagination: default page 50, max 200.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "List users across orgs (platform admin)",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Substring search on user email",
-            "name": "search",
-            "in": "query"
-          },
-          {
-            "type": "string",
-            "description": "Opaque keyset cursor",
-            "name": "cursor",
-            "in": "query"
-          },
-          {
-            "type": "integer",
-            "description": "Page size (default 50, max 200)",
-            "name": "limit",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminUsers"
-      }
-    },
-    "/admin/users/{id}/mfa/disable": {
-      "post": {
-        "description": "Force-disable MFA for a user. Requires admin role. No TOTP code needed.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin"
-        ],
-        "summary": "Admin force-disable user MFA",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "User ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "MFA disabled",
-            "schema": {
-              "$ref": "#/definitions/handlers.MFADisableResponse"
-            }
-          },
-          "400": {
-            "description": "Invalid user ID",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "404": {
-            "description": "MFA not enabled for user",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "503": {
-            "description": "MFA service unavailable",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1AdminUsersIdMfaDisable"
-      }
-    },
-    "/admin/vault/rotation-health": {
-      "get": {
-        "description": "Returns current SMK state, blob version counts, and last rotation timestamp. Requires admin role.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin-vault"
-        ],
-        "summary": "SMK rotation health check",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.VaultRotationHealthResponse"
-            }
-          },
-          "503": {
-            "description": "SMK not initialized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminVaultRotation-health"
-      }
-    },
-    "/admin/vault/rotation-status": {
-      "get": {
-        "description": "Returns recent rotation events, current key state, and whether blobs need rewrap. Requires admin role.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "admin-vault"
-        ],
-        "summary": "SMK rotation status",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.VaultRotationAdminStatusResponse"
-            }
-          },
-          "503": {
-            "description": "SMK not initialized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1AdminVaultRotation-status"
+        "operationId": "GetAuthCsrf-token"
       }
     },
     "/auth/login/email-link": {
@@ -5221,1684 +5327,6 @@
           }
         },
         "operationId": "PostApiV1AuthLoginMfa"
-      }
-    },
-    "/auth/mfa/email-link": {
-      "post": {
-        "description": "Verifies the pending MFA challenge token and emails a single-use login link (10-min TTL) to the user's verified account email. The challenge token is NOT consumed. Send budget: max 3 per rate-limit window per user.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "auth"
-        ],
-        "summary": "MFA lockout escape hatch: email a one-time login link",
-        "parameters": [
-          {
-            "description": "Pending MFA challenge token",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.MFAEmailLinkRequest"
-            }
-          }
-        ],
-        "responses": {
-          "202": {
-            "description": "Login link emailed (or silently dropped for unknown/unverified users \u2014 no enumeration)",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request body",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "401": {
-            "description": "Invalid or expired challenge token",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "429": {
-            "description": "Send budget exhausted",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "502": {
-            "description": "Email delivery failed",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "503": {
-            "description": "MFA service or email delivery unavailable",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1AuthMfaEmail-link"
-      }
-    },
-    "/auth/mfa/recover": {
-      "post": {
-        "description": "Authenticate using a backup code instead of TOTP when device is lost. Creates a full session on success. Consumes the backup code (single-use). Auto-disables MFA when all codes consumed.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "auth"
-        ],
-        "summary": "MFA Backup Code Recovery",
-        "parameters": [
-          {
-            "description": "MFA challenge token and backup code",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.MFARecoverRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Backup code accepted; session created",
-            "schema": {
-              "$ref": "#/definitions/handlers.MFARecoverResponse"
-            }
-          },
-          "400": {
-            "description": "Invalid request (missing/empty code)",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "401": {
-            "description": "Invalid or expired challenge token / backup code",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "429": {
-            "description": "Too many failed attempts",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "503": {
-            "description": "MFA service unavailable",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1AuthMfaRecover"
-      }
-    },
-    "/mfa/disable": {
-      "post": {
-        "description": "Disable MFA for the authenticated user. Requires a valid current TOTP code.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "mfa"
-        ],
-        "summary": "Disable own MFA",
-        "parameters": [
-          {
-            "description": "Current TOTP code",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.MFADisableRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "MFA disabled",
-            "schema": {
-              "$ref": "#/definitions/handlers.MFADisableResponse"
-            }
-          },
-          "400": {
-            "description": "Invalid request (malformed code)",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "401": {
-            "description": "Invalid TOTP code or not authenticated",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "404": {
-            "description": "MFA not enabled",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "503": {
-            "description": "MFA service unavailable",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1MfaDisable"
-      }
-    },
-    "/mfa/setup": {
-      "post": {
-        "description": "Generate a TOTP secret, SMK-encrypt it, persist to users.mfa_secret, return QR URL + base32 secret",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "mfa"
-        ],
-        "summary": "Setup MFA (generate TOTP secret)",
-        "responses": {
-          "200": {
-            "description": "MFA setup initiated",
-            "schema": {
-              "$ref": "#/definitions/handlers.MFASetupResponse"
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "409": {
-            "description": "MFA already enabled",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "503": {
-            "description": "MFA service unavailable",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1MfaSetup"
-      }
-    },
-    "/mfa/status": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "Check if MFA is enabled for the current user",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "mfa"
-        ],
-        "summary": "Get MFA status",
-        "responses": {
-          "200": {
-            "description": "MFA status",
-            "schema": {
-              "$ref": "#/definitions/handlers.MFAStatusResponse"
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1MfaStatus"
-      }
-    },
-    "/mfa/verify": {
-      "post": {
-        "description": "Validate the TOTP code, enable MFA, generate and persist bcrypt-hashed backup codes, return plaintext codes once",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "mfa"
-        ],
-        "summary": "Verify MFA (enable MFA + issue backup codes)",
-        "parameters": [
-          {
-            "description": "TOTP code",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.MFAVerifyRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "MFA enabled; backup codes issued",
-            "schema": {
-              "$ref": "#/definitions/handlers.MFAVerifyResponse"
-            }
-          },
-          "400": {
-            "description": "Invalid request (missing/empty code)",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "401": {
-            "description": "Invalid TOTP code",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "409": {
-            "description": "MFA not set up / already enabled",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "429": {
-            "description": "Too many failed attempts",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal server error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "503": {
-            "description": "MFA service unavailable",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1MfaVerify"
-      }
-    },
-    "/multipass-vms/delete": {
-      "post": {
-        "description": "Process a delete request from an agent",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "multipass_vms"
-        ],
-        "summary": "Handle Multipass Delete Request",
-        "parameters": [
-          {
-            "description": "Delete request",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.MultipassDeleteRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1Multipass-vmsDelete"
-      }
-    },
-    "/multipass-vms/sync": {
-      "post": {
-        "description": "Process a sync message from an agent",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "multipass_vms"
-        ],
-        "summary": "Handle Multipass Sync Message",
-        "parameters": [
-          {
-            "description": "Sync message",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.MultipassSyncRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1Multipass-vmsSync"
-      }
-    },
-    "/organizations/{org_id}/usage-measurement": {
-      "put": {
-        "description": "Turn the org's S3 usage measurement on or off (ADR-107 D3). Owner-tier and sudo-gated. The default is on.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "Organizations"
-        ],
-        "summary": "Set the organization's usage-measurement toggle",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "Toggle value",
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.updateUsageMeasurementRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PutApiV1OrganizationsOrg_idUsage-measurement"
-      }
-    },
-    "/orgs/{org_id}/elevation-approvers": {
-      "get": {
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "elevations"
-        ],
-        "summary": "List elevation approvers",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/handlers.approverView"
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1OrgsOrg_idElevation-approvers"
-      }
-    },
-    "/orgs/{org_id}/elevation-approvers/{user_id}": {
-      "put": {
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "elevations"
-        ],
-        "summary": "Add an elevation approver",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "type": "integer",
-            "description": "Admin user ID",
-            "name": "user_id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "422": {
-            "description": "Unprocessable Entity",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PutApiV1OrgsOrg_idElevation-approversUser_id"
-      },
-      "delete": {
-        "tags": [
-          "elevations"
-        ],
-        "summary": "Remove an elevation approver",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "type": "integer",
-            "description": "Admin user ID",
-            "name": "user_id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "DeleteApiV1OrgsOrg_idElevation-approversUser_id"
-      }
-    },
-    "/orgs/{org_id}/elevations": {
-      "get": {
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "elevations"
-        ],
-        "summary": "List admin elevations",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "type": "string",
-            "description": "Filter by status",
-            "name": "status",
-            "in": "query"
-          },
-          {
-            "type": "integer",
-            "description": "Filter by user (Owner and Admins only)",
-            "name": "user_id",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/handlers.elevationView"
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "GetApiV1OrgsOrg_idElevations"
-      },
-      "post": {
-        "description": "A base-role Maintainer asks to act as Admin for 5 to 60 minutes (default 30) with a written reason. Notifies the Owner and listed approvers.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "elevations"
-        ],
-        "summary": "Request admin elevation",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "reason (10-500 chars) and duration_minutes (5-60, default 30)",
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "type": "object"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created",
-            "schema": {
-              "$ref": "#/definitions/handlers.elevationView"
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PostApiV1OrgsOrg_idElevations"
-      }
-    },
-    "/orgs/{org_id}/elevations/current": {
-      "get": {
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "elevations"
-        ],
-        "summary": "Current admin elevation",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.elevationView"
-            }
-          },
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "operationId": "GetApiV1OrgsOrg_idElevationsCurrent"
-      }
-    },
-    "/orgs/{org_id}/elevations/{id}/approve": {
-      "post": {
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "elevations"
-        ],
-        "summary": "Approve admin elevation",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "type": "integer",
-            "description": "Elevation ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.elevationView"
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PostApiV1OrgsOrg_idElevationsIdApprove"
-      }
-    },
-    "/orgs/{org_id}/elevations/{id}/deny": {
-      "post": {
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "elevations"
-        ],
-        "summary": "Deny admin elevation",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "type": "integer",
-            "description": "Elevation ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "reason (optional)",
-            "name": "body",
-            "in": "body",
-            "schema": {
-              "type": "object"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.elevationView"
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PostApiV1OrgsOrg_idElevationsIdDeny"
-      }
-    },
-    "/orgs/{org_id}/elevations/{id}/end": {
-      "post": {
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "elevations"
-        ],
-        "summary": "End or cancel admin elevation",
-        "parameters": [
-          {
-            "type": "integer",
-            "description": "Organization ID",
-            "name": "org_id",
-            "in": "path",
-            "required": true
-          },
-          {
-            "type": "integer",
-            "description": "Elevation ID",
-            "name": "id",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.elevationView"
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          }
-        },
-        "operationId": "PostApiV1OrgsOrg_idElevationsIdEnd"
-      }
-    },
-    "/requirements": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "Returns the active account requirements and their per-user status",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "requirements"
-        ],
-        "summary": "List onboarding requirements",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.ListRequirementsResponse"
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1Requirements"
-      }
-    },
-    "/requirements/{key}/resolve": {
-      "post": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "Fulfill an evidence-type requirement by submitting its payload",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "requirements"
-        ],
-        "summary": "Resolve an evidence requirement",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Requirement key",
-            "name": "key",
-            "in": "path",
-            "required": true
-          },
-          {
-            "description": "Resolution payload",
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.ResolveRequirementRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.ResolveResponse"
-            }
-          },
-          "400": {
-            "description": "Computed requirement or invalid body",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "404": {
-            "description": "Requirement not found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1RequirementsKeyResolve"
-      }
-    },
-    "/requirements/{key}/skip": {
-      "post": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "Skip a skippable requirement for the current user",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "requirements"
-        ],
-        "summary": "Skip a requirement",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Requirement key",
-            "name": "key",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/handlers.ResolveResponse"
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "403": {
-            "description": "Requirement is not skippable",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "404": {
-            "description": "Requirement not found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1RequirementsKeySkip"
-      }
-    },
-    "/runner/machine/verify/poll": {
-      "get": {
-        "description": "Long-polls this machine's verify-request queue: parks until a webhook verify request arrives (the raw push plus the machine's own sealed blob), then returns it. The machine opens the blob in memory and verifies the HMAC; the verdict posts back over /verify/verdict. Machine-poll credential IS the auth; a machine serves only itself.",
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "runner-machine"
-        ],
-        "summary": "Verify-relay long-poll (machine chain)",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/verifyrelay.Request"
-            }
-          },
-          "204": {
-            "description": "No request within the window"
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1RunnerMachineVerifyPoll"
-      }
-    },
-    "/runner/machine/verify/verdict": {
-      "post": {
-        "description": "Posts this machine's verdict for one verify request (the correlation id comes from the poll). Machine-poll credential IS the auth.",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "runner-machine"
-        ],
-        "summary": "Verify-relay verdict (machine chain)",
-        "parameters": [
-          {
-            "description": "The verdict",
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.verifyVerdictRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "boolean"
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "503": {
-            "description": "Service Unavailable",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1RunnerMachineVerifyVerdict"
-      }
-    },
-    "/vault/jit-approve": {
-      "post": {
-        "description": "Admin approves/denies a JIT request with MFA",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "vault"
-        ],
-        "summary": "Approve or deny JIT access request",
-        "parameters": [
-          {
-            "description": "JIT approve/deny details",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.JITApproveRequest"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Resolved",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "410": {
-            "description": "Gone",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "429": {
-            "description": "Too many attempts",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1VaultJit-approve"
-      }
-    },
-    "/vault/jit-request": {
-      "post": {
-        "description": "Request temporary vault access via admin MFA approval",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "vault"
-        ],
-        "summary": "Create JIT access request",
-        "parameters": [
-          {
-            "description": "JIT request details",
-            "name": "request",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "$ref": "#/definitions/handlers.JITCreateRequest"
-            }
-          }
-        ],
-        "responses": {
-          "202": {
-            "description": "Request created",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "400": {
-            "description": "Bad request",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "404": {
-            "description": "Not found",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "410": {
-            "description": "Gone",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "PostApiV1VaultJit-request"
-      }
-    },
-    "/vault/jit-requests": {
-      "get": {
-        "description": "Admin approval-queue snapshot: pending + recently resolved JIT requests",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "vault"
-        ],
-        "summary": "List JIT requests (admin)",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "pending (default) | approved | denied | expired | all",
-            "name": "status",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/definitions/handlers.jitRequestListItem"
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1VaultJit-requests"
-      }
-    },
-    "/vault/jit-status/{request_token}": {
-      "get": {
-        "description": "Poll the status of a JIT access request",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "vault"
-        ],
-        "summary": "Get JIT request status",
-        "parameters": [
-          {
-            "type": "string",
-            "description": "Request token",
-            "name": "request_token",
-            "in": "path",
-            "required": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Status",
-            "schema": {
-              "type": "object",
-              "additionalProperties": true
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "410": {
-            "description": "Gone",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetApiV1VaultJit-statusRequest_token"
-      }
-    },
-    "/auth/csrf-token": {
-      "get": {
-        "security": [
-          {
-            "CookieAuth": []
-          }
-        ],
-        "description": "Returns the current CSRF token for the authenticated user",
-        "consumes": [
-          "application/json"
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "tags": [
-          "security"
-        ],
-        "summary": "Get CSRF token",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          },
-          "500": {
-            "description": "Internal Server Error",
-            "schema": {
-              "type": "object",
-              "additionalProperties": {
-                "type": "string"
-              }
-            }
-          }
-        },
-        "operationId": "GetAuthCsrf-token"
       }
     },
     "/auth/me": {
@@ -7203,6 +5631,169 @@
           }
         },
         "operationId": "PutAuthMeUi-mode"
+      }
+    },
+    "/auth/mfa/email-link": {
+      "post": {
+        "description": "Verifies the pending MFA challenge token and emails a single-use login link (10-min TTL) to the user's verified account email. The challenge token is NOT consumed. Send budget: max 3 per rate-limit window per user.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "auth"
+        ],
+        "summary": "MFA lockout escape hatch: email a one-time login link",
+        "parameters": [
+          {
+            "description": "Pending MFA challenge token",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.MFAEmailLinkRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Login link emailed (or silently dropped for unknown/unverified users \u2014 no enumeration)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired challenge token",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "429": {
+            "description": "Send budget exhausted",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "502": {
+            "description": "Email delivery failed",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "MFA service or email delivery unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1AuthMfaEmail-link"
+      }
+    },
+    "/auth/mfa/recover": {
+      "post": {
+        "description": "Authenticate using a backup code instead of TOTP when device is lost. Creates a full session on success. Consumes the backup code (single-use). Auto-disables MFA when all codes consumed.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "auth"
+        ],
+        "summary": "MFA Backup Code Recovery",
+        "parameters": [
+          {
+            "description": "MFA challenge token and backup code",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.MFARecoverRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Backup code accepted; session created",
+            "schema": {
+              "$ref": "#/definitions/handlers.MFARecoverResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request (missing/empty code)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid or expired challenge token / backup code",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many failed attempts",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "MFA service unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1AuthMfaRecover"
       }
     },
     "/auth/oauth-diagnostics": {
@@ -19709,7 +18300,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry, absent = 90 days) \u2014 expires_at is response-only. Scopes use the ADR-096 closed grammar: \"builds:read\", \"builds:write\", \"shares:read\", \"shares:write\", \"apps:read\", \"apps:write\", \"databases:read\", \"databases:write\", or \"*\" (full trust); absent = \"*\".",
+        "description": "Mints a personal access token for the caller. The plaintext token is returned once, in this response, and never again. Sudo-gated: the caller needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry, absent = 90 days) \u2014 expires_at is response-only. Scopes use the ADR-096 closed grammar: \"*\" (full trust), \"builds:read\", \"builds:write\", \"shares:read\", \"shares:write\", \"apps:read\", \"apps:write\", \"databases:read\", \"databases:write\", \"abuse:read\", \"abuse:write\", \"machines:read\", \"machines:write\", \"platforms:read\", \"platforms:write\"; absent = \"*\".",
         "consumes": [
           "application/json"
         ],
@@ -19834,6 +18425,270 @@
           }
         },
         "operationId": "DeleteMeTokensId"
+      }
+    },
+    "/mfa/disable": {
+      "post": {
+        "description": "Disable MFA for the authenticated user. Requires a valid current TOTP code.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Disable own MFA",
+        "parameters": [
+          {
+            "description": "Current TOTP code",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.MFADisableRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MFA disabled",
+            "schema": {
+              "$ref": "#/definitions/handlers.MFADisableResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request (malformed code)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid TOTP code or not authenticated",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "MFA not enabled",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "MFA service unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1MfaDisable"
+      }
+    },
+    "/mfa/setup": {
+      "post": {
+        "description": "Generate a TOTP secret, SMK-encrypt it, persist to users.mfa_secret, return QR URL + base32 secret",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Setup MFA (generate TOTP secret)",
+        "responses": {
+          "200": {
+            "description": "MFA setup initiated",
+            "schema": {
+              "$ref": "#/definitions/handlers.MFASetupResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "409": {
+            "description": "MFA already enabled",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "MFA service unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1MfaSetup"
+      }
+    },
+    "/mfa/status": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Check if MFA is enabled for the current user",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Get MFA status",
+        "responses": {
+          "200": {
+            "description": "MFA status",
+            "schema": {
+              "$ref": "#/definitions/handlers.MFAStatusResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1MfaStatus"
+      }
+    },
+    "/mfa/verify": {
+      "post": {
+        "description": "Validate the TOTP code, enable MFA, generate and persist bcrypt-hashed backup codes, return plaintext codes once",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "mfa"
+        ],
+        "summary": "Verify MFA (enable MFA + issue backup codes)",
+        "parameters": [
+          {
+            "description": "TOTP code",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.MFAVerifyRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "MFA enabled; backup codes issued",
+            "schema": {
+              "$ref": "#/definitions/handlers.MFAVerifyResponse"
+            }
+          },
+          "400": {
+            "description": "Invalid request (missing/empty code)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid TOTP code",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "409": {
+            "description": "MFA not set up / already enabled",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many failed attempts",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "MFA service unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1MfaVerify"
       }
     },
     "/multipass-hosts": {
@@ -20102,6 +18957,118 @@
           }
         },
         "operationId": "DeleteMultipass-hostsId"
+      }
+    },
+    "/multipass-vms/delete": {
+      "post": {
+        "description": "Process a delete request from an agent",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "multipass_vms"
+        ],
+        "summary": "Handle Multipass Delete Request",
+        "parameters": [
+          {
+            "description": "Delete request",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.MultipassDeleteRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1Multipass-vmsDelete"
+      }
+    },
+    "/multipass-vms/sync": {
+      "post": {
+        "description": "Process a sync message from an agent",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "multipass_vms"
+        ],
+        "summary": "Handle Multipass Sync Message",
+        "parameters": [
+          {
+            "description": "Sync message",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.MultipassSyncRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1Multipass-vmsSync"
       }
     },
     "/multipass-vms/{id}": {
@@ -21406,6 +20373,74 @@
         "operationId": "DeleteOrganizationsOrg_idGithub-appInstallationsId"
       }
     },
+    "/organizations/{org_id}/members": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          },
+          {
+            "BearerAuth": []
+          }
+        ],
+        "description": "Lists every member of the organization with the member's contact details, the access scope\n(org-wide or project-scoped) and the project assignments.\nA caller who is not a member of the organization gets 403.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "organizations"
+        ],
+        "summary": "List the members of an organization",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Members of the organization",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/handlers.MemberWithProjects"
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed organization id",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "403": {
+            "description": "Caller is not a member of this organization",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetOrganizationsOrg_idMembers"
+      }
+    },
     "/organizations/{org_id}/notification-channels": {
       "get": {
         "security": [
@@ -22029,6 +21064,77 @@
           }
         },
         "operationId": "PutOrganizationsOrg_idNotification-digest-settings"
+      }
+    },
+    "/organizations/{org_id}/usage-measurement": {
+      "put": {
+        "description": "Turn the org's S3 usage measurement on or off (ADR-107 D3). Owner-tier and sudo-gated. The default is on.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "Organizations"
+        ],
+        "summary": "Set the organization's usage-measurement toggle",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Toggle value",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.updateUsageMeasurementRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PutApiV1OrganizationsOrg_idUsage-measurement"
       }
     },
     "/orgs/{org_id}/agent-update-preferences": {
@@ -24077,6 +23183,443 @@
           }
         },
         "operationId": "PostOrgsOrg_idDomainsZonesIdRotate"
+      }
+    },
+    "/orgs/{org_id}/elevation-approvers": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "elevations"
+        ],
+        "summary": "List elevation approvers",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/handlers.approverView"
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1OrgsOrg_idElevation-approvers"
+      }
+    },
+    "/orgs/{org_id}/elevation-approvers/{user_id}": {
+      "put": {
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "elevations"
+        ],
+        "summary": "Add an elevation approver",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "Admin user ID",
+            "name": "user_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PutApiV1OrgsOrg_idElevation-approversUser_id"
+      },
+      "delete": {
+        "tags": [
+          "elevations"
+        ],
+        "summary": "Remove an elevation approver",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "Admin user ID",
+            "name": "user_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "DeleteApiV1OrgsOrg_idElevation-approversUser_id"
+      }
+    },
+    "/orgs/{org_id}/elevations": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "elevations"
+        ],
+        "summary": "List admin elevations",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Filter by status",
+            "name": "status",
+            "in": "query"
+          },
+          {
+            "type": "integer",
+            "description": "Filter by user (Owner and Admins only)",
+            "name": "user_id",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/handlers.elevationView"
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetApiV1OrgsOrg_idElevations"
+      },
+      "post": {
+        "description": "A base-role Maintainer asks to act as Admin for 5 to 60 minutes (default 30) with a written reason. Notifies the Owner and listed approvers.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "elevations"
+        ],
+        "summary": "Request admin elevation",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "reason (10-500 chars) and duration_minutes (5-60, default 30)",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "$ref": "#/definitions/handlers.elevationView"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostApiV1OrgsOrg_idElevations"
+      }
+    },
+    "/orgs/{org_id}/elevations/current": {
+      "get": {
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "elevations"
+        ],
+        "summary": "Current admin elevation",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.elevationView"
+            }
+          },
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "operationId": "GetApiV1OrgsOrg_idElevationsCurrent"
+      }
+    },
+    "/orgs/{org_id}/elevations/{id}/approve": {
+      "post": {
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "elevations"
+        ],
+        "summary": "Approve admin elevation",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "Elevation ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.elevationView"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostApiV1OrgsOrg_idElevationsIdApprove"
+      }
+    },
+    "/orgs/{org_id}/elevations/{id}/deny": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "elevations"
+        ],
+        "summary": "Deny admin elevation",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "Elevation ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "reason (optional)",
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.elevationView"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostApiV1OrgsOrg_idElevationsIdDeny"
+      }
+    },
+    "/orgs/{org_id}/elevations/{id}/end": {
+      "post": {
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "elevations"
+        ],
+        "summary": "End or cancel admin elevation",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Organization ID",
+            "name": "org_id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "integer",
+            "description": "Elevation ID",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.elevationView"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostApiV1OrgsOrg_idElevationsIdEnd"
       }
     },
     "/orgs/{org_id}/gitops/build-triggers": {
@@ -31633,6 +31176,204 @@
         "operationId": "PutOrgsOrg_idVaultSlotsSlot"
       }
     },
+    "/requirements": {
+      "get": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Returns the active account requirements and their per-user status",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "requirements"
+        ],
+        "summary": "List onboarding requirements",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ListRequirementsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1Requirements"
+      }
+    },
+    "/requirements/{key}/resolve": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Fulfill an evidence-type requirement by submitting its payload",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "requirements"
+        ],
+        "summary": "Resolve an evidence requirement",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Requirement key",
+            "name": "key",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "Resolution payload",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.ResolveRequirementRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ResolveResponse"
+            }
+          },
+          "400": {
+            "description": "Computed requirement or invalid body",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Requirement not found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1RequirementsKeyResolve"
+      }
+    },
+    "/requirements/{key}/skip": {
+      "post": {
+        "security": [
+          {
+            "CookieAuth": []
+          }
+        ],
+        "description": "Skip a skippable requirement for the current user",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "requirements"
+        ],
+        "summary": "Skip a requirement",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Requirement key",
+            "name": "key",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.ResolveResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "403": {
+            "description": "Requirement is not skippable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Requirement not found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "500": {
+            "description": "Internal error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1RequirementsKeySkip"
+      }
+    },
     "/runner-runtime/_apis/pipelines/workflows/{runId}/artifacts": {
       "get": {
         "description": "The run's finalized artifacts, each with a fresh signed container URL.",
@@ -33177,6 +32918,113 @@
           }
         },
         "operationId": "PostRunnerMachineMetrics"
+      }
+    },
+    "/runner/machine/verify/poll": {
+      "get": {
+        "description": "Long-polls this machine's verify-request queue: parks until a webhook verify request arrives (the raw push plus the machine's own sealed blob), then returns it. The machine opens the blob in memory and verifies the HMAC; the verdict posts back over /verify/verdict. Machine-poll credential IS the auth; a machine serves only itself.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "runner-machine"
+        ],
+        "summary": "Verify-relay long-poll (machine chain)",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/verifyrelay.Request"
+            }
+          },
+          "204": {
+            "description": "No request within the window"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1RunnerMachineVerifyPoll"
+      }
+    },
+    "/runner/machine/verify/verdict": {
+      "post": {
+        "description": "Posts this machine's verdict for one verify request (the correlation id comes from the poll). Machine-poll credential IS the auth.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "runner-machine"
+        ],
+        "summary": "Verify-relay verdict (machine chain)",
+        "parameters": [
+          {
+            "description": "The verdict",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.verifyVerdictRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "boolean"
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1RunnerMachineVerifyVerdict"
       }
     },
     "/runner/panel/projects/{project_id}/section": {
@@ -40130,6 +39978,282 @@
         "operationId": "PutUserProfile"
       }
     },
+    "/vault/jit-approve": {
+      "post": {
+        "description": "Admin approves/denies a JIT request with MFA",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "vault"
+        ],
+        "summary": "Approve or deny JIT access request",
+        "parameters": [
+          {
+            "description": "JIT approve/deny details",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.JITApproveRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "429": {
+            "description": "Too many attempts",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1VaultJit-approve"
+      }
+    },
+    "/vault/jit-request": {
+      "post": {
+        "description": "Request temporary vault access via admin MFA approval",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "vault"
+        ],
+        "summary": "Create JIT access request",
+        "parameters": [
+          {
+            "description": "JIT request details",
+            "name": "request",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/handlers.JITCreateRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Request created",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "PostApiV1VaultJit-request"
+      }
+    },
+    "/vault/jit-requests": {
+      "get": {
+        "description": "Admin approval-queue snapshot: pending + recently resolved JIT requests",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "vault"
+        ],
+        "summary": "List JIT requests (admin)",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "pending (default) | approved | denied | expired | all",
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/handlers.jitRequestListItem"
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1VaultJit-requests"
+      }
+    },
+    "/vault/jit-status/{request_token}": {
+      "get": {
+        "description": "Poll the status of a JIT access request",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "vault"
+        ],
+        "summary": "Get JIT request status",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Request token",
+            "name": "request_token",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "410": {
+            "description": "Gone",
+            "schema": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "operationId": "GetApiV1VaultJit-statusRequest_token"
+      }
+    },
     "/virtual-machines": {
       "get": {
         "security": [
@@ -43429,13 +43553,13 @@
           },
           {
             "type": "integer",
-            "description": "Organization selector for Bearer callers; without it the default org applies (session callers resolve the org from the session)",
+            "description": "Organization selector for Bearer callers; without it the default org applies (sessions resolve it)",
             "name": "X-Org-ID",
             "in": "header"
           },
           {
             "type": "integer",
-            "description": "Organization selector read on session (cookie) requests only \u2014 Bearer callers ignore it and take X-Org-ID, else the default org",
+            "description": "Organization selector read on cookie requests only; Bearer callers take X-Org-ID or the default org",
             "name": "org_id",
             "in": "query"
           },
@@ -43475,7 +43599,7 @@
             }
           },
           "403": {
-            "description": "forbidden, not_found, platform_denied, no_agent, agent_offline, no_pty_capability, transport_unavailable or transport_error",
+            "description": "denied \u2014 code is one of the probe denial codes listed in the description",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -44564,6 +44688,17 @@
         }
       }
     },
+    "cloneplan.CloneArrival": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "zone_id": {
+          "type": "integer"
+        }
+      }
+    },
     "cloneplan.DurabilityOverride": {
       "type": "object",
       "properties": {
@@ -44660,6 +44795,18 @@
     "cloneplan.InstallFacts": {
       "type": "object",
       "properties": {
+        "arrival": {
+          "description": "Arrival is the source install's arrival seed (BAR-17826 follow-up):\nthe zone-less platform tunnel is the one arrival a plan replays\n(ADR-131, the BAR-18865 ruling) \u2014 the landing resolves its own\nplatform tunnel and serves the copy at its own assigned platform\nURL. Loose units only: the stack lane refuses the arrival intent,\nso no stack source can carry a stamp. nil for every other install\n(the compat law: old plan JSON re-marshals byte-identically).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/cloneplan.CloneArrival"
+            }
+          ]
+        },
+        "arrival_not_copied": {
+          "description": "ArrivalNotCopied names the source install's arrival kind the plan\ndoes NOT replay (ADR-131, the BAR-18865 ruling's host law): the\ncopy serves its own assigned platform URL; the source's hostname\nand DNS record are untouched. Empty when the unit carries no\narrival stamp or replays it (Arrival).",
+          "type": "string"
+        },
         "bundle": {
           "description": "Bundle is the chosen revision's digest-pinned bundle ref (AC 2) \u2014\nthe replay Builds from THIS ref, never a re-resolved catalog entry.\nNil when the unit has no replay revision.",
           "allOf": [
@@ -45599,6 +45746,10 @@
     "engine.ArrivalFact": {
       "type": "object",
       "properties": {
+        "client_ip_convention": {
+          "description": "ClientIPConvention is how the customer's load balancer passes the\nvisitor's address to the machines (\"x-forwarded-for\" | \"proxy\").\nBAR-8390; the customer load-balancer arrival only. Additive\nomitempty.",
+          "type": "string"
+        },
         "health": {
           "description": "Health is the arrival's health (the frozen ArrivalHealth\nvocabulary). Health is defined per shape: a SaaS connector arrival\nreports its connector deployment's ready replicas equal to desired;\nan API-less arrival reports a reachability probe of its far end.",
           "allOf": [
@@ -45626,6 +45777,17 @@
         "publish_address": {
           "description": "PublishAddress is the address traffic arrives at: the gateway's\npublish address for public; the full arrival target for a tunnel\n(the tunnel CNAME for cloudflare \u2014 including the tunnel id, never a\ndomain suffix). The compile targets THIS address for a\ntunnel-arrival-bound route, never the gateway publish.",
           "type": "string"
+        },
+        "tls_mode": {
+          "description": "TLSMode is the arrival install's declared TLS posture \u2014 where TLS\nends at the customer's load balancer (\"terminates\": the customer's\nload balancer serves HTTPS and forwards plain HTTP to this\nplatform's gateway, so its routes declare tls mode edge-terminated;\n\"passes-through\": the TLS connection reaches the gateway, which\nterminates it with a gateway-terminated mode). BAR-8390; the\ncustomer load-balancer arrival only. Additive omitempty: empty on\nother arrivals and on pre-8390 facts (which keep the passes-through\nreading).",
+          "type": "string"
+        },
+        "trusted_ranges": {
+          "description": "TrustedRanges are the CIDR ranges the arrival's way in was VERIFIED\nfrom \u2014 the customer load-balancer arrival's resolved addresses at\nthe one-time-token check (BAR-8390). X-Forwarded-For is believed\nonly when the connection comes from these ranges, and the PROXY\nprotocol v2 header only from them; every other source's header is\nignored. Additive omitempty: empty on other arrivals and on\npre-8390 facts.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -47043,6 +47205,21 @@
           "items": {
             "type": "integer"
           }
+        }
+      }
+    },
+    "handlers.AssignedProject": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "description": "project-level role",
+          "type": "string"
         }
       }
     },
@@ -49398,6 +49575,49 @@
         },
         "success": {
           "type": "boolean"
+        }
+      }
+    },
+    "handlers.MemberWithProjects": {
+      "type": "object",
+      "properties": {
+        "assigned_projects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/handlers.AssignedProject"
+          }
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "is_default": {
+          "description": "IsDefault marks this membership as the user's default org pointer\n(ADR-067 Decision 2). Exactly one is_default=TRUE owner Membership may\nexist per user, enforced by the partial unique index\nidx_memberships_one_default_per_user. The default org is sticky: it\ncannot be deleted (Story 74.8) or transferred away (Story 74.10).",
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "org_id": {
+          "type": "integer"
+        },
+        "role": {
+          "type": "string"
+        },
+        "scope": {
+          "description": "\"org\" (org-wide) or \"project\" (project-scoped)",
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "user_id": {
+          "type": "integer"
         }
       }
     },
@@ -53666,6 +53886,29 @@
           "type": "boolean"
         },
         "paused_reason": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.abuseFetchResponse": {
+      "type": "object",
+      "properties": {
+        "checked_at": {
+          "type": "string"
+        },
+        "final_url": {
+          "type": "string"
+        },
+        "http_status": {
+          "type": "integer"
+        },
+        "outcome": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "title": {
           "type": "string"
         }
       }

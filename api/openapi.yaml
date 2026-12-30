@@ -596,6 +596,59 @@ paths:
       tags:
       - abuse
       x-codegen-request-body-name: body
+  /admin/abuse/reports/{id}/fetch:
+    post:
+      description: "Fetches the reported app address from BMC's own backend with one\
+        \ guarded GET (ADR-132). The target is built server-side from the stored address\
+        \ (https://<address>/), refused with 400 abuse_unsupported_address unless\
+        \ it sits under the platform apps domain, dialed through the SSRF guard, redirects\
+        \ followed only on https/443/under the apps domain for at most 3 hops (a redirect\
+        \ outside that policy is not followed and reported as the final URL and status),\
+        \ body capped at 256 KiB, title (first <title>, whitespace-collapsed) clamped\
+        \ at 300 characters. Answers {outcome: fetched|refused|failed, http_status,\
+        \ final_url, title, checked_at, reason}; every attempt writes one abuse.address_fetched\
+        \ audit row. Requires the abuse:write scope and sudo mode."
+      operationId: PostAdminAbuseReportsIdFetch
+      parameters:
+      - description: Abuse report id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.abuseFetchResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - BearerAuth: []
+      summary: "Check now: fetch the reported address"
+      tags:
+      - abuse
   /admin/abuse/reports/{id}/history:
     get:
       description: "Every platform audit row named for this abuse-report queue item\
@@ -665,6 +718,365 @@ paths:
       summary: Staff abuse queue summary
       tags:
       - abuse
+  /admin/agents:
+    get:
+      description: |-
+        The DB-4 fleet read: every agent with org+VM linkage, the
+        lifecycle status (all nine model states), and a heartbeat
+        reading with explicit provenance — the live Redis connection
+        registry first, then agents.last_heartbeat, then unknown.
+        A registry TTL-miss is never conflated with unreachable.
+        Ordered attention-first: revoked / key_rotation_pending /
+        paused lead, then stalest-known-heartbeat first.
+        Agent-update epic story 4 additions: each row carries an
+        outdated marker (reported version below the signed rail's
+        latest, semver compare in Go) and the last update outcome
+        (from the audit trail); the envelope carries latest_version
+        (absent when the rail is unavailable).
+      operationId: GetApiV1AdminAgents
+      parameters:
+      - description: 1-based page (default 1)
+        in: query
+        name: page
+        schema:
+          type: integer
+      - description: "Page size (default 50, max 200)"
+        in: query
+        name: limit
+        schema:
+          type: integer
+      - description: Filter by one lifecycle state
+        in: query
+        name: status
+        schema:
+          type: string
+      - description: "Match org name, VM name, routing key, or agent id"
+        in: query
+        name: search
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+      security:
+      - CookieAuth: []
+      summary: List the agent fleet (platform admin)
+      tags:
+      - admin
+  /admin/agents/{id}:
+    get:
+      description: |-
+        The Screen-D drill-in: the agent row (same shape as the
+        fleet list), the key history (agent_key_history — fingerprints,
+        never raw key bytes), and the tunnel routing state (the
+        resolved orchestrator routing key plus the live registry
+        entry when one exists).
+      operationId: GetApiV1AdminAgentsId
+      parameters:
+      - description: Agent id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      summary: One agent's fleet detail (platform admin)
+      tags:
+      - admin
+  /admin/agents/{id}/force-delete:
+    post:
+      description: |-
+        The dashboard force-delete: runs the 1:1 pinned-pair unwind
+        (degrades every replication pair holding the agent, releases
+        its PENDING transfer jobs) BEFORE delegating to the revoke
+        kill-switch core. There is NO row hard delete: status=revoked
+        is terminal and the row stays as audit trail; reinstalling a
+        force-deleted agent means fresh enrollment as a NEW record.
+      operationId: PostApiV1AdminAgentsIdForce-delete
+      parameters:
+      - description: Agent DB id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: "{ \\"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: agent already in a terminal status (revoked/terminated)
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: audit row or unwind failed; the agent was NOT force-deleted
+      security:
+      - CookieAuth: []
+      summary: Force-delete an agent (platform admin) — revoke + archive
+      tags:
+      - admin
+      x-codegen-request-body-name: body
+  /admin/audit-events:
+    get:
+      description: |-
+        The platform audit home, plus the impersonated rows of the org
+        audit store across orgs (reason visible — platform-admin only).
+        Filters: actor_user_id, action, resource_type, outcome,
+        subject_org_id, from, to (RFC3339), cursor, limit; and for the
+        impersonated query: subject_user_id and reason (substring).
+        read_reason is a staff-typed reason for the read itself,
+        recorded on the read's own audit row.
+      operationId: GetApiV1AdminAudit-events
+      parameters:
+      - description: Filter by actor user id (both queries)
+        in: query
+        name: actor_user_id
+        schema:
+          type: integer
+      - description: Filter by action
+        in: query
+        name: action
+        schema:
+          type: string
+      - description: Filter by resource_type
+        in: query
+        name: resource_type
+        schema:
+          type: string
+      - description: Filter by outcome (success|error|denied|unconfirmed)
+        in: query
+        name: outcome
+        schema:
+          type: string
+      - description: Filter by subject org (platform rows)
+        in: query
+        name: subject_org_id
+        schema:
+          type: integer
+      - description: Filter by impersonated subject (impersonated rows)
+        in: query
+        name: subject_user_id
+        schema:
+          type: integer
+      - description: Substring match on the impersonated reason
+        in: query
+        name: reason
+        schema:
+          type: string
+      - description: "Staff-typed reason for this read, recorded on the read's own\
+          \ trail row (capped at 500 characters)"
+        in: query
+        name: read_reason
+        schema:
+          type: string
+      - description: Inclusive lower bound (RFC3339)
+        in: query
+        name: from
+        schema:
+          type: string
+      - description: Inclusive upper bound (RFC3339)
+        in: query
+        name: to
+        schema:
+          type: string
+      - description: Opaque pagination cursor (platform query)
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: "Page size (default 50, max 200)"
+        in: query
+        name: limit
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+      security:
+      - CookieAuth: []
+      summary: List platform audit events (platform admin)
+      tags:
+      - admin
+  /admin/backup/orgs/{org_id}/entitlement:
+    get:
+      description: |-
+        Reads the org's backup entitlement state. Absence of a row is
+        the normal state and the FAIL-CLOSED default: row_present=false
+        means the org's backup jobs refuse to start until the
+        entitlement is enabled.
+      operationId: GetApiV1AdminBackupOrgsOrg_idEntitlement
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: Get an org's backup entitlement (admin)
+      tags:
+      - admin
+    put:
+      description: |-
+        The admin set-path over the per-org backup entitlement
+        (issue #4028): active=true allows the org's backup jobs to
+        start (the backup rental seam's authorization gate answers
+        from this row), active=false clears it. Admin-set AND
+        admin-cleared only; every transition writes a
+        platform_audit_events row (who, whom, when).
+      operationId: PutApiV1AdminBackupOrgsOrg_idEntitlement
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.SetBackupEntitlementRequest'
+        description: Entitlement
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: Set or clear an org's backup entitlement (admin)
+      tags:
+      - admin
+      x-codegen-request-body-name: request
   /admin/cloudflare/capacity:
     get:
       description: "One honest read of the ONE platform Cloudflare account's capacity:\
@@ -701,6 +1113,172 @@ paths:
       summary: Platform Cloudflare account capacity (staff)
       tags:
       - admin
+  /admin/clusters:
+    get:
+      description: |-
+        The Staff panel's cluster picker: id, name and owner
+        organization only (org name + slug). A triage entry point,
+        not a cluster drill-in. Sensitive read (platform audit rows).
+      operationId: GetApiV1AdminClusters
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: List clusters across orgs (platform admin)
+      tags:
+      - admin
+  /admin/clusters/{id}/installs:
+    get:
+      description: |-
+        One row per install on the cluster: name, status, owner
+        organization and project, created time, and the owning
+        table as source (deploykit_installs for engine installs,
+        blueprint_pending_installs for active pending builds).
+        Component installs (`<stack>-<component>`) nest under their
+        stack install's row in components — backed by the captured
+        stack DAG, never guessed from the name. A name in neither
+        owning table that the trace tables still remember shows as
+        a trace_only row whose source names the owning tables.
+      operationId: GetApiV1AdminClustersIdInstalls
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: List one cluster's installs across orgs (platform admin)
+      tags:
+      - admin
+  /admin/clusters/{id}/installs/{install}:
+    delete:
+      description: |-
+        The platform-admin keep-data teardown — the SAME shared
+        body the tenant route runs (fence, terminal no-op,
+        never-deployed valve, busy 409, database-owns-name 409,
+        enqueue), never a hand-row deletion. Requires a typed
+        reason (3–300 chars) and sudo mode. Every outcome lands on
+        the platform audit trail (who, when, why, cluster, install,
+        outcome): a fail-closed pre row before the teardown,
+        corrective error rows on every refusal. An active pending
+        build row under the name refuses with 409 (its owning
+        table is named); a name in neither owning table that the
+        trace tables still remember is 404 naming those tables; a
+        name in none of them is the plain 404.
+      operationId: DeleteApiV1AdminClustersIdInstallsInstall
+      parameters:
+      - description: Cluster ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - description: Install name
+        in: path
+        name: install
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          '*/*':
+            schema:
+              $ref: '#/components/schemas/handlers.adminInstallDeleteBody'
+        description: Delete reason
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Named no-op (already terminal / never deployed)
+        "202":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Accepted
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: The platform audit row could not be recorded; nothing was deleted
+      security:
+      - CookieAuth: []
+      summary: Delete one install on a cluster (platform admin)
+      tags:
+      - admin
+      x-codegen-request-body-name: body
   /admin/customers/explore:
     post:
       description: "Mint an explore record (actor, subject, org, Observe default)\
@@ -742,6 +1320,74 @@ paths:
       tags:
       - explore
       x-codegen-request-body-name: body
+  /admin/databases:
+    get:
+      description: |-
+        The Staff panel's Databases register: one row per
+        databases row across organizations — id, name, engine,
+        status, the row's error message when it has one, owner
+        organization (id, name, slug), cluster id, created
+        (UTC). Ordered by id. Filters: ?status=, ?org_id=.
+        Read-only; sensitive read (platform audit rows).
+      operationId: GetApiV1AdminDatabases
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: List every organization's databases (platform admin)
+      tags:
+      - admin
+  /admin/deploy-triage:
+    get:
+      description: |-
+        The failure queue across orgs with attribution (discovery
+        DB-7/AN-3): failed jobs from job history, failed deploykit
+        install records, and their three optional join legs (job
+        history, Temporal visibility, install record) each carrying
+        an explicit present/missing/retention_expired badge — rows
+        are never dropped for a missing leg. Failed deploys rank
+        first; live Temporal legs carry the read-only link to
+        /admin/jobs/temporal/{workflow_id}.
+      operationId: GetApiV1AdminDeploy-triage
+      parameters:
+      - description: "Page size (default 100, max 500)"
+        in: query
+        name: limit
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+      security:
+      - CookieAuth: []
+      summary: Cross-org failed-deploy triage list (platform admin)
+      tags:
+      - admin
   /admin/deploy-triage/cause-refs/{ref}:
     get:
       description: |-
@@ -781,6 +1427,42 @@ paths:
       security:
       - CookieAuth: []
       summary: Resolve a sanitize cause ref to its raw cause (admin)
+      tags:
+      - admin
+  /admin/deploy-triage/jobs/{job_id}:
+    get:
+      description: |-
+        One job's status, per-step state, and the per-attempt retry
+        timeline with payload and error text, from the TimescaleDB
+        step and attempt stores (discovery DB-1). The lookup is by
+        id across orgs; the response carries the workflow leg's
+        badge and the steps leg's retention badge.
+      operationId: GetApiV1AdminDeploy-triageJobsJob_id
+      parameters:
+      - description: Job id (UUID)
+        in: path
+        name: job_id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      security:
+      - CookieAuth: []
+      summary: Job debugger by id across orgs (platform admin)
       tags:
       - admin
   /admin/explorer/grants/{id}/approve:
@@ -1119,6 +1801,334 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: body
+  /admin/monitoring/orgs/{org_id}/entitlement:
+    get:
+      description: |-
+        Resolves the org's effective subject limit, retention window,
+        and grandfather state through the full precedence law
+        (explicit rows, the exempt flag, the mode's defaults).
+      operationId: GetApiV1AdminMonitoringOrgsOrg_idEntitlement
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: Get an org's effective monitoring entitlement (admin)
+      tags:
+      - admin
+  /admin/monitoring/orgs/{org_id}/exemption:
+    put:
+      description: |-
+        The boundary-based grandfathering mechanics (story AC4,
+        round-3 fold 7): the flag is admin-set AND admin-cleared
+        only; every change writes a platform_audit_events row
+        (who, whom, when). Clearing is the plan-change/renewal
+        boundary — enforced tiers apply from it.
+      operationId: PutApiV1AdminMonitoringOrgsOrg_idExemption
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.SetExemptionRequest'
+        description: Exemption
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: Set or clear an org's enforcement exemption (admin)
+      tags:
+      - admin
+      x-codegen-request-body-name: request
+  /admin/monitoring/orgs/{org_id}/limits:
+    put:
+      description: |-
+        Upserts the org's monitoring_subjects and
+        metrics_retention_days quota rows (the SetClusterLimit
+        precedent, org-row shape project_id=0). subjects must be a
+        positive count; unlimited is the ABSENCE of a row.
+      operationId: PutApiV1AdminMonitoringOrgsOrg_idLimits
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.SetMonitoringLimitsRequest'
+        description: Limits
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: Set an org's monitoring limits (admin set-path)
+      tags:
+      - admin
+      x-codegen-request-body-name: request
+  /admin/orgs:
+    get:
+      description: |-
+        The Customers explorer org page (mockup Screen B). Searchable
+        by org name, organizations.slug, and member user email (all
+        indexed); the account's slug is displayed per row but is not a
+        search path. Per org: account slug, vault_enabled,
+        sudo_window_seconds, member count, cluster and VM footprint
+        counts, and the MFA enrolled count. Keyset pagination:
+        default page 50, max 200.
+      operationId: GetApiV1AdminOrgs
+      parameters:
+      - description: "Substring search (org name, org slug, member email)"
+        in: query
+        name: search
+        schema:
+          type: string
+      - description: Opaque keyset cursor
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: "Page size (default 50, max 200)"
+        in: query
+        name: limit
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+      security:
+      - CookieAuth: []
+      summary: List organizations across orgs (platform admin)
+      tags:
+      - admin
+  /admin/overview/fleet:
+    get:
+      description: "One counters payload: organizations, users (+ MFA-enrolled subset),\
+        \ clusters, virtual machines (+ unreachable subset), registered vs connected\
+        \ agents. Routine read: no platform audit row."
+      operationId: GetApiV1AdminOverviewFleet
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetApiV1AdminOverviewFleet_200_response'
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Forbidden
+      summary: Admin Overview fleet counters (platform admin)
+      tags:
+      - admin
+  /admin/overview/health:
+    get:
+      description: "One aggregation payload covering PostgreSQL, Redis Sentinel, Temporal,\
+        \ Headscale, agent-service, the workers process, and the Cloudflare edge —\
+        \ every leg always present, degrading loudly. Routine read: no platform audit\
+        \ row."
+      operationId: GetApiV1AdminOverviewHealth
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetApiV1AdminOverviewHealth_200_response'
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Forbidden
+      summary: Admin Overview health strip (platform admin)
+      tags:
+      - admin
+  /admin/overview/sensors:
+    get:
+      description: "The full platform_sensors read plus watchdog staleness, VM-watchdog\
+        \ bell counts, metrics-collector freshness, and the dead-man candidate count.\
+        \ Routine read: no platform audit row."
+      operationId: GetApiV1AdminOverviewSensors
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetApiV1AdminOverviewSensors_200_response'
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Forbidden
+      summary: Admin Overview sensors row (platform admin)
+      tags:
+      - admin
+  /admin/overview/work:
+    get:
+      description: "Asynq per-queue state (deep-linking /admin/jobs), Temporal open\
+        \ workflow counts per task queue, and the dead-man sweep's stuck-transition\
+        \ candidates. Routine read: no platform audit row."
+      operationId: GetApiV1AdminOverviewWork
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetApiV1AdminOverviewWork_200_response'
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Forbidden
+      summary: Admin Overview work-in-flight board (platform admin)
+      tags:
+      - admin
+  /admin/platform/runner-images:
+    get:
+      description: |-
+        The platform's bootable OS image catalogue, image_id ASC: id, version,
+        arch, digest (empty is legal in v1 and reported honestly), the preinstalled
+        software as an array, and releaseState (available|archived) derived from the
+        row's archived flag. Platform data on the admin platform surface — no org
+        scoping exists on the catalogue.
+      operationId: GetApiV1AdminPlatformRunner-images
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.RunnerImagesResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      security:
+      - CookieAuth: []
+      summary: List the base image catalogue (platform admin)
+      tags:
+      - admin
   /admin/runner/reservations:
     post:
       description: |-
@@ -1225,6 +2235,152 @@ paths:
       tags:
       - admin
       x-codegen-request-body-name: body
+  /admin/users:
+    get:
+      description: |-
+        The Customers explorer user list. Status is the derived set
+        that exists on the model — verified, mfa_enrolled, system (no
+        locked/disabled flag is invented). Per user: org memberships
+        with role, and last login derived from the newest refresh
+        token. Search matches users.email (indexed) only. Keyset
+        pagination: default page 50, max 200.
+      operationId: GetApiV1AdminUsers
+      parameters:
+      - description: Substring search on user email
+        in: query
+        name: search
+        schema:
+          type: string
+      - description: Opaque keyset cursor
+        in: query
+        name: cursor
+        schema:
+          type: string
+      - description: "Page size (default 50, max 200)"
+        in: query
+        name: limit
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+      security:
+      - CookieAuth: []
+      summary: List users across orgs (platform admin)
+      tags:
+      - admin
+  /admin/users/{id}/mfa/disable:
+    post:
+      description: Force-disable MFA for a user. Requires admin role. No TOTP code
+        needed.
+      operationId: PostApiV1AdminUsersIdMfaDisable
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.MFADisableResponse'
+          description: MFA disabled
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Invalid user ID
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA not enabled for user
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal server error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA service unavailable
+      summary: Admin force-disable user MFA
+      tags:
+      - admin
+  /admin/vault/rotation-health:
+    get:
+      description: "Returns current SMK state, blob version counts, and last rotation\
+        \ timestamp. Requires admin role."
+      operationId: GetApiV1AdminVaultRotation-health
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.VaultRotationHealthResponse'
+          description: OK
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: SMK not initialized
+      summary: SMK rotation health check
+      tags:
+      - admin-vault
+  /admin/vault/rotation-status:
+    get:
+      description: "Returns recent rotation events, current key state, and whether\
+        \ blobs need rewrap. Requires admin role."
+      operationId: GetApiV1AdminVaultRotation-status
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.VaultRotationAdminStatusResponse'
+          description: OK
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: SMK not initialized
+      summary: SMK rotation status
+      tags:
+      - admin-vault
   /agent-service/health:
     get:
       description: "Returns health status, connected agents count, and Redis connectivity"
@@ -3126,1109 +4282,40 @@ paths:
       summary: Preview error page (504)
       tags:
       - test-error-preview
-  /admin/agents:
+  /auth/csrf-token:
     get:
-      description: |-
-        The DB-4 fleet read: every agent with org+VM linkage, the
-        lifecycle status (all nine model states), and a heartbeat
-        reading with explicit provenance — the live Redis connection
-        registry first, then agents.last_heartbeat, then unknown.
-        A registry TTL-miss is never conflated with unreachable.
-        Ordered attention-first: revoked / key_rotation_pending /
-        paused lead, then stalest-known-heartbeat first.
-        Agent-update epic story 4 additions: each row carries an
-        outdated marker (reported version below the signed rail's
-        latest, semver compare in Go) and the last update outcome
-        (from the audit trail); the envelope carries latest_version
-        (absent when the rail is unavailable).
-      operationId: GetApiV1AdminAgents
-      parameters:
-      - description: 1-based page (default 1)
-        in: query
-        name: page
-        schema:
-          type: integer
-      - description: "Page size (default 50, max 200)"
-        in: query
-        name: limit
-        schema:
-          type: integer
-      - description: Filter by one lifecycle state
-        in: query
-        name: status
-        schema:
-          type: string
-      - description: "Match org name, VM name, routing key, or agent id"
-        in: query
-        name: search
-        schema:
-          type: string
+      description: Returns the current CSRF token for the authenticated user
+      operationId: GetAuthCsrf-token
       responses:
         "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-      security:
-      - CookieAuth: []
-      summary: List the agent fleet (platform admin)
-      tags:
-      - admin
-  /admin/agents/{id}:
-    get:
-      description: |-
-        The Screen-D drill-in: the agent row (same shape as the
-        fleet list), the key history (agent_key_history — fingerprints,
-        never raw key bytes), and the tunnel routing state (the
-        resolved orchestrator routing key plus the live registry
-        entry when one exists).
-      operationId: GetApiV1AdminAgentsId
-      parameters:
-      - description: Agent id
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Not Found
-      security:
-      - CookieAuth: []
-      summary: One agent's fleet detail (platform admin)
-      tags:
-      - admin
-  /admin/agents/{id}/force-delete:
-    post:
-      description: |-
-        The dashboard force-delete: runs the 1:1 pinned-pair unwind
-        (degrades every replication pair holding the agent, releases
-        its PENDING transfer jobs) BEFORE delegating to the revoke
-        kill-switch core. There is NO row hard delete: status=revoked
-        is terminal and the row stays as audit trail; reinstalling a
-        force-deleted agent means fresh enrollment as a NEW record.
-      operationId: PostApiV1AdminAgentsIdForce-delete
-      parameters:
-      - description: Agent DB id
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        description: "{ \\"
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Unauthorized
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Not Found
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: agent already in a terminal status (revoked/terminated)
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: audit row or unwind failed; the agent was NOT force-deleted
-      security:
-      - CookieAuth: []
-      summary: Force-delete an agent (platform admin) — revoke + archive
-      tags:
-      - admin
-      x-codegen-request-body-name: body
-  /admin/audit-events:
-    get:
-      description: |-
-        The platform audit home, plus the impersonated rows of the org
-        audit store across orgs (reason visible — platform-admin only).
-        Filters: actor_user_id, action, resource_type, outcome,
-        subject_org_id, from, to (RFC3339), cursor, limit; and for the
-        impersonated query: subject_user_id and reason (substring).
-        read_reason is a staff-typed reason for the read itself,
-        recorded on the read's own audit row.
-      operationId: GetApiV1AdminAudit-events
-      parameters:
-      - description: Filter by actor user id (both queries)
-        in: query
-        name: actor_user_id
-        schema:
-          type: integer
-      - description: Filter by action
-        in: query
-        name: action
-        schema:
-          type: string
-      - description: Filter by resource_type
-        in: query
-        name: resource_type
-        schema:
-          type: string
-      - description: Filter by outcome (success|error|denied|unconfirmed)
-        in: query
-        name: outcome
-        schema:
-          type: string
-      - description: Filter by subject org (platform rows)
-        in: query
-        name: subject_org_id
-        schema:
-          type: integer
-      - description: Filter by impersonated subject (impersonated rows)
-        in: query
-        name: subject_user_id
-        schema:
-          type: integer
-      - description: Substring match on the impersonated reason
-        in: query
-        name: reason
-        schema:
-          type: string
-      - description: "Staff-typed reason for this read, recorded on the read's own\
-          \ trail row (capped at 500 characters)"
-        in: query
-        name: read_reason
-        schema:
-          type: string
-      - description: Inclusive lower bound (RFC3339)
-        in: query
-        name: from
-        schema:
-          type: string
-      - description: Inclusive upper bound (RFC3339)
-        in: query
-        name: to
-        schema:
-          type: string
-      - description: Opaque pagination cursor (platform query)
-        in: query
-        name: cursor
-        schema:
-          type: string
-      - description: "Page size (default 50, max 200)"
-        in: query
-        name: limit
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-      security:
-      - CookieAuth: []
-      summary: List platform audit events (platform admin)
-      tags:
-      - admin
-  /admin/backup/orgs/{org_id}/entitlement:
-    get:
-      description: |-
-        Reads the org's backup entitlement state. Absence of a row is
-        the normal state and the FAIL-CLOSED default: row_present=false
-        means the org's backup jobs refuse to start until the
-        entitlement is enabled.
-      operationId: GetApiV1AdminBackupOrgsOrg_idEntitlement
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Internal Server Error
-      security:
-      - CookieAuth: []
-      summary: Get an org's backup entitlement (admin)
-      tags:
-      - admin
-    put:
-      description: |-
-        The admin set-path over the per-org backup entitlement
-        (issue #4028): active=true allows the org's backup jobs to
-        start (the backup rental seam's authorization gate answers
-        from this row), active=false clears it. Admin-set AND
-        admin-cleared only; every transition writes a
-        platform_audit_events row (who, whom, when).
-      operationId: PutApiV1AdminBackupOrgsOrg_idEntitlement
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.SetBackupEntitlementRequest'
-        description: Entitlement
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Internal Server Error
-      security:
-      - CookieAuth: []
-      summary: Set or clear an org's backup entitlement (admin)
-      tags:
-      - admin
-      x-codegen-request-body-name: request
-  /admin/clusters:
-    get:
-      description: |-
-        The Staff panel's cluster picker: id, name and owner
-        organization only (org name + slug). A triage entry point,
-        not a cluster drill-in. Sensitive read (platform audit rows).
-      operationId: GetApiV1AdminClusters
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Internal Server Error
-      security:
-      - CookieAuth: []
-      summary: List clusters across orgs (platform admin)
-      tags:
-      - admin
-  /admin/clusters/{id}/installs:
-    get:
-      description: |-
-        One row per install on the cluster: name, status, owner
-        organization and project, created time, and the owning
-        table as source (deploykit_installs for engine installs,
-        blueprint_pending_installs for active pending builds).
-        Component installs (`<stack>-<component>`) nest under their
-        stack install's row in components — backed by the captured
-        stack DAG, never guessed from the name. A name in neither
-        owning table that the trace tables still remember shows as
-        a trace_only row whose source names the owning tables.
-      operationId: GetApiV1AdminClustersIdInstalls
-      parameters:
-      - description: Cluster ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Not Found
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Internal Server Error
-      security:
-      - CookieAuth: []
-      summary: List one cluster's installs across orgs (platform admin)
-      tags:
-      - admin
-  /admin/clusters/{id}/installs/{install}:
-    delete:
-      description: |-
-        The platform-admin keep-data teardown — the SAME shared
-        body the tenant route runs (fence, terminal no-op,
-        never-deployed valve, busy 409, database-owns-name 409,
-        enqueue), never a hand-row deletion. Requires a typed
-        reason (3–300 chars) and sudo mode. Every outcome lands on
-        the platform audit trail (who, when, why, cluster, install,
-        outcome): a fail-closed pre row before the teardown,
-        corrective error rows on every refusal. An active pending
-        build row under the name refuses with 409 (its owning
-        table is named); a name in neither owning table that the
-        trace tables still remember is 404 naming those tables; a
-        name in none of them is the plain 404.
-      operationId: DeleteApiV1AdminClustersIdInstallsInstall
-      parameters:
-      - description: Cluster ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: string
-      - description: Install name
-        in: path
-        name: install
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          '*/*':
-            schema:
-              $ref: '#/components/schemas/handlers.adminInstallDeleteBody'
-        description: Delete reason
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Named no-op (already terminal / never deployed)
-        "202":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Accepted
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Not Found
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Conflict
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: The platform audit row could not be recorded; nothing was deleted
-      security:
-      - CookieAuth: []
-      summary: Delete one install on a cluster (platform admin)
-      tags:
-      - admin
-      x-codegen-request-body-name: body
-  /admin/databases:
-    get:
-      description: |-
-        The Staff panel's Databases register: one row per
-        databases row across organizations — id, name, engine,
-        status, the row's error message when it has one, owner
-        organization (id, name, slug), cluster id, created
-        (UTC). Ordered by id. Filters: ?status=, ?org_id=.
-        Read-only; sensitive read (platform audit rows).
-      operationId: GetApiV1AdminDatabases
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Internal Server Error
-      security:
-      - CookieAuth: []
-      summary: List every organization's databases (platform admin)
-      tags:
-      - admin
-  /admin/deploy-triage:
-    get:
-      description: |-
-        The failure queue across orgs with attribution (discovery
-        DB-7/AN-3): failed jobs from job history, failed deploykit
-        install records, and their three optional join legs (job
-        history, Temporal visibility, install record) each carrying
-        an explicit present/missing/retention_expired badge — rows
-        are never dropped for a missing leg. Failed deploys rank
-        first; live Temporal legs carry the read-only link to
-        /admin/jobs/temporal/{workflow_id}.
-      operationId: GetApiV1AdminDeploy-triage
-      parameters:
-      - description: "Page size (default 100, max 500)"
-        in: query
-        name: limit
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-      security:
-      - CookieAuth: []
-      summary: Cross-org failed-deploy triage list (platform admin)
-      tags:
-      - admin
-  /admin/deploy-triage/jobs/{job_id}:
-    get:
-      description: |-
-        One job's status, per-step state, and the per-attempt retry
-        timeline with payload and error text, from the TimescaleDB
-        step and attempt stores (discovery DB-1). The lookup is by
-        id across orgs; the response carries the workflow leg's
-        badge and the steps leg's retention badge.
-      operationId: GetApiV1AdminDeploy-triageJobsJob_id
-      parameters:
-      - description: Job id (UUID)
-        in: path
-        name: job_id
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Not Found
-      security:
-      - CookieAuth: []
-      summary: Job debugger by id across orgs (platform admin)
-      tags:
-      - admin
-  /admin/monitoring/orgs/{org_id}/entitlement:
-    get:
-      description: |-
-        Resolves the org's effective subject limit, retention window,
-        and grandfather state through the full precedence law
-        (explicit rows, the exempt flag, the mode's defaults).
-      operationId: GetApiV1AdminMonitoringOrgsOrg_idEntitlement
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Internal Server Error
-      security:
-      - CookieAuth: []
-      summary: Get an org's effective monitoring entitlement (admin)
-      tags:
-      - admin
-  /admin/monitoring/orgs/{org_id}/exemption:
-    put:
-      description: |-
-        The boundary-based grandfathering mechanics (story AC4,
-        round-3 fold 7): the flag is admin-set AND admin-cleared
-        only; every change writes a platform_audit_events row
-        (who, whom, when). Clearing is the plan-change/renewal
-        boundary — enforced tiers apply from it.
-      operationId: PutApiV1AdminMonitoringOrgsOrg_idExemption
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.SetExemptionRequest'
-        description: Exemption
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Internal Server Error
-      security:
-      - CookieAuth: []
-      summary: Set or clear an org's enforcement exemption (admin)
-      tags:
-      - admin
-      x-codegen-request-body-name: request
-  /admin/monitoring/orgs/{org_id}/limits:
-    put:
-      description: |-
-        Upserts the org's monitoring_subjects and
-        metrics_retention_days quota rows (the SetClusterLimit
-        precedent, org-row shape project_id=0). subjects must be a
-        positive count; unlimited is the ABSENCE of a row.
-      operationId: PutApiV1AdminMonitoringOrgsOrg_idLimits
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.SetMonitoringLimitsRequest'
-        description: Limits
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Internal Server Error
-      security:
-      - CookieAuth: []
-      summary: Set an org's monitoring limits (admin set-path)
-      tags:
-      - admin
-      x-codegen-request-body-name: request
-  /admin/orgs:
-    get:
-      description: |-
-        The Customers explorer org page (mockup Screen B). Searchable
-        by org name, organizations.slug, and member user email (all
-        indexed); the account's slug is displayed per row but is not a
-        search path. Per org: account slug, vault_enabled,
-        sudo_window_seconds, member count, cluster and VM footprint
-        counts, and the MFA enrolled count. Keyset pagination:
-        default page 50, max 200.
-      operationId: GetApiV1AdminOrgs
-      parameters:
-      - description: "Substring search (org name, org slug, member email)"
-        in: query
-        name: search
-        schema:
-          type: string
-      - description: Opaque keyset cursor
-        in: query
-        name: cursor
-        schema:
-          type: string
-      - description: "Page size (default 50, max 200)"
-        in: query
-        name: limit
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-      security:
-      - CookieAuth: []
-      summary: List organizations across orgs (platform admin)
-      tags:
-      - admin
-  /admin/overview/fleet:
-    get:
-      description: "One counters payload: organizations, users (+ MFA-enrolled subset),\
-        \ clusters, virtual machines (+ unreachable subset), registered vs connected\
-        \ agents. Routine read: no platform audit row."
-      operationId: GetApiV1AdminOverviewFleet
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GetApiV1AdminOverviewFleet_200_response'
-          description: OK
-        "403":
           content:
             application/json:
               schema:
                 additionalProperties:
                   type: string
                 type: object
-          description: Forbidden
-      summary: Admin Overview fleet counters (platform admin)
-      tags:
-      - admin
-  /admin/overview/health:
-    get:
-      description: "One aggregation payload covering PostgreSQL, Redis Sentinel, Temporal,\
-        \ Headscale, agent-service, the workers process, and the Cloudflare edge —\
-        \ every leg always present, degrading loudly. Routine read: no platform audit\
-        \ row."
-      operationId: GetApiV1AdminOverviewHealth
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GetApiV1AdminOverviewHealth_200_response'
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Forbidden
-      summary: Admin Overview health strip (platform admin)
-      tags:
-      - admin
-  /admin/overview/sensors:
-    get:
-      description: "The full platform_sensors read plus watchdog staleness, VM-watchdog\
-        \ bell counts, metrics-collector freshness, and the dead-man candidate count.\
-        \ Routine read: no platform audit row."
-      operationId: GetApiV1AdminOverviewSensors
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GetApiV1AdminOverviewSensors_200_response'
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Forbidden
-      summary: Admin Overview sensors row (platform admin)
-      tags:
-      - admin
-  /admin/overview/work:
-    get:
-      description: "Asynq per-queue state (deep-linking /admin/jobs), Temporal open\
-        \ workflow counts per task queue, and the dead-man sweep's stuck-transition\
-        \ candidates. Routine read: no platform audit row."
-      operationId: GetApiV1AdminOverviewWork
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/GetApiV1AdminOverviewWork_200_response'
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Forbidden
-      summary: Admin Overview work-in-flight board (platform admin)
-      tags:
-      - admin
-  /admin/platform/runner-images:
-    get:
-      description: |-
-        The platform's bootable OS image catalogue, image_id ASC: id, version,
-        arch, digest (empty is legal in v1 and reported honestly), the preinstalled
-        software as an array, and releaseState (available|archived) derived from the
-        row's archived flag. Platform data on the admin platform surface — no org
-        scoping exists on the catalogue.
-      operationId: GetApiV1AdminPlatformRunner-images
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.RunnerImagesResponse'
           description: OK
         "401":
           content:
             application/json:
               schema:
-                additionalProperties: true
+                additionalProperties:
+                  type: string
                 type: object
           description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
         "500":
           content:
             application/json:
               schema:
-                additionalProperties: true
+                additionalProperties:
+                  type: string
                 type: object
           description: Internal Server Error
       security:
       - CookieAuth: []
-      summary: List the base image catalogue (platform admin)
+      summary: Get CSRF token
       tags:
-      - admin
-  /admin/users:
-    get:
-      description: |-
-        The Customers explorer user list. Status is the derived set
-        that exists on the model — verified, mfa_enrolled, system (no
-        locked/disabled flag is invented). Per user: org memberships
-        with role, and last login derived from the newest refresh
-        token. Search matches users.email (indexed) only. Keyset
-        pagination: default page 50, max 200.
-      operationId: GetApiV1AdminUsers
-      parameters:
-      - description: Substring search on user email
-        in: query
-        name: search
-        schema:
-          type: string
-      - description: Opaque keyset cursor
-        in: query
-        name: cursor
-        schema:
-          type: string
-      - description: "Page size (default 50, max 200)"
-        in: query
-        name: limit
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-      security:
-      - CookieAuth: []
-      summary: List users across orgs (platform admin)
-      tags:
-      - admin
-  /admin/users/{id}/mfa/disable:
-    post:
-      description: Force-disable MFA for a user. Requires admin role. No TOTP code
-        needed.
-      operationId: PostApiV1AdminUsersIdMfaDisable
-      parameters:
-      - description: User ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.MFADisableResponse'
-          description: MFA disabled
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Invalid user ID
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA not enabled for user
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal server error
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA service unavailable
-      summary: Admin force-disable user MFA
-      tags:
-      - admin
-  /admin/vault/rotation-health:
-    get:
-      description: "Returns current SMK state, blob version counts, and last rotation\
-        \ timestamp. Requires admin role."
-      operationId: GetApiV1AdminVaultRotation-health
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.VaultRotationHealthResponse'
-          description: OK
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: SMK not initialized
-      summary: SMK rotation health check
-      tags:
-      - admin-vault
-  /admin/vault/rotation-status:
-    get:
-      description: "Returns recent rotation events, current key state, and whether\
-        \ blobs need rewrap. Requires admin role."
-      operationId: GetApiV1AdminVaultRotation-status
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.VaultRotationAdminStatusResponse'
-          description: OK
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: SMK not initialized
-      summary: SMK rotation status
-      tags:
-      - admin-vault
+      - security
   /auth/login/email-link:
     get:
       description: "Consumes a single-use email login link (sha256 match, unexpired,\
@@ -4308,1308 +4395,6 @@ paths:
       tags:
       - auth
       x-codegen-request-body-name: request
-  /auth/mfa/email-link:
-    post:
-      description: "Verifies the pending MFA challenge token and emails a single-use\
-        \ login link (10-min TTL) to the user's verified account email. The challenge\
-        \ token is NOT consumed. Send budget: max 3 per rate-limit window per user."
-      operationId: PostApiV1AuthMfaEmail-link
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.MFAEmailLinkRequest'
-        description: Pending MFA challenge token
-        required: true
-      responses:
-        "202":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Login link emailed (or silently dropped for unknown/unverified
-            users — no enumeration)
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Invalid request body
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Invalid or expired challenge token
-        "429":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Send budget exhausted
-        "502":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Email delivery failed
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA service or email delivery unavailable
-      summary: "MFA lockout escape hatch: email a one-time login link"
-      tags:
-      - auth
-      x-codegen-request-body-name: request
-  /auth/mfa/recover:
-    post:
-      description: Authenticate using a backup code instead of TOTP when device is
-        lost. Creates a full session on success. Consumes the backup code (single-use).
-        Auto-disables MFA when all codes consumed.
-      operationId: PostApiV1AuthMfaRecover
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.MFARecoverRequest'
-        description: MFA challenge token and backup code
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.MFARecoverResponse'
-          description: Backup code accepted; session created
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Invalid request (missing/empty code)
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Invalid or expired challenge token / backup code
-        "429":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Too many failed attempts
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal server error
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA service unavailable
-      summary: MFA Backup Code Recovery
-      tags:
-      - auth
-      x-codegen-request-body-name: request
-  /mfa/disable:
-    post:
-      description: Disable MFA for the authenticated user. Requires a valid current
-        TOTP code.
-      operationId: PostApiV1MfaDisable
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.MFADisableRequest'
-        description: Current TOTP code
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.MFADisableResponse'
-          description: MFA disabled
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Invalid request (malformed code)
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Invalid TOTP code or not authenticated
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA not enabled
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal server error
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA service unavailable
-      summary: Disable own MFA
-      tags:
-      - mfa
-      x-codegen-request-body-name: request
-  /mfa/setup:
-    post:
-      description: "Generate a TOTP secret, SMK-encrypt it, persist to users.mfa_secret,\
-        \ return QR URL + base32 secret"
-      operationId: PostApiV1MfaSetup
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.MFASetupResponse'
-          description: MFA setup initiated
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Unauthorized
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA already enabled
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal server error
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA service unavailable
-      summary: Setup MFA (generate TOTP secret)
-      tags:
-      - mfa
-  /mfa/status:
-    get:
-      description: Check if MFA is enabled for the current user
-      operationId: GetApiV1MfaStatus
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.MFAStatusResponse'
-          description: MFA status
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Unauthorized
-      security:
-      - CookieAuth: []
-      summary: Get MFA status
-      tags:
-      - mfa
-  /mfa/verify:
-    post:
-      description: "Validate the TOTP code, enable MFA, generate and persist bcrypt-hashed\
-        \ backup codes, return plaintext codes once"
-      operationId: PostApiV1MfaVerify
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.MFAVerifyRequest'
-        description: TOTP code
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.MFAVerifyResponse'
-          description: MFA enabled; backup codes issued
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Invalid request (missing/empty code)
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Invalid TOTP code
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA not set up / already enabled
-        "429":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Too many failed attempts
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal server error
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: MFA service unavailable
-      summary: Verify MFA (enable MFA + issue backup codes)
-      tags:
-      - mfa
-      x-codegen-request-body-name: request
-  /multipass-vms/delete:
-    post:
-      description: Process a delete request from an agent
-      operationId: PostApiV1Multipass-vmsDelete
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.MultipassDeleteRequest'
-        description: Delete request
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Bad Request
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal Server Error
-      summary: Handle Multipass Delete Request
-      tags:
-      - multipass_vms
-      x-codegen-request-body-name: request
-  /multipass-vms/sync:
-    post:
-      description: Process a sync message from an agent
-      operationId: PostApiV1Multipass-vmsSync
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.MultipassSyncRequest'
-        description: Sync message
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Bad Request
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal Server Error
-      summary: Handle Multipass Sync Message
-      tags:
-      - multipass_vms
-      x-codegen-request-body-name: request
-  /organizations/{org_id}/usage-measurement:
-    put:
-      description: Turn the org's S3 usage measurement on or off (ADR-107 D3). Owner-tier
-        and sudo-gated. The default is on.
-      operationId: PutApiV1OrganizationsOrg_idUsage-measurement
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.updateUsageMeasurementRequest'
-        description: Toggle value
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Not Found
-      summary: Set the organization's usage-measurement toggle
-      tags:
-      - Organizations
-      x-codegen-request-body-name: body
-  /orgs/{org_id}/elevation-approvers:
-    get:
-      operationId: GetApiV1OrgsOrg_idElevation-approvers
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  $ref: '#/components/schemas/handlers.approverView'
-                type: array
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
-      summary: List elevation approvers
-      tags:
-      - elevations
-  /orgs/{org_id}/elevation-approvers/{user_id}:
-    delete:
-      operationId: DeleteApiV1OrgsOrg_idElevation-approversUser_id
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      - description: Admin user ID
-        in: path
-        name: user_id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "204":
-          content: {}
-          description: No Content
-        "403":
-          content:
-            '*/*':
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
-        "404":
-          content:
-            '*/*':
-              schema:
-                additionalProperties: true
-                type: object
-          description: Not Found
-      summary: Remove an elevation approver
-      tags:
-      - elevations
-    put:
-      operationId: PutApiV1OrgsOrg_idElevation-approversUser_id
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      - description: Admin user ID
-        in: path
-        name: user_id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
-        "422":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Unprocessable Entity
-      summary: Add an elevation approver
-      tags:
-      - elevations
-  /orgs/{org_id}/elevations:
-    get:
-      operationId: GetApiV1OrgsOrg_idElevations
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      - description: Filter by status
-        in: query
-        name: status
-        schema:
-          type: string
-      - description: Filter by user (Owner and Admins only)
-        in: query
-        name: user_id
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  $ref: '#/components/schemas/handlers.elevationView'
-                type: array
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
-      summary: List admin elevations
-      tags:
-      - elevations
-    post:
-      description: A base-role Maintainer asks to act as Admin for 5 to 60 minutes
-        (default 30) with a written reason. Notifies the Owner and listed approvers.
-      operationId: PostApiV1OrgsOrg_idElevations
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        description: "reason (10-500 chars) and duration_minutes (5-60, default 30)"
-        required: true
-      responses:
-        "201":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.elevationView'
-          description: Created
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Bad Request
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Conflict
-      summary: Request admin elevation
-      tags:
-      - elevations
-      x-codegen-request-body-name: body
-  /orgs/{org_id}/elevations/current:
-    get:
-      operationId: GetApiV1OrgsOrg_idElevationsCurrent
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.elevationView'
-          description: OK
-        "204":
-          content: {}
-          description: No Content
-      summary: Current admin elevation
-      tags:
-      - elevations
-  /orgs/{org_id}/elevations/{id}/approve:
-    post:
-      operationId: PostApiV1OrgsOrg_idElevationsIdApprove
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      - description: Elevation ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.elevationView'
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Conflict
-      summary: Approve admin elevation
-      tags:
-      - elevations
-  /orgs/{org_id}/elevations/{id}/deny:
-    post:
-      operationId: PostApiV1OrgsOrg_idElevationsIdDeny
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      - description: Elevation ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        description: reason (optional)
-        required: false
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.elevationView'
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Conflict
-      summary: Deny admin elevation
-      tags:
-      - elevations
-      x-codegen-request-body-name: body
-  /orgs/{org_id}/elevations/{id}/end:
-    post:
-      operationId: PostApiV1OrgsOrg_idElevationsIdEnd
-      parameters:
-      - description: Organization ID
-        in: path
-        name: org_id
-        required: true
-        schema:
-          type: integer
-      - description: Elevation ID
-        in: path
-        name: id
-        required: true
-        schema:
-          type: integer
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.elevationView'
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Forbidden
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Conflict
-      summary: End or cancel admin elevation
-      tags:
-      - elevations
-  /requirements:
-    get:
-      description: Returns the active account requirements and their per-user status
-      operationId: GetApiV1Requirements
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ListRequirementsResponse'
-          description: OK
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Unauthorized
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal error
-      security:
-      - CookieAuth: []
-      summary: List onboarding requirements
-      tags:
-      - requirements
-  /requirements/{key}/resolve:
-    post:
-      description: Fulfill an evidence-type requirement by submitting its payload
-      operationId: PostApiV1RequirementsKeyResolve
-      parameters:
-      - description: Requirement key
-        in: path
-        name: key
-        required: true
-        schema:
-          type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.ResolveRequirementRequest'
-        description: Resolution payload
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ResolveResponse'
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Computed requirement or invalid body
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Unauthorized
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Requirement not found
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal error
-      security:
-      - CookieAuth: []
-      summary: Resolve an evidence requirement
-      tags:
-      - requirements
-      x-codegen-request-body-name: body
-  /requirements/{key}/skip:
-    post:
-      description: Skip a skippable requirement for the current user
-      operationId: PostApiV1RequirementsKeySkip
-      parameters:
-      - description: Requirement key
-        in: path
-        name: key
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/handlers.ResolveResponse'
-          description: OK
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Requirement is not skippable
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Requirement not found
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal error
-      security:
-      - CookieAuth: []
-      summary: Skip a requirement
-      tags:
-      - requirements
-  /runner/machine/verify/poll:
-    get:
-      description: "Long-polls this machine's verify-request queue: parks until a\
-        \ webhook verify request arrives (the raw push plus the machine's own sealed\
-        \ blob), then returns it. The machine opens the blob in memory and verifies\
-        \ the HMAC; the verdict posts back over /verify/verdict. Machine-poll credential\
-        \ IS the auth; a machine serves only itself."
-      operationId: GetApiV1RunnerMachineVerifyPoll
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/verifyrelay.Request'
-          description: OK
-        "204":
-          content: {}
-          description: No request within the window
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Unauthorized
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Service Unavailable
-      summary: Verify-relay long-poll (machine chain)
-      tags:
-      - runner-machine
-  /runner/machine/verify/verdict:
-    post:
-      description: Posts this machine's verdict for one verify request (the correlation
-        id comes from the poll). Machine-poll credential IS the auth.
-      operationId: PostApiV1RunnerMachineVerifyVerdict
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.verifyVerdictRequest'
-        description: The verdict
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: boolean
-                type: object
-          description: OK
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Bad Request
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Unauthorized
-        "503":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Service Unavailable
-      summary: Verify-relay verdict (machine chain)
-      tags:
-      - runner-machine
-      x-codegen-request-body-name: body
-  /vault/jit-approve:
-    post:
-      description: Admin approves/denies a JIT request with MFA
-      operationId: PostApiV1VaultJit-approve
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.JITApproveRequest'
-        description: JIT approve/deny details
-        required: true
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Resolved
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Bad request
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Unauthorized
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Not found
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Conflict
-        "410":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Gone
-        "429":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Too many attempts
-      summary: Approve or deny JIT access request
-      tags:
-      - vault
-      x-codegen-request-body-name: request
-  /vault/jit-request:
-    post:
-      description: Request temporary vault access via admin MFA approval
-      operationId: PostApiV1VaultJit-request
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/handlers.JITCreateRequest'
-        description: JIT request details
-        required: true
-      responses:
-        "202":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Request created
-        "400":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Bad request
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Forbidden
-        "404":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Not found
-        "409":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Conflict
-        "410":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Gone
-      summary: Create JIT access request
-      tags:
-      - vault
-      x-codegen-request-body-name: request
-  /vault/jit-requests:
-    get:
-      description: "Admin approval-queue snapshot: pending + recently resolved JIT\
-        \ requests"
-      operationId: GetApiV1VaultJit-requests
-      parameters:
-      - description: pending (default) | approved | denied | expired | all
-        in: query
-        name: status
-        schema:
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                items:
-                  $ref: '#/components/schemas/handlers.jitRequestListItem'
-                type: array
-          description: OK
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Forbidden
-      summary: List JIT requests (admin)
-      tags:
-      - vault
-  /vault/jit-status/{request_token}:
-    get:
-      description: Poll the status of a JIT access request
-      operationId: GetApiV1VaultJit-statusRequest_token
-      parameters:
-      - description: Request token
-        in: path
-        name: request_token
-        required: true
-        schema:
-          type: string
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties: true
-                type: object
-          description: Status
-        "403":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Forbidden
-        "410":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Gone
-      summary: Get JIT request status
-      tags:
-      - vault
-  /auth/csrf-token:
-    get:
-      description: Returns the current CSRF token for the authenticated user
-      operationId: GetAuthCsrf-token
-      responses:
-        "200":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: OK
-        "401":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Unauthorized
-        "500":
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
-          description: Internal Server Error
-      security:
-      - CookieAuth: []
-      summary: Get CSRF token
-      tags:
-      - security
   /auth/me:
     get:
       description: "Get the currently authenticated user's information. The user object\
@@ -5827,6 +4612,137 @@ paths:
       security:
       - CookieAuth: []
       summary: Update user's UI mode preference
+      tags:
+      - auth
+      x-codegen-request-body-name: request
+  /auth/mfa/email-link:
+    post:
+      description: "Verifies the pending MFA challenge token and emails a single-use\
+        \ login link (10-min TTL) to the user's verified account email. The challenge\
+        \ token is NOT consumed. Send budget: max 3 per rate-limit window per user."
+      operationId: PostApiV1AuthMfaEmail-link
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.MFAEmailLinkRequest'
+        description: Pending MFA challenge token
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Login link emailed (or silently dropped for unknown/unverified
+            users — no enumeration)
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Invalid request body
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Invalid or expired challenge token
+        "429":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Send budget exhausted
+        "502":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Email delivery failed
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA service or email delivery unavailable
+      summary: "MFA lockout escape hatch: email a one-time login link"
+      tags:
+      - auth
+      x-codegen-request-body-name: request
+  /auth/mfa/recover:
+    post:
+      description: Authenticate using a backup code instead of TOTP when device is
+        lost. Creates a full session on success. Consumes the backup code (single-use).
+        Auto-disables MFA when all codes consumed.
+      operationId: PostApiV1AuthMfaRecover
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.MFARecoverRequest'
+        description: MFA challenge token and backup code
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.MFARecoverResponse'
+          description: Backup code accepted; session created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Invalid request (missing/empty code)
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Invalid or expired challenge token / backup code
+        "429":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Too many failed attempts
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal server error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA service unavailable
+      summary: MFA Backup Code Recovery
       tags:
       - auth
       x-codegen-request-body-name: request
@@ -16395,9 +15311,11 @@ paths:
         \ needs an active sudo window or an X-BMC-Sudo TOTP. Unknown body fields are\
         \ rejected with 400; expiry is expressed only as expires_in_days (0 = no expiry,\
         \ absent = 90 days) — expires_at is response-only. Scopes use the ADR-096\
-        \ closed grammar: \"builds:read\", \"builds:write\", \"shares:read\", \"shares:write\"\
-        , \"apps:read\", \"apps:write\", \"databases:read\", \"databases:write\",\
-        \ or \"*\" (full trust); absent = \"*\"."
+        \ closed grammar: \"*\" (full trust), \"builds:read\", \"builds:write\", \"\
+        shares:read\", \"shares:write\", \"apps:read\", \"apps:write\", \"databases:read\"\
+        , \"databases:write\", \"abuse:read\", \"abuse:write\", \"machines:read\"\
+        , \"machines:write\", \"platforms:read\", \"platforms:write\"; absent = \"\
+        *\"."
       operationId: PostMeTokens
       requestBody:
         content:
@@ -16502,6 +15420,211 @@ paths:
       summary: Revoke a personal access token
       tags:
       - tokens
+  /mfa/disable:
+    post:
+      description: Disable MFA for the authenticated user. Requires a valid current
+        TOTP code.
+      operationId: PostApiV1MfaDisable
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.MFADisableRequest'
+        description: Current TOTP code
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.MFADisableResponse'
+          description: MFA disabled
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Invalid request (malformed code)
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Invalid TOTP code or not authenticated
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA not enabled
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal server error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA service unavailable
+      summary: Disable own MFA
+      tags:
+      - mfa
+      x-codegen-request-body-name: request
+  /mfa/setup:
+    post:
+      description: "Generate a TOTP secret, SMK-encrypt it, persist to users.mfa_secret,\
+        \ return QR URL + base32 secret"
+      operationId: PostApiV1MfaSetup
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.MFASetupResponse'
+          description: MFA setup initiated
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA already enabled
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal server error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA service unavailable
+      summary: Setup MFA (generate TOTP secret)
+      tags:
+      - mfa
+  /mfa/status:
+    get:
+      description: Check if MFA is enabled for the current user
+      operationId: GetApiV1MfaStatus
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.MFAStatusResponse'
+          description: MFA status
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+      security:
+      - CookieAuth: []
+      summary: Get MFA status
+      tags:
+      - mfa
+  /mfa/verify:
+    post:
+      description: "Validate the TOTP code, enable MFA, generate and persist bcrypt-hashed\
+        \ backup codes, return plaintext codes once"
+      operationId: PostApiV1MfaVerify
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.MFAVerifyRequest'
+        description: TOTP code
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.MFAVerifyResponse'
+          description: MFA enabled; backup codes issued
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Invalid request (missing/empty code)
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Invalid TOTP code
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA not set up / already enabled
+        "429":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Too many failed attempts
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal server error
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: MFA service unavailable
+      summary: Verify MFA (enable MFA + issue backup codes)
+      tags:
+      - mfa
+      x-codegen-request-body-name: request
   /multipass-hosts:
     get:
       description: Get all Multipass hosts owned by the authenticated user
@@ -16700,6 +15823,86 @@ paths:
       summary: Get a Multipass host by ID
       tags:
       - multipass-hosts
+  /multipass-vms/delete:
+    post:
+      description: Process a delete request from an agent
+      operationId: PostApiV1Multipass-vmsDelete
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.MultipassDeleteRequest'
+        description: Delete request
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal Server Error
+      summary: Handle Multipass Delete Request
+      tags:
+      - multipass_vms
+      x-codegen-request-body-name: request
+  /multipass-vms/sync:
+    post:
+      description: Process a sync message from an agent
+      operationId: PostApiV1Multipass-vmsSync
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.MultipassSyncRequest'
+        description: Sync message
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal Server Error
+      summary: Handle Multipass Sync Message
+      tags:
+      - multipass_vms
+      x-codegen-request-body-name: request
   /multipass-vms/{id}:
     get:
       description: Get a single Multipass VM by ID
@@ -17728,6 +16931,59 @@ paths:
       summary: Disconnect one of the org's GitHub App installations
       tags:
       - github-app
+  /organizations/{org_id}/members:
+    get:
+      description: |-
+        Lists every member of the organization with the member's contact details, the access scope
+        (org-wide or project-scoped) and the project assignments.
+        A caller who is not a member of the organization gets 403.
+      operationId: GetOrganizationsOrg_idMembers
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/handlers.MemberWithProjects'
+                type: array
+          description: Members of the organization
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Malformed organization id
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Authentication required
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Caller is not a member of this organization
+      security:
+      - CookieAuth: []
+      - BearerAuth: []
+      summary: List the members of an organization
+      tags:
+      - organizations
   /organizations/{org_id}/notification-channels:
     get:
       description: Returns the org's channels in the masked view. Owner-only.
@@ -18261,6 +17517,65 @@ paths:
       summary: Update the org's notification digest settings
       tags:
       - notification-digest-settings
+      x-codegen-request-body-name: body
+  /organizations/{org_id}/usage-measurement:
+    put:
+      description: Turn the org's S3 usage measurement on or off (ADR-107 D3). Owner-tier
+        and sudo-gated. The default is on.
+      operationId: PutApiV1OrganizationsOrg_idUsage-measurement
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.updateUsageMeasurementRequest'
+        description: Toggle value
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      summary: Set the organization's usage-measurement toggle
+      tags:
+      - Organizations
       x-codegen-request-body-name: body
   /orgs/{org_id}/agent-update-preferences:
     get:
@@ -19970,6 +19285,352 @@ paths:
       tags:
       - domains
       x-codegen-request-body-name: body
+  /orgs/{org_id}/elevation-approvers:
+    get:
+      operationId: GetApiV1OrgsOrg_idElevation-approvers
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/handlers.approverView'
+                type: array
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+      summary: List elevation approvers
+      tags:
+      - elevations
+  /orgs/{org_id}/elevation-approvers/{user_id}:
+    delete:
+      operationId: DeleteApiV1OrgsOrg_idElevation-approversUser_id
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      - description: Admin user ID
+        in: path
+        name: user_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "204":
+          content: {}
+          description: No Content
+        "403":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "404":
+          content:
+            '*/*':
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      summary: Remove an elevation approver
+      tags:
+      - elevations
+    put:
+      operationId: PutApiV1OrgsOrg_idElevation-approversUser_id
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      - description: Admin user ID
+        in: path
+        name: user_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "422":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Unprocessable Entity
+      summary: Add an elevation approver
+      tags:
+      - elevations
+  /orgs/{org_id}/elevations:
+    get:
+      operationId: GetApiV1OrgsOrg_idElevations
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      - description: Filter by status
+        in: query
+        name: status
+        schema:
+          type: string
+      - description: Filter by user (Owner and Admins only)
+        in: query
+        name: user_id
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/handlers.elevationView'
+                type: array
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+      summary: List admin elevations
+      tags:
+      - elevations
+    post:
+      description: A base-role Maintainer asks to act as Admin for 5 to 60 minutes
+        (default 30) with a written reason. Notifies the Owner and listed approvers.
+      operationId: PostApiV1OrgsOrg_idElevations
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: "reason (10-500 chars) and duration_minutes (5-60, default 30)"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.elevationView'
+          description: Created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Request admin elevation
+      tags:
+      - elevations
+      x-codegen-request-body-name: body
+  /orgs/{org_id}/elevations/current:
+    get:
+      operationId: GetApiV1OrgsOrg_idElevationsCurrent
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.elevationView'
+          description: OK
+        "204":
+          content: {}
+          description: No Content
+      summary: Current admin elevation
+      tags:
+      - elevations
+  /orgs/{org_id}/elevations/{id}/approve:
+    post:
+      operationId: PostApiV1OrgsOrg_idElevationsIdApprove
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      - description: Elevation ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.elevationView'
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Approve admin elevation
+      tags:
+      - elevations
+  /orgs/{org_id}/elevations/{id}/deny:
+    post:
+      operationId: PostApiV1OrgsOrg_idElevationsIdDeny
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      - description: Elevation ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: reason (optional)
+        required: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.elevationView'
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: Deny admin elevation
+      tags:
+      - elevations
+      x-codegen-request-body-name: body
+  /orgs/{org_id}/elevations/{id}/end:
+    post:
+      operationId: PostApiV1OrgsOrg_idElevationsIdEnd
+      parameters:
+      - description: Organization ID
+        in: path
+        name: org_id
+        required: true
+        schema:
+          type: integer
+      - description: Elevation ID
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.elevationView'
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Forbidden
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Conflict
+      summary: End or cancel admin elevation
+      tags:
+      - elevations
   /orgs/{org_id}/gitops/build-triggers:
     get:
       description: Lists every provider-repo build binding whose connection belongs
@@ -26331,6 +25992,156 @@ paths:
       tags:
       - vault
       x-codegen-request-body-name: request
+  /requirements:
+    get:
+      description: Returns the active account requirements and their per-user status
+      operationId: GetApiV1Requirements
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ListRequirementsResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal error
+      security:
+      - CookieAuth: []
+      summary: List onboarding requirements
+      tags:
+      - requirements
+  /requirements/{key}/resolve:
+    post:
+      description: Fulfill an evidence-type requirement by submitting its payload
+      operationId: PostApiV1RequirementsKeyResolve
+      parameters:
+      - description: Requirement key
+        in: path
+        name: key
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.ResolveRequirementRequest'
+        description: Resolution payload
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ResolveResponse'
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Computed requirement or invalid body
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Requirement not found
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal error
+      security:
+      - CookieAuth: []
+      summary: Resolve an evidence requirement
+      tags:
+      - requirements
+      x-codegen-request-body-name: body
+  /requirements/{key}/skip:
+    post:
+      description: Skip a skippable requirement for the current user
+      operationId: PostApiV1RequirementsKeySkip
+      parameters:
+      - description: Requirement key
+        in: path
+        name: key
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.ResolveResponse'
+          description: OK
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Requirement is not skippable
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Requirement not found
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Internal error
+      security:
+      - CookieAuth: []
+      summary: Skip a requirement
+      tags:
+      - requirements
   /runner-runtime/_apis/pipelines/workflows/{runId}/artifacts:
     delete:
       description: "Removes the metadata row first, then releases the stored bytes\
@@ -27575,6 +27386,92 @@ paths:
       security:
       - MachineCredential: []
       summary: Deliver sampled metrics (machine credential)
+      tags:
+      - runner-machine
+      x-codegen-request-body-name: body
+  /runner/machine/verify/poll:
+    get:
+      description: "Long-polls this machine's verify-request queue: parks until a\
+        \ webhook verify request arrives (the raw push plus the machine's own sealed\
+        \ blob), then returns it. The machine opens the blob in memory and verifies\
+        \ the HMAC; the verdict posts back over /verify/verdict. Machine-poll credential\
+        \ IS the auth; a machine serves only itself."
+      operationId: GetApiV1RunnerMachineVerifyPoll
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/verifyrelay.Request'
+          description: OK
+        "204":
+          content: {}
+          description: No request within the window
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Service Unavailable
+      summary: Verify-relay long-poll (machine chain)
+      tags:
+      - runner-machine
+  /runner/machine/verify/verdict:
+    post:
+      description: Posts this machine's verdict for one verify request (the correlation
+        id comes from the poll). Machine-poll credential IS the auth.
+      operationId: PostApiV1RunnerMachineVerifyVerdict
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.verifyVerdictRequest'
+        description: The verdict
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: boolean
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad Request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "503":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Service Unavailable
+      summary: Verify-relay verdict (machine chain)
       tags:
       - runner-machine
       x-codegen-request-body-name: body
@@ -33693,6 +33590,217 @@ paths:
       tags:
       - user
       x-codegen-request-body-name: request
+  /vault/jit-approve:
+    post:
+      description: Admin approves/denies a JIT request with MFA
+      operationId: PostApiV1VaultJit-approve
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.JITApproveRequest'
+        description: JIT approve/deny details
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Resolved
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad request
+        "401":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Unauthorized
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Not found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Conflict
+        "410":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Gone
+        "429":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Too many attempts
+      summary: Approve or deny JIT access request
+      tags:
+      - vault
+      x-codegen-request-body-name: request
+  /vault/jit-request:
+    post:
+      description: Request temporary vault access via admin MFA approval
+      operationId: PostApiV1VaultJit-request
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/handlers.JITCreateRequest'
+        description: JIT request details
+        required: true
+      responses:
+        "202":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Request created
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Bad request
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Not found
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Conflict
+        "410":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Gone
+      summary: Create JIT access request
+      tags:
+      - vault
+      x-codegen-request-body-name: request
+  /vault/jit-requests:
+    get:
+      description: "Admin approval-queue snapshot: pending + recently resolved JIT\
+        \ requests"
+      operationId: GetApiV1VaultJit-requests
+      parameters:
+      - description: pending (default) | approved | denied | expired | all
+        in: query
+        name: status
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/handlers.jitRequestListItem'
+                type: array
+          description: OK
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Forbidden
+      summary: List JIT requests (admin)
+      tags:
+      - vault
+  /vault/jit-status/{request_token}:
+    get:
+      description: Poll the status of a JIT access request
+      operationId: GetApiV1VaultJit-statusRequest_token
+      parameters:
+      - description: Request token
+        in: path
+        name: request_token
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Status
+        "403":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Forbidden
+        "410":
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+          description: Gone
+      summary: Get JIT request status
+      tags:
+      - vault
   /virtual-machines:
     get:
       operationId: GetVirtual-machines
@@ -36410,13 +36518,13 @@ paths:
         schema:
           type: integer
       - description: Organization selector for Bearer callers; without it the default
-          org applies (session callers resolve the org from the session)
+          org applies (sessions resolve it)
         in: header
         name: X-Org-ID
         schema:
           type: integer
-      - description: "Organization selector read on session (cookie) requests only\
-          \ — Bearer callers ignore it and take X-Org-ID, else the default org"
+      - description: Organization selector read on cookie requests only; Bearer callers
+          take X-Org-ID or the default org
         in: query
         name: org_id
         schema:
@@ -36462,8 +36570,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "forbidden, not_found, platform_denied, no_agent, agent_offline,\
-            \ no_pty_capability, transport_unavailable or transport_error"
+          description: denied — code is one of the probe denial codes listed in the
+            description
       security:
       - CookieAuth: []
       - BearerAuth: []
@@ -37793,6 +37901,13 @@ components:
             "reservations"; the Go/JSON name follows the k8s consumer).
           type: object
       type: object
+    cloneplan.CloneArrival:
+      properties:
+        kind:
+          type: string
+        zone_id:
+          type: integer
+      type: object
     cloneplan.DurabilityOverride:
       example:
         install: install
@@ -37898,6 +38013,26 @@ components:
       type: object
     cloneplan.InstallFacts:
       properties:
+        arrival:
+          allOf:
+          - $ref: '#/components/schemas/cloneplan.CloneArrival'
+          description: |-
+            Arrival is the source install's arrival seed (BAR-17826 follow-up):
+            the zone-less platform tunnel is the one arrival a plan replays
+            (ADR-131, the BAR-18865 ruling) — the landing resolves its own
+            platform tunnel and serves the copy at its own assigned platform
+            URL. Loose units only: the stack lane refuses the arrival intent,
+            so no stack source can carry a stamp. nil for every other install
+            (the compat law: old plan JSON re-marshals byte-identically).
+          type: object
+        arrival_not_copied:
+          description: |-
+            ArrivalNotCopied names the source install's arrival kind the plan
+            does NOT replay (ADR-131, the BAR-18865 ruling's host law): the
+            copy serves its own assigned platform URL; the source's hostname
+            and DNS record are untouched. Empty when the unit carries no
+            arrival stamp or replays it (Arrival).
+          type: string
         bundle:
           allOf:
           - $ref: '#/components/schemas/bundle.Ref'
@@ -39075,6 +39210,13 @@ components:
       type: object
     engine.ArrivalFact:
       properties:
+        client_ip_convention:
+          description: |-
+            ClientIPConvention is how the customer's load balancer passes the
+            visitor's address to the machines ("x-forwarded-for" | "proxy").
+            BAR-8390; the customer load-balancer arrival only. Additive
+            omitempty.
+          type: string
         health:
           allOf:
           - $ref: '#/components/schemas/engine.ArrivalHealth'
@@ -39114,6 +39256,30 @@ components:
             domain suffix). The compile targets THIS address for a
             tunnel-arrival-bound route, never the gateway publish.
           type: string
+        tls_mode:
+          description: |-
+            TLSMode is the arrival install's declared TLS posture — where TLS
+            ends at the customer's load balancer ("terminates": the customer's
+            load balancer serves HTTPS and forwards plain HTTP to this
+            platform's gateway, so its routes declare tls mode edge-terminated;
+            "passes-through": the TLS connection reaches the gateway, which
+            terminates it with a gateway-terminated mode). BAR-8390; the
+            customer load-balancer arrival only. Additive omitempty: empty on
+            other arrivals and on pre-8390 facts (which keep the passes-through
+            reading).
+          type: string
+        trusted_ranges:
+          description: |-
+            TrustedRanges are the CIDR ranges the arrival's way in was VERIFIED
+            from — the customer load-balancer arrival's resolved addresses at
+            the one-time-token check (BAR-8390). X-Forwarded-For is believed
+            only when the connection comes from these ranges, and the PROXY
+            protocol v2 header only from them; every other source's header is
+            ignored. Additive omitempty: empty on other arrivals and on
+            pre-8390 facts.
+          items:
+            type: string
+          type: array
       type: object
     engine.ArrivalHealth:
       enum:
@@ -40677,6 +40843,20 @@ components:
           type: array
       required:
       - vm_ids
+      type: object
+    handlers.AssignedProject:
+      example:
+        role: role
+        name: name
+        id: 0
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          description: project-level role
+          type: string
       type: object
     handlers.BackupRunAuthorizeRequest:
       properties:
@@ -42996,6 +43176,58 @@ components:
           type: string
         success:
           type: boolean
+      type: object
+    handlers.MemberWithProjects:
+      example:
+        role: role
+        updated_at: updated_at
+        user_id: 5
+        org_id: 1
+        scope: scope
+        name: name
+        created_at: created_at
+        assigned_projects:
+        - role: role
+          name: name
+          id: 0
+        - role: role
+          name: name
+          id: 0
+        id: 6
+        is_default: true
+        email: email
+      properties:
+        assigned_projects:
+          items:
+            $ref: '#/components/schemas/handlers.AssignedProject'
+          type: array
+        created_at:
+          type: string
+        email:
+          type: string
+        id:
+          type: integer
+        is_default:
+          description: |-
+            IsDefault marks this membership as the user's default org pointer
+            (ADR-067 Decision 2). Exactly one is_default=TRUE owner Membership may
+            exist per user, enforced by the partial unique index
+            idx_memberships_one_default_per_user. The default org is sticky: it
+            cannot be deleted (Story 74.8) or transferred away (Story 74.10).
+          type: boolean
+        name:
+          type: string
+        org_id:
+          type: integer
+        role:
+          type: string
+        scope:
+          description: '"org" (org-wide) or "project" (project-scoped)'
+          type: string
+        updated_at:
+          type: string
+        user_id:
+          type: integer
       type: object
     handlers.MetricHistoryPoint:
       example:
@@ -47760,6 +47992,28 @@ components:
         paused:
           type: boolean
         paused_reason:
+          type: string
+      type: object
+    handlers.abuseFetchResponse:
+      example:
+        reason: reason
+        checked_at: checked_at
+        final_url: final_url
+        http_status: 0
+        title: title
+        outcome: outcome
+      properties:
+        checked_at:
+          type: string
+        final_url:
+          type: string
+        http_status:
+          type: integer
+        outcome:
+          type: string
+        reason:
+          type: string
+        title:
           type: string
       type: object
     handlers.abuseHistoryEntry:

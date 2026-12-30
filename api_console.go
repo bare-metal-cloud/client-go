@@ -87,13 +87,13 @@ type ApiGetVmsIdTerminalProbeRequest struct {
 	projectId *int32
 }
 
-// Organization selector for Bearer callers; without it the default org applies (session callers resolve the org from the session)
+// Organization selector for Bearer callers; without it the default org applies (sessions resolve it)
 func (r ApiGetVmsIdTerminalProbeRequest) XOrgID(xOrgID int32) ApiGetVmsIdTerminalProbeRequest {
 	r.xOrgID = &xOrgID
 	return r
 }
 
-// Organization selector read on session (cookie) requests only — Bearer callers ignore it and take X-Org-ID, else the default org
+// Organization selector read on cookie requests only; Bearer callers take X-Org-ID or the default org
 func (r ApiGetVmsIdTerminalProbeRequest) OrgId(orgId int32) ApiGetVmsIdTerminalProbeRequest {
 	r.orgId = &orgId
 	return r

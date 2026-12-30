@@ -31,8 +31,8 @@ import (
 
 func main() {
 	id := int32(56) // int32 | Virtual Machine id
-	xOrgID := int32(56) // int32 | Organization selector for Bearer callers; without it the default org applies (session callers resolve the org from the session) (optional)
-	orgId := int32(56) // int32 | Organization selector read on session (cookie) requests only — Bearer callers ignore it and take X-Org-ID, else the default org (optional)
+	xOrgID := int32(56) // int32 | Organization selector for Bearer callers; without it the default org applies (sessions resolve it) (optional)
+	orgId := int32(56) // int32 | Organization selector read on cookie requests only; Bearer callers take X-Org-ID or the default org (optional)
 	xProjectId := int32(56) // int32 | Project selector (Bearer callers; narrows the VM lookup to one project) (optional)
 	projectId := int32(56) // int32 | Project selector — narrows the VM lookup to one project (X-Project-Id is its header twin) (optional)
 
@@ -64,8 +64,8 @@ Other parameters are passed through a pointer to a apiGetVmsIdTerminalProbeReque
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
- **xOrgID** | **int32** | Organization selector for Bearer callers; without it the default org applies (session callers resolve the org from the session) | 
- **orgId** | **int32** | Organization selector read on session (cookie) requests only — Bearer callers ignore it and take X-Org-ID, else the default org | 
+ **xOrgID** | **int32** | Organization selector for Bearer callers; without it the default org applies (sessions resolve it) | 
+ **orgId** | **int32** | Organization selector read on cookie requests only; Bearer callers take X-Org-ID or the default org | 
  **xProjectId** | **int32** | Project selector (Bearer callers; narrows the VM lookup to one project) | 
  **projectId** | **int32** | Project selector — narrows the VM lookup to one project (X-Project-Id is its header twin) | 
 
