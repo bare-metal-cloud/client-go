@@ -548,6 +548,92 @@ paths:
       tags:
       - abuse
       x-codegen-request-body-name: body
+  /admin/abuse/reports/{id}/evidence-view:
+    post:
+      description: "Writes the audit row for opening the item's evidence: the staff\
+        \ user, the item, WHAT was opened (view: evidence | org_link | screenshot)\
+        \ and the optional ticket reference naming the reason (≤128 chars; the item\
+        \ itself is the reason without one). Requires the abuse:write scope and sudo\
+        \ mode."
+      operationId: PostAdminAbuseReportsIdEvidence-view
+      parameters:
+      - description: Abuse report id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+        description: What was opened and the ticket reference
+        required: false
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+        "400":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+      summary: Record an evidence view
+      tags:
+      - abuse
+      x-codegen-request-body-name: body
+  /admin/abuse/reports/{id}/history:
+    get:
+      description: "Every platform audit row named for this abuse-report queue item\
+        \ — intake, evidence checks, dismissal, suspension citations, evidence views\
+        \ — newest first, with the acting staff user resolved. Requires the abuse:read\
+        \ scope."
+      operationId: GetAdminAbuseReportsIdHistory
+      parameters:
+      - description: Abuse report id
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/handlers.abuseHistoryResponse'
+          description: OK
+        "404":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Not Found
+        "500":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: Internal Server Error
+      summary: A queue item's history
+      tags:
+      - abuse
   /admin/abuse/summary:
     get:
       description: "One honest read of the queue's numbers: open reports (open + reviewing),\
@@ -8776,6 +8862,10 @@ paths:
       - deploykit-apps
   /clusters/{id}/apps/{install}/form:
     get:
+      description: "On the pre-create branch (?bundle=), a bundle whose manifest serves\
+        \ a ${params.<id>} host on a platform-lane route carries `assigned_url_params`\
+        \ — the governed host params the install door assigns a platform URL for (BAR-18054).\
+        \ Ungoverned bundles answer without the key."
       operationId: GetClustersIdAppsInstallForm
       parameters:
       - description: Cluster ID
@@ -9381,7 +9471,10 @@ paths:
         (the digest comes from the ledger row, never the request),
         a busy install refuses with the named 409, and the first
         POST answers the confirm dialog (409) with the point's age
-        and verification facts plus the environment's backup policy.
+        and verification facts plus the environment's backup policy
+        (for target clone the dialog and the 409 say the restore
+        CREATES a new install and never overwrites this one; a
+        without-data clone carries no point).
         The dispatch happens only on the confirmed re-post. Target
         is in_place (default), parallel (a named sibling install
         whose record already exists), or clone (BAR-4912: the
@@ -9389,7 +9482,13 @@ paths:
         data is the explicit "with"|"without" choice, and with
         names a verified backup_point; the with-data arm refuses
         while the data seeder is not active). A stack component
-        refuses — the stack lane governs the component order.
+        refuses — the stack lane governs the component order. A
+        clone's source is a managed database install, or a stack
+        (its database): a stack parent resolves to its exactly one
+        ready database-class slot install — the stack itself is
+        never cloned, the stack name stays on the log, dialog and
+        dispatched operation, and the restore-pin precondition is
+        in-place and parallel law only.
       operationId: PostClustersIdAppsInstallRestore
       parameters:
       - description: Cluster ID
@@ -12234,8 +12333,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "Forbidden - Encryption key required. Headers: X-Encryption-Key:\
-            \ required"
+          description: Forbidden - Encryption key required or tenant_list_forbidden
+            (project not accessible)
         "404":
           content:
             application/json:
@@ -12288,8 +12387,8 @@ paths:
               schema:
                 additionalProperties: true
                 type: object
-          description: "Forbidden - Encryption key required. Headers: X-Encryption-Key:\
-            \ required"
+          description: Forbidden - Encryption key required or tenant_list_forbidden
+            (project not accessible)
         "404":
           content:
             application/json:
@@ -15485,6 +15584,13 @@ paths:
                 type: object
           description: rental_not_found — a linked-mode create needs the browser's
             image_registry.verify release
+        "409":
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: An image registry with that name already exists in this project
         "500":
           content:
             application/json:
@@ -47549,6 +47655,53 @@ components:
         paused_reason:
           type: string
       type: object
+    handlers.abuseHistoryEntry:
+      example:
+        metadata:
+          key: ""
+        at: at
+        staff_user_id: 6
+        staff_user: staff_user
+        action: action
+        id: 0
+      properties:
+        action:
+          type: string
+        at:
+          type: string
+        id:
+          type: integer
+        metadata:
+          additionalProperties: true
+          type: object
+        staff_user:
+          type: string
+        staff_user_id:
+          type: integer
+      type: object
+    handlers.abuseHistoryResponse:
+      example:
+        history:
+        - metadata:
+            key: ""
+          at: at
+          staff_user_id: 6
+          staff_user: staff_user
+          action: action
+          id: 0
+        - metadata:
+            key: ""
+          at: at
+          staff_user_id: 6
+          staff_user: staff_user
+          action: action
+          id: 0
+      properties:
+        history:
+          items:
+            $ref: '#/components/schemas/handlers.abuseHistoryEntry'
+          type: array
+      type: object
     handlers.abuseQueueSummaryResponse:
       example:
         suspended_addresses: 6
@@ -49325,6 +49478,7 @@ components:
         display_name: display_name
         build_binding: "{}"
         gate_pause: "{}"
+        url: url
         labels:
         - name: name
           revision: 7
@@ -49429,6 +49583,7 @@ components:
           attempt: 1
           seq: 5
           ts: ts
+        last_operation: "{}"
         status: status
       properties:
         build_binding:
@@ -49508,6 +49663,17 @@ components:
           items:
             $ref: '#/components/schemas/engine.Label'
           type: array
+        last_operation:
+          allOf:
+          - $ref: '#/components/schemas/handlers.deploykitLastOperation'
+          description: |-
+            LastOperation is the record's latest operation (BAR-17737, ADR-124,
+            additive and omitempty): the verb and outcome stamped on the install
+            row in the same CAS write as every status transition and revision
+            mint, read from the row independently of the advisory events window.
+            Absent on a row that carries no stamp yet (or when the stamp read
+            fails) — the console claims no restore frame off an absent field.
+          type: object
         managed_by_stack:
           description: |-
             ManagedByStack is the managed-slot marker (BAR-9385, additive and
@@ -49542,6 +49708,18 @@ components:
         stable_revision:
           type: integer
         status:
+          type: string
+        url:
+          description: |-
+            URL is the install's public address ("https://<host>") when the
+            platform assigned one (BAR-17654, additive and omitempty): the
+            assigned host the install's edge routes record (the same route set
+            the databases panel serves), read back on every status call so the
+            address the install 202 carried stays readable after the deploy
+            answer is gone. Absent for an install serving a customer's own
+            tunnel/zone host, an edge that never applied, and a deployment with
+            no platform seat — the same honest absence the 202's `url` key
+            keeps.
           type: string
       type: object
     handlers.deploykitInstallSummary:
@@ -49615,6 +49793,13 @@ components:
         stable_revision:
           type: integer
         status:
+          type: string
+      type: object
+    handlers.deploykitLastOperation:
+      properties:
+        outcome:
+          type: string
+        verb:
           type: string
       type: object
     handlers.deploykitResolveRequest:

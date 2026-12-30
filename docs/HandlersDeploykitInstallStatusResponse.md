@@ -17,11 +17,13 @@ Name | Type | Description | Notes
 **Gitops** | Pointer to [**GitopsInstallStateSection**](GitopsInstallStateSection.md) | Gitops is the install&#39;s CI-deploy state section (story 143.2, additive and omitempty): enabled/reconnect/pending/installed/ abandoned/disabled with the connection, repo coordinates, and the last CI deploy. Absent when the install carries no gitops surface. | [optional] 
 **Install** | Pointer to **string** |  | [optional] 
 **Labels** | Pointer to [**[]EngineLabel**](EngineLabel.md) | Labels is the record&#39;s movable label pointers (story 149.6, additive and omitempty): name → revision (\&quot;next\&quot;, \&quot;staging\&quot; — the deploykit label law), served verbatim so the deploy timeline&#39;s revision cards can join the labels by revision number. A record with no labels serves no key at all (the pre-149.6 shape). | [optional] 
+**LastOperation** | Pointer to [**HandlersDeploykitLastOperation**](HandlersDeploykitLastOperation.md) | LastOperation is the record&#39;s latest operation (BAR-17737, ADR-124, additive and omitempty): the verb and outcome stamped on the install row in the same CAS write as every status transition and revision mint, read from the row independently of the advisory events window. Absent on a row that carries no stamp yet (or when the stamp read fails) — the console claims no restore frame off an absent field. | [optional] 
 **ManagedByStack** | Pointer to **string** | ManagedByStack is the managed-slot marker (BAR-9385, additive and omitempty): the OWNING STACK&#39;s install name when THIS install is a managed slot&#39;s provisioning. The status page reads it to branch the teardown affordance to the stack surface&#39;s failed-slot removal (the fence fences the install-scoped verbs; the status route is the read that shows why). Absent on plain installs. | [optional] 
 **Revisions** | Pointer to [**[]HandlersDeploykitRevisionStatus**](HandlersDeploykitRevisionStatus.md) | Revisions is the per-revision provenance surface (story 143.3, additive and omitempty): every revision&#39;s bundle identity and provenance, with the CI build subject beside the revisions that carry one. A nil Build is the MANUAL subject — never inherited (Law 12b): a panel deploy after a CI deploy renders the manual subject on its own revision while the CI revision keeps its own. The panel&#39;s rollback affordance reads the CI-stamped numbers off this list. | [optional] 
 **Slots** | Pointer to [**[]HandlersDeploykitSlotStatus**](HandlersDeploykitSlotStatus.md) | Slots is the stack view&#39;s slot panel (epic managed-xyz story 5b, issue #4085, additive and omitempty): the stack&#39;s managed slots with the SERVER-AUTHORED action list — the rotate action renders from here, never invented client-side. Absent on a stack that declares no slots. | [optional] 
 **StableRevision** | Pointer to **int32** |  | [optional] 
 **Status** | Pointer to **string** |  | [optional] 
+**Url** | Pointer to **string** | URL is the install&#39;s public address (\&quot;https://&lt;host&gt;\&quot;) when the platform assigned one (BAR-17654, additive and omitempty): the assigned host the install&#39;s edge routes record (the same route set the databases panel serves), read back on every status call so the address the install 202 carried stays readable after the deploy answer is gone. Absent for an install serving a customer&#39;s own tunnel/zone host, an edge that never applied, and a deployment with no platform seat — the same honest absence the 202&#39;s &#x60;url&#x60; key keeps. | [optional] 
 
 ## Methods
 
@@ -367,6 +369,31 @@ SetLabels sets Labels field to given value.
 
 HasLabels returns a boolean if a field has been set.
 
+### GetLastOperation
+
+`func (o *HandlersDeploykitInstallStatusResponse) GetLastOperation() HandlersDeploykitLastOperation`
+
+GetLastOperation returns the LastOperation field if non-nil, zero value otherwise.
+
+### GetLastOperationOk
+
+`func (o *HandlersDeploykitInstallStatusResponse) GetLastOperationOk() (*HandlersDeploykitLastOperation, bool)`
+
+GetLastOperationOk returns a tuple with the LastOperation field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetLastOperation
+
+`func (o *HandlersDeploykitInstallStatusResponse) SetLastOperation(v HandlersDeploykitLastOperation)`
+
+SetLastOperation sets LastOperation field to given value.
+
+### HasLastOperation
+
+`func (o *HandlersDeploykitInstallStatusResponse) HasLastOperation() bool`
+
+HasLastOperation returns a boolean if a field has been set.
+
 ### GetManagedByStack
 
 `func (o *HandlersDeploykitInstallStatusResponse) GetManagedByStack() string`
@@ -491,6 +518,31 @@ SetStatus sets Status field to given value.
 `func (o *HandlersDeploykitInstallStatusResponse) HasStatus() bool`
 
 HasStatus returns a boolean if a field has been set.
+
+### GetUrl
+
+`func (o *HandlersDeploykitInstallStatusResponse) GetUrl() string`
+
+GetUrl returns the Url field if non-nil, zero value otherwise.
+
+### GetUrlOk
+
+`func (o *HandlersDeploykitInstallStatusResponse) GetUrlOk() (*string, bool)`
+
+GetUrlOk returns a tuple with the Url field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetUrl
+
+`func (o *HandlersDeploykitInstallStatusResponse) SetUrl(v string)`
+
+SetUrl sets Url field to given value.
+
+### HasUrl
+
+`func (o *HandlersDeploykitInstallStatusResponse) HasUrl() bool`
+
+HasUrl returns a boolean if a field has been set.
 
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
