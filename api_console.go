@@ -40,9 +40,14 @@ Denials carry the same {error, code} envelopes as the
 websocket gate — code one of bad_request, forbidden,
 not_found, platform_denied, no_agent, agent_offline,
 no_pty_capability, transport_unavailable, transport_error
-(401 answers {"error":"Unauthorized"} with no code field). A
-PAT caller without an org/project scope (X-Org-ID header or
-org_id/project_id query) answers 403 not_found "VM not found".
+(401 answers {"error":"Unauthorized"} with no code field).
+Tenant scoping: X-Org-ID selects the org for Bearer callers —
+without it the default org applies (else the lowest-id
+membership, BAR-3778); org_id is read on
+session (cookie) requests only; project_id (or X-Project-Id)
+narrows the VM lookup to one project. 403 not_found
+"VM not found" answers only when the VM is not in the
+resolved org/project.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Virtual Machine id
@@ -78,22 +83,29 @@ type ApiGetVmsIdTerminalProbeRequest struct {
 	id int32
 	xOrgID *int32
 	orgId *int32
+	xProjectId *int32
 	projectId *int32
 }
 
-// Organization selector (PAT callers; session callers resolve the org from the session)
+// Organization selector for Bearer callers; without it the default org applies (session callers resolve the org from the session)
 func (r ApiGetVmsIdTerminalProbeRequest) XOrgID(xOrgID int32) ApiGetVmsIdTerminalProbeRequest {
 	r.xOrgID = &xOrgID
 	return r
 }
 
-// Organization selector — query twin of X-Org-ID (a PAT caller without either answers 403 not_found)
+// Organization selector read on session (cookie) requests only — Bearer callers ignore it and take X-Org-ID, else the default org
 func (r ApiGetVmsIdTerminalProbeRequest) OrgId(orgId int32) ApiGetVmsIdTerminalProbeRequest {
 	r.orgId = &orgId
 	return r
 }
 
-// Project selector — query twin of X-Project-Id; narrows the VM lookup to one project
+// Project selector (Bearer callers; narrows the VM lookup to one project)
+func (r ApiGetVmsIdTerminalProbeRequest) XProjectId(xProjectId int32) ApiGetVmsIdTerminalProbeRequest {
+	r.xProjectId = &xProjectId
+	return r
+}
+
+// Project selector — narrows the VM lookup to one project (X-Project-Id is its header twin)
 func (r ApiGetVmsIdTerminalProbeRequest) ProjectId(projectId int32) ApiGetVmsIdTerminalProbeRequest {
 	r.projectId = &projectId
 	return r
@@ -120,9 +132,14 @@ Denials carry the same {error, code} envelopes as the
 websocket gate — code one of bad_request, forbidden,
 not_found, platform_denied, no_agent, agent_offline,
 no_pty_capability, transport_unavailable, transport_error
-(401 answers {"error":"Unauthorized"} with no code field). A
-PAT caller without an org/project scope (X-Org-ID header or
-org_id/project_id query) answers 403 not_found "VM not found".
+(401 answers {"error":"Unauthorized"} with no code field).
+Tenant scoping: X-Org-ID selects the org for Bearer callers —
+without it the default org applies (else the lowest-id
+membership, BAR-3778); org_id is read on
+session (cookie) requests only; project_id (or X-Project-Id)
+narrows the VM lookup to one project. 403 not_found
+"VM not found" answers only when the VM is not in the
+resolved org/project.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Virtual Machine id
@@ -183,6 +200,9 @@ func (a *ConsoleAPIService) GetVmsIdTerminalProbeExecute(r ApiGetVmsIdTerminalPr
 	}
 	if r.xOrgID != nil {
 		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Org-ID", r.xOrgID, "", "")
+	}
+	if r.xProjectId != nil {
+		parameterAddToHeaderOrQuery(localVarHeaderParams, "X-Project-Id", r.xProjectId, "", "")
 	}
 	if r.ctx != nil {
 		// API Key Authentication

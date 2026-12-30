@@ -11,7 +11,7 @@ Method | HTTP request | Description
 
 ## GetVmsIdTerminalProbe
 
-> map[string]interface{} GetVmsIdTerminalProbe(ctx, id).XOrgID(xOrgID).OrgId(orgId).ProjectId(projectId).Execute()
+> map[string]interface{} GetVmsIdTerminalProbe(ctx, id).XOrgID(xOrgID).OrgId(orgId).XProjectId(xProjectId).ProjectId(projectId).Execute()
 
 Pre-flight the BYOV VM console terminal websocket
 
@@ -31,13 +31,14 @@ import (
 
 func main() {
 	id := int32(56) // int32 | Virtual Machine id
-	xOrgID := int32(56) // int32 | Organization selector (PAT callers; session callers resolve the org from the session) (optional)
-	orgId := int32(56) // int32 | Organization selector — query twin of X-Org-ID (a PAT caller without either answers 403 not_found) (optional)
-	projectId := int32(56) // int32 | Project selector — query twin of X-Project-Id; narrows the VM lookup to one project (optional)
+	xOrgID := int32(56) // int32 | Organization selector for Bearer callers; without it the default org applies (session callers resolve the org from the session) (optional)
+	orgId := int32(56) // int32 | Organization selector read on session (cookie) requests only — Bearer callers ignore it and take X-Org-ID, else the default org (optional)
+	xProjectId := int32(56) // int32 | Project selector (Bearer callers; narrows the VM lookup to one project) (optional)
+	projectId := int32(56) // int32 | Project selector — narrows the VM lookup to one project (X-Project-Id is its header twin) (optional)
 
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
-	resp, r, err := apiClient.ConsoleAPI.GetVmsIdTerminalProbe(context.Background(), id).XOrgID(xOrgID).OrgId(orgId).ProjectId(projectId).Execute()
+	resp, r, err := apiClient.ConsoleAPI.GetVmsIdTerminalProbe(context.Background(), id).XOrgID(xOrgID).OrgId(orgId).XProjectId(xProjectId).ProjectId(projectId).Execute()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error when calling `ConsoleAPI.GetVmsIdTerminalProbe``: %v\n", err)
 		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
@@ -63,9 +64,10 @@ Other parameters are passed through a pointer to a apiGetVmsIdTerminalProbeReque
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
 
- **xOrgID** | **int32** | Organization selector (PAT callers; session callers resolve the org from the session) | 
- **orgId** | **int32** | Organization selector — query twin of X-Org-ID (a PAT caller without either answers 403 not_found) | 
- **projectId** | **int32** | Project selector — query twin of X-Project-Id; narrows the VM lookup to one project | 
+ **xOrgID** | **int32** | Organization selector for Bearer callers; without it the default org applies (session callers resolve the org from the session) | 
+ **orgId** | **int32** | Organization selector read on session (cookie) requests only — Bearer callers ignore it and take X-Org-ID, else the default org | 
+ **xProjectId** | **int32** | Project selector (Bearer callers; narrows the VM lookup to one project) | 
+ **projectId** | **int32** | Project selector — narrows the VM lookup to one project (X-Project-Id is its header twin) | 
 
 ### Return type
 

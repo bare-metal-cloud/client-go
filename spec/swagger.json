@@ -669,6 +669,106 @@
         "operationId": "PostAdminAbuseReportsIdDismiss"
       }
     },
+    "/admin/abuse/reports/{id}/evidence-view": {
+      "post": {
+        "description": "Writes the audit row for opening the item's evidence: the staff user, the item, WHAT was opened (view: evidence | org_link | screenshot) and the optional ticket reference naming the reason (\u2264128 chars; the item itself is the reason without one). Requires the abuse:write scope and sudo mode.",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "Record an evidence view",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Abuse report id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          },
+          {
+            "description": "What was opened and the ticket reference",
+            "name": "body",
+            "in": "body",
+            "schema": {
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "PostAdminAbuseReportsIdEvidence-view"
+      }
+    },
+    "/admin/abuse/reports/{id}/history": {
+      "get": {
+        "description": "Every platform audit row named for this abuse-report queue item \u2014 intake, evidence checks, dismissal, suspension citations, evidence views \u2014 newest first, with the acting staff user resolved. Requires the abuse:read scope.",
+        "produces": [
+          "application/json"
+        ],
+        "tags": [
+          "abuse"
+        ],
+        "summary": "A queue item's history",
+        "parameters": [
+          {
+            "type": "integer",
+            "description": "Abuse report id",
+            "name": "id",
+            "in": "path",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/handlers.abuseHistoryResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "operationId": "GetAdminAbuseReportsIdHistory"
+      }
+    },
     "/admin/abuse/summary": {
       "get": {
         "description": "One honest read of the queue's numbers: open reports (open + reviewing), active address suspensions, active org suspensions, and the automated-checks state. The single source for the queue's counts. Requires the abuse:read scope.",
@@ -8740,6 +8840,13 @@
               "type": "object",
               "additionalProperties": true
             }
+          },
+          "422": {
+            "description": "agent_upgrade_required (BAR-18257)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
           }
         },
         "operationId": "PostClusters"
@@ -10658,6 +10765,7 @@
             "CookieAuth": []
           }
         ],
+        "description": "On the pre-create branch (?bundle=), a bundle whose manifest serves a ${params.<id>} host on a platform-lane route carries `assigned_url_params` \u2014 the governed host params the install door assigns a platform URL for (BAR-18054). Ungoverned bundles answer without the key.",
         "produces": [
           "application/json"
         ],
@@ -11391,7 +11499,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Drives the engine's restore verb (story 150.1): the point's\narchive handle is pinned against the verified-backup ledger\n(the digest comes from the ledger row, never the request),\na busy install refuses with the named 409, and the first\nPOST answers the confirm dialog (409) with the point's age\nand verification facts plus the environment's backup policy.\nThe dispatch happens only on the confirmed re-post. Target\nis in_place (default), parallel (a named sibling install\nwhose record already exists), or clone (BAR-4912: the\nrestore CREATES a new install \u2014 new_install names it,\ndata is the explicit \"with\"|\"without\" choice, and with\nnames a verified backup_point; the with-data arm refuses\nwhile the data seeder is not active). A stack component\nrefuses \u2014 the stack lane governs the component order.",
+        "description": "Drives the engine's restore verb (story 150.1): the point's\narchive handle is pinned against the verified-backup ledger\n(the digest comes from the ledger row, never the request),\na busy install refuses with the named 409, and the first\nPOST answers the confirm dialog (409) with the point's age\nand verification facts plus the environment's backup policy\n(for target clone the dialog and the 409 say the restore\nCREATES a new install and never overwrites this one; a\nwithout-data clone carries no point).\nThe dispatch happens only on the confirmed re-post. Target\nis in_place (default), parallel (a named sibling install\nwhose record already exists), or clone (BAR-4912: the\nrestore CREATES a new install \u2014 new_install names it,\ndata is the explicit \"with\"|\"without\" choice, and with\nnames a verified backup_point; the with-data arm refuses\nwhile the data seeder is not active). A stack component\nrefuses \u2014 the stack lane governs the component order. A\nclone's source is a managed database install, or a stack\n(its database): a stack parent resolves to its exactly one\nready database-class slot install \u2014 the stack itself is\nnever cloned, the stack name stays on the log, dialog and\ndispatched operation, and the restore-pin precondition is\nin-place and parallel law only.",
         "consumes": [
           "application/json"
         ],
@@ -14692,7 +14800,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - Encryption key required. Headers: X-Encryption-Key: required",
+            "description": "Forbidden - Encryption key required or tenant_list_forbidden (project not accessible)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -14762,7 +14870,7 @@
             }
           },
           "403": {
-            "description": "Forbidden - Encryption key required. Headers: X-Encryption-Key: required",
+            "description": "Forbidden - Encryption key required or tenant_list_forbidden (project not accessible)",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -18603,6 +18711,13 @@
           },
           "404": {
             "description": "rental_not_found \u2014 a linked-mode create needs the browser's image_registry.verify release",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "409": {
+            "description": "An image registry with that name already exists in this project",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -43296,7 +43411,7 @@
             "BearerAuth": []
           }
         ],
-        "description": "Runs the console terminal's gate chain (Owner+Admin,\norg/project-scoped VM, BYOV access_mode, agent bound, agent\nconnected, pty capability) and answers {\"ok\":true,\"code\":\"ok\"}\nwhen the caller may open the terminal websocket\nGET /vms/{id}/terminal?op_token_id=<stored mint id> \u2014 the mint\nbehind op_token_id is the client's own (the console terminal's\nsingle-shot OpenPTY recipe, project-specs docs/04-surfaces/\nguard-minting.md, Console terminal section; this annotation is\ndocumentation only \u2014 the websocket itself stays out of the\nspec, an interactive stream is not a stateless JSON tool).\nDenials carry the same {error, code} envelopes as the\nwebsocket gate \u2014 code one of bad_request, forbidden,\nnot_found, platform_denied, no_agent, agent_offline,\nno_pty_capability, transport_unavailable, transport_error\n(401 answers {\"error\":\"Unauthorized\"} with no code field). A\nPAT caller without an org/project scope (X-Org-ID header or\norg_id/project_id query) answers 403 not_found \"VM not found\".",
+        "description": "Runs the console terminal's gate chain (Owner+Admin,\norg/project-scoped VM, BYOV access_mode, agent bound, agent\nconnected, pty capability) and answers {\"ok\":true,\"code\":\"ok\"}\nwhen the caller may open the terminal websocket\nGET /vms/{id}/terminal?op_token_id=<stored mint id> \u2014 the mint\nbehind op_token_id is the client's own (the console terminal's\nsingle-shot OpenPTY recipe, project-specs docs/04-surfaces/\nguard-minting.md, Console terminal section; this annotation is\ndocumentation only \u2014 the websocket itself stays out of the\nspec, an interactive stream is not a stateless JSON tool).\nDenials carry the same {error, code} envelopes as the\nwebsocket gate \u2014 code one of bad_request, forbidden,\nnot_found, platform_denied, no_agent, agent_offline,\nno_pty_capability, transport_unavailable, transport_error\n(401 answers {\"error\":\"Unauthorized\"} with no code field).\nTenant scoping: X-Org-ID selects the org for Bearer callers \u2014\nwithout it the default org applies (else the lowest-id\nmembership, BAR-3778); org_id is read on\nsession (cookie) requests only; project_id (or X-Project-Id)\nnarrows the VM lookup to one project. 403 not_found\n\"VM not found\" answers only when the VM is not in the\nresolved org/project.",
         "produces": [
           "application/json"
         ],
@@ -43314,19 +43429,25 @@
           },
           {
             "type": "integer",
-            "description": "Organization selector (PAT callers; session callers resolve the org from the session)",
+            "description": "Organization selector for Bearer callers; without it the default org applies (session callers resolve the org from the session)",
             "name": "X-Org-ID",
             "in": "header"
           },
           {
             "type": "integer",
-            "description": "Organization selector \u2014 query twin of X-Org-ID (a PAT caller without either answers 403 not_found)",
+            "description": "Organization selector read on session (cookie) requests only \u2014 Bearer callers ignore it and take X-Org-ID, else the default org",
             "name": "org_id",
             "in": "query"
           },
           {
             "type": "integer",
-            "description": "Project selector \u2014 query twin of X-Project-Id; narrows the VM lookup to one project",
+            "description": "Project selector (Bearer callers; narrows the VM lookup to one project)",
+            "name": "X-Project-Id",
+            "in": "header"
+          },
+          {
+            "type": "integer",
+            "description": "Project selector \u2014 narrows the VM lookup to one project (X-Project-Id is its header twin)",
             "name": "project_id",
             "in": "query"
           }
@@ -53549,6 +53670,41 @@
         }
       }
     },
+    "handlers.abuseHistoryEntry": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "at": {
+          "type": "string"
+        },
+        "id": {
+          "type": "integer"
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "staff_user": {
+          "type": "string"
+        },
+        "staff_user_id": {
+          "type": "integer"
+        }
+      }
+    },
+    "handlers.abuseHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/handlers.abuseHistoryEntry"
+          }
+        }
+      }
+    },
     "handlers.abuseQueueSummaryResponse": {
       "type": "object",
       "properties": {
@@ -54900,6 +55056,14 @@
             "$ref": "#/definitions/engine.Label"
           }
         },
+        "last_operation": {
+          "description": "LastOperation is the record's latest operation (BAR-17737, ADR-124,\nadditive and omitempty): the verb and outcome stamped on the install\nrow in the same CAS write as every status transition and revision\nmint, read from the row independently of the advisory events window.\nAbsent on a row that carries no stamp yet (or when the stamp read\nfails) \u2014 the console claims no restore frame off an absent field.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/handlers.deploykitLastOperation"
+            }
+          ]
+        },
         "managed_by_stack": {
           "description": "ManagedByStack is the managed-slot marker (BAR-9385, additive and\nomitempty): the OWNING STACK's install name when THIS install is a\nmanaged slot's provisioning. The status page reads it to branch the\nteardown affordance to the stack surface's failed-slot removal (the\nfence fences the install-scoped verbs; the status route is the\nread that shows why). Absent on plain installs.",
           "type": "string"
@@ -54922,6 +55086,10 @@
           "type": "integer"
         },
         "status": {
+          "type": "string"
+        },
+        "url": {
+          "description": "URL is the install's public address (\"https://<host>\") when the\nplatform assigned one (BAR-17654, additive and omitempty): the\nassigned host the install's edge routes record (the same route set\nthe databases panel serves), read back on every status call so the\naddress the install 202 carried stays readable after the deploy\nanswer is gone. Absent for an install serving a customer's own\ntunnel/zone host, an edge that never applied, and a deployment with\nno platform seat \u2014 the same honest absence the 202's `url` key\nkeeps.",
           "type": "string"
         }
       }
@@ -54975,6 +55143,17 @@
           "type": "integer"
         },
         "status": {
+          "type": "string"
+        }
+      }
+    },
+    "handlers.deploykitLastOperation": {
+      "type": "object",
+      "properties": {
+        "outcome": {
+          "type": "string"
+        },
+        "verb": {
           "type": "string"
         }
       }

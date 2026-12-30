@@ -269,6 +269,8 @@ docs/GuardAPI.md
 docs/HandlersAWSVMWorkerRequest.md
 docs/HandlersAWSVMWorkerResponse.md
 docs/HandlersAbuseChecksState.md
+docs/HandlersAbuseHistoryEntry.md
+docs/HandlersAbuseHistoryResponse.md
 docs/HandlersAbuseQueueSummaryResponse.md
 docs/HandlersAbuseReportBody.md
 docs/HandlersAbuseReportListResponse.md
@@ -389,6 +391,7 @@ docs/HandlersDeploykitGatePauseStatus.md
 docs/HandlersDeploykitInstallStatusDetail.md
 docs/HandlersDeploykitInstallStatusResponse.md
 docs/HandlersDeploykitInstallSummary.md
+docs/HandlersDeploykitLastOperation.md
 docs/HandlersDeploykitResolveRequest.md
 docs/HandlersDeploykitRevisionStatus.md
 docs/HandlersDeploykitSlotAction.md
@@ -1028,6 +1031,8 @@ model_gitops_verdict_component.go
 model_gitops_volume_delta.go
 model_gorm_deleted_at.go
 model_handlers_abuse_checks_state.go
+model_handlers_abuse_history_entry.go
+model_handlers_abuse_history_response.go
 model_handlers_abuse_queue_summary_response.go
 model_handlers_abuse_report_body.go
 model_handlers_abuse_report_list_response.go
@@ -1150,6 +1155,7 @@ model_handlers_deploykit_gate_pause_status.go
 model_handlers_deploykit_install_status_detail.go
 model_handlers_deploykit_install_status_response.go
 model_handlers_deploykit_install_summary.go
+model_handlers_deploykit_last_operation.go
 model_handlers_deploykit_resolve_request.go
 model_handlers_deploykit_revision_status.go
 model_handlers_deploykit_slot_action.go

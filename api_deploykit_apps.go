@@ -263,6 +263,8 @@ to the caller and the path's cluster. Maintainer tier.
 	/*
 	GetClustersIdAppsInstallForm Render the deploy form (FormSpec) for an install's bundle
 
+	On the pre-create branch (?bundle=), a bundle whose manifest serves a ${params.<id>} host on a platform-lane route carries `assigned_url_params` — the governed host params the install door assigns a platform URL for (BAR-18054). Ungoverned bundles answer without the key.
+
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Cluster ID
 	@param install Install name
@@ -537,7 +539,10 @@ archive handle is pinned against the verified-backup ledger
 (the digest comes from the ledger row, never the request),
 a busy install refuses with the named 409, and the first
 POST answers the confirm dialog (409) with the point's age
-and verification facts plus the environment's backup policy.
+and verification facts plus the environment's backup policy
+(for target clone the dialog and the 409 say the restore
+CREATES a new install and never overwrites this one; a
+without-data clone carries no point).
 The dispatch happens only on the confirmed re-post. Target
 is in_place (default), parallel (a named sibling install
 whose record already exists), or clone (BAR-4912: the
@@ -545,7 +550,13 @@ restore CREATES a new install — new_install names it,
 data is the explicit "with"|"without" choice, and with
 names a verified backup_point; the with-data arm refuses
 while the data seeder is not active). A stack component
-refuses — the stack lane governs the component order.
+refuses — the stack lane governs the component order. A
+clone's source is a managed database install, or a stack
+(its database): a stack parent resolves to its exactly one
+ready database-class slot install — the stack itself is
+never cloned, the stack name stays on the log, dialog and
+dispatched operation, and the restore-pin precondition is
+in-place and parallel law only.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Cluster ID
@@ -2544,6 +2555,8 @@ func (r ApiGetClustersIdAppsInstallFormRequest) Execute() (*http.Response, error
 /*
 GetClustersIdAppsInstallForm Render the deploy form (FormSpec) for an install's bundle
 
+On the pre-create branch (?bundle=), a bundle whose manifest serves a ${params.<id>} host on a platform-lane route carries `assigned_url_params` — the governed host params the install door assigns a platform URL for (BAR-18054). Ungoverned bundles answer without the key.
+
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Cluster ID
  @param install Install name
@@ -4497,7 +4510,10 @@ archive handle is pinned against the verified-backup ledger
 (the digest comes from the ledger row, never the request),
 a busy install refuses with the named 409, and the first
 POST answers the confirm dialog (409) with the point's age
-and verification facts plus the environment's backup policy.
+and verification facts plus the environment's backup policy
+(for target clone the dialog and the 409 say the restore
+CREATES a new install and never overwrites this one; a
+without-data clone carries no point).
 The dispatch happens only on the confirmed re-post. Target
 is in_place (default), parallel (a named sibling install
 whose record already exists), or clone (BAR-4912: the
@@ -4505,7 +4521,13 @@ restore CREATES a new install — new_install names it,
 data is the explicit "with"|"without" choice, and with
 names a verified backup_point; the with-data arm refuses
 while the data seeder is not active). A stack component
-refuses — the stack lane governs the component order.
+refuses — the stack lane governs the component order. A
+clone's source is a managed database install, or a stack
+(its database): a stack parent resolves to its exactly one
+ready database-class slot install — the stack itself is
+never cloned, the stack name stays on the log, dialog and
+dispatched operation, and the restore-pin precondition is
+in-place and parallel law only.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Cluster ID
