@@ -39,6 +39,8 @@ type HandlersDeploykitInstallStatusResponse struct {
 	Install *string `json:"install,omitempty"`
 	// Labels is the record's movable label pointers (story 149.6, additive and omitempty): name → revision (\"next\", \"staging\" — the deploykit label law), served verbatim so the deploy timeline's revision cards can join the labels by revision number. A record with no labels serves no key at all (the pre-149.6 shape).
 	Labels []EngineLabel `json:"labels,omitempty"`
+	// LastOperation is the record's latest operation (BAR-17737, ADR-124, additive and omitempty): the verb and outcome stamped on the install row in the same CAS write as every status transition and revision mint, read from the row independently of the advisory events window. Absent on a row that carries no stamp yet (or when the stamp read fails) — the console claims no restore frame off an absent field.
+	LastOperation *HandlersDeploykitLastOperation `json:"last_operation,omitempty"`
 	// ManagedByStack is the managed-slot marker (BAR-9385, additive and omitempty): the OWNING STACK's install name when THIS install is a managed slot's provisioning. The status page reads it to branch the teardown affordance to the stack surface's failed-slot removal (the fence fences the install-scoped verbs; the status route is the read that shows why). Absent on plain installs.
 	ManagedByStack *string `json:"managed_by_stack,omitempty"`
 	// Revisions is the per-revision provenance surface (story 143.3, additive and omitempty): every revision's bundle identity and provenance, with the CI build subject beside the revisions that carry one. A nil Build is the MANUAL subject — never inherited (Law 12b): a panel deploy after a CI deploy renders the manual subject on its own revision while the CI revision keeps its own. The panel's rollback affordance reads the CI-stamped numbers off this list.
@@ -47,6 +49,8 @@ type HandlersDeploykitInstallStatusResponse struct {
 	Slots []HandlersDeploykitSlotStatus `json:"slots,omitempty"`
 	StableRevision *int32 `json:"stable_revision,omitempty"`
 	Status *string `json:"status,omitempty"`
+	// URL is the install's public address (\"https://<host>\") when the platform assigned one (BAR-17654, additive and omitempty): the assigned host the install's edge routes record (the same route set the databases panel serves), read back on every status call so the address the install 202 carried stays readable after the deploy answer is gone. Absent for an install serving a customer's own tunnel/zone host, an edge that never applied, and a deployment with no platform seat — the same honest absence the 202's `url` key keeps.
+	Url *string `json:"url,omitempty"`
 }
 
 // NewHandlersDeploykitInstallStatusResponse instantiates a new HandlersDeploykitInstallStatusResponse object
@@ -482,6 +486,38 @@ func (o *HandlersDeploykitInstallStatusResponse) SetLabels(v []EngineLabel) {
 	o.Labels = v
 }
 
+// GetLastOperation returns the LastOperation field value if set, zero value otherwise.
+func (o *HandlersDeploykitInstallStatusResponse) GetLastOperation() HandlersDeploykitLastOperation {
+	if o == nil || IsNil(o.LastOperation) {
+		var ret HandlersDeploykitLastOperation
+		return ret
+	}
+	return *o.LastOperation
+}
+
+// GetLastOperationOk returns a tuple with the LastOperation field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDeploykitInstallStatusResponse) GetLastOperationOk() (*HandlersDeploykitLastOperation, bool) {
+	if o == nil || IsNil(o.LastOperation) {
+		return nil, false
+	}
+	return o.LastOperation, true
+}
+
+// HasLastOperation returns a boolean if a field has been set.
+func (o *HandlersDeploykitInstallStatusResponse) HasLastOperation() bool {
+	if o != nil && !IsNil(o.LastOperation) {
+		return true
+	}
+
+	return false
+}
+
+// SetLastOperation gets a reference to the given HandlersDeploykitLastOperation and assigns it to the LastOperation field.
+func (o *HandlersDeploykitInstallStatusResponse) SetLastOperation(v HandlersDeploykitLastOperation) {
+	o.LastOperation = &v
+}
+
 // GetManagedByStack returns the ManagedByStack field value if set, zero value otherwise.
 func (o *HandlersDeploykitInstallStatusResponse) GetManagedByStack() string {
 	if o == nil || IsNil(o.ManagedByStack) {
@@ -642,6 +678,38 @@ func (o *HandlersDeploykitInstallStatusResponse) SetStatus(v string) {
 	o.Status = &v
 }
 
+// GetUrl returns the Url field value if set, zero value otherwise.
+func (o *HandlersDeploykitInstallStatusResponse) GetUrl() string {
+	if o == nil || IsNil(o.Url) {
+		var ret string
+		return ret
+	}
+	return *o.Url
+}
+
+// GetUrlOk returns a tuple with the Url field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *HandlersDeploykitInstallStatusResponse) GetUrlOk() (*string, bool) {
+	if o == nil || IsNil(o.Url) {
+		return nil, false
+	}
+	return o.Url, true
+}
+
+// HasUrl returns a boolean if a field has been set.
+func (o *HandlersDeploykitInstallStatusResponse) HasUrl() bool {
+	if o != nil && !IsNil(o.Url) {
+		return true
+	}
+
+	return false
+}
+
+// SetUrl gets a reference to the given string and assigns it to the Url field.
+func (o *HandlersDeploykitInstallStatusResponse) SetUrl(v string) {
+	o.Url = &v
+}
+
 func (o HandlersDeploykitInstallStatusResponse) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -691,6 +759,9 @@ func (o HandlersDeploykitInstallStatusResponse) ToMap() (map[string]interface{},
 	if !IsNil(o.Labels) {
 		toSerialize["labels"] = o.Labels
 	}
+	if !IsNil(o.LastOperation) {
+		toSerialize["last_operation"] = o.LastOperation
+	}
 	if !IsNil(o.ManagedByStack) {
 		toSerialize["managed_by_stack"] = o.ManagedByStack
 	}
@@ -705,6 +776,9 @@ func (o HandlersDeploykitInstallStatusResponse) ToMap() (map[string]interface{},
 	}
 	if !IsNil(o.Status) {
 		toSerialize["status"] = o.Status
+	}
+	if !IsNil(o.Url) {
+		toSerialize["url"] = o.Url
 	}
 	return toSerialize, nil
 }

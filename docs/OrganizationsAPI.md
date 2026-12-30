@@ -4,9 +4,80 @@ All URIs are relative to *http://localhost:3001/api/v1*
 
 Method | HTTP request | Description
 ------------- | ------------- | -------------
+[**GetOrganizationsOrgIdMembers**](OrganizationsAPI.md#GetOrganizationsOrgIdMembers) | **Get** /organizations/{org_id}/members | List the members of an organization
 [**PostOrganizations**](OrganizationsAPI.md#PostOrganizations) | **Post** /organizations | Create an organisation (slug, default project and vault provisioned atomically)
 [**PutApiV1OrganizationsOrgIdUsageMeasurement**](OrganizationsAPI.md#PutApiV1OrganizationsOrgIdUsageMeasurement) | **Put** /organizations/{org_id}/usage-measurement | Set the organization&#39;s usage-measurement toggle
 
+
+
+## GetOrganizationsOrgIdMembers
+
+> []HandlersMemberWithProjects GetOrganizationsOrgIdMembers(ctx, orgId).Execute()
+
+List the members of an organization
+
+
+
+### Example
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"os"
+	openapiclient "github.com/GIT_USER_ID/GIT_REPO_ID"
+)
+
+func main() {
+	orgId := int32(56) // int32 | Organization ID
+
+	configuration := openapiclient.NewConfiguration()
+	apiClient := openapiclient.NewAPIClient(configuration)
+	resp, r, err := apiClient.OrganizationsAPI.GetOrganizationsOrgIdMembers(context.Background(), orgId).Execute()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error when calling `OrganizationsAPI.GetOrganizationsOrgIdMembers``: %v\n", err)
+		fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+	}
+	// response from `GetOrganizationsOrgIdMembers`: []HandlersMemberWithProjects
+	fmt.Fprintf(os.Stdout, "Response from `OrganizationsAPI.GetOrganizationsOrgIdMembers`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**orgId** | **int32** | Organization ID | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiGetOrganizationsOrgIdMembersRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+### Return type
+
+[**[]HandlersMemberWithProjects**](HandlersMemberWithProjects.md)
+
+### Authorization
+
+[CookieAuth](../README.md#CookieAuth), [BearerAuth](../README.md#BearerAuth)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints)
+[[Back to Model list]](../README.md#documentation-for-models)
+[[Back to README]](../README.md)
 
 
 ## PostOrganizations

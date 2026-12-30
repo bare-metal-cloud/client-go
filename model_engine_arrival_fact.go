@@ -20,6 +20,8 @@ var _ MappedNullable = &EngineArrivalFact{}
 
 // EngineArrivalFact struct for EngineArrivalFact
 type EngineArrivalFact struct {
+	// ClientIPConvention is how the customer's load balancer passes the visitor's address to the machines (\"x-forwarded-for\" | \"proxy\"). BAR-8390; the customer load-balancer arrival only. Additive omitempty.
+	ClientIpConvention *string `json:"client_ip_convention,omitempty"`
 	// Health is the arrival's health (the frozen ArrivalHealth vocabulary). Health is defined per shape: a SaaS connector arrival reports its connector deployment's ready replicas equal to desired; an API-less arrival reports a reachability probe of its far end.
 	Health *EngineArrivalHealth `json:"health,omitempty"`
 	// Instance is the arrival addon instance id (matches the route binding's ingress.instance).
@@ -30,6 +32,10 @@ type EngineArrivalFact struct {
 	Provider *string `json:"provider,omitempty"`
 	// PublishAddress is the address traffic arrives at: the gateway's publish address for public; the full arrival target for a tunnel (the tunnel CNAME for cloudflare — including the tunnel id, never a domain suffix). The compile targets THIS address for a tunnel-arrival-bound route, never the gateway publish.
 	PublishAddress *string `json:"publish_address,omitempty"`
+	// TLSMode is the arrival install's declared TLS posture — where TLS ends at the customer's load balancer (\"terminates\": the customer's load balancer serves HTTPS and forwards plain HTTP to this platform's gateway, so its routes declare tls mode edge-terminated; \"passes-through\": the TLS connection reaches the gateway, which terminates it with a gateway-terminated mode). BAR-8390; the customer load-balancer arrival only. Additive omitempty: empty on other arrivals and on pre-8390 facts (which keep the passes-through reading).
+	TlsMode *string `json:"tls_mode,omitempty"`
+	// TrustedRanges are the CIDR ranges the arrival's way in was VERIFIED from — the customer load-balancer arrival's resolved addresses at the one-time-token check (BAR-8390). X-Forwarded-For is believed only when the connection comes from these ranges, and the PROXY protocol v2 header only from them; every other source's header is ignored. Additive omitempty: empty on other arrivals and on pre-8390 facts.
+	TrustedRanges []string `json:"trusted_ranges,omitempty"`
 }
 
 // NewEngineArrivalFact instantiates a new EngineArrivalFact object
@@ -47,6 +53,38 @@ func NewEngineArrivalFact() *EngineArrivalFact {
 func NewEngineArrivalFactWithDefaults() *EngineArrivalFact {
 	this := EngineArrivalFact{}
 	return &this
+}
+
+// GetClientIpConvention returns the ClientIpConvention field value if set, zero value otherwise.
+func (o *EngineArrivalFact) GetClientIpConvention() string {
+	if o == nil || IsNil(o.ClientIpConvention) {
+		var ret string
+		return ret
+	}
+	return *o.ClientIpConvention
+}
+
+// GetClientIpConventionOk returns a tuple with the ClientIpConvention field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EngineArrivalFact) GetClientIpConventionOk() (*string, bool) {
+	if o == nil || IsNil(o.ClientIpConvention) {
+		return nil, false
+	}
+	return o.ClientIpConvention, true
+}
+
+// HasClientIpConvention returns a boolean if a field has been set.
+func (o *EngineArrivalFact) HasClientIpConvention() bool {
+	if o != nil && !IsNil(o.ClientIpConvention) {
+		return true
+	}
+
+	return false
+}
+
+// SetClientIpConvention gets a reference to the given string and assigns it to the ClientIpConvention field.
+func (o *EngineArrivalFact) SetClientIpConvention(v string) {
+	o.ClientIpConvention = &v
 }
 
 // GetHealth returns the Health field value if set, zero value otherwise.
@@ -209,6 +247,70 @@ func (o *EngineArrivalFact) SetPublishAddress(v string) {
 	o.PublishAddress = &v
 }
 
+// GetTlsMode returns the TlsMode field value if set, zero value otherwise.
+func (o *EngineArrivalFact) GetTlsMode() string {
+	if o == nil || IsNil(o.TlsMode) {
+		var ret string
+		return ret
+	}
+	return *o.TlsMode
+}
+
+// GetTlsModeOk returns a tuple with the TlsMode field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EngineArrivalFact) GetTlsModeOk() (*string, bool) {
+	if o == nil || IsNil(o.TlsMode) {
+		return nil, false
+	}
+	return o.TlsMode, true
+}
+
+// HasTlsMode returns a boolean if a field has been set.
+func (o *EngineArrivalFact) HasTlsMode() bool {
+	if o != nil && !IsNil(o.TlsMode) {
+		return true
+	}
+
+	return false
+}
+
+// SetTlsMode gets a reference to the given string and assigns it to the TlsMode field.
+func (o *EngineArrivalFact) SetTlsMode(v string) {
+	o.TlsMode = &v
+}
+
+// GetTrustedRanges returns the TrustedRanges field value if set, zero value otherwise.
+func (o *EngineArrivalFact) GetTrustedRanges() []string {
+	if o == nil || IsNil(o.TrustedRanges) {
+		var ret []string
+		return ret
+	}
+	return o.TrustedRanges
+}
+
+// GetTrustedRangesOk returns a tuple with the TrustedRanges field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *EngineArrivalFact) GetTrustedRangesOk() ([]string, bool) {
+	if o == nil || IsNil(o.TrustedRanges) {
+		return nil, false
+	}
+	return o.TrustedRanges, true
+}
+
+// HasTrustedRanges returns a boolean if a field has been set.
+func (o *EngineArrivalFact) HasTrustedRanges() bool {
+	if o != nil && !IsNil(o.TrustedRanges) {
+		return true
+	}
+
+	return false
+}
+
+// SetTrustedRanges gets a reference to the given []string and assigns it to the TrustedRanges field.
+func (o *EngineArrivalFact) SetTrustedRanges(v []string) {
+	o.TrustedRanges = v
+}
+
 func (o EngineArrivalFact) MarshalJSON() ([]byte, error) {
 	toSerialize,err := o.ToMap()
 	if err != nil {
@@ -219,6 +321,9 @@ func (o EngineArrivalFact) MarshalJSON() ([]byte, error) {
 
 func (o EngineArrivalFact) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
+	if !IsNil(o.ClientIpConvention) {
+		toSerialize["client_ip_convention"] = o.ClientIpConvention
+	}
 	if !IsNil(o.Health) {
 		toSerialize["health"] = o.Health
 	}
@@ -233,6 +338,12 @@ func (o EngineArrivalFact) ToMap() (map[string]interface{}, error) {
 	}
 	if !IsNil(o.PublishAddress) {
 		toSerialize["publish_address"] = o.PublishAddress
+	}
+	if !IsNil(o.TlsMode) {
+		toSerialize["tls_mode"] = o.TlsMode
+	}
+	if !IsNil(o.TrustedRanges) {
+		toSerialize["trusted_ranges"] = o.TrustedRanges
 	}
 	return toSerialize, nil
 }

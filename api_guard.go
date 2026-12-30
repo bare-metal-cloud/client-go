@@ -181,6 +181,12 @@ the browser on the console, or — for the standing infra mandates
 a database deploy needs (kind=infra, issued_via infra-mint) — the
 CLI or any PAT-only API caller deriving the org guard key from the
 vault per the guard-minting recipe (project-specs docs/04-surfaces).
+The console terminal's open mints the same way, single-shot:
+one kind=op OpenPTY token for machine_id = the VM's agent_id,
+ONE intake POST per run (issued_via re-approval with the ask's
+reapproval_id when the mint answers a pending ask, else
+destructive-click), then the terminal websocket dials with
+?op_token_id= and the backend spends the token at session end.
 Closes a re-approval ask when the mint answers one.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -1352,6 +1358,12 @@ the browser on the console, or — for the standing infra mandates
 a database deploy needs (kind=infra, issued_via infra-mint) — the
 CLI or any PAT-only API caller deriving the org guard key from the
 vault per the guard-minting recipe (project-specs docs/04-surfaces).
+The console terminal's open mints the same way, single-shot:
+one kind=op OpenPTY token for machine_id = the VM's agent_id,
+ONE intake POST per run (issued_via re-approval with the ask's
+reapproval_id when the mint answers a pending ask, else
+destructive-click), then the terminal websocket dials with
+?op_token_id= and the backend spends the token at session end.
 Closes a re-approval ask when the mint answers one.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().

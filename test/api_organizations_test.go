@@ -22,6 +22,20 @@ func Test_bmc_OrganizationsAPIService(t *testing.T) {
 	configuration := openapiclient.NewConfiguration()
 	apiClient := openapiclient.NewAPIClient(configuration)
 
+	t.Run("Test OrganizationsAPIService GetOrganizationsOrgIdMembers", func(t *testing.T) {
+
+		t.Skip("skip test")  // remove to run test
+
+		var orgId int32
+
+		resp, httpRes, err := apiClient.OrganizationsAPI.GetOrganizationsOrgIdMembers(context.Background(), orgId).Execute()
+
+		require.Nil(t, err)
+		require.NotNil(t, resp)
+		assert.Equal(t, 200, httpRes.StatusCode)
+
+	})
+
 	t.Run("Test OrganizationsAPIService PostOrganizations", func(t *testing.T) {
 
 		t.Skip("skip test")  // remove to run test

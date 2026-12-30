@@ -53,6 +53,21 @@ type AbuseAPI interface {
 	GetAdminAbuseReportsIdExecute(r ApiGetAdminAbuseReportsIdRequest) (*ModelsAppAbuseReport, *http.Response, error)
 
 	/*
+	GetAdminAbuseReportsIdHistory A queue item's history
+
+	Every platform audit row named for this abuse-report queue item — intake, evidence checks, dismissal, suspension citations, evidence views — newest first, with the acting staff user resolved. Requires the abuse:read scope.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Abuse report id
+	@return ApiGetAdminAbuseReportsIdHistoryRequest
+	*/
+	GetAdminAbuseReportsIdHistory(ctx context.Context, id int32) ApiGetAdminAbuseReportsIdHistoryRequest
+
+	// GetAdminAbuseReportsIdHistoryExecute executes the request
+	//  @return HandlersAbuseHistoryResponse
+	GetAdminAbuseReportsIdHistoryExecute(r ApiGetAdminAbuseReportsIdHistoryRequest) (*HandlersAbuseHistoryResponse, *http.Response, error)
+
+	/*
 	GetAdminAbuseSummary Staff abuse queue summary
 
 	One honest read of the queue's numbers: open reports (open + reviewing), active address suspensions, active org suspensions, and the automated-checks state. The single source for the queue's counts. Requires the abuse:read scope.
@@ -183,6 +198,36 @@ type AbuseAPI interface {
 	// PostAdminAbuseReportsIdDismissExecute executes the request
 	//  @return ModelsAppAbuseReport
 	PostAdminAbuseReportsIdDismissExecute(r ApiPostAdminAbuseReportsIdDismissRequest) (*ModelsAppAbuseReport, *http.Response, error)
+
+	/*
+	PostAdminAbuseReportsIdEvidenceView Record an evidence view
+
+	Writes the audit row for opening the item's evidence: the staff user, the item, WHAT was opened (view: evidence | org_link | screenshot) and the optional ticket reference naming the reason (≤128 chars; the item itself is the reason without one). Requires the abuse:write scope and sudo mode.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Abuse report id
+	@return ApiPostAdminAbuseReportsIdEvidenceViewRequest
+	*/
+	PostAdminAbuseReportsIdEvidenceView(ctx context.Context, id int32) ApiPostAdminAbuseReportsIdEvidenceViewRequest
+
+	// PostAdminAbuseReportsIdEvidenceViewExecute executes the request
+	//  @return map[string]interface{}
+	PostAdminAbuseReportsIdEvidenceViewExecute(r ApiPostAdminAbuseReportsIdEvidenceViewRequest) (map[string]interface{}, *http.Response, error)
+
+	/*
+	PostAdminAbuseReportsIdFetch Check now: fetch the reported address
+
+	Fetches the reported app address from BMC's own backend with one guarded GET (ADR-132). The target is built server-side from the stored address (https://<address>/), refused with 400 abuse_unsupported_address unless it sits under the platform apps domain, dialed through the SSRF guard, redirects followed only on https/443/under the apps domain for at most 3 hops (a redirect outside that policy is not followed and reported as the final URL and status), body capped at 256 KiB, title (first <title>, whitespace-collapsed) clamped at 300 characters. Answers {outcome: fetched|refused|failed, http_status, final_url, title, checked_at, reason}; every attempt writes one abuse.address_fetched audit row. Requires the abuse:write scope and sudo mode.
+
+	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param id Abuse report id
+	@return ApiPostAdminAbuseReportsIdFetchRequest
+	*/
+	PostAdminAbuseReportsIdFetch(ctx context.Context, id int32) ApiPostAdminAbuseReportsIdFetchRequest
+
+	// PostAdminAbuseReportsIdFetchExecute executes the request
+	//  @return HandlersAbuseFetchResponse
+	PostAdminAbuseReportsIdFetchExecute(r ApiPostAdminAbuseReportsIdFetchRequest) (*HandlersAbuseFetchResponse, *http.Response, error)
 }
 
 // AbuseAPIService AbuseAPI service
@@ -464,6 +509,130 @@ func (a *AbuseAPIService) GetAdminAbuseReportsIdExecute(r ApiGetAdminAbuseReport
 			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
 		}
 		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiGetAdminAbuseReportsIdHistoryRequest struct {
+	ctx context.Context
+	ApiService AbuseAPI
+	id int32
+}
+
+func (r ApiGetAdminAbuseReportsIdHistoryRequest) Execute() (*HandlersAbuseHistoryResponse, *http.Response, error) {
+	return r.ApiService.GetAdminAbuseReportsIdHistoryExecute(r)
+}
+
+/*
+GetAdminAbuseReportsIdHistory A queue item's history
+
+Every platform audit row named for this abuse-report queue item — intake, evidence checks, dismissal, suspension citations, evidence views — newest first, with the acting staff user resolved. Requires the abuse:read scope.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Abuse report id
+ @return ApiGetAdminAbuseReportsIdHistoryRequest
+*/
+func (a *AbuseAPIService) GetAdminAbuseReportsIdHistory(ctx context.Context, id int32) ApiGetAdminAbuseReportsIdHistoryRequest {
+	return ApiGetAdminAbuseReportsIdHistoryRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersAbuseHistoryResponse
+func (a *AbuseAPIService) GetAdminAbuseReportsIdHistoryExecute(r ApiGetAdminAbuseReportsIdHistoryRequest) (*HandlersAbuseHistoryResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodGet
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersAbuseHistoryResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AbuseAPIService.GetAdminAbuseReportsIdHistory")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/abuse/reports/{id}/history"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
@@ -1740,6 +1909,288 @@ func (a *AbuseAPIService) PostAdminAbuseReportsIdDismissExecute(r ApiPostAdminAb
 			return localVarReturnValue, localVarHTTPResponse, newErr
 		}
 		if localVarHTTPResponse.StatusCode == 409 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostAdminAbuseReportsIdEvidenceViewRequest struct {
+	ctx context.Context
+	ApiService AbuseAPI
+	id int32
+	body *map[string]interface{}
+}
+
+// What was opened and the ticket reference
+func (r ApiPostAdminAbuseReportsIdEvidenceViewRequest) Body(body map[string]interface{}) ApiPostAdminAbuseReportsIdEvidenceViewRequest {
+	r.body = &body
+	return r
+}
+
+func (r ApiPostAdminAbuseReportsIdEvidenceViewRequest) Execute() (map[string]interface{}, *http.Response, error) {
+	return r.ApiService.PostAdminAbuseReportsIdEvidenceViewExecute(r)
+}
+
+/*
+PostAdminAbuseReportsIdEvidenceView Record an evidence view
+
+Writes the audit row for opening the item's evidence: the staff user, the item, WHAT was opened (view: evidence | org_link | screenshot) and the optional ticket reference naming the reason (≤128 chars; the item itself is the reason without one). Requires the abuse:write scope and sudo mode.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Abuse report id
+ @return ApiPostAdminAbuseReportsIdEvidenceViewRequest
+*/
+func (a *AbuseAPIService) PostAdminAbuseReportsIdEvidenceView(ctx context.Context, id int32) ApiPostAdminAbuseReportsIdEvidenceViewRequest {
+	return ApiPostAdminAbuseReportsIdEvidenceViewRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return map[string]interface{}
+func (a *AbuseAPIService) PostAdminAbuseReportsIdEvidenceViewExecute(r ApiPostAdminAbuseReportsIdEvidenceViewRequest) (map[string]interface{}, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  map[string]interface{}
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AbuseAPIService.PostAdminAbuseReportsIdEvidenceView")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/abuse/reports/{id}/evidence-view"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{"application/json"}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	// body params
+	localVarPostBody = r.body
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	if err != nil {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: err.Error(),
+		}
+		return localVarReturnValue, localVarHTTPResponse, newErr
+	}
+
+	return localVarReturnValue, localVarHTTPResponse, nil
+}
+
+type ApiPostAdminAbuseReportsIdFetchRequest struct {
+	ctx context.Context
+	ApiService AbuseAPI
+	id int32
+}
+
+func (r ApiPostAdminAbuseReportsIdFetchRequest) Execute() (*HandlersAbuseFetchResponse, *http.Response, error) {
+	return r.ApiService.PostAdminAbuseReportsIdFetchExecute(r)
+}
+
+/*
+PostAdminAbuseReportsIdFetch Check now: fetch the reported address
+
+Fetches the reported app address from BMC's own backend with one guarded GET (ADR-132). The target is built server-side from the stored address (https://<address>/), refused with 400 abuse_unsupported_address unless it sits under the platform apps domain, dialed through the SSRF guard, redirects followed only on https/443/under the apps domain for at most 3 hops (a redirect outside that policy is not followed and reported as the final URL and status), body capped at 256 KiB, title (first <title>, whitespace-collapsed) clamped at 300 characters. Answers {outcome: fetched|refused|failed, http_status, final_url, title, checked_at, reason}; every attempt writes one abuse.address_fetched audit row. Requires the abuse:write scope and sudo mode.
+
+ @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+ @param id Abuse report id
+ @return ApiPostAdminAbuseReportsIdFetchRequest
+*/
+func (a *AbuseAPIService) PostAdminAbuseReportsIdFetch(ctx context.Context, id int32) ApiPostAdminAbuseReportsIdFetchRequest {
+	return ApiPostAdminAbuseReportsIdFetchRequest{
+		ApiService: a,
+		ctx: ctx,
+		id: id,
+	}
+}
+
+// Execute executes the request
+//  @return HandlersAbuseFetchResponse
+func (a *AbuseAPIService) PostAdminAbuseReportsIdFetchExecute(r ApiPostAdminAbuseReportsIdFetchRequest) (*HandlersAbuseFetchResponse, *http.Response, error) {
+	var (
+		localVarHTTPMethod   = http.MethodPost
+		localVarPostBody     interface{}
+		formFiles            []formFile
+		localVarReturnValue  *HandlersAbuseFetchResponse
+	)
+
+	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "AbuseAPIService.PostAdminAbuseReportsIdFetch")
+	if err != nil {
+		return localVarReturnValue, nil, &GenericOpenAPIError{error: err.Error()}
+	}
+
+	localVarPath := localBasePath + "/admin/abuse/reports/{id}/fetch"
+	localVarPath = strings.Replace(localVarPath, "{"+"id"+"}", url.PathEscape(parameterValueToString(r.id, "id")), -1)
+
+	localVarHeaderParams := make(map[string]string)
+	localVarQueryParams := url.Values{}
+	localVarFormParams := url.Values{}
+
+	// to determine the Content-Type header
+	localVarHTTPContentTypes := []string{}
+
+	// set Content-Type header
+	localVarHTTPContentType := selectHeaderContentType(localVarHTTPContentTypes)
+	if localVarHTTPContentType != "" {
+		localVarHeaderParams["Content-Type"] = localVarHTTPContentType
+	}
+
+	// to determine the Accept header
+	localVarHTTPHeaderAccepts := []string{"application/json"}
+
+	// set Accept header
+	localVarHTTPHeaderAccept := selectHeaderAccept(localVarHTTPHeaderAccepts)
+	if localVarHTTPHeaderAccept != "" {
+		localVarHeaderParams["Accept"] = localVarHTTPHeaderAccept
+	}
+	if r.ctx != nil {
+		// API Key Authentication
+		if auth, ok := r.ctx.Value(ContextAPIKeys).(map[string]APIKey); ok {
+			if apiKey, ok := auth["BearerAuth"]; ok {
+				var key string
+				if apiKey.Prefix != "" {
+					key = apiKey.Prefix + " " + apiKey.Key
+				} else {
+					key = apiKey.Key
+				}
+				localVarHeaderParams["Authorization"] = key
+			}
+		}
+	}
+	req, err := a.client.prepareRequest(r.ctx, localVarPath, localVarHTTPMethod, localVarPostBody, localVarHeaderParams, localVarQueryParams, localVarFormParams, formFiles)
+	if err != nil {
+		return localVarReturnValue, nil, err
+	}
+
+	localVarHTTPResponse, err := a.client.callAPI(req)
+	if err != nil || localVarHTTPResponse == nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	localVarBody, err := io.ReadAll(localVarHTTPResponse.Body)
+	localVarHTTPResponse.Body.Close()
+	localVarHTTPResponse.Body = io.NopCloser(bytes.NewBuffer(localVarBody))
+	if err != nil {
+		return localVarReturnValue, localVarHTTPResponse, err
+	}
+
+	if localVarHTTPResponse.StatusCode >= 300 {
+		newErr := &GenericOpenAPIError{
+			body:  localVarBody,
+			error: foldErrorStatus(localVarHTTPResponse.Status, localVarBody),
+		}
+		if localVarHTTPResponse.StatusCode == 400 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 404 {
+			var v map[string]interface{}
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+					newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 500 {
 			var v map[string]interface{}
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {
