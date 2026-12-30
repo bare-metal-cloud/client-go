@@ -9,6 +9,15 @@
       "reason": "route dead in code since P3 AG0; the stale annotations were removed with it",
       "card": "BAR-12758",
       "backend_pr": "bare-metal-cloud/backend#5932"
+    },
+    {
+      "kind": "response",
+      "method": "POST",
+      "route": "/api/v1/services/databases/{id}/start",
+      "code": "200",
+      "reason": "the start verb is async since BAR-11333: POST dispatches a database:deploy job and answers 202 with the job id (the row reads running only after the engine's probe verdict); the stale 200 leaves the spec when the branch's source spec rides the pre-dev-release tip",
+      "card": "BAR-11333",
+      "backend_pr": "bare-metal-cloud/backend#5766"
     }
   ]
 }
