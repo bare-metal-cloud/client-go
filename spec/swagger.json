@@ -35301,14 +35301,14 @@
             }
           },
           "422": {
-            "description": "The version is not offered for the engine (the refusal names the versions offered; nothing is provisioned)",
+            "description": "Version not offered, or the database does not fit (database_exceeds_node_memory)",
             "schema": {
               "type": "object",
               "additionalProperties": true
             }
           },
           "503": {
-            "description": "Cluster unreachable (cluster_unreachable | cluster_agent_unreachable) - nothing changed",
+            "description": "Cluster unreachable, or machines unreadable (node_memory_unreadable) - nothing changed",
             "schema": {
               "type": "object",
               "additionalProperties": true
@@ -35447,7 +35447,14 @@
             }
           },
           "422": {
-            "description": "The version is not offered for the engine (the refusal names the versions offered)",
+            "description": "Version not offered, or the database does not fit (database_exceeds_node_memory)",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "503": {
+            "description": "Machines unreadable (node_memory_unreadable) - nothing changed",
             "schema": {
               "type": "object",
               "additionalProperties": true

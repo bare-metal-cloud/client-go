@@ -1,7 +1,7 @@
 {
   "source_repo": "bare-metal-cloud/backend",
-  "source_ref": "shafin/bar-17464-terminal-probe-swagger",
-  "source_sha": "406170802bfb8d3681f7ef389169df73c62fd77e",
+  "source_ref": "dev-release",
+  "source_sha": "34d40ce3fd465c0522dce67b1ad6a8ff703b4870",
   "spec_path": "web/backend/docs/swagger.json",
-  "raw_spec_sha256": "7d78770b10ca2c79066f338c986ef67b9aa7adeadb1a36ac1c48c6abaf55598d"
+  "raw_spec_sha256": "34f93e3bffd19f750f65db839c6e539fb6aaf241743a86de07b051f72caee658"
 }
