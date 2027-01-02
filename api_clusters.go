@@ -130,7 +130,11 @@ yet consumed). Ids are STRINGS on both shapes (BAR-12964).
 	/*
 	GetClustersId Get cluster details
 
-	Get detailed information about a specific cluster including deployment progress
+	Get detailed information about a specific cluster including deployment progress.
+The cluster object carries `origin` ("created" | "imported") — how the cluster
+was added (models.ResourceOrigin). The CLI's guard gate reads it to route an
+imported cluster to the cluster-token intake (BAR-19746); it used to be absent
+here, which misrouted every imported cluster into the created-branch.
 
 	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param id Cluster ID
@@ -1737,7 +1741,11 @@ func (r ApiGetClustersIdRequest) Execute() (map[string]interface{}, *http.Respon
 /*
 GetClustersId Get cluster details
 
-Get detailed information about a specific cluster including deployment progress
+Get detailed information about a specific cluster including deployment progress.
+The cluster object carries `origin` ("created" | "imported") — how the cluster
+was added (models.ResourceOrigin). The CLI's guard gate reads it to route an
+imported cluster to the cluster-token intake (BAR-19746); it used to be absent
+here, which misrouted every imported cluster into the created-branch.
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
  @param id Cluster ID

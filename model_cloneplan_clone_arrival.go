@@ -21,6 +21,7 @@ var _ MappedNullable = &CloneplanCloneArrival{}
 // CloneplanCloneArrival struct for CloneplanCloneArrival
 type CloneplanCloneArrival struct {
 	Kind *string `json:"kind,omitempty"`
+	Zone *string `json:"zone,omitempty"`
 	ZoneId *int32 `json:"zone_id,omitempty"`
 }
 
@@ -73,6 +74,38 @@ func (o *CloneplanCloneArrival) SetKind(v string) {
 	o.Kind = &v
 }
 
+// GetZone returns the Zone field value if set, zero value otherwise.
+func (o *CloneplanCloneArrival) GetZone() string {
+	if o == nil || IsNil(o.Zone) {
+		var ret string
+		return ret
+	}
+	return *o.Zone
+}
+
+// GetZoneOk returns a tuple with the Zone field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *CloneplanCloneArrival) GetZoneOk() (*string, bool) {
+	if o == nil || IsNil(o.Zone) {
+		return nil, false
+	}
+	return o.Zone, true
+}
+
+// HasZone returns a boolean if a field has been set.
+func (o *CloneplanCloneArrival) HasZone() bool {
+	if o != nil && !IsNil(o.Zone) {
+		return true
+	}
+
+	return false
+}
+
+// SetZone gets a reference to the given string and assigns it to the Zone field.
+func (o *CloneplanCloneArrival) SetZone(v string) {
+	o.Zone = &v
+}
+
 // GetZoneId returns the ZoneId field value if set, zero value otherwise.
 func (o *CloneplanCloneArrival) GetZoneId() int32 {
 	if o == nil || IsNil(o.ZoneId) {
@@ -117,6 +150,9 @@ func (o CloneplanCloneArrival) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	if !IsNil(o.Kind) {
 		toSerialize["kind"] = o.Kind
+	}
+	if !IsNil(o.Zone) {
+		toSerialize["zone"] = o.Zone
 	}
 	if !IsNil(o.ZoneId) {
 		toSerialize["zone_id"] = o.ZoneId

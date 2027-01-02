@@ -20,7 +20,7 @@ var _ MappedNullable = &CloneplanInstallFacts{}
 
 // CloneplanInstallFacts struct for CloneplanInstallFacts
 type CloneplanInstallFacts struct {
-	// Arrival is the source install's arrival seed (BAR-17826 follow-up): the zone-less platform tunnel is the one arrival a plan replays (ADR-131, the BAR-18865 ruling) — the landing resolves its own platform tunnel and serves the copy at its own assigned platform URL. Loose units only: the stack lane refuses the arrival intent, so no stack source can carry a stamp. nil for every other install (the compat law: old plan JSON re-marshals byte-identically).
+	// Arrival is the source install's arrival seed (BAR-17826 follow-up, the tunnel+zone arm added back by BAR-18869): the zone-less platform tunnel and the tunnel + picked-zone shape are the arrivals a plan replays (ADR-131, the BAR-18865 ruling as completed by BAR-18869) — the landing resolves its own arrival on its own cluster and serves the copy at its own assigned platform URL (platform tunnel) or the new derived host under the picked zone (tunnel + zone). Loose units only: the stack lane refuses the arrival intent, so no stack source can carry a stamp. nil for every other install (the compat law: old plan JSON re-marshals byte-identically).
 	Arrival *CloneplanCloneArrival `json:"arrival,omitempty"`
 	// ArrivalNotCopied names the source install's arrival kind the plan does NOT replay (ADR-131, the BAR-18865 ruling's host law): the copy serves its own assigned platform URL; the source's hostname and DNS record are untouched. Empty when the unit carries no arrival stamp or replays it (Arrival).
 	ArrivalNotCopied *string `json:"arrival_not_copied,omitempty"`

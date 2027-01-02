@@ -7712,7 +7712,7 @@
             "CookieAuth": []
           }
         ],
-        "description": "Get detailed information about a specific cluster including deployment progress",
+        "description": "Get detailed information about a specific cluster including deployment progress.\nThe cluster object carries `origin` (\"created\" | \"imported\") \u2014 how the cluster\nwas added (models.ResourceOrigin). The CLI's guard gate reads it to route an\nimported cluster to the cluster-token intake (BAR-19746); it used to be absent\nhere, which misrouted every imported cluster into the created-branch.",
         "consumes": [
           "application/json"
         ],
@@ -44701,6 +44701,9 @@
         "kind": {
           "type": "string"
         },
+        "zone": {
+          "type": "string"
+        },
         "zone_id": {
           "type": "integer"
         }
@@ -44803,7 +44806,7 @@
       "type": "object",
       "properties": {
         "arrival": {
-          "description": "Arrival is the source install's arrival seed (BAR-17826 follow-up):\nthe zone-less platform tunnel is the one arrival a plan replays\n(ADR-131, the BAR-18865 ruling) \u2014 the landing resolves its own\nplatform tunnel and serves the copy at its own assigned platform\nURL. Loose units only: the stack lane refuses the arrival intent,\nso no stack source can carry a stamp. nil for every other install\n(the compat law: old plan JSON re-marshals byte-identically).",
+          "description": "Arrival is the source install's arrival seed (BAR-17826 follow-up,\nthe tunnel+zone arm added back by BAR-18869): the zone-less platform\ntunnel and the tunnel + picked-zone shape are the arrivals a plan\nreplays (ADR-131, the BAR-18865 ruling as completed by BAR-18869) \u2014\nthe landing resolves its own arrival on its own cluster and serves\nthe copy at its own assigned platform URL (platform tunnel) or the\nnew derived host under the picked zone (tunnel + zone). Loose units\nonly: the stack lane refuses the arrival intent, so no stack source\ncan carry a stamp. nil for every other install (the compat law: old\nplan JSON re-marshals byte-identically).",
           "allOf": [
             {
               "$ref": "#/definitions/cloneplan.CloneArrival"
