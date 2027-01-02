@@ -1,7 +1,7 @@
 {
   "source_repo": "bare-metal-cloud/backend",
   "source_ref": "dev-release",
-  "source_sha": "34d40ce3fd465c0522dce67b1ad6a8ff703b4870",
+  "source_sha": "0e0e35e067a37abfed942ce3a6290eeb2b18521f",
   "spec_path": "web/backend/docs/swagger.json",
-  "raw_spec_sha256": "34f93e3bffd19f750f65db839c6e539fb6aaf241743a86de07b051f72caee658"
+  "raw_spec_sha256": "6a416e35960622f1bc5fe48882ff77a9e8a062ba590e7390acc23af969439c5b"
 }

@@ -5,6 +5,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **Kind** | Pointer to **string** |  | [optional] 
+**Zone** | Pointer to **string** |  | [optional] 
 **ZoneId** | Pointer to **int32** |  | [optional] 
 
 ## Methods
@@ -50,6 +51,31 @@ SetKind sets Kind field to given value.
 `func (o *CloneplanCloneArrival) HasKind() bool`
 
 HasKind returns a boolean if a field has been set.
+
+### GetZone
+
+`func (o *CloneplanCloneArrival) GetZone() string`
+
+GetZone returns the Zone field if non-nil, zero value otherwise.
+
+### GetZoneOk
+
+`func (o *CloneplanCloneArrival) GetZoneOk() (*string, bool)`
+
+GetZoneOk returns a tuple with the Zone field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetZone
+
+`func (o *CloneplanCloneArrival) SetZone(v string)`
+
+SetZone sets Zone field to given value.
+
+### HasZone
+
+`func (o *CloneplanCloneArrival) HasZone() bool`
+
+HasZone returns a boolean if a field has been set.
 
 ### GetZoneId
 
